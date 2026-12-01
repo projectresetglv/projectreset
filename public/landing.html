@@ -1,0 +1,829 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Project Reset by Ellis Vine: The 21 day guided reset</title>
+<meta name="description" content="Project Reset is a 21 day, step by step guided process from Ellis Vine. Your nervous system, food, training and sleep in one daily routine on your phone.">
+<meta property="og:title" content="Project Reset by Ellis Vine">
+<meta property="og:description" content="A 21 day, step by step guided process. Change what's below the surface to change what you can achieve above it.">
+<meta property="og:image" content="/logo.webp">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/home/fonts/barlow-condensed-latin-900-italic.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Barlow Condensed";font-style:italic;font-weight:800;font-display:swap;src:url(/home/fonts/barlow-condensed-latin-800-italic.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-style:italic;font-weight:900;font-display:swap;src:url(/home/fonts/barlow-condensed-latin-900-italic.woff2) format("woff2")}
+@font-face{font-family:"Montserrat";font-style:normal;font-weight:400;font-display:swap;src:url(/home/fonts/montserrat-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Montserrat";font-style:normal;font-weight:500;font-display:swap;src:url(/home/fonts/montserrat-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Montserrat";font-style:normal;font-weight:600;font-display:swap;src:url(/home/fonts/montserrat-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Montserrat";font-style:normal;font-weight:700;font-display:swap;src:url(/home/fonts/montserrat-latin-700-normal.woff2) format("woff2")}
+</style>
+<style>
+/* Project Reset landing. Brand from the logo: chartreuse on white, black for weight, slanted condensed type.
+   The signature is the hero "process board": three phones, one per shift of the day (up, centre, down). */
+:root{
+  --paper:#ffffff;
+  --mist:#f3f7ec;
+  --line:#e2e8dc;
+  --ink:#000000;
+  --soft:#5d6559;
+  --lime:#a9e80c;
+  --green:#4f7300;
+  --calm:#3d6fd9;
+  --wired:#e0662c;
+  --display:"Barlow Condensed","Arial Narrow",Impact,sans-serif;
+  --body:"Montserrat",system-ui,sans-serif;
+  --wrap:1180px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--green);outline-offset:3px;border-radius:6px}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 24px}
+.skip{position:absolute;left:-999px;top:8px;background:var(--ink);color:#fff;padding:8px 14px;border-radius:8px;z-index:50}
+.skip:focus{left:8px}
+
+/* type */
+.d{font-family:var(--display);font-style:italic;font-weight:900;text-transform:uppercase;line-height:.86;letter-spacing:-.005em;margin:0}
+h2.d{font-size:clamp(46px,7vw,92px)}
+h3{font-size:20px;line-height:1.25;margin:0 0 6px}
+p{margin:0 0 14px}
+.lede{font-size:clamp(17px,1.6vw,20px);color:var(--soft);max-width:34em}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 26px;border-radius:999px;font:700 16px/1 var(--body);text-decoration:none;border:2px solid var(--ink);background:var(--paper);color:var(--ink);cursor:pointer;transition:transform .15s ease,background .15s ease}
+.btn:hover{transform:translateY(-1px)}
+.btn.go{background:var(--lime);border-color:var(--lime)}
+.btn.go:hover{background:#b9f22a}
+.btn.sm{min-height:42px;padding:0 18px;font-size:14px}
+.btn.big{min-height:62px;padding:0 34px;font-size:18px}
+
+/* black friday strip */
+.bf{display:block;background:var(--ink);color:#fff;text-align:center;padding:10px 16px;font-size:14px;font-weight:600;text-decoration:none}
+.bf b{display:inline-block;background:var(--lime);color:var(--ink);border-radius:999px;padding:2px 10px;margin-right:8px;font-weight:800}
+
+/* nav */
+.nav{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid transparent;transition:border-color .2s}
+.nav.scrolled{border-bottom-color:var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:20px;height:72px}
+.nav .logo img{height:44px;width:auto}
+.nav nav{display:flex;gap:26px;margin-left:auto;font-weight:600;font-size:15px}
+.nav nav a{text-decoration:none;color:var(--soft)}
+.nav nav a:hover{color:var(--ink)}
+.nav .acts{display:flex;gap:10px;margin-left:12px}
+@media (max-width:900px){.nav nav{display:none}.nav .acts{margin-left:auto}}
+@media (max-width:420px){.nav .acts .go{display:none}}
+
+/* hero */
+.hero{position:relative;background:#000;color:#fff;min-height:min(88vh,860px);display:flex;align-items:center;overflow:hidden}
+.hero .wrap{position:relative;z-index:1;width:100%;padding-top:80px;padding-bottom:80px}
+.hero-copy{max-width:610px}
+.hero-img{position:absolute;right:0;top:0;width:66%;height:100%;object-fit:cover;object-position:50% 28%;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 34%);mask-image:linear-gradient(90deg,transparent 0,#000 34%)}
+.hero::after{content:"";position:absolute;inset:auto 0 0 0;height:30%;background:linear-gradient(0deg,rgba(0,0,0,.55),transparent);pointer-events:none}
+.hero h1{color:#fff}
+.hero h1 .slab{color:#000}
+.hero .lede{color:#d3dacd}
+.hero .btn:not(.go){background:transparent;color:#fff;border-color:#fff}
+.hero .btn:not(.go):hover{background:#fff;color:#000}
+.hero .facts{color:#d3dacd}
+@media (max-width:860px){
+  .hero{flex-direction:column;align-items:stretch;min-height:0}
+  .hero-img{position:relative;width:100%;height:min(66vh,560px);object-position:62% 22%;-webkit-mask-image:linear-gradient(180deg,#000 62%,transparent);mask-image:linear-gradient(180deg,#000 62%,transparent)}
+  .hero .wrap{margin-top:-120px;padding-top:0;padding-bottom:56px}
+  .hero::after{display:none}
+}
+
+/* the board: your day in the app */
+.boardsec{padding:100px 0 30px;overflow:hidden}
+.boardsec .wrap{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:40px;align-items:center}
+.board-copy .d{font-size:clamp(46px,6.4vw,88px)}
+.board-copy .lede{margin-top:20px}
+@media (max-width:980px){.boardsec .wrap{grid-template-columns:1fr}.boardsec{padding-top:70px}}
+.hero h1{font-size:clamp(62px,8.2vw,124px)}
+.hero h1 .line{display:block}
+.hero h1 .slab{display:inline-block;background:var(--lime);padding:0 .14em .02em .06em;margin-left:-.06em;transform:skewX(-6deg)}
+.hero h1 .slab span{display:inline-block;transform:skewX(6deg)}
+.hero .lede{margin:26px 0 30px}
+.hero .ctas{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.hero .facts{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:28px;font-size:14px;font-weight:600;color:var(--soft);list-style:none;padding:0}
+.hero .facts li{display:flex;align-items:center;gap:8px}
+.hero .facts li::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 3px #a9e80c33}
+
+/* process board: the three phones */
+.board{position:relative;display:flex;flex-direction:column;align-items:center}
+.stage{position:relative;width:100%;height:clamp(500px,58vw,640px);perspective:1400px}
+.phone{position:absolute;left:50%;top:50%;width:var(--w);aspect-ratio:390/844;border-radius:calc(var(--w)*.15);background:var(--ink);padding:calc(var(--w)*.032);box-shadow:0 30px 60px -20px rgba(30,45,0,.35),0 0 0 1px #000;transform:translate(-50%,-50%) translate(var(--x),var(--y)) rotate(var(--r)) translate(var(--px,0px),var(--py,0px));transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .5s;will-change:transform}
+.phone .scr{position:relative;width:100%;height:100%;border-radius:calc(var(--w)*.12);overflow:hidden;background:#fff}
+.phone .sb,.mk .sb{position:absolute;top:0;left:0;right:0;height:calc(var(--w)*.135);display:flex;align-items:center;justify-content:space-between;padding:calc(var(--w)*.02) calc(var(--w)*.1) 0;font:700 calc(var(--w)*.045)/1 var(--body);color:#000;background:#fff;z-index:1}
+.sb i{display:flex;gap:calc(var(--w)*.015);align-items:center}
+.sb svg{height:calc(var(--w)*.04);width:auto}
+.phone .view,.mk .view{position:absolute;left:0;right:0;bottom:0;top:calc(var(--w)*.135);overflow:hidden}
+.phone .view img,.mk .view img{position:absolute;inset:0;width:100%;height:auto;min-height:100%;object-fit:cover;object-position:top}
+.phone .view img{opacity:0;transition:opacity .5s ease}
+.phone .view img.on{opacity:1}
+.phone .notch,.mk .notch{position:absolute;top:calc(var(--w)*.058);left:50%;transform:translateX(-50%);width:30%;height:calc(var(--w)*.075);background:#000;border-radius:999px;z-index:2}
+.phone.main{--w:clamp(250px,25vw,300px);--x:0px;--y:-14px;--r:0deg;z-index:3}
+.phone.left{--w:clamp(190px,19vw,232px);--x:-62%;--y:28px;--r:-7deg;z-index:2}
+.phone.right{--w:clamp(190px,19vw,232px);--x:62%;--y:34px;--r:7deg;z-index:2}
+.phone.left,.phone.right{filter:saturate(.9)}
+@media (max-width:560px){.phone.left{--x:-52%}.phone.right{--x:52%}.stage{height:500px}}
+/* entrance: the one orchestrated moment */
+.js .phone{opacity:0}
+.js .board.in .phone{opacity:1}
+.js .phone.left{transition-delay:.15s}
+.js .phone.right{transition-delay:.3s}
+.js .board:not(.in) .phone{--y:140px}
+
+.shift-tabs{position:relative;z-index:4;display:flex;gap:6px;padding:6px;margin-top:-6px;background:var(--paper);border:1.5px solid var(--line);border-radius:999px;box-shadow:0 10px 30px -18px rgba(0,0,0,.35)}
+.shift-tabs button{display:flex;align-items:center;gap:8px;min-height:46px;padding:0 18px;border:0;border-radius:999px;background:transparent;font:700 15px/1 var(--body);color:var(--soft);cursor:pointer;transition:background .25s,color .25s}
+.shift-tabs button .arr{font-size:18px;line-height:1}
+.shift-tabs button[aria-selected="true"]{background:var(--ink);color:#fff}
+.shift-tabs button[aria-selected="true"] .arr{color:var(--lime)}
+.shift-cap{margin-top:14px;min-height:3.2em;max-width:34em;text-align:center;font-size:15px;color:var(--soft)}
+.shift-cap b{color:var(--ink)}
+@media (max-width:420px){.shift-tabs button{padding:0 12px;font-size:14px}}
+
+/* phone mockups used through the page */
+.mk{--w:240px;position:relative;width:var(--w);flex:none;aspect-ratio:390/844;border-radius:calc(var(--w)*.15);background:#000;padding:calc(var(--w)*.032);box-shadow:0 26px 50px -24px rgba(30,45,0,.45),0 0 0 1px #000}
+.mk .scr{position:relative;width:100%;height:100%;border-radius:calc(var(--w)*.12);overflow:hidden;background:#fff}
+
+/* inside the app: pick a feature, the phone shows it */
+.features{padding:30px 0 110px}
+.feat-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:56px;align-items:start}
+.feat-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.feat-list button{width:100%;text-align:left;display:flex;flex-direction:column;gap:4px;padding:16px 20px;border:0;border-left:4px solid transparent;border-radius:0 16px 16px 0;background:transparent;font:inherit;color:var(--soft);cursor:pointer;transition:background .2s,border-color .2s,color .2s}
+.feat-list button b{font-size:18px;color:var(--ink);font-weight:700}
+.feat-list button span{display:none;font-size:15.5px;line-height:1.5}
+.feat-list button:hover{background:var(--mist)}
+.feat-list button[aria-selected="true"]{background:var(--mist);border-left-color:var(--lime)}
+.feat-list button[aria-selected="true"] span{display:block}
+.feat-stage{position:sticky;top:100px;display:flex;justify-content:center;padding:10px 0}
+.phone-f{--w:clamp(250px,26vw,310px);position:relative;width:var(--w);aspect-ratio:390/844;border-radius:calc(var(--w)*.15);background:#000;padding:calc(var(--w)*.032);box-shadow:0 34px 70px -28px rgba(30,45,0,.5),0 0 0 1px #000}
+.phone-f .scr{position:relative;width:100%;height:100%;border-radius:calc(var(--w)*.12);overflow:hidden;background:#fff}
+.phone-f .sb{position:absolute;top:0;left:0;right:0;height:calc(var(--w)*.135);display:flex;align-items:center;justify-content:space-between;padding:calc(var(--w)*.02) calc(var(--w)*.1) 0;font:700 calc(var(--w)*.045)/1 var(--body);background:#fff;z-index:1}
+.phone-f .notch{position:absolute;top:calc(var(--w)*.058);left:50%;transform:translateX(-50%);width:30%;height:calc(var(--w)*.075);background:#000;border-radius:999px;z-index:2}
+.phone-f .view{position:absolute;left:0;right:0;bottom:0;top:calc(var(--w)*.135);overflow:hidden}
+.phone-f .view img{position:absolute;inset:0;width:100%;height:auto;min-height:100%;object-fit:cover;object-position:top;opacity:0;transition:opacity .35s ease}
+.phone-f .view img.on{opacity:1}
+.feat-grid>*{min-width:0}
+.feat-head{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:30px}
+.feat-head .lede{margin:0}
+.feat-cap{display:none}
+@media (max-width:860px){
+  .feat-grid{grid-template-columns:1fr;gap:18px}
+  .feat-list{flex-direction:row;overflow-x:auto;gap:8px;margin:0 -24px;padding:2px 24px 8px;scrollbar-width:none}
+  .feat-list::-webkit-scrollbar{display:none}
+  .feat-list button{white-space:nowrap;padding:10px 16px;border:1.5px solid var(--line);border-radius:999px;width:auto}
+  .feat-list button b{font-size:15px}
+  .feat-list button[aria-selected="true"]{background:var(--ink);border-color:var(--ink)}
+  .feat-list button[aria-selected="true"] b{color:#fff}
+  .feat-list button[aria-selected="true"] span{display:none}
+  .feat-stage{position:static;flex-direction:column;align-items:center;gap:16px}
+  .feat-cap{display:block;order:2;text-align:center;max-width:30em;color:var(--soft);font-size:15.5px;margin:0;min-height:3em}
+  .phone-f{--w:240px}
+}
+
+/* video */
+.video{padding:40px 0 80px}
+.video .frame{position:relative;aspect-ratio:16/9;border-radius:28px;overflow:hidden;background:var(--ink);box-shadow:0 40px 80px -40px rgba(30,45,0,.5)}
+.video .frame iframe,.video .frame video{position:absolute;inset:0;width:100%;height:100%;border:0}
+.video .poster{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#fff;padding:24px;background:radial-gradient(120% 90% at 80% 10%,#2b3a07 0%,#000 60%)}
+.video .poster .play{width:92px;height:92px;border-radius:50%;background:var(--lime);display:grid;place-items:center;margin:0 auto 18px}
+.video .poster .play svg{width:34px;height:34px;margin-left:5px}
+.video .poster .d{font-size:clamp(34px,5vw,64px)}
+.video .poster p{color:#c9d2c3;margin-top:10px}
+.video .head{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:24px}
+.video .head p{max-width:30em;color:var(--soft);margin:0}
+
+/* philosophy */
+.creed{position:relative;overflow:hidden;background:#000;color:#fff;padding:140px 0;min-height:860px;display:flex;align-items:center}
+.creed .wrap{width:100%}
+.creed-bg{position:absolute;top:0;right:0;width:62%;height:100%;object-fit:cover;object-position:60% 30%;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 52%);mask-image:linear-gradient(90deg,transparent 0,#000 52%)}
+.creed::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(0,0,0,.6) 0%,rgba(0,0,0,.45) 45%,rgba(0,0,0,0) 66%)}
+.creed .wrap{position:relative;z-index:2}
+.creed .d{color:#fff}
+.creed .three h3{color:var(--lime)}
+.creed p{color:#e3e8de}
+.creed .d{font-size:clamp(44px,7.4vw,104px);max-width:13ch}
+.creed p{font-size:clamp(17px,1.5vw,20px);max-width:36em;margin-top:28px;font-weight:500}
+.creed-grid{max-width:600px}
+.creed-img{margin:0;border-radius:30px;overflow:hidden;border:3px solid var(--ink);box-shadow:12px 12px 0 var(--ink);aspect-ratio:4/5}
+.creed-img img{width:100%;height:100%;object-fit:cover;object-position:60% 40%}
+@media (max-width:860px){
+  .creed{padding:0 0 70px;min-height:0;display:block}
+  .creed-bg{position:relative;width:100%;height:420px;object-position:80% 45%;-webkit-mask-image:none;mask-image:none}
+  .creed::before{background:linear-gradient(180deg,rgba(0,0,0,0) 0,rgba(0,0,0,0) 260px,#000 420px,#000 100%)}
+  .creed .wrap{margin-top:-80px}
+}
+.creed .three{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:54px;border-top:2px solid var(--lime);padding-top:26px}
+.creed .three h3{font-family:var(--display);font-style:italic;font-weight:800;text-transform:uppercase;font-size:30px;line-height:1}
+.creed .three p{font-size:16px;margin:8px 0 0;font-weight:500}
+@media (max-width:1100px){.creed .three{grid-template-columns:1fr;gap:18px}}
+
+/* sections */
+section.blk{padding:110px 0}
+.sec-intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:30px;align-items:end;margin-bottom:56px}
+.sec-intro .lede{margin:0}
+@media (max-width:860px){.sec-intro{grid-template-columns:1fr}}
+
+/* the method */
+.method{padding-bottom:40px}
+.w4{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-top:2px solid var(--ink)}
+.w4>div{padding:24px 24px 0 0}
+.w4>div+div{padding-left:24px;border-left:1.5px solid var(--line)}
+.w4 h3{font-family:var(--display);font-style:italic;font-weight:900;font-size:52px;line-height:.9;text-transform:uppercase;margin-bottom:10px}
+.w4 p{color:var(--soft);font-size:16px}
+.method-mid{font-size:clamp(19px,2vw,24px);font-weight:600;max-width:34em;margin:54px 0 34px}
+.key{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.key .k{display:flex;gap:16px;align-items:flex-start;padding:24px;border-radius:24px;background:var(--mist)}
+.key .arr{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--ink);color:var(--lime);font-size:24px}
+.key .k.up{background:#f0fbd3}
+.key .k.down{background:#eef3ec}
+.key h3{font-size:18px}
+.key p{margin:0;color:var(--soft);font-size:15.5px}
+@media (max-width:900px){.w4{grid-template-columns:1fr 1fr}.w4>div:nth-child(3){padding-left:0;border-left:0}.key{grid-template-columns:1fr}}
+@media (max-width:520px){.w4{grid-template-columns:1fr}.w4>div,.w4>div+div{padding:20px 0 0;border-left:0}}
+
+/* a day, three shifts (a real sequence) */
+.shifts{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.shift{display:flex;flex-direction:column;gap:14px;padding:28px;border-radius:26px;background:var(--mist)}
+.shift .brain{background:var(--paper)}
+.shift .shot{position:relative;border-radius:26px;overflow:hidden;background:var(--mist);aspect-ratio:4/5;border:1.5px solid var(--line)}
+.shift .shot .mk{--w:min(64%,250px);position:absolute;left:50%;top:26px;transform:translateX(-50%)}
+.shift .tag{display:flex;align-items:center;gap:10px;font-family:var(--display);font-style:italic;font-weight:900;font-size:46px;text-transform:uppercase;line-height:.9}
+.shift .tag .arr{display:inline-grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--ink);color:var(--lime);font-family:var(--body);font-style:normal;font-size:22px}
+.shift ul{margin:0;padding-left:18px;color:var(--soft)}
+.shift li{margin-bottom:4px}
+.shift .why{font-weight:600;margin:0}
+.brain{margin-top:6px;padding:18px 20px;border-radius:18px;border:1.5px solid var(--line)}
+.brain b{display:block;font-size:14px;margin-bottom:8px}
+.brain dl{margin:0;display:grid;gap:6px}
+.brain dt{font-weight:700;font-size:14.5px}
+.brain dd{margin:-4px 0 4px;color:var(--soft);font-size:14.5px;line-height:1.45}
+@media (max-width:900px){.shifts{grid-template-columns:1fr;max-width:520px}}
+
+/* the rules behind it */
+.rules{padding-top:20px}
+.r3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.rc{border:2px solid var(--ink);border-radius:26px;padding:30px}
+.rc h3{font-family:var(--display);font-style:italic;font-weight:900;font-size:46px;line-height:.9;text-transform:uppercase;margin-bottom:12px}
+.rc .sub{color:var(--soft);font-size:15.5px;font-weight:500}
+.rc ul{margin:16px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px}
+.rc li{font-size:15.5px;color:var(--soft);padding-left:18px;position:relative;line-height:1.5}
+.rc li::before{content:"";position:absolute;left:0;top:.6em;width:8px;height:8px;border-radius:2px;background:var(--lime)}
+.rc li b{color:var(--ink)}
+.senses{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.senses span{display:flex;flex-direction:column;padding:10px 12px;border-radius:12px;background:var(--mist);font-size:13px;color:var(--soft);line-height:1.35}
+.senses b{color:var(--ink);font-size:14px}
+@media (max-width:980px){.r3{grid-template-columns:1fr}}
+
+/* who it's for */
+.who{background:var(--mist)}
+.fit{display:grid;grid-template-columns:.8fr 1.3fr 1fr;gap:24px}
+.fit-img{margin:0;border-radius:28px;overflow:hidden;min-height:100%}
+.fit-img img{width:100%;height:100%;object-fit:cover;object-position:40% 30%}
+.fit .col{background:var(--paper);border-radius:28px;padding:34px}
+.fit .col.no{background:transparent;border:2px dashed #c9d3c1}
+.fit ul{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-direction:column;gap:16px}
+.fit li{display:grid;grid-template-columns:30px 1fr;gap:12px;font-size:17px;line-height:1.45}
+.fit li .m{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--lime);font-weight:800;font-size:15px}
+.fit .no li .m{background:transparent;border:2px solid #b6c1ad;color:var(--soft)}
+.fit h3{font-family:var(--display);font-style:italic;font-weight:900;font-size:38px;text-transform:uppercase;line-height:.95}
+@media (max-width:1000px){.fit{grid-template-columns:1fr 1fr}.fit-img{grid-column:1/-1;height:360px}}
+@media (max-width:700px){.fit{grid-template-columns:1fr}}
+
+/* what you get */
+.gets{display:grid;grid-template-columns:repeat(12,1fr);gap:22px}
+.get{grid-column:span 4;border:1.5px solid var(--line);border-radius:26px;padding:28px;display:flex;flex-direction:column;gap:10px;background:var(--paper)}
+.get.wide{grid-column:span 8;display:grid;grid-template-columns:1fr 210px;gap:24px;align-items:center;background:var(--ink);color:#fff;border-color:var(--ink)}
+.get.wide p{color:#c8d1c2}
+.get.wide.strip{grid-column:span 12;grid-template-columns:1fr 210px;background:var(--mist);color:var(--ink);border-color:var(--line)}
+.get.wide.strip p{color:var(--soft);max-width:38em}
+.get p{margin:0;color:var(--soft);font-size:16px}
+.get .mini{height:250px;overflow:hidden;align-self:end;margin-bottom:-28px}
+.get .mini .mk{--w:200px;margin:0 auto}
+.get .ico{width:46px;height:46px;border-radius:14px;background:var(--lime);display:grid;place-items:center}
+.get .ico svg{width:24px;height:24px}
+@media (max-width:980px){.get,.get.wide{grid-column:span 6}.get.wide.strip{grid-column:span 12}.get.wide{grid-template-columns:1fr}.get.wide .mini{display:none}}
+@media (max-width:640px){.get,.get.wide,.get.wide.strip{grid-column:span 12}}
+
+/* how you start (a real sequence) */
+.start{background:var(--ink);color:#fff}
+.start .lede{color:#b9c3b2}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:16px;counter-reset:s}
+.steps li{position:relative;padding:22px 20px 24px;border-radius:22px;background:#151a10;counter-increment:s}
+.steps li::before{content:counter(s);display:block;font-family:var(--display);font-style:italic;font-weight:900;font-size:64px;line-height:.85;color:var(--lime);margin-bottom:14px}
+.steps li b{display:block;font-size:17px;margin-bottom:6px}
+.steps li span{font-size:14.5px;color:#b9c3b2;line-height:1.5}
+@media (max-width:980px){.steps{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:520px){.steps{grid-template-columns:1fr}}
+
+/* coffee */
+.coffee{padding:100px 0 0}
+.coffee .wrap{display:grid;grid-template-columns:200px 1fr;gap:44px;align-items:center}
+.coffee .cup{width:200px;height:200px;border-radius:50%;background:var(--mist);display:grid;place-items:center}
+.coffee .cup svg{width:120px;height:120px}
+.coffee .d{font-size:clamp(46px,7vw,96px)}
+.coffee p{max-width:36em;color:var(--soft);font-size:18px}
+.coffee p.big{font-size:clamp(20px,2.2vw,26px);color:var(--ink);font-weight:600;margin:18px 0 10px}
+.coffee p.big b{background:var(--lime);padding:0 6px;border-radius:6px}
+@media (max-width:760px){.coffee .wrap{grid-template-columns:1fr;gap:24px}.coffee .cup{width:130px;height:130px}.coffee .cup svg{width:80px;height:80px}}
+
+/* checkout */
+.checkout .card{display:grid;grid-template-columns:1.1fr 1fr;border-radius:34px;overflow:hidden;border:2px solid var(--ink);box-shadow:14px 14px 0 var(--lime)}
+.checkout .l{padding:46px}
+.checkout .r{padding:46px;background:var(--mist);display:flex;flex-direction:column;gap:18px;justify-content:center}
+.checkout .price{font-family:var(--display);font-style:italic;font-weight:900;font-size:clamp(78px,9vw,120px);line-height:.85}
+.checkout .price small{font-family:var(--body);font-style:normal;font-weight:600;font-size:16px;color:var(--soft);margin-left:6px;letter-spacing:0}
+.checkout .deal{display:inline-block;background:var(--ink);color:var(--lime);font-weight:800;font-size:14px;border-radius:999px;padding:6px 14px;margin-bottom:16px}
+.checkout ul{list-style:none;padding:0;margin:22px 0 0;display:flex;flex-direction:column;gap:12px}
+.checkout li{display:grid;grid-template-columns:26px 1fr;gap:10px;font-weight:500}
+.checkout li svg{width:22px;height:22px;margin-top:2px}
+.checkout .note{font-size:14px;color:var(--soft);margin:0}
+.checkout .secure{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--soft);font-weight:600}
+@media (max-width:860px){.checkout .card{grid-template-columns:1fr;box-shadow:8px 8px 0 var(--lime)}.checkout .l,.checkout .r{padding:30px}}
+
+/* faq */
+.faq{max-width:820px}
+.faq details{border-bottom:1.5px solid var(--line);padding:6px 0}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:16px;align-items:center;padding:16px 0;font-weight:700;font-size:18px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-size:26px;font-weight:500;transition:transform .2s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{color:var(--soft);margin:0 0 18px;max-width:42em}
+
+/* footer */
+footer{border-top:1px solid var(--line);padding:40px 0 60px;font-size:14px;color:var(--soft)}
+footer .wrap{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+footer img{height:40px;width:auto}
+footer .sp{margin-left:auto;display:flex;gap:20px;align-items:center}
+
+/* sticky mobile buy bar */
+.buybar{position:fixed;left:12px;right:12px;bottom:12px;z-index:30;display:none;align-items:center;justify-content:space-between;gap:12px;padding:10px 10px 10px 20px;border-radius:999px;background:var(--ink);color:#fff;box-shadow:0 14px 30px -10px rgba(0,0,0,.5);transform:translateY(140%);transition:transform .35s ease}
+.buybar.show{transform:none}
+.buybar b{font-size:14px;line-height:1.25}
+.buybar .btn{white-space:nowrap;flex:none}
+@media (max-width:380px){.buybar b{font-size:13px}.buybar{padding-left:16px}}
+@media (max-width:760px){.buybar{display:flex}}
+
+@media (max-width:600px){
+  .video .poster .d{font-size:30px}.video .poster p:not(.d){display:none}.video .poster .play{width:64px;height:64px;margin-bottom:10px}
+  .hero .ctas .btn{width:100%}
+  section.blk{padding:76px 0}.creed{padding:70px 0}
+  .get.wide .mini{display:none}.get.wide,.get.wide.strip{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{transition:none!important;animation:none!important}
+  .js .phone{opacity:1}
+  .js .board:not(.in) .phone{--y:0px}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<a class="bf" href="#checkout"><b>Black Friday</b> Pay nothing today. Try Project Reset free for 7 days, then £75 for all 21 days.</a>
+<header class="nav" id="top">
+  <div class="wrap">
+    <a class="logo" href="/" aria-label="Project Reset home"><img src="/logo.webp" alt="Project Reset" width="800" height="580"></a>
+    <nav aria-label="Page sections">
+      <a href="#method">The method</a>
+      <a href="#day">How it works</a>
+      <a href="#who">Who it's for</a>
+      <a href="#get">What you get</a>
+      <a href="#faq">Questions</a>
+    </nav>
+    <div class="acts">
+      <a class="btn sm" href="/app">Log in</a>
+      <a class="btn sm go" href="#checkout">Start Free Trial</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" aria-labelledby="h1">
+    <img class="hero-img" src="/home/ellis-hero.webp" alt="Ellis Vine in the gym, checking his day in the Project Reset app" width="1400" height="1630" fetchpriority="high">
+    <div class="wrap">
+      <div class="hero-copy">
+        <h1 class="d" id="h1"><span class="line">Change what's</span><span class="line">below the</span><span class="line"><span class="slab"><span>surface.</span></span></span></h1>
+        <p class="lede">Project Reset is a 21 day, step by step guided process from Ellis Vine. Your nervous system, food, training and sleep, set out as one simple routine on your phone, so you can change how you think, look and feel.</p>
+        <div class="ctas">
+          <a class="btn go big" href="#checkout">Start Free Trial</a>
+          <a class="btn big" href="#video">Watch Ellis explain it</a>
+        </div>
+        <ul class="facts">
+          <li>Pay nothing today: 7 days free</li>
+          <li>Targets set for you by Ellis</li>
+          <li>Works on any phone</li>
+        </ul>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="boardsec" aria-labelledby="boardh">
+    <div class="wrap">
+      <div class="board-copy">
+        <h2 class="d" id="boardh">Your day,<br>in the app</h2>
+        <p class="lede">Every day runs on the same three shifts. Switch on in the Morning, stay centred through the Day, wind down in the Evening. Tap through to see each one.</p>
+      </div>
+      <div class="board" id="board">
+        <div class="stage" id="stage">
+          <div class="phone left" aria-hidden="true"><div class="notch"></div><div class="scr"><div class="sb"><span>9:41</span><i><svg viewBox="0 0 18 12"><path d="M1 11h2V8H1zm4 0h2V6H5zm4 0h2V3H9zm4 0h2V1h-2z" fill="#000"/></svg><svg viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="#000"/><rect x="2" y="2" width="16" height="8" rx="1.5" fill="#000"/><rect x="23.5" y="4" width="2" height="4" rx="1" fill="#000"/></svg></i></div><div class="view"><img class="on" src="/home/plans.webp" alt=""></div></div></div>
+          <div class="phone right" aria-hidden="true"><div class="notch"></div><div class="scr"><div class="sb"><span>9:41</span><i><svg viewBox="0 0 18 12"><path d="M1 11h2V8H1zm4 0h2V6H5zm4 0h2V3H9zm4 0h2V1h-2z" fill="#000"/></svg><svg viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="#000"/><rect x="2" y="2" width="16" height="8" rx="1.5" fill="#000"/><rect x="23.5" y="4" width="2" height="4" rx="1" fill="#000"/></svg></i></div><div class="view"><img class="on" src="/home/train.webp" alt=""></div></div></div>
+          <div class="phone main"><div class="notch"></div><div class="scr"><div class="sb"><span>9:41</span><i><svg viewBox="0 0 18 12"><path d="M1 11h2V8H1zm4 0h2V6H5zm4 0h2V3H9zm4 0h2V1h-2z" fill="#000"/></svg><svg viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="#000"/><rect x="2" y="2" width="16" height="8" rx="1.5" fill="#000"/><rect x="23.5" y="4" width="2" height="4" rx="1" fill="#000"/></svg></i></div><div class="view" id="mainScr">
+            <img class="on" src="/home/today.webp" alt="Today in the app: Day 1 of 21, with your intentions and plan from the night before" data-shift="0">
+            <img src="/home/day.webp" alt="The Day: Each meal ticked, then a walk block straight after" data-shift="1">
+            <img src="/home/evening.webp" alt="The Evening: Your evening meal, then check points to wind down" data-shift="2">
+          </div></div></div>
+        </div>
+        <div class="shift-tabs" role="tablist" aria-label="See each part of the day">
+          <button role="tab" aria-selected="true" aria-controls="mainScr" data-go="0"><span class="arr" aria-hidden="true">↑</span>Morning</button>
+          <button role="tab" aria-selected="false" aria-controls="mainScr" data-go="1"><span class="arr" aria-hidden="true">→</span>Day</button>
+          <button role="tab" aria-selected="false" aria-controls="mainScr" data-go="2"><span class="arr" aria-hidden="true">↓</span>Evening</button>
+        </div>
+        <p class="shift-cap" id="shiftCap" aria-live="polite"><b>Switch on.</b> Your action, your check boxes, then bring it back down and open the day.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="video" id="video" aria-labelledby="vh">
+    <div class="wrap">
+      <div class="head">
+        <h2 class="d" id="vh" style="font-size:clamp(40px,5.6vw,72px)">Hear it from Ellis</h2>
+        <p>What Project Reset is, why it works, and what you'll be able to do by Day 21.</p>
+      </div>
+      <div class="frame" id="videoFrame">
+        <div class="poster">
+          <div>
+            <div class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z" fill="#000"/></svg></div>
+            <p class="d">Ellis's video is on its way</p>
+            <p>Until then, scroll on to see exactly how each day works.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="features" aria-labelledby="feath">
+    <div class="wrap">
+      <div class="feat-head"><h2 class="d" id="feath" style="font-size:clamp(40px,5.6vw,72px)">Inside the app</h2>
+        <p class="lede">Tap through to see each part, and what it does for your brain and body.</p></div>
+      <div class="feat-grid">
+        <div>
+          <ul class="feat-list" role="tablist" aria-label="App features" aria-orientation="vertical">
+          <li><button type="button" role="tab" id="ft-0" aria-controls="featPhone" aria-selected="true" tabindex="0" data-feat="0"><b>Your day, set the night before</b><span>You plan tomorrow while you close today: Training, meals, your morning action and your intentions. You wake up to a day that's already decided, so your prefrontal cortex isn't burning energy on choices before you've even started.</span></button></li>
+          <li><button type="button" role="tab" id="ft-1" aria-controls="featPhone" aria-selected="false" tabindex="-1" data-feat="1"><b>Wake up and move</b><span>Your action is an arousal-inducing task with your heart rate over 100 BPM: Cardio, cold therapy, sauna, a workout or breath work. Water, daylight within 30 minutes and bright lights tell your brainstem and circadian clock it's daytime.</span></button></li>
+          <li><button type="button" role="tab" id="ft-2" aria-controls="featPhone" aria-selected="false" tabindex="-1" data-feat="2"><b>Calm before you eat</b><span>You digest properly when you're in rest and digest (parasympathetic). Before every meal you check in, and if you're wired there are six ways to get there in under 5 minutes, from slow nasal breathing to a warm drink.</span></button></li>
+          <li><button type="button" role="tab" id="ft-3" aria-controls="featPhone" aria-selected="false" tabindex="-1" data-feat="3"><b>Meals and walk blocks</b><span>Energy in, energy out, recover, repeat. Each meal is built on the food rules, then a walk straight after so your body uses what you've eaten instead of sitting on it.</span></button></li>
+          <li><button type="button" role="tab" id="ft-4" aria-controls="featPhone" aria-selected="false" tabindex="-1" data-feat="4"><b>Training with intent</b><span>Every rep driven by glycogen-fuelled muscle, with no energy wasted on your nervous system. Set-up steps before, a high-stress start and blood flow during, then a close-out that brings you back down.</span></button></li>
+          <li><button type="button" role="tab" id="ft-5" aria-controls="featPhone" aria-selected="false" tabindex="-1" data-feat="5"><b>Rate your state</b><span>Through the day you rate your zone from 1 to 10: Parasympathetic, centred or sympathetic. The app shows where to aim at each point, and the closer you get, the more you score.</span></button></li>
+          <li><button type="button" role="tab" id="ft-6" aria-controls="featPhone" aria-selected="false" tabindex="-1" data-feat="6"><b>Meal plans</b><span>Save a training day and a rest day plan from the approved foods. The app checks every meal against the rules, like no carbs and fats together, and can fill tomorrow in for you.</span></button></li>
+          <li><button type="button" role="tab" id="ft-7" aria-controls="featPhone" aria-selected="false" tabindex="-1" data-feat="7"><b>Your daily score</b><span>Every completed task, check box and sense noticed earns points. Nothing locks you out, so you always keep going, but the more you complete, the higher your score.</span></button></li>
+          </ul>
+        </div>
+        <div class="feat-stage">
+          <p class="feat-cap" id="featCap" aria-hidden="true"></p><div class="phone-f" id="featPhone" role="tabpanel"><div class="notch"></div><div class="scr"><div class="sb"><span>9:41</span><i><svg viewBox="0 0 18 12"><path d="M1 11h2V8H1zm4 0h2V6H5zm4 0h2V3H9zm4 0h2V1h-2z" fill="#000"/></svg><svg viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="#000"/><rect x="2" y="2" width="16" height="8" rx="1.5" fill="#000"/><rect x="23.5" y="4" width="2" height="4" rx="1" fill="#000"/></svg></i></div><div class="view"><img class="on" src="/home/today.webp" alt="Your day, set the night before" loading="lazy" width="585" height="1266"><img src="/home/step1.webp" alt="Wake up and move" loading="lazy" width="585" height="1266"><img src="/home/meal1para.webp" alt="Calm before you eat" loading="lazy" width="585" height="1266"><img src="/home/day.webp" alt="Meals and walk blocks" loading="lazy" width="585" height="1266"><img src="/home/train.webp" alt="Training with intent" loading="lazy" width="585" height="1266"><img src="/home/arousal.webp" alt="Rate your state" loading="lazy" width="585" height="1266"><img src="/home/plans.webp" alt="Meal plans" loading="lazy" width="585" height="1266"><img src="/home/score.webp" alt="Your daily score" loading="lazy" width="585" height="1266"></div></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="creed" aria-labelledby="creed">
+    <img class="creed-bg" src="/home/ellis-beach.webp" alt="" loading="lazy" width="1320" height="2015">
+    <div class="wrap">
+      <div class="creed-grid"><div>
+      <h2 class="d" id="creed">It's not just what you do.</h2>
+      <p>It's how you do it, when you do it and why you do it. Nutrition, training, sleep and your daily routine aren't separate pieces of the puzzle. They influence each other. Project Reset brings them together into one approach, working towards the same outcome.</p>
+      <div class="three">
+        <div><h3>Neurological</h3><p>Change how your brain thinks, learns, responds and drives your behaviour.</p></div>
+        <div><h3>Physiological</h3><p>Change how your body functions, responds, recovers and adapts.</p></div>
+        <div><h3>Nervous system</h3><p>Improve your ability to handle stress, return to calm and recover properly.</p></div>
+      </div>
+      </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="blk method" id="method" aria-labelledby="methodh">
+    <div class="wrap">
+      <div class="sec-intro">
+        <h2 class="d" id="methodh">The method</h2>
+        <p class="lede">Most plans give you a list of tasks. On their own, a lot of them look meaningless, and they do little for your neurology. Project Reset is written as rules covering four things, and it's those four that change the result.</p>
+      </div>
+      <div class="w4">
+        <div><h3>What</h3><p>What you're doing. Every task in your day, from your morning action to your evening meal.</p></div>
+        <div><h3>How</h3><p>How to do it. The cues that make it count: Eating calm, breathing through your nose, training with intent.</p></div>
+        <div><h3>When</h3><p>When to do it. In the right order and at the right time of day, so each task sets up the next.</p></div>
+        <div><h3>Why</h3><p>Why it matters, and what you're working towards. Every task has an info button explaining what it does in your brain and body.</p></div>
+      </div>
+      <p class="method-mid">Done together, in that order, the tracker and the rules move you out of a fight or flight, stressed state and into a rest and digest, adaptable state. That's where your body can actually change.</p>
+      <div class="key">
+        <div class="k up"><span class="arr" aria-hidden="true">↑</span><div><h3>Arousal inducing</h3><p>To stimulate. Your morning action and the start of a workout switch your nervous system on, on purpose.</p></div></div>
+        <div class="k mid"><span class="arr" aria-hidden="true">→</span><div><h3>Centring</h3><p>To keep balance. Opening the day, your meals and your walks hold your energy steady.</p></div></div>
+        <div class="k down"><span class="arr" aria-hidden="true">↓</span><div><h3>Arousal reducing</h3><p>To calm. Low arousal tasks, closing the day and your evening bring you down so you can recover.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="blk" id="day" aria-labelledby="dayh">
+    <div class="wrap">
+      <div class="sec-intro">
+        <h2 class="d" id="dayh">One day.<br>Three shifts.</h2>
+        <p class="lede">Every day follows the same rhythm. The Morning and Evening set it, the Day runs on your food and training. You open the app, follow the next step and tick it off. Every tick logs the time for you.</p>
+      </div>
+      <div class="shifts">
+        <article class="shift">
+          <div class="tag"><span class="arr" aria-hidden="true">↑</span>Morning</div>
+          <p class="why">Switch on, bring it back down, open the day.</p>
+          <ul><li>Your action, planned the night before, with your heart rate over 100 BPM</li><li>On waking: 500ml water, outside within 30 minutes, bright lights</li><li>Your low arousal task to bring it back down, then Meal 1 within 90 minutes of waking</li></ul>
+          <div class="brain"><b>Brain focus</b><dl><dt>Brainstem</dt><dd>the switch from sleep to wake</dd><dt>Hypothalamus (SCN)</dt><dd>shifting to daytime through light and your circadian rhythm</dd><dt>Motor cortex</dt><dd>coordination and physical readiness</dd><dt>Basal ganglia</dt><dd>starting actions and building habits</dd><dt>Locus coeruleus</dt><dd>noradrenaline-driven alertness</dd></dl></div>
+        </article>
+        <article class="shift">
+          <div class="tag"><span class="arr" aria-hidden="true">→</span>Day</div>
+          <p class="why">Eat, move, train. Stay centred.</p>
+          <ul><li>Calm before each meal, then a walk block straight after it</li><li>Your training session, with steps before, during and after</li><li>Close the day and set up tomorrow, once you've trained</li></ul>
+          <div class="brain"><b>Brain focus</b><dl><dt>Prefrontal cortex</dt><dd>planning, problem solving and closing the day</dd><dt>Insula</dt><dd>body awareness: Hunger, fullness, tension and calm</dd><dt>Motor cortex and basal ganglia</dt><dd>movement, intent and habit in your training</dd></dl></div>
+        </article>
+        <article class="shift">
+          <div class="tag"><span class="arr" aria-hidden="true">↓</span>Evening</div>
+          <p class="why">Wind down. Recover for tomorrow.</p>
+          <ul><li>Your evening meal: Being fed tells your body it's safe to rest</li><li>Low arousal tasks, moonlight, lights dimmed, phone away</li><li>Rate your zone, aiming for parasympathetic</li></ul>
+          <div class="brain"><b>Brain focus</b><dl><dt>Amygdala</dt><dd>lowering threat in a safe environment to recover</dd><dt>Insula</dt><dd>body awareness that confirms you're calm</dd><dt>Locus coeruleus</dt><dd>calm, low arousal breathing</dd><dt>Hypothalamus (SCN)</dt><dd>shifting to night time through light and your circadian rhythm</dd></dl></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="blk rules" aria-labelledby="rulesh">
+    <div class="wrap">
+      <div class="sec-intro">
+        <h2 class="d" id="rulesh">The rules behind it</h2>
+        <p class="lede">Simply stick to the rules set for each day. The app checks what it can for you, and prompts you through the rest.</p>
+      </div>
+      <div class="r3">
+        <div class="rc">
+          <h3>Food</h3>
+          <p class="sub">Energy in, energy out, recover, repeat. No movement, no food.</p>
+          <ul>
+            <li><b>Carbs pair with training, fats pair with recovery.</b> Mixing them up in the wrong place disrupts your nervous system.</li>
+            <li><b>Carbs only before and after training, and in your evening meal.</b> Pre-workout carbs fuel the session, post-workout carbs restore your glycogen, and carbs before bed are always fine.</li>
+            <li><b>Never direct carbs and fats in the same meal.</b></li>
+            <li><b>Fruit and veg at least 3 times a day,</b> with no maximum.</li>
+            <li><b>Calm before you eat, move after.</b> Have carbs and sit at your desk, then have carbs and go for a walk, and notice the difference.</li>
+          </ul>
+        </div>
+        <div class="rc">
+          <h3>Training</h3>
+          <p class="sub">All effort driven by glycogen-fuelled muscle. No energy wasted on your nervous system through poor muscle connection or going beyond failure.</p>
+          <ul>
+            <li><b>Set up:</b> Clear and set your mind, write the workout down, then change your clothes, music and environment.</li>
+            <li><b>Start:</b> Movement prep for balance and body awareness, then a powerful, max effort first movement to signal demand to the muscle.</li>
+            <li><b>During:</b> Blood flow and constant tension, breath directing every rep, and visualising the muscle you're working.</li>
+            <li><b>Close:</b> Release tension, a slow walk breathing deep into your stomach, lower your body temperature and change your environment.</li>
+          </ul>
+        </div>
+        <div class="rc">
+          <h3>Senses</h3>
+          <p class="sub">This holds the key. The more sensory signals you use through the day, the more self-regulating your nervous system becomes.</p>
+          <div class="senses">
+            <span><b>Sight</b>sunlight, the horizon, dim light at night</span>
+            <span><b>Sound</b>music, nature, silence</span>
+            <span><b>Smell</b>fresh air, coffee, familiar scents</span>
+            <span><b>Touch</b>a warm shower, cold water, bare feet on grass</span>
+            <span><b>Proprioception</b>resistance training, stretching, carrying</span>
+            <span><b>Vestibular</b>walking, balance, changing position</span>
+            <span><b>Interoception</b>noticing your heartbeat, breath and hunger</span>
+            <span><b>Taste</b>sour, sweet, salty, savouring a meal</span>
+          </div>
+          <p class="sub" style="margin-top:14px">You tick the senses you've used in each part of the day, and they add to your score.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="blk who" id="who" aria-labelledby="whoh">
+    <div class="wrap">
+      <div class="sec-intro">
+        <h2 class="d" id="whoh">Who it's for</h2>
+        <p class="lede">You don't need more information. You need a structure you can follow every day that works with your body, not against it.</p>
+      </div>
+      <div class="fit">
+        <figure class="fit-img"><img src="/home/ellis-gym.webp" alt="Ellis Vine training" loading="lazy" width="900" height="1351"></figure>
+        <div class="col">
+          <h3>This is for you if</h3>
+          <ul>
+            <li><span class="m" aria-hidden="true">✓</span><span>You train consistently, but your results have stalled.</span></li>
+            <li><span class="m" aria-hidden="true">✓</span><span>You feel wired during the day and flat at night, or never properly switch off.</span></li>
+            <li><span class="m" aria-hidden="true">✓</span><span>Plans have worked for you before, right up until life got busy.</span></li>
+            <li><span class="m" aria-hidden="true">✓</span><span>You want to understand why your body responds the way it does, not just follow orders.</span></li>
+            <li><span class="m" aria-hidden="true">✓</span><span>You're ready to show up for 21 days and be honest with yourself, even on the off days.</span></li>
+          </ul>
+        </div>
+        <div class="col no">
+          <h3>It's not for you if</h3>
+          <ul>
+            <li><span class="m" aria-hidden="true">✕</span><span>You're looking for a quick fix that doesn't touch your routine.</span></li>
+            <li><span class="m" aria-hidden="true">✕</span><span>You don't want to log your day on your phone.</span></li>
+            <li><span class="m" aria-hidden="true">✕</span><span>You want a strict diet sheet handed to you. Here you build your meals from the food lists and rules.</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="blk" id="get" aria-labelledby="geth">
+    <div class="wrap">
+      <div class="sec-intro">
+        <h2 class="d" id="geth">What you get</h2>
+        <p class="lede">Everything lives in one app on your phone. Simply stick to the rules set for each day, and complete as much as you can. Every completed task earns points.</p>
+      </div>
+      <div class="gets">
+        <article class="get wide">
+          <div>
+            <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg></div>
+            <h3 style="margin-top:14px">The daily process board</h3>
+            <p>Morning, Day and Evening, one step at a time. You're always shown what's next, with an info button on every task explaining why it matters. Skip a step if you need to: You'll be prompted, never blocked.</p>
+          </div>
+          <div class="mini"><div class="mk" data-src="today" data-alt=""></div></div>
+        </article>
+        <article class="get">
+          <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg></div>
+          <h3>Targets set by Ellis</h3>
+          <p>Your daily steps, protein and water, set by Ellis from your onboarding form. Track them as you go and see what's left.</p>
+        </article>
+        <article class="get">
+          <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4v7a3 3 0 006 0V4M8 4v16M17 4c-2 2-2 6 0 8v8"/></svg></div>
+          <h3>Meal plans built on the rules</h3>
+          <p>Build a training day and a rest day plan from the approved foods, or start from Ellis's example. The app checks every meal against the food rules and fills tomorrow in for you.</p>
+        </article>
+        <article class="get">
+          <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="round"><path d="M3 9v6M7 6v12M17 6v12M21 9v6M7 12h10"/></svg></div>
+          <h3>Training with structure</h3>
+          <p>Set-up steps before you train, cues during your session and a close-out after it, so every workout is driven with intent.</p>
+        </article>
+        <article class="get">
+          <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="round"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg></div>
+          <h3>Learn to shift your state</h3>
+          <p>Rate your zone from 1 to 10, parasympathetic to sympathetic, and notice the senses you've used. Over 21 days you learn what switches you on and what brings you down.</p>
+        </article>
+        <article class="get wide strip">
+          <div>
+            <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div>
+            <h3 style="margin-top:14px">Your score and check-ins</h3>
+            <p>A daily score for everything you complete, your progress across all 21 days, plus check-ins on Day 7, 14 and 21 so you and Ellis can see what's changing.</p>
+          </div>
+          <div class="mini"><div class="mk" data-src="score" data-alt=""></div></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="blk start" aria-labelledby="starth">
+    <div class="wrap">
+      <div class="sec-intro">
+        <h2 class="d" id="starth">How you start</h2>
+        <p class="lede">Ellis looks at your answers himself before setting your targets, so your plan is built around you from Day 0.</p>
+      </div>
+      <ol class="steps">
+        <li><b>Start free</b><span>Pay nothing today. £75 is taken after your first 7 days.</span></li>
+        <li><b>Fill in your onboarding form</b><span>Your basics, your stats and a day in your life. Photos are optional.</span></li>
+        <li><b>Ellis sets your targets</b><span>Steps, protein and water, set for you. We'll let you know when they're ready.</span></li>
+        <li><b>Watch 3 short videos</b><span>How the project works, how to set up your meals and your training.</span></li>
+        <li><b>Day 0</b><span>Plan your first day that evening. Day 1 starts the next morning.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="coffee" aria-labelledby="coffeeh">
+    <div class="wrap">
+      <div class="cup" aria-hidden="true"><svg viewBox="0 0 120 120" fill="none" stroke="#000" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 44h62v26a28 28 0 01-28 28h-6a28 28 0 01-28-28z" fill="#a9e80c"/><path d="M84 52h6a12 12 0 010 24h-7"/><path d="M40 16c-4 6 4 10 0 16M56 12c-4 6 4 10 0 16M72 16c-4 6 4 10 0 16"/></svg></div>
+      <div>
+        <h2 class="d" id="coffeeh">The price of a coffee.</h2>
+        <p class="big">£75 for all 21 days works out at <b>£3.57 a day</b>, and you pay nothing for the first 7.</p>
+        <p>That's the same as the coffee you're relying on to get through the day, the one that's keeping your nervous system wired and making it worse. Put that money into this instead.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="blk checkout" id="checkout" aria-labelledby="checkh">
+    <div class="wrap">
+      <div class="card">
+        <div class="l">
+          <span class="deal">Black Friday: 7 days free</span>
+          <h2 class="d" id="checkh" style="font-size:clamp(48px,6vw,80px)">Project Reset</h2>
+          <p class="lede" style="margin-top:14px">21 days, guided step by step by Ellis Vine.</p>
+          <ul>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="#4f7300" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>The full 21 day process board on your phone</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="#4f7300" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>Daily targets set for you by Ellis</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="#4f7300" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>Meal plans and the Project Reset food rules</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="#4f7300" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>Training structure and the workout guide</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="#4f7300" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>Check-ins on Day 7, 14 and 21</li>
+          </ul>
+        </div>
+        <div class="r">
+          <div class="price" id="price">21 days<small>guided</small></div>
+          <p class="note" id="priceNote">Then <b>£75 after 7 days</b> for all 21 days. That's £3.57 a day. Cancel within your first 7 days and you won't be charged (<a href="https://billing.stripe.com/p/login/14keXXarc4nV49i6oo" target="_blank" rel="noopener">manage or cancel</a>).</p>
+          <a class="btn go big" id="payBtn" href="/start" data-checkout>Start Free Trial</a>
+          <p class="secure"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg>Card details taken securely by Stripe. Nothing is charged today, and you go straight to your onboarding form.</p>
+          <p class="note">Already started? <a href="/app">Log in here</a>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="blk" id="faq" aria-labelledby="faqh" style="padding-top:20px">
+    <div class="wrap">
+      <h2 class="d" id="faqh" style="margin-bottom:28px">Questions</h2>
+      <div class="faq">
+        <details><summary>When do I pay?</summary><p>Nothing today. You start with 7 days free, and £75 is taken after your first 7 days for the full 21 days. Cancel within those 7 days and you won't be charged. You can cancel any time <a href="https://billing.stripe.com/p/login/14keXXarc4nV49i6oo" target="_blank" rel="noopener">here</a>, using the email you signed up with.</p></details>
+        <details><summary>What happens after I sign up?</summary><p>You go straight to your onboarding form. Once you've sent it, Ellis reviews your answers and sets your daily targets. When they're ready, you log in, watch 3 short videos and plan your first day that evening.</p></details>
+        <details><summary>Is it an app I download?</summary><p>It runs in your phone's browser, so there's nothing to install. You can add it to your home screen so it opens like any other app.</p></details>
+        <details><summary>Do I have to follow a set diet?</summary><p>No. You build your own meals from the Project Reset food lists, following a few simple rules. You can save a training day and a rest day plan, or start from Ellis's example, and the app fills your meals in for you.</p></details>
+        <details><summary>What if I miss a step or have an off day?</summary><p>Nothing locks you out. The app prompts you through each step, and anything you skip just lowers that day's score. The more you complete, the higher it goes.</p></details>
+        <details><summary>Do I need a gym?</summary><p>You train with your own workout for now, and the app gives you the structure around it: Set-up steps before, cues during and a close-out after.</p></details>
+        <details><summary>Who sees my answers and photos?</summary><p>Only Ellis and the coaching team. Photos are optional.</p></details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <img src="/logo.webp" alt="Project Reset" width="800" height="580">
+    <span>Project Reset by Ellis Vine, GrowLikeVines</span>
+    <div class="sp"><a href="/app">Log in</a><a href="#checkout">Start Free Trial</a></div>
+  </div>
+</footer>
+
+<div class="buybar" id="buybar" aria-hidden="true"><b>7 days free, then £75</b><a class="btn go sm" href="#checkout" tabindex="-1">Start Free Trial</a></div>
+
+<script>
+/* ---- Edit these three to go live ---- */
+const CONFIG={
+  stripeLink:"https://buy.stripe.com/8x2aEZ6EH3VDg97bgP5c42b",        // your Stripe Payment Link, e.g. https://buy.stripe.com/xxxx
+  price:"£0",           // shown big in the checkout (what they pay today)
+  video:""              // YouTube, Vimeo or Loom link, or an .mp4 URL
+};
+/* ------------------------------------- */
+document.documentElement.classList.add("js");
+(function(){
+    // checkout
+  if(CONFIG.stripeLink)document.querySelectorAll("[data-checkout]").forEach(a=>a.href=CONFIG.stripeLink);
+  if(CONFIG.price){document.getElementById("price").innerHTML=CONFIG.price.replace(/[<>&]/g,"")+"<small>today</small>"}
+
+  // video
+  const v=CONFIG.video.trim(),fr=document.getElementById("videoFrame");
+  if(v){let src="";
+    const yt=v.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/),vm=v.match(/vimeo\.com\/(?:video\/)?(\d+)/),lm=v.match(/loom\.com\/(?:share|embed)\/([\w]+)/);
+    if(yt)src="https://www.youtube-nocookie.com/embed/"+yt[1]+"?rel=0&modestbranding=1";
+    else if(vm)src="https://player.vimeo.com/video/"+vm[1];
+    else if(lm)src="https://www.loom.com/embed/"+lm[1]+"?hide_owner=true&hide_share=true&hideEmbedTopBar=true";
+    if(src)fr.innerHTML=`<iframe src="${src}" title="Ellis explains Project Reset" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe>`;
+    else if(/\.mp4(\?|$)/.test(v))fr.innerHTML=`<video src="${v}" controls playsinline preload="metadata" title="Ellis explains Project Reset"></video>`;
+  }
+
+  // phone mockups from real app screens
+  const SB='<div class="sb"><span>9:41</span><i><svg viewBox="0 0 18 12"><path d="M1 11h2V8H1zm4 0h2V6H5zm4 0h2V3H9zm4 0h2V1h-2z" fill="#000"/></svg><svg viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="#000"/><rect x="2" y="2" width="16" height="8" rx="1.5" fill="#000"/><rect x="23.5" y="4" width="2" height="4" rx="1" fill="#000"/></svg></i></div>';
+  document.querySelectorAll(".mk[data-src]").forEach(el=>{el.innerHTML=`<div class="notch"></div><div class="scr">${SB}<div class="view"><img src="/home/${el.dataset.src}.webp" alt="${el.dataset.alt||""}" loading="lazy" width="585" height="1266"></div></div>`;if(!el.dataset.alt)el.setAttribute("aria-hidden","true")});
+  // inside the app: pick a feature and the phone shows that screen
+  const fb=[...document.querySelectorAll("[data-feat]")],fi=[...document.querySelectorAll("#featPhone img")];
+  const fcap=document.getElementById("featCap");
+  const pick=(i,focus)=>{fb.forEach((b,k)=>{b.setAttribute("aria-selected",k===i);b.tabIndex=k===i?0:-1});fi.forEach((im,k)=>im.classList.toggle("on",k===i));fcap.textContent=fb[i].querySelector("span").textContent;if(focus)fb[i].focus();if(matchMedia("(max-width:860px)").matches)fb[i].scrollIntoView({block:"nearest",inline:"center",behavior:"smooth"})};
+  fcap.textContent=fb[0].querySelector("span").textContent;
+  fb.forEach((b,i)=>{b.addEventListener("click",()=>pick(i));b.addEventListener("keydown",e=>{const d=e.key==="ArrowDown"||e.key==="ArrowRight"?1:e.key==="ArrowUp"||e.key==="ArrowLeft"?-1:0;if(d){e.preventDefault();pick((i+d+fb.length)%fb.length,true)}})});
+  fi.forEach(im=>im.loading="eager");
+
+  // nav border + mobile buy bar
+  const nav=document.querySelector(".nav"),bar=document.getElementById("buybar"),co=document.getElementById("checkout");
+  let coVisible=false;
+  new IntersectionObserver(es=>{coVisible=es[0].isIntersecting;onScroll()}).observe(co);
+  function onScroll(){nav.classList.toggle("scrolled",scrollY>8);bar.classList.toggle("show",scrollY>700&&!coVisible)}
+  addEventListener("scroll",onScroll,{passive:true});onScroll();
+
+  // the process board: three shifts, auto-advancing until someone takes over
+  const board=document.getElementById("board"),imgs=[...document.querySelectorAll("#mainScr img")],tabs=[...document.querySelectorAll("[data-go]")],cap=document.getElementById("shiftCap");
+  const caps=["<b>Switch on.</b> Your action, your check boxes, then bring it back down and open the day.","<b>Stay centred.</b> Each meal, then a walk block. Train, then close the day and set up tomorrow.","<b>Wind down.</b> Your evening meal, low arousal tasks and check points, aiming for calm."];
+  const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let cur=0,timer=null;
+  function go(i,user){cur=(i+3)%3;imgs.forEach((im,k)=>im.classList.toggle("on",k===cur));tabs.forEach((t,k)=>{t.setAttribute("aria-selected",k===cur);t.tabIndex=k===cur?0:-1});cap.innerHTML=caps[cur];if(user)stop()}
+  function start(){if(!reduce&&!timer)timer=setInterval(()=>go(cur+1),4200)}
+  function stop(){clearInterval(timer);timer=null}
+  tabs.forEach((t,k)=>{t.addEventListener("click",()=>go(k,true));t.addEventListener("keydown",e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();const n=(k+(e.key==="ArrowRight"?1:-1)+3)%3;go(n,true);tabs[n].focus()}})});
+  new IntersectionObserver(es=>{if(es[0].isIntersecting){board.classList.add("in");start()}else stop()},{threshold:.25}).observe(board);
+
+  // a little depth: phones lean towards the pointer
+  if(!reduce&&matchMedia("(pointer:fine)").matches){
+    const ph=[...board.querySelectorAll(".phone")];
+    board.addEventListener("pointermove",e=>{const r=board.getBoundingClientRect(),dx=(e.clientX-r.left)/r.width-.5,dy=(e.clientY-r.top)/r.height-.5;ph.forEach((p,i)=>{const d=i===2?10:16;p.style.setProperty("--px",(dx*d)+"px");p.style.setProperty("--py",(dy*d)+"px")})});
+    board.addEventListener("pointerleave",()=>ph.forEach(p=>{p.style.removeProperty("--px");p.style.removeProperty("--py")}));
+  }
+})();
+</script>
+</body>
+</html>

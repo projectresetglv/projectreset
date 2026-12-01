@@ -1,0 +1,571 @@
+// Project Reset API, running in the Worker (see worker.js) with a D1 database.
+// Bindings: DB = the D1 database (wrangler.jsonc), SETUP_KEY = secret used once to create Ellis's coach account.
+// Emails and Stripe: see email.js. STRIPE_WEBHOOK_SECRET turns on invite-only onboarding (the link in the welcome email).
+import { welcomeEmail, targetsReadyEmail, coachNewSignupEmail, coachOnboardedEmail, sendEmail, coachEmails, verifyStripe } from "./email.js";
+
+const SCHEMA = [
+  `CREATE TABLE IF NOT EXISTS users (
+    id TEXT PRIMARY KEY,
+    email TEXT NOT NULL UNIQUE,
+    name TEXT NOT NULL,
+    role TEXT NOT NULL CHECK (role IN ('coach','client')),
+    pw_hash TEXT NOT NULL,
+    pw_salt TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'pending',
+    form TEXT,
+    targets TEXT,
+    start_date TEXT,
+    created_at TEXT NOT NULL,
+    assigned_at TEXT
+  )`,
+  `CREATE TABLE IF NOT EXISTS sessions (
+    token_hash TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL,
+    expires_at INTEGER NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS logs (
+    user_id TEXT NOT NULL,
+    date TEXT NOT NULL,
+    data TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    PRIMARY KEY (user_id, date)
+  )`,
+  `CREATE TABLE IF NOT EXISTS notes (
+    client_id TEXT PRIMARY KEY,
+    text TEXT NOT NULL,
+    at INTEGER NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS settings (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+  )`,
+  // Onboarding and weekly check-in photos (body photos, steps and screen time screenshots), resized in the browser first
+  `CREATE TABLE IF NOT EXISTS photos (
+    id TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    slot TEXT NOT NULL,
+    mime TEXT NOT NULL,
+    data TEXT NOT NULL,
+    created_at TEXT NOT NULL
+  )`,
+  // The 1 to 10 assessment: before starting, then Day 7, 14 and 21
+  `CREATE TABLE IF NOT EXISTS assessments (
+    user_id TEXT NOT NULL,
+    slot TEXT NOT NULL,
+    data TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    PRIMARY KEY (user_id, slot)
+  )`
+];
+// Invites: one per Stripe checkout. The welcome email links to /start?invite=TOKEN.
+SCHEMA.push(`CREATE TABLE IF NOT EXISTS invites (
+    token TEXT PRIMARY KEY,
+    session_id TEXT UNIQUE,
+    email TEXT NOT NULL,
+    name TEXT,
+    customer TEXT,
+    created_at TEXT NOT NULL,
+    used_at TEXT,
+    user_id TEXT
+  )`);
+const SLOTS = ["start", "d7", "d14", "d21"];
+const PHOTO_KINDS = ["clothed", "front", "side", "back", "steps", "screentime"];
+
+let schemaReady = false;
+async function ensureSchema(db) {
+  if (schemaReady) return;
+  await db.batch(SCHEMA.map(q => db.prepare(q)));
+  // Added after launch: test accounts
+  try { await db.prepare("ALTER TABLE users ADD COLUMN test INTEGER NOT NULL DEFAULT 0").run(); } catch (e) { /* already there */ }
+  try { await db.prepare("ALTER TABLE users ADD COLUMN intro TEXT").run(); } catch (e) { /* already there */ }
+  try { await db.prepare("ALTER TABLE users ADD COLUMN prefs TEXT").run(); } catch (e) { /* already there */ }
+  schemaReady = true;
+}
+
+const SESSION_DAYS = 60;
+const COOKIE = "pr_session";
+const enc = new TextEncoder();
+
+const json = (data, status = 200, headers = {}) =>
+  new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json", "cache-control": "no-store", ...headers } });
+const err = (status, message) => json({ error: message }, status);
+
+const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+const randomId = (bytes = 16) => {
+  const a = crypto.getRandomValues(new Uint8Array(bytes));
+  return [...a].map(x => x.toString(16).padStart(2, "0")).join("");
+};
+async function sha256(s) {
+  return b64(await crypto.subtle.digest("SHA-256", enc.encode(s)));
+}
+async function hashPassword(password, saltB64) {
+  const salt = saltB64 ? Uint8Array.from(atob(saltB64), c => c.charCodeAt(0)) : crypto.getRandomValues(new Uint8Array(16));
+  const key = await crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt, iterations: 100000 }, key, 256);
+  return { hash: b64(bits), salt: b64(salt) };
+}
+function safeEqual(a, b) {
+  if (a.length !== b.length) return false;
+  let r = 0;
+  for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return r === 0;
+}
+const londonToday = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/London", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+const cleanEmail = e => String(e || "").trim().toLowerCase();
+const validEmail = e => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+
+async function readBody(request, max = 200000) {
+  const text = await request.text();
+  if (text.length > max) throw new Error("too large");
+  return text ? JSON.parse(text) : {};
+}
+
+function cookieFor(token, request) {
+  const secure = new URL(request.url).protocol === "https:" ? "; Secure" : "";
+  return `${COOKIE}=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${SESSION_DAYS * 86400}${secure}`;
+}
+const clearCookie = `${COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0`;
+
+async function startSession(db, userId, request) {
+  const token = randomId(32);
+  await db.prepare("INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)")
+    .bind(await sha256(token), userId, Date.now() + SESSION_DAYS * 86400000).run();
+  return cookieFor(token, request);
+}
+async function currentUser(db, request) {
+  const m = (request.headers.get("cookie") || "").match(new RegExp(`(?:^|; )${COOKIE}=([a-f0-9]+)`));
+  if (!m) return null;
+  const row = await db.prepare(
+    "SELECT u.* FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires_at > ?"
+  ).bind(await sha256(m[1]), Date.now()).first();
+  return row || null;
+}
+
+// What the browser is allowed to see about a user
+const publicUser = u => ({
+  id: u.id, email: u.email, name: u.name, role: u.role, status: u.status,
+  form: u.form ? JSON.parse(u.form) : null,
+  targets: u.targets ? JSON.parse(u.targets) : null,
+  start_date: u.start_date, created_at: u.created_at, assigned_at: u.assigned_at, test: !!u.test,
+  intro: u.intro ? JSON.parse(u.intro) : {},
+  prefs: u.prefs ? JSON.parse(u.prefs) : {}
+});
+
+// The three intro videos, watched in order after the onboarding form
+const INTRO_VIDEOS = ["overview", "meals", "workout"];
+
+// Day 1 for everyone who joins before it (pre-purchases). "" means no start date: clients start straight away.
+const DEFAULT_LAUNCH = "";
+async function getLaunch(db) {
+  const r = await db.prepare("SELECT value FROM settings WHERE key = 'launch'").first();
+  return r ? String(JSON.parse(r.value).date || "") : DEFAULT_LAUNCH;
+}
+function dayBefore(ymd) { const d = new Date(ymd + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() - 1); return d.toISOString().slice(0, 10); }
+async function getSettings(db) {
+  const row = await db.prepare("SELECT value FROM settings WHERE key = 'weeks'").first();
+  const q = await db.prepare("SELECT value FROM settings WHERE key = 'quote'").first();
+  return { weeks: row ? JSON.parse(row.value) : null, quote: q ? JSON.parse(q.value) : null, launch: await getLaunch(db) };
+}
+async function extrasFor(db, userId) {
+  const q = userId ? " WHERE user_id = ?" : "";
+  const bind = st => userId ? st.bind(userId) : st;
+  const { results: a } = await bind(db.prepare("SELECT user_id, slot, data, created_at FROM assessments" + q)).all();
+  const { results: p } = await bind(db.prepare("SELECT id, user_id, kind, slot, created_at FROM photos" + q + " ORDER BY created_at")).all();
+  const assess = {}, photos = {};
+  for (const r of a) (assess[r.user_id] = assess[r.user_id] || {})[r.slot] = { ...JSON.parse(r.data), at: r.created_at };
+  for (const r of p) (photos[r.user_id] = photos[r.user_id] || []).push({ id: r.id, kind: r.kind, slot: r.slot, at: r.created_at });
+  return { assess, photos };
+}
+async function saveAssessment(db, userId, slot, data) {
+  const text = JSON.stringify(data || {});
+  if (text.length > 30000) throw new Error("too large");
+  await db.prepare("INSERT INTO assessments (user_id, slot, data, created_at) VALUES (?, ?, ?, ?) ON CONFLICT(user_id, slot) DO UPDATE SET data = excluded.data, created_at = excluded.created_at")
+    .bind(userId, slot, text, new Date().toISOString()).run();
+}
+async function logsFor(db, userId) {
+  const { results } = await db.prepare("SELECT date, data FROM logs WHERE user_id = ?").bind(userId).all();
+  const out = {};
+  for (const r of results) out[r.date] = JSON.parse(r.data);
+  return out;
+}
+
+export async function onRequest(context) {
+  const { request, env, params, ctx } = context;
+  // Send emails after the response, so nobody waits on them
+  const later = p => { if (ctx && ctx.waitUntil) ctx.waitUntil(p); else p.catch(() => {}); };
+  const origin = new URL(request.url).origin;
+  if (!env.DB) return err(500, "The D1 database isn't bound. Check the d1_databases entry in wrangler.jsonc.");
+  const db = env.DB;
+  await ensureSchema(db);
+
+  const path = "/" + [].concat(params.path || []).join("/");
+  const method = request.method;
+  // Same-origin only for anything that changes data
+  if (method !== "GET") {
+    const origin = request.headers.get("origin");
+    if (origin && origin !== new URL(request.url).origin) return err(403, "Bad origin");
+  }
+
+  try {
+    // ---------- public ----------
+    if (path === "/status" && method === "GET") {
+      const coach = await db.prepare("SELECT id FROM users WHERE role = 'coach' LIMIT 1").first();
+      return json({ needsSetup: !coach, inviteOnly: !!env.STRIPE_WEBHOOK_SECRET });
+    }
+
+    if (path === "/setup" && method === "POST") {
+      const b = await readBody(request);
+      if (!env.SETUP_KEY) return err(500, "SETUP_KEY isn't set. Add it as a secret in the Worker's Settings, Variables and Secrets.");
+      if (!b.key || !safeEqual(String(b.key), String(env.SETUP_KEY))) return err(403, "That setup key isn't right.");
+      const exists = await db.prepare("SELECT id FROM users WHERE role = 'coach' LIMIT 1").first();
+      if (exists) return err(409, "The coach account already exists. Log in instead.");
+      const email = cleanEmail(b.email);
+      if (!validEmail(email)) return err(400, "Enter a valid email.");
+      if (String(b.password || "").length < 8) return err(400, "Use a password of at least 8 characters.");
+      const { hash, salt } = await hashPassword(String(b.password));
+      const id = randomId();
+      await db.prepare("INSERT INTO users (id, email, name, role, pw_hash, pw_salt, status, created_at) VALUES (?, ?, ?, 'coach', ?, ?, 'active', ?)")
+        .bind(id, email, String(b.name || "Coach").slice(0, 80), hash, salt, new Date().toISOString()).run();
+      return json({ ok: true }, 200, { "set-cookie": await startSession(db, id, request) });
+    }
+
+    // Stripe: a free trial has started. Make an invite, email the client their onboarding link and tell Ellis.
+    if (path === "/stripe/webhook" && method === "POST") {
+      if (!env.STRIPE_WEBHOOK_SECRET) return err(500, "STRIPE_WEBHOOK_SECRET isn't set");
+      const raw = await request.text();
+      if (!(await verifyStripe(raw, request.headers.get("stripe-signature"), env.STRIPE_WEBHOOK_SECRET))) return err(400, "Bad signature");
+      const ev = JSON.parse(raw);
+      // Stripe sends every checkout on the account here, so only act on the Project Reset Payment Link
+      // (STRIPE_PAYMENT_LINK = its plink_... id, from the Payment Link's page in Stripe).
+      // The reply says what happened, so it shows in Stripe's webhook log.
+      const ses = (ev.data && ev.data.object) || {}, cd = ses.customer_details || {};
+      if (ev.type !== "checkout.session.completed") return json({ received: true, action: "ignored: event " + ev.type });
+      if (!env.STRIPE_PAYMENT_LINK) return json({ received: true, action: "ignored: STRIPE_PAYMENT_LINK isn't set" });
+      if (ses.payment_link !== String(env.STRIPE_PAYMENT_LINK).trim()) return json({ received: true, action: "ignored: payment link " + (ses.payment_link || "none") + " isn't the Project Reset link" });
+      const email = cleanEmail(cd.email || ses.customer_email), name = String(cd.name || "").trim().slice(0, 80);
+      if (!validEmail(email)) return json({ received: true, action: "ignored: no customer email" });
+      let inv = await db.prepare("SELECT * FROM invites WHERE session_id = ?").bind(String(ses.id)).first(), isNew = false;
+      if (!inv) {
+        const token = randomId(24);
+        await db.prepare("INSERT OR IGNORE INTO invites (token, session_id, email, name, customer, created_at) VALUES (?, ?, ?, ?, ?, ?)")
+          .bind(token, String(ses.id || token), email, name, String(ses.customer || ""), new Date().toISOString()).run();
+        inv = await db.prepare("SELECT * FROM invites WHERE session_id = ?").bind(String(ses.id || token)).first();
+        isNew = true;
+      }
+      if (inv.used_at) return json({ received: true, action: "already onboarded" });
+      // A resent event (from Stripe's dashboard) sends the welcome email again, but only alerts Ellis once
+      const welcome = await sendEmail(env, email, welcomeEmail(origin, { name, link: `${origin}/start?invite=${inv.token}` }));
+      const coach = isNew ? await sendEmail(env, await coachEmails(env, db), coachNewSignupEmail(origin, { name, email })) : { skipped: "not new" };
+      return json({ received: true, action: isNew ? "invite created" : "invite resent", welcome, coach });
+    }
+
+    // The onboarding form checks its invite link
+    if (path === "/invite" && method === "GET") {
+      const t = new URL(request.url).searchParams.get("token") || "";
+      const inv = /^[a-f0-9]{48}$/.test(t) ? await db.prepare("SELECT email, name, used_at FROM invites WHERE token = ?").bind(t).first() : null;
+      if (!inv) return err(404, "That link isn't right. Use the link in your welcome email.");
+      if (inv.used_at) return err(409, "This link has already been used. Log in instead.");
+      return json({ email: inv.email, name: inv.name || "" });
+    }
+
+    if (path === "/signup" && method === "POST") {
+      const b = await readBody(request);
+      // Once Stripe is connected, only people with an invite (from the welcome email) can sign up
+      let invite = null;
+      if (env.STRIPE_WEBHOOK_SECRET) {
+        const t = String(b.invite || "");
+        invite = /^[a-f0-9]{48}$/.test(t) ? await db.prepare("SELECT * FROM invites WHERE token = ?").bind(t).first() : null;
+        if (!invite) return err(403, "Start your free trial first, then use the link in your welcome email.");
+        if (invite.used_at) return err(409, "This link has already been used. Log in instead.");
+      }
+      const email = cleanEmail(b.email);
+      const name = String(b.name || "").trim().slice(0, 80);
+      if (!name) return err(400, "Enter your name.");
+      if (!validEmail(email)) return err(400, "Enter a valid email.");
+      if (String(b.password || "").length < 8) return err(400, "Use a password of at least 8 characters.");
+      if (!b.consent) return err(400, "Please tick the consent box.");
+      const taken = await db.prepare("SELECT id FROM users WHERE email = ?").bind(email).first();
+      if (taken) return err(409, "There's already an account with that email. Log in instead.");
+      const form = { ...(b.form || {}), email, name, consent_at: new Date().toISOString() };
+      const { hash, salt } = await hashPassword(String(b.password));
+      const id = randomId();
+      await db.prepare("INSERT INTO users (id, email, name, role, pw_hash, pw_salt, status, form, created_at) VALUES (?, ?, ?, 'client', ?, ?, 'pending', ?, ?)")
+        .bind(id, email, name, hash, salt, JSON.stringify(form).slice(0, 100000), new Date().toISOString()).run();
+      if (b.assessment && typeof b.assessment === "object") await saveAssessment(db, id, "start", b.assessment);
+      if (invite) await db.prepare("UPDATE invites SET used_at = ?, user_id = ? WHERE token = ?").bind(new Date().toISOString(), id, invite.token).run();
+      later(coachEmails(env, db).then(to => sendEmail(env, to, coachOnboardedEmail(origin, { name, email }))));
+      return json({ ok: true }, 200, { "set-cookie": await startSession(db, id, request) });
+    }
+
+    if (path === "/login" && method === "POST") {
+      const b = await readBody(request);
+      const u = await db.prepare("SELECT * FROM users WHERE email = ?").bind(cleanEmail(b.email)).first();
+      const { hash } = await hashPassword(String(b.password || ""), u ? u.pw_salt : undefined);
+      if (!u || !safeEqual(hash, u.pw_hash)) return err(401, "That email and password don't match.");
+      return json({ ok: true }, 200, { "set-cookie": await startSession(db, u.id, request) });
+    }
+
+    if (path === "/logout" && method === "POST") {
+      const m = (request.headers.get("cookie") || "").match(new RegExp(`(?:^|; )${COOKIE}=([a-f0-9]+)`));
+      if (m) await db.prepare("DELETE FROM sessions WHERE token_hash = ?").bind(await sha256(m[1])).run();
+      return json({ ok: true }, 200, { "set-cookie": clearCookie });
+    }
+
+    // ---------- signed in ----------
+    const me = await currentUser(db, request);
+    if (!me) return err(401, "Not logged in");
+
+    if (path === "/state" && method === "GET") {
+      const settings = await getSettings(db);
+      if (me.role === "client") {
+        const n = await db.prepare("SELECT text, at FROM notes WHERE client_id = ?").bind(me.id).first();
+        const x = await extrasFor(db, me.id);
+        return json({ me: publicUser(me), logs: await logsFor(db, me.id), notes: n ? { [me.id]: n } : {}, assess: x.assess, photos: x.photos, settings, today: londonToday() });
+      }
+      const { results: users } = await db.prepare("SELECT * FROM users WHERE role = 'client' ORDER BY created_at").all();
+      const { results: logRows } = await db.prepare("SELECT user_id, date, data FROM logs").all();
+      const { results: noteRows } = await db.prepare("SELECT client_id, text, at FROM notes").all();
+      const logs = {}, notes = {};
+      for (const r of logRows) (logs[r.user_id] = logs[r.user_id] || {})[r.date] = JSON.parse(r.data);
+      for (const r of noteRows) notes[r.client_id] = { text: r.text, at: r.at };
+      const x = await extrasFor(db);
+      return json({ me: publicUser(me), clients: users.map(publicUser), logs, notes, assess: x.assess, photos: x.photos, settings, today: londonToday() });
+    }
+
+    if (path === "/password" && method === "POST") {
+      const b = await readBody(request);
+      const { hash: cur } = await hashPassword(String(b.current || ""), me.pw_salt);
+      if (!safeEqual(cur, me.pw_hash)) return err(403, "Your current password isn't right.");
+      if (String(b.password || "").length < 8) return err(400, "Use a password of at least 8 characters.");
+      const { hash, salt } = await hashPassword(String(b.password));
+      await db.prepare("UPDATE users SET pw_hash = ?, pw_salt = ? WHERE id = ?").bind(hash, salt, me.id).run();
+      return json({ ok: true });
+    }
+
+    // Clients save their own day logs. Notes the client can see are in /state.
+    const logM = path.match(/^\/logs\/(\d{4}-\d{2}-\d{2})$/);
+    if (logM && method === "PUT") {
+      if (me.role !== "client") return err(403, "Only clients save day logs.");
+      if (me.status !== "active") return err(403, "Your targets haven't been set yet.");
+      const b = await readBody(request);
+      if (!b || typeof b.data !== "object" || Array.isArray(b.data)) return err(400, "Bad log");
+      const data = JSON.stringify(b.data);
+      if (data.length > 60000) return err(413, "That day's log is too large.");
+      await db.prepare("INSERT INTO logs (user_id, date, data, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT(user_id, date) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at")
+        .bind(me.id, logM[1], data, new Date().toISOString()).run();
+      return json({ ok: true });
+    }
+
+    // Photos: a client adds their own (one per kind per check-in, a new one replaces the old); the client and coaches can view them
+    if (path === "/photos" && method === "POST") {
+      if (me.role !== "client") return err(403, "Only clients add photos.");
+      const b = await readBody(request, 2200000);
+      if (!PHOTO_KINDS.includes(b.kind) || !SLOTS.includes(b.slot)) return err(400, "Bad photo");
+      const m = String(b.data || "").match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
+      if (!m) return err(400, "That photo couldn't be read. Try a JPG or PNG.");
+      if (m[2].length > 1900000) return err(413, "That photo is too large. Try a smaller one.");
+      const id = randomId();
+      await db.batch([
+        db.prepare("DELETE FROM photos WHERE user_id = ? AND kind = ? AND slot = ?").bind(me.id, b.kind, b.slot),
+        db.prepare("INSERT INTO photos (id, user_id, kind, slot, mime, data, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)").bind(id, me.id, b.kind, b.slot, m[1], m[2], new Date().toISOString())
+      ]);
+      return json({ ok: true, id });
+    }
+    const phM = path.match(/^\/photos\/([a-f0-9]{32})$/);
+    if (phM && method === "GET") {
+      const ph = await db.prepare("SELECT user_id, mime, data FROM photos WHERE id = ?").bind(phM[1]).first();
+      if (!ph || (me.role !== "coach" && ph.user_id !== me.id)) return err(404, "Not found");
+      const bytes = Uint8Array.from(atob(ph.data), c => c.charCodeAt(0));
+      return new Response(bytes, { headers: { "content-type": ph.mime, "cache-control": "private, max-age=86400" } });
+    }
+
+    // Assessments: before starting (with the onboarding form, or later while waiting), then the Day 7, 14 and 21 check-ins
+    const asM = path.match(/^\/assessments\/(start|d7|d14|d21)$/);
+    if (asM && method === "PUT") {
+      if (me.role !== "client") return err(403, "Only clients fill in check-ins.");
+      if (asM[1] !== "start" && me.status !== "active") return err(403, "Your programme hasn't started yet.");
+      const b = await readBody(request);
+      if (!b || typeof b.data !== "object" || Array.isArray(b.data)) return err(400, "Bad check-in");
+      await saveAssessment(db, me.id, asM[1], b.data);
+      return json({ ok: true });
+    }
+
+    // Test accounts only: move a day forward (shifts their logs back a day, so today becomes the next day) or start again
+    if (path === "/test/nextday" && method === "POST") {
+      if (me.role !== "client" || !me.test) return err(403, "Only test accounts can do this.");
+      await db.batch([
+        db.prepare("UPDATE logs SET date = '~' || date(date, '-1 day') WHERE user_id = ?").bind(me.id),
+        db.prepare("UPDATE logs SET date = substr(date, 2) WHERE user_id = ? AND date LIKE '~%'").bind(me.id),
+        db.prepare("UPDATE users SET start_date = date(start_date, '-1 day') WHERE id = ?").bind(me.id)
+      ]);
+      return json({ ok: true });
+    }
+    if (path === "/test/restart" && method === "POST") {
+      if (me.role !== "client" || !me.test) return err(403, "Only test accounts can do this.");
+      await db.batch([
+        db.prepare("DELETE FROM logs WHERE user_id = ?").bind(me.id),
+        db.prepare("DELETE FROM assessments WHERE user_id = ? AND slot != 'start'").bind(me.id),
+        db.prepare("DELETE FROM photos WHERE user_id = ? AND slot != 'start'").bind(me.id),
+        db.prepare("UPDATE users SET start_date = ? WHERE id = ?").bind(londonToday(), me.id)
+      ]);
+      return json({ ok: true });
+    }
+
+    // The client's own food settings: foods they never eat (hidden from their picker and shopping list) and their saved meal plans
+    if (path === "/prefs" && method === "POST") {
+      if (me.role !== "client") return err(403, "Only clients have food settings.");
+      const b = await readBody(request);
+      if (!b || typeof b.prefs !== "object" || Array.isArray(b.prefs)) return err(400, "Bad settings");
+      const text = JSON.stringify(b.prefs);
+      if (text.length > 50000) return err(413, "Those settings are too large.");
+      await db.prepare("UPDATE users SET prefs = ? WHERE id = ?").bind(text, me.id).run();
+      return json({ ok: true });
+    }
+
+    if (path === "/intro" && method === "POST") {
+      if (me.role !== "client") return err(403, "Only clients watch the intro videos.");
+      const b = await readBody(request);
+      const i = INTRO_VIDEOS.indexOf(String(b.video || ""));
+      if (i < 0) return err(400, "Unknown video");
+      const done = me.intro ? JSON.parse(me.intro) : {};
+      if (INTRO_VIDEOS.slice(0, i).some(k => !done[k])) return err(400, "Watch the videos in order.");
+      const launch = me.test ? "" : await getLaunch(db);
+      if (launch && londonToday() < dayBefore(launch)) return err(400, "Your guides open on your Day 0.");
+      if (!done[INTRO_VIDEOS[i]]) done[INTRO_VIDEOS[i]] = new Date().toISOString();
+      await db.prepare("UPDATE users SET intro = ? WHERE id = ?").bind(JSON.stringify(done), me.id).run();
+      // Day 0 is the evening they finish the videos, so a client who logs in a few days after targets are set still gets their setup night
+      let start_date = me.start_date;
+      if (me.status === "active" && INTRO_VIDEOS.every(k => done[k])) {
+        const logged = await db.prepare("SELECT 1 FROM logs WHERE user_id = ? LIMIT 1").bind(me.id).first();
+        if (!logged) { start_date = londonToday(); await db.prepare("UPDATE users SET start_date = ? WHERE id = ?").bind(start_date, me.id).run(); }
+      }
+      return json({ ok: true, intro: done, start_date });
+    }
+
+    if (path === "/note" && method === "GET") {
+      const n = await db.prepare("SELECT text, at FROM notes WHERE client_id = ?").bind(me.id).first();
+      return json({ note: n || null });
+    }
+
+    // ---------- coach only ----------
+    if (me.role !== "coach") return err(403, "Coach only");
+
+    const cM = path.match(/^\/clients\/([a-f0-9]{32})(?:\/(targets|note|password))?$/);
+    if (cM) {
+      const client = await db.prepare("SELECT * FROM users WHERE id = ? AND role = 'client'").bind(cM[1]).first();
+      if (!client) return err(404, "Client not found");
+      const b = method === "GET" ? {} : await readBody(request);
+
+      if (cM[2] === "targets" && method === "POST") {
+        const t = { steps: Math.round(Number(b.steps)), protein: Math.round(Number(b.protein)), water: Math.round(Number(b.water) * 10) / 10 };
+        if (!(t.steps > 0 && t.protein > 0 && t.water > 0)) return err(400, "Fill in all three targets.");
+        if (client.status === "pending") {
+          await db.prepare("UPDATE users SET targets = ?, status = 'active', start_date = ?, assigned_at = ? WHERE id = ?")
+            .bind(JSON.stringify(t), londonToday(), new Date().toISOString(), client.id).run();
+          if (!client.test) { const launch = await getLaunch(db); later(sendEmail(env, client.email, targetsReadyEmail(origin, { name: client.name, targets: t, launch: launch && londonToday() < dayBefore(launch) ? launch : "" }))); }
+        } else {
+          await db.prepare("UPDATE users SET targets = ? WHERE id = ?").bind(JSON.stringify(t), client.id).run();
+        }
+        return json({ ok: true });
+      }
+      if (cM[2] === "note" && method === "PUT") {
+        const text = String(b.text || "").slice(0, 4000);
+        await db.prepare("INSERT INTO notes (client_id, text, at) VALUES (?, ?, ?) ON CONFLICT(client_id) DO UPDATE SET text = excluded.text, at = excluded.at")
+          .bind(client.id, text, Date.now()).run();
+        return json({ ok: true });
+      }
+      if (cM[2] === "password" && method === "POST") {
+        if (String(b.password || "").length < 8) return err(400, "Use a password of at least 8 characters.");
+        const { hash, salt } = await hashPassword(String(b.password));
+        await db.batch([
+          db.prepare("UPDATE users SET pw_hash = ?, pw_salt = ? WHERE id = ?").bind(hash, salt, client.id),
+          db.prepare("DELETE FROM sessions WHERE user_id = ?").bind(client.id)
+        ]);
+        return json({ ok: true });
+      }
+      if (!cM[2] && method === "DELETE") {
+        await db.batch([
+          db.prepare("DELETE FROM logs WHERE user_id = ?").bind(client.id),
+          db.prepare("DELETE FROM notes WHERE client_id = ?").bind(client.id),
+          db.prepare("DELETE FROM photos WHERE user_id = ?").bind(client.id),
+          db.prepare("DELETE FROM assessments WHERE user_id = ?").bind(client.id),
+          db.prepare("DELETE FROM sessions WHERE user_id = ?").bind(client.id),
+          db.prepare("DELETE FROM users WHERE id = ?").bind(client.id)
+        ]);
+        return json({ ok: true });
+      }
+    }
+
+    // Invite links Ellis makes himself, for clients who didn't come through Stripe
+    if (path === "/invites" && method === "POST") {
+      const b = await readBody(request);
+      const email = cleanEmail(b.email), name = String(b.name || "").trim().slice(0, 80);
+      if (!validEmail(email)) return err(400, "Enter a valid email.");
+      const taken = await db.prepare("SELECT id FROM users WHERE email = ?").bind(email).first();
+      if (taken) return err(409, "There's already an account with that email.");
+      let inv = await db.prepare("SELECT * FROM invites WHERE email = ? AND used_at IS NULL AND session_id LIKE 'manual-%'").bind(email).first();
+      if (!inv) {
+        const token = randomId(24);
+        await db.prepare("INSERT INTO invites (token, session_id, email, name, customer, created_at) VALUES (?, ?, ?, ?, ?, ?)")
+          .bind(token, "manual-" + token, email, name, "", new Date().toISOString()).run();
+        inv = { token, email, name };
+      } else if (name && name !== inv.name) {
+        await db.prepare("UPDATE invites SET name = ? WHERE token = ?").bind(name, inv.token).run();
+      }
+      const link = `${origin}/start?invite=${inv.token}`;
+      const emailed = b.send ? await sendEmail(env, email, welcomeEmail(origin, { name: name || inv.name || "", link })) : null;
+      return json({ link, email, name: name || inv.name || "", emailed });
+    }
+    if (path === "/invites" && method === "GET") {
+      const r = await db.prepare("SELECT token, email, name, created_at, used_at FROM invites WHERE session_id LIKE 'manual-%' ORDER BY created_at DESC LIMIT 30").all();
+      return json({ invites: (r.results || []).map(i => ({ ...i, link: `${origin}/start?invite=${i.token}` })) });
+    }
+
+    if (path === "/test-client" && method === "POST") {
+      const b = await readBody(request);
+      const email = cleanEmail(b.email);
+      const name = String(b.name || "Test Client").trim().slice(0, 80) || "Test Client";
+      if (!validEmail(email)) return err(400, "Enter a valid email for the test account.");
+      if (String(b.password || "").length < 8) return err(400, "Use a password of at least 8 characters.");
+      const taken = await db.prepare("SELECT id FROM users WHERE email = ?").bind(email).first();
+      if (taken) return err(409, "There's already an account with that email.");
+      const { hash, salt } = await hashPassword(String(b.password));
+      const id = randomId();
+      const targets = { steps: 10000, protein: 150, water: 3 };
+      await db.prepare("INSERT INTO users (id, email, name, role, pw_hash, pw_salt, status, form, targets, start_date, created_at, assigned_at, test) VALUES (?, ?, ?, 'client', ?, ?, 'active', ?, ?, ?, ?, ?, 1)")
+        .bind(id, email, name, hash, salt, JSON.stringify({ name, email, test: true }), JSON.stringify(targets), londonToday(), new Date().toISOString(), new Date().toISOString()).run();
+      return json({ ok: true });
+    }
+
+    if (path === "/settings" && method === "PUT") {
+      const b = await readBody(request);
+      if (b.launch !== undefined) {
+        const v = String(b.launch || "");
+        if (v && !/^\d{4}-\d{2}-\d{2}$/.test(v)) return err(400, "Pick a valid date");
+        await db.prepare("INSERT INTO settings (key, value) VALUES ('launch', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").bind(JSON.stringify({ date: v })).run();
+        return json({ ok: true });
+      }
+      // The quote at the top of every client's Morning
+      if (b.quote !== undefined) {
+        const text = String((b.quote && b.quote.text) || "").trim().slice(0, 1000), by = String((b.quote && b.quote.by) || "").trim().slice(0, 200);
+        if (!text) await db.prepare("DELETE FROM settings WHERE key = 'quote'").run();
+        else await db.prepare("INSERT INTO settings (key, value) VALUES ('quote', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").bind(JSON.stringify({ text, by })).run();
+        if (b.weeks === undefined) return json({ ok: true });
+      }
+      if (b.weeks === null) await db.prepare("DELETE FROM settings WHERE key = 'weeks'").run();
+      else {
+        if (!Array.isArray(b.weeks) || b.weeks.length < 3 || b.weeks.length > 4) return err(400, "Bad settings");
+        await db.prepare("INSERT INTO settings (key, value) VALUES ('weeks', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value")
+          .bind(JSON.stringify(b.weeks).slice(0, 20000)).run();
+      }
+      return json({ ok: true });
+    }
+
+    return err(404, "Not found");
+  } catch (e) {
+    if (e instanceof SyntaxError || e.message === "too large") return err(400, "Bad request");
+    console.error(e);
+    return err(500, "Something went wrong. Try again.");
+  }
+}
