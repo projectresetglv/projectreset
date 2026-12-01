@@ -431,10 +431,10 @@ export async function onRequest(context) {
       const done = me.intro ? JSON.parse(me.intro) : {};
       if (INTRO_VIDEOS.slice(0, i).some(k => !done[k])) return err(400, "Watch the videos in order.");
       const launch = me.test ? "" : await getLaunch(db);
-      if (launch && londonToday() < dayBefore(launch)) return err(400, "Your guides open on your Day 0.");
+      if (launch && londonToday() < dayBefore(launch)) return err(400, "Your guides open on your Day Zero.");
       if (!done[INTRO_VIDEOS[i]]) done[INTRO_VIDEOS[i]] = new Date().toISOString();
       await db.prepare("UPDATE users SET intro = ? WHERE id = ?").bind(JSON.stringify(done), me.id).run();
-      // Day 0 is the evening they finish the videos, so a client who logs in a few days after targets are set still gets their setup night
+      // Day Zero is the evening they finish the videos, so a client who logs in a few days after targets are set still gets their setup night
       let start_date = me.start_date;
       if (me.status === "active" && INTRO_VIDEOS.every(k => done[k])) {
         const logged = await db.prepare("SELECT 1 FROM logs WHERE user_id = ? LIMIT 1").bind(me.id).first();

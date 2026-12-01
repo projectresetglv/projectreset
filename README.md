@@ -18,14 +18,14 @@ All data lives in a Cloudflare D1 database. The tables are created automatically
 ## How it works
 
 1. **Sign-up.** A new client opens the app and chooses "Start your onboarding form". It has two tabs. **Basics:** basic information, stats (lbs, ft and in, waist), photos (clothed required; front, side and back optional), day in the life (7 day steps screenshot or average, water, wake and bed times, social media screen time screenshot), food allergies and dislikes, ideal training time, life stressors, physique goal and the two "thinking" questions. **Assessment:** 20 questions scored 1 to 10 on the previous 7 days, then a password and the consent box. They then see a waiting screen, where they can add any photos that didn't upload.
-2. **Targets.** Ellis logs in and sees them under **New sign-ups**. He reviews their answers, adjusts the suggested steps, protein and water, and presses **Assign targets & start Day 0**.
-3. **Day 0.** That evening is the client's setup night: they see their targets and plan Day 1 (meals, morning tasks, training, intentions, wake up time).
+2. **Targets.** Ellis logs in and sees them under **New sign-ups**. He reviews their answers, adjusts the suggested steps, protein and water, and presses **Assign targets & start Day Zero**.
+3. **Day Zero.** That evening is the client's setup night: they see their targets and plan Day 1 (meals, morning tasks, training, intentions, wake up time).
 4. **Weekly check-ins.** On the morning of Day 7, 14 and 21 the check-in is the first task of the day and the Morning stays locked until it's sent: the day in the life questions again, the same 20 assessment questions and three written questions. If it's missed, it stays first on Today until it's sent or the next one is due. Ellis sees every score side by side with the change since before starting, plus their written answers and photos, under **Assessments & check-ins** on the client's page.
 5. **Days 1 to 28.** Each day runs Morning shift, Day, Evening shift. Everything they log is saved to the database as they go, so they can switch between phone and laptop.
 
 Coach tools: client overview and detail pages, notes to a client (shown at the top of their day), the Number setter, and per-client **Onboarding, targets & account**, where Ellis can edit targets, set a new password for a client who's forgotten theirs, or remove a client.
 
-Test accounts: in Client overview, **Test accounts** creates a client that starts on Day 0 with default targets. It shows a **Next day** button (moves everything back a day so you can step through the programme) and **Restart at Day 0**. Test clients are marked Test in the overview; remove them from their account page when done.
+Test accounts: in Client overview, **Test accounts** creates a client that starts on Day Zero with default targets. It shows a **Next day** button (moves everything back a day so you can step through the programme) and **Restart at Day Zero**. Test clients are marked Test in the overview; remove them from their account page when done.
 
 ## Deploying on Cloudflare (one-time setup)
 

@@ -1320,6 +1320,8 @@ const fmtShort=d=>d.toLocaleDateString("en-GB",{day:"numeric",month:"short"});
 const mins=t=>{if(!t)return null;const[h,m]=t.split(":").map(Number);return h*60+m};
 const hhmm=m=>{m=((Math.round(m)%1440)+1440)%1440;return pad(Math.floor(m/60))+":"+pad(m%60)};
 const PROGRAMME_DAYS=21;
+// How a day is named on screen: Day Zero is the setup night, then Day 1, Day 2 and so on
+const dayLabel=n=>Number(n)===0?"Day Zero":"Day "+n;
 
 /* ---------- programme config (coach's number setter) ---------- */
 const DEFAULT_WEEKS=[
@@ -1552,7 +1554,7 @@ const EVENING=[
   {id:"e3",title:"Tomorrow",region:"Prefrontal cortex",cue:["set","Plan for when you wake."],text:["How you'll get your heart rate up first thing","Your intention, what you'll eat and your to-do list","Set your alarm, then see what time to be in bed by"],asks:TMR_ASKS},
   {id:"e5",title:"Be present",phone:true,region:"Amygdala · Insula · Locus coeruleus · Hypothalamus",cue:["down","Bring it down for the evening."],text:["Phone away 📵 Be fully present for the rest of your evening","Pick something to bring it down, then rate where you are"],asks:WIND_ASKS}
 ];
-// Day 0: the setup night after a new client signs up.
+// Day Zero: the setup night after a new client signs up.
 const bothPlanned=l=>(l.tmr_up||[]).length>0;
 const ZERO=[
   {id:"e1",title:"Plan your food for tomorrow",text:["How eating works on Project Reset","Create your favourite meals, and a meal plan if you want one","Then choose what you'll eat tomorrow, or log as you go"],
@@ -1710,7 +1712,7 @@ const uid=()=>Math.random().toString(36).slice(2,9);
 /* ---------- clients ---------- */
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const parseYmd=s=>{const[y,m,d]=String(s).split("-").map(Number);return new Date(y,m-1,d)};
-// Day 0 is the day Ellis assigns targets (start_date); Day 1 is the next morning
+// Day Zero is the day Ellis assigns targets (start_date); Day 1 is the next morning
 const toClient=u=>({id:u.id,name:u.name,email:u.email,test:!!u.test,intro:u.intro||{},fresh:true,status:u.status,startDate:u.start_date?addDays(parseYmd(u.start_date),1):null,targets:u.targets,form:u.form,created_at:u.created_at,assigned_at:u.assigned_at});
 const allUsers=()=>!DATA?[]:(DATA.me.role==="coach"?(DATA.clients||[]):[DATA.me]).map(toClient);
 const allClients=()=>allUsers().filter(c=>c.status==="active");
@@ -1770,7 +1772,7 @@ function statsFor(c){
   return{c,days,rows,today,todayRow,avg7,pts7,morn7,eve7,proc7,senses7,streak,since,status,
     steps7:numAvg("steps"),protein7:numAvg("protein"),am7:numAvg("am_state"),pm7:numAvg("pm_state")};
 }
-const STATUS={new:["ok","Day 0"],ok:["ok","On track"],warn:["warn","Slipping"],bad:["bad","At risk"]};
+const STATUS={new:["ok","Day Zero"],ok:["ok","On track"],warn:["warn","Slipping"],bad:["bad","At risk"]};
 const lvl=p=>p>=70?"l3":p>=40?"l2":p>0?"l1":"";
 
 /* ---------- content (from the Project Reset Notion page) ---------- */
@@ -2106,7 +2108,7 @@ function onboardView(){
   return `<div class="login wrap"><div class="onb-card">
     <div><button class="chip" data-act="onb-back">&lsaquo; Back to log in</button></div>
     <div><span class="eyebrow">Welcome to Project Reset</span><h1 class="display" style="font-size:clamp(40px,9vw,60px)">Your onboarding</h1>
-    <p class="muted">Two parts: The basics, then a short assessment you'll repeat on Day 7, 14 and 21 so you can see what's changed. Ellis uses your answers to set your daily targets, and then you start on Day 0, your setup night.</p></div>
+    <p class="muted">Two parts: The basics, then a short assessment you'll repeat on Day 7, 14 and 21 so you can see what's changed. Ellis uses your answers to set your daily targets, and then you start on Day Zero, your setup night.</p></div>
     <div class="onb-tabs" role="tablist" aria-label="Onboarding parts">
       <button type="button" class="phase-tab" role="tab" id="ot-basics" aria-controls="op-basics" aria-selected="true" data-onbtab="basics"><span>1. Basics</span><small>About you</small></button>
       <button type="button" class="phase-tab" role="tab" id="ot-assess" aria-controls="op-assess" aria-selected="false" data-onbtab="assess"><span>2. Assessment</span><small>20 questions, 1 to 10</small></button>
@@ -2173,7 +2175,7 @@ const INTRO_NOTES={
     ["Your three non-negotiables",["<b>Steps, protein and water.</b> Ellis sets your targets. Hit them every day, rain or shine. They come before everything else."]],
     ["How each day works",["<b>Day Open:</b> First thing. Log when you got up, do your action to get your heart rate up, eat Meal 1 in a calm state, then review your to-do list. Four quick steps.","<b>Your day:</b> Live it. Log your steps, water, meals and workout as you go, and keep an eye on the Tracker.","<b>Day Close:</b> Once your active day is done. A quick look back at your day, clear your head, plan tomorrow (your intention, morning action, meals, to-do list and alarm), then bring it down for the evening."]],
     ["The app",["<b>Today:</b> Your Day Open and Day Close.","<b>Meals:</b> Log your meals, save favourites and build meal plans.","<b>Tracker:</b> How your day is going: Steps, protein, water, fruit, veg, workout.","<b>Workout:</b> The steps before, during and after your session.","<b>Subconscious:</b> Your to-do list, and your library of sensory experiences to switch up, hold your centre or bring it down."]],
-    ["Tonight is Day 0","Your setup day. Plan your food, plan tomorrow morning, set your alarm and wind down. Day 1 starts when you wake up."]],
+    ["Tonight is Day Zero","Your setup day. Plan your food, plan tomorrow morning, set your alarm and wind down. Day 1 starts when you wake up."]],
   meals:[
     ["No meal plan. No counting.","Eat anything from your approved food list, as much as you need. 3 to 7 meals a day, whatever suits your day."],
     ["The one thing to hit: Protein",["Get protein in every meal.","Log each meal in Meals with how much protein was in it. That's how your protein for the day adds up towards your target."]],
@@ -2213,7 +2215,7 @@ function introView(c){
   }).join("");
   return `<section class="card intro-head"><span class="eyebrow">Your targets are in</span>
       ${(()=>{const vids=INTRO_VIDEOS.some(v=>v.url);return `<h1 class="display" style="font-size:clamp(36px,8vw,54px)">${vids?"Watch these 3 videos":"Read these 3 quick guides"}</h1>
-      <p class="muted">Go through them in order. Each one unlocks the next, and once all 3 are done, today is your <b>Day 0</b>: your setup day.</p>
+      <p class="muted">Go through them in order. Each one unlocks the next, and once all 3 are done, today is your <b>Day Zero</b>: your setup day.</p>
       <div class="intro-dots">${INTRO_VIDEOS.map(v=>`<span class="${done[v.k]?"on":""}"></span>`).join("")}<b class="num">${INTRO_VIDEOS.filter(v=>done[v.k]).length} of 3 ${vids?"watched":"done"}</b></div>`})()}
     </section>
     <div class="stack">${blocks}</div>`;
@@ -2235,7 +2237,7 @@ const pad2=n=>String(n).padStart(2,"0");
 function cdHtml(){const p=cdParts();if(!p)return "";return [["d",p.d,p.d===1?"Day":"Days"],["h",pad2(p.h),"Hours"],["m",pad2(p.m),"Minutes"],["s",pad2(p.s),"Seconds"]].map(([k,v,l])=>`<div class="cd-unit"><b class="cd-n" data-cd="${k}">${v}</b><span>${l}</span></div>`).join("")}
 setInterval(()=>{const els=document.querySelectorAll("[data-cd]");if(!els.length)return;const p=cdParts();if(!p)return;els.forEach(e=>{const k=e.dataset.cd,v=k==="d"?String(p.d):pad2(p[k]);if(e.textContent!==v)e.textContent=v})},1000);
 function icsHref(){const l=launchYmd(),d0=ymd(day0Date());const dt=x=>x.replace(/-/g,"");const ev=(start,sum,desc)=>`BEGIN:VEVENT\r\nUID:${dt(start)}-projectreset@growlikevines\r\nDTSTAMP:${dt(ymd(TODAY))}T000000Z\r\nDTSTART;VALUE=DATE:${dt(start)}\r\nSUMMARY:${sum}\r\nDESCRIPTION:${desc}\r\nEND:VEVENT\r\n`;
-  const body=`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Project Reset//EN\r\n${ev(d0,"Project Reset: Day 0 setup night","Log in to the app, read the 3 short guides and plan your first day.")}${ev(l,"Project Reset: Day 1","Day 1 of your 21 day reset. Start with your Day Open.")}END:VCALENDAR\r\n`;
+  const body=`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Project Reset//EN\r\n${ev(d0,"Project Reset: Day Zero setup night","Log in to the app, read the 3 short guides and plan your first day.")}${ev(l,"Project Reset: Day 1","Day 1 of your 21 day reset. Start with your Day Open.")}END:VCALENDAR\r\n`;
   return "data:text/calendar;charset=utf-8,"+encodeURIComponent(body)}
 function countdownView(m){
   const first=esc((m.name||"").split(" ")[0]),L=launchDate(),D0=day0Date(),t=m.targets||null,active=m.status==="active"&&t;
@@ -2245,7 +2247,7 @@ function countdownView(m){
       <span class="cd-eyebrow">You're in${first?", "+first:""}.</span>
       <h1 class="cd-title">Project Reset<br>starts in</h1>
       <div class="cd-clock" role="timer" aria-live="off">${cdHtml()}</div>
-      <p class="cd-when"><b>Day 1: ${esc(fmtDay(L))}.</b> Your app opens the evening before, ${esc(fmtDay(D0))}, for your Day 0 setup night.</p>
+      <p class="cd-when"><b>Day 1: ${esc(fmtDay(L))}.</b> Your app opens the evening before, ${esc(fmtDay(D0))}, for your Day Zero setup night.</p>
       <a class="btn cd-cal" href="${icsHref()}" download="project-reset.ics">Add the dates to my calendar</a>
     </section>
     <section class="card pre-intro">
@@ -2269,7 +2271,7 @@ function countdownView(m){
       <div class="pre-list">
         <div class="done"><span class="pb-num">${TICK}</span><span><b>You're signed up</b><small>Your place on Project Reset is booked.</small></span></div>
         <div class="${active?"done":"now"}"><span class="pb-num">${active?TICK:"2"}</span><span><b>${active?"Your daily targets are set":"Ellis sets your daily targets"}</b><small>${active?`${Number(t.steps).toLocaleString("en-GB")} steps · ${esc(t.protein)}g protein · ${esc(t.water)}L water`:"He's going through your answers. We'll email you when they're ready."}</small></span></div>
-        <div><span class="pb-num">3</span><span><b>Day 0: ${esc(fmtDay(D0))}</b><small>Log in, read 3 short guides and plan your first day.</small></span></div>
+        <div><span class="pb-num">3</span><span><b>Day Zero: ${esc(fmtDay(D0))}</b><small>Log in, read 3 short guides and plan your first day.</small></span></div>
         <div><span class="pb-num">4</span><span><b>Day 1: ${esc(fmtDay(L))}</b><small>Your 21 days begin.</small></span></div>
       </div>
       ${missing.length?`<div class="pre-photos"><b>${have.has("clothed")?"Add the rest of your starting photos":"Add your starting photos"}</b><p class="muted" style="font-size:13px;margin:2px 0 6px">Optional, but they make your Day 21 comparison much clearer. Only Ellis and the coaching team see them.</p>
@@ -2284,8 +2286,8 @@ function waitingView(p){
     <section class="card wait-card"><span class="eyebrow">Form received ${esc(fmtWhen(p.created_at))}</span>
       <h1 class="display" style="font-size:clamp(40px,9vw,60px)">Thanks, ${esc((p.name||"").split(" ")[0])}.</h1>
       <p>Ellis is going through your answers and setting your daily targets for steps, protein and water. <b>We'll be in touch as soon as they're set.</b></p>
-      <p class="muted">Then log back in here. You'll watch 3 short videos, and that day is your <b>Day 0</b>: your setup day, where you plan your first day.</p>
-      <div class="wait-steps"><div class="done"><span class="pb-num">${TICK}</span>Onboarding sent</div><div class="now"><span class="pb-num">2</span>Ellis sets your targets</div><div><span class="pb-num">3</span>Watch 3 intro videos</div><div><span class="pb-num">4</span>Day 0, your setup day</div></div>
+      <p class="muted">Then log back in here. You'll watch 3 short videos, and that day is your <b>Day Zero</b>: your setup day, where you plan your first day.</p>
+      <div class="wait-steps"><div class="done"><span class="pb-num">${TICK}</span>Onboarding sent</div><div class="now"><span class="pb-num">2</span>Ellis sets your targets</div><div><span class="pb-num">3</span>Watch 3 intro videos</div><div><span class="pb-num">4</span>Day Zero, your setup day</div></div>
     </section>
     ${missing.length?`<section class="card onb-sec"><h2 class="sec-title" style="font-size:20px">${have.has("clothed")?"Add the rest of your photos":"Add your starting photos"}</h2>
       <p class="muted" style="font-size:13px">These are optional, but they make your Day 21 comparison much clearer.</p>
@@ -2389,8 +2391,8 @@ function reviewView(){
         <label class="field" for="tg-steps">Steps a day<input class="input" id="tg-steps" type="number" min="1000" step="500" value="${t.steps}"></label>
         <label class="field" for="tg-protein">Protein a day (g)<input class="input" id="tg-protein" type="number" min="20" step="5" value="${t.protein}"></label>
         <label class="field" for="tg-water">Water a day (L)<input class="input" id="tg-water" type="number" min="1" step="0.5" value="${t.water}"></label>
-        <button class="btn primary" data-act="assign" data-c="${f.id}" style="min-height:52px">${active?"Save targets":preLaunch(f)?"Assign targets":"Assign targets & start Day 0"}</button>
-        ${active?"":preLaunch(f)?`<small class="muted">They'll see their targets on their countdown page. Their app opens on ${esc(fmtDay(day0Date()))} for Day 0, and Day 1 is ${esc(fmtDay(launchDate()))}.</small>`:`<small class="muted">They start on Day 0 once they've watched the intro videos, and Day 1 begins the next morning.</small>`}
+        <button class="btn primary" data-act="assign" data-c="${f.id}" style="min-height:52px">${active?"Save targets":preLaunch(f)?"Assign targets":"Assign targets & start Day Zero"}</button>
+        ${active?"":preLaunch(f)?`<small class="muted">They'll see their targets on their countdown page. Their app opens on ${esc(fmtDay(day0Date()))} for Day Zero, and Day 1 is ${esc(fmtDay(launchDate()))}.</small>`:`<small class="muted">They start on Day Zero once they've watched the intro videos, and Day 1 begins the next morning.</small>`}
       </section>
       ${active?"":`<section class="card stack" style="gap:12px"><div class="sec-head"><h2 class="sec-title" style="font-size:22px">Before starting assessment</h2></div>${assessTable(f)}</section>`}
       <section class="card target-set"><div class="sec-head"><h2 class="sec-title" style="font-size:22px">Account</h2></div>
@@ -2466,7 +2468,7 @@ function bottomNav(){
 }
 function tabHead(title,lead,x){
   return `${S.guideFrom?`<div><button class="chip" data-guideback="1">&lsaquo; Back</button></div>`:""}
-    <div class="tab-head"><div><span class="eyebrow">Day ${x.dn} · ${fmtLong(x.date)}</span><h1 class="display">${title}</h1>${lead?`<p class="muted">${lead}</p>`:""}</div></div>
+    <div class="tab-head"><div><span class="eyebrow">${dayLabel(x.dn)} · ${fmtLong(x.date)}</span><h1 class="display">${title}</h1>${lead?`<p class="muted">${lead}</p>`:""}</div></div>
     ${dayNav(x)}`;
 }
 function trackerView(){
@@ -2651,13 +2653,13 @@ function planAheadHtml(x){
   const {c,dn,today}=x,max=PROGRAMME_DAYS,days=[];for(let d=Math.max(dn,today)+1;d<=Math.min(max,Math.max(dn,today)+7);d++)days.push(d);
   if(!days.length)return `<p class="muted" style="font-size:13px;margin:0">You're on the last day.</p>`;
   const sel=days.includes(S.aheadDay)?S.aheadDay:days[0];S.aheadDay=sel;const dk=ymd(dateOf(c,sel)),L=(DATA.logs[c.id]||{})[dk]||{},tp=L.train_plan||{},td=L.ahead_todos||[];
-  return `<div class="ad-key"><span><span class="ad-ic inline" aria-hidden="true">${ICO.dumbbell}</span>Training day</span><span><span class="ad-ic inline rest" aria-hidden="true">${ICO.moon}</span>Rest day</span></div><div class="opts">${days.map(d=>{const tp=((DATA.logs[c.id]||{})[ymd(dateOf(c,d))]||{}).train_plan||{},tr=tp.on==="yes",rs=tp.on==="no";return `<button class="chip ahead-d${tr?" train":""}" data-aheadday="${d}" aria-pressed="${d===sel}" aria-label="Day ${d}${tr?", training day":rs?", rest day":""}">Day ${d}<small style="display:block;font-weight:500;font-size:11px">${fmtShort(dateOf(c,d))}</small><span class="ad-under">${tr?`<span class="ad-ic sm" aria-hidden="true">${ICO.dumbbell}</span>`:rs?`<span class="ad-ic sm rest" aria-hidden="true">${ICO.moon}</span>`:""}</span></button>`}).join("")}</div>
-    <details class="birds"><summary>See the week at a glance</summary><div class="review">${days.map(d=>{const L2=(DATA.logs[c.id]||{})[ymd(dateOf(c,d))]||{},t2=L2.train_plan||{},n2=(L2.ahead_todos||[]).length;return `<div class="rv"><span><b>Day ${d}</b> <span class="muted">${fmtShort(dateOf(c,d))}</span></span><span>${t2.on==="yes"?`Train${t2.what?": "+esc(t2.what):""}${t2.time?" "+esc(t2.time):""}`:t2.on==="no"?"Rest day":"Not planned"}${n2?` · ${n2} ${n2===1?"task":"tasks"}`:""}</span></div>`}).join("")}</div></details>
-    <div class="ask"><span class="ask-h">Training on Day ${sel}?</span><div class="opts"><button class="chip" data-aheadtrain="yes" aria-pressed="${tp.on==="yes"}">Yes</button><button class="chip" data-aheadtrain="no" aria-pressed="${tp.on==="no"}">Rest day</button></div>
+  return `<div class="ad-key"><span><span class="ad-ic inline" aria-hidden="true">${ICO.dumbbell}</span>Training day</span><span><span class="ad-ic inline rest" aria-hidden="true">${ICO.moon}</span>Rest day</span></div><div class="opts">${days.map(d=>{const tp=((DATA.logs[c.id]||{})[ymd(dateOf(c,d))]||{}).train_plan||{},tr=tp.on==="yes",rs=tp.on==="no";return `<button class="chip ahead-d${tr?" train":""}" data-aheadday="${d}" aria-pressed="${d===sel}" aria-label="${dayLabel(d)}${tr?", training day":rs?", rest day":""}">${dayLabel(d)}<small style="display:block;font-weight:500;font-size:11px">${fmtShort(dateOf(c,d))}</small><span class="ad-under">${tr?`<span class="ad-ic sm" aria-hidden="true">${ICO.dumbbell}</span>`:rs?`<span class="ad-ic sm rest" aria-hidden="true">${ICO.moon}</span>`:""}</span></button>`}).join("")}</div>
+    <details class="birds"><summary>See the week at a glance</summary><div class="review">${days.map(d=>{const L2=(DATA.logs[c.id]||{})[ymd(dateOf(c,d))]||{},t2=L2.train_plan||{},n2=(L2.ahead_todos||[]).length;return `<div class="rv"><span><b>${dayLabel(d)}</b> <span class="muted">${fmtShort(dateOf(c,d))}</span></span><span>${t2.on==="yes"?`Train${t2.what?": "+esc(t2.what):""}${t2.time?" "+esc(t2.time):""}`:t2.on==="no"?"Rest day":"Not planned"}${n2?` · ${n2} ${n2===1?"task":"tasks"}`:""}</span></div>`}).join("")}</div></details>
+    <div class="ask"><span class="ask-h">Training on ${dayLabel(sel)}?</span><div class="opts"><button class="chip" data-aheadtrain="yes" aria-pressed="${tp.on==="yes"}">Yes</button><button class="chip" data-aheadtrain="no" aria-pressed="${tp.on==="no"}">Rest day</button></div>
       ${tp.on==="yes"?`<div class="nums"><label class="ask"><span>What?</span><input class="input" data-aheadw="what" value="${esc(tp.what||"")}" placeholder="e.g. Upper body"></label><label class="ask"><span>Time</span><input class="input" type="time" data-aheadw="time" value="${esc(tp.time||"")}"></label></div>`:""}</div>
-    <div class="ask"><span class="ask-h">Tasks for Day ${sel}</span>${td.length?`<ul class="todo-list">${td.map(t=>`<li class="todo-row"><span class="todo-t">${t.pri==="hard"?`<span class="pri hard">Hard thing</span>`:t.pri==="high"?`<span class="pri high">Important</span>`:""}${esc(t.t)}</span><button class="x" data-aheadrm="${t.id}" aria-label="Remove">×</button></li>`).join("")}</ul>`:""}
+    <div class="ask"><span class="ask-h">Tasks for ${dayLabel(sel)}</span>${td.length?`<ul class="todo-list">${td.map(t=>`<li class="todo-row"><span class="todo-t">${t.pri==="hard"?`<span class="pri hard">Hard thing</span>`:t.pri==="high"?`<span class="pri high">Important</span>`:""}${esc(t.t)}</span><button class="x" data-aheadrm="${t.id}" aria-label="Remove">×</button></li>`).join("")}</ul>`:""}
       <div class="todo-add"><input class="input" id="ahead-t" placeholder="Add a task" autocomplete="off">${priBtn("ahead-p")}<button class="btn" data-aheadadd="1">Add</button></div>
-      <small class="muted">These land on your to-do list on Day ${sel}.</small></div>`;
+      <small class="muted">These land on your to-do list on ${dayLabel(sel)}.</small></div>`;
 }
 function subconsciousView(){
   const x=curCtx(),log=x?x.log:{},ox=oxyOf(log),on=x&&x.dn>0;
@@ -2936,7 +2938,7 @@ const cuesHtml=id=>CUES[id]?`<div class="cues">${CUES[id].map(([i,t])=>`<span cl
 function pblock(id,num,state,body,log,ov){
   if(state==="hidden")return"";
   const P={...PHASES.find(p=>p.id===id),...(ov||{})};
-  // The Day and Evening wait for a tap on Start before opening (not on Day 0)
+  // The Day and Evening wait for a tap on Start before opening (not on Day Zero)
   if(state==="active"&&id==="evening"&&!log.zero&&!blockStarted(id,log))return `<section class="pblock open active ready" id="blk-${id}">
     <header class="pb-head"><span class="pb-num">${num}</span><div><span class="eyebrow">When you're ready · ${P.goal}</span><h2 class="display pb-title">${P.name}</h2><p class="muted" style="font-size:13px">${P.intro}</p></div></header>
     <button class="btn primary start-blk" data-startblk="${id}">Start ${P.name}</button></section>`;
@@ -2963,31 +2965,31 @@ function todayView(){
   const st=blockStates(log,c,dn),ck=dn===today&&dn>0?dueCheckin(c):null;
   const allDone=st.evening==="done",nSteps=ML+evLen(log),nDone=stepsDone(log,"morning")+stepsDone(log,"evening"),pct=Math.round(nDone/(dn===0?evLen(log):nSteps)*100);
   return `<div class="stack">
-    ${c.test&&dn===today?`<div class="demo-bar"><span><b>Test account</b> · Day ${dn}</span><span style="display:flex;gap:6px;flex-wrap:wrap"><button class="chip" data-act="test-next" ${dn>=PROGRAMME_DAYS?"disabled":""}>Next day &rsaquo;</button><button class="chip" data-act="test-restart">${S.restartArm?"Tap again to wipe & restart":"Restart at Day 0"}</button></span></div>`:""}
+    ${c.test&&dn===today?`<div class="demo-bar"><span><b>Test account</b> · ${dayLabel(dn)}</span><span style="display:flex;gap:6px;flex-wrap:wrap"><button class="chip" data-act="test-next" ${dn>=PROGRAMME_DAYS?"disabled":""}>Next day &rsaquo;</button><button class="chip" data-act="test-restart">${S.restartArm?"Tap again to wipe & restart":"Restart at Day Zero"}</button></span></div>`:""}
     <div class="dayhead">
       <div><div class="eyebrow">${dn===0?"Setup day":"Week "+(Math.floor((dn-1)/7)+1)} · ${fmtLong(date)}${dn===today?" · Today":""}</div>
-      <h1 class="display dayno">Day ${dn}<small class="num">/ ${PROGRAMME_DAYS}</small></h1></div>
+      <h1 class="display dayno">${dayLabel(dn)}<small class="num">/ ${PROGRAMME_DAYS}</small></h1></div>
       <div class="ringwrap"><div class="ring" role="img" aria-label="${pct}% of today's steps done">${ring(pct)}<b class="num">${pct}%</b></div><div class="nnsum"><b class="num">${dn===0?stepsDone(log,"evening"):nDone}</b> of ${dn===0?evLen(log):nSteps} steps</div></div>
     </div>
     ${dayNav(x)}
     ${note&&note.text?`<div class="coachnote"><span class="eyebrow" style="color:var(--green-ink)">From your coach · ${fmtShort(new Date(note.at))}</span><p>${esc(note.text)}</p></div>`:""}
     ${ck?checkinCard(c):""}
-    ${dn===0&&!stepsDone(log,"evening")?`<div class="welcome"><span class="eyebrow">Welcome to Project Reset</span><h2 class="display" style="font-size:clamp(30px,8vw,40px)">Today is Day 0</h2><p>Tonight you set up tomorrow: Plan your food, plan your morning, then bring it down for sleep and set your alarm. Day 1 starts tomorrow morning.</p></div>`:""}
+    ${dn===0&&!stepsDone(log,"evening")?`<div class="welcome"><span class="eyebrow">Welcome to Project Reset</span><h2 class="display" style="font-size:clamp(30px,8vw,40px)">Today is Day Zero</h2><p>Tonight you set up tomorrow: Plan your food, plan your morning, then bring it down for sleep and set your alarm. Day 1 starts tomorrow morning.</p></div>`:""}
     ${pblock("morning",1,st.morning,stepsView("morning",x),log)}
     ${st.morning==="done"&&!S.open.morning&&dn>0&&!allDone?`<div class="signoff"><b>Your day is open.</b><span>Now go and live it. Use the tabs when you need to and keep the Tracker updated. Open Day Close when your day is done.</span></div>`:""}
     ${dn>0&&st.morning==="done"&&!allDone?quietDay(x):""}
     ${(()=>{const nx=AS_SLOTS.find(([sl,lb,d])=>d===dn+1&&d>0);return dn===today&&nx&&!assessOf(c.id)[nx[0]]&&st.evening!=="done"?`<div class="ck-heads"><span class="eyebrow">Heads up</span><b>Tomorrow is check-in day</b><span>It's your Week ${nx[2]/7} check-in: Your steps and screen time, 20 quick questions and three in your own words. About 5 minutes, any time tomorrow. Have your step count and screen time handy.</span></div>`:""})()}
     ${pblock("evening",dn===0?0:2,st.evening,stepsView("evening",x),log,dn===0?{name:"Setup day",goal:"Get ready for Day 1",intro:"Plan your food for tomorrow, plan your morning, then bring it down tonight. Three steps."}:null)}
     ${dn===0?(allDone?readyCard(x):`<section class="pblock upcoming"><div class="pb-sum"><span class="pb-num">${LOCK}</span><span class="pb-text"><b>Day 1</b><small>Starts tomorrow morning.</small></span></div></section>`)
-      :allDone?`<section class="scorecard" id="blk-score"><span class="eyebrow">Day ${dn} closed</span><h2 class="display" style="font-size:clamp(36px,10vw,54px);color:var(--lime)">See you in the morning</h2>${log.tmr_hard?`<p>Tomorrow's hard thing: <b>${esc(log.tmr_hard)}</b></p>`:""}${log.tmr_wake?`<p>Alarm set for <b class="num">${esc(log.tmr_wake)}</b></p>`:""}<p class="sytm">Today is complete. Tomorrow is set.<br><b>Release. Recover. Reset.</b></p></section>`:""}
+      :allDone?`<section class="scorecard" id="blk-score"><span class="eyebrow">${dayLabel(dn)} closed</span><h2 class="display" style="font-size:clamp(36px,10vw,54px);color:var(--lime)">See you in the morning</h2>${log.tmr_hard?`<p>Tomorrow's hard thing: <b>${esc(log.tmr_hard)}</b></p>`:""}${log.tmr_wake?`<p>Alarm set for <b class="num">${esc(log.tmr_wake)}</b></p>`:""}<p class="sytm">Today is complete. Tomorrow is set.<br><b>Release. Recover. Reset.</b></p></section>`:""}
   </div>`;
 }
 function dayNav(x){
   const {c,dn,today}=x;
   return `<div class="daynav">
-      <button class="chip" data-act="day" data-d="${dn-1}" ${dn<=(c.fresh?0:1)?"disabled":""}>&lsaquo; Day ${Math.max(c.fresh?0:1,dn-1)}</button>
+      <button class="chip" data-act="day" data-d="${dn-1}" ${dn<=(c.fresh?0:1)?"disabled":""}>&lsaquo; ${dayLabel(Math.max(c.fresh?0:1,dn-1))}</button>
       ${dn!==today?`<button class="chip" data-act="day" data-d="${today}">Back to today</button>`:""}
-      <button class="chip" data-act="day" data-d="${dn+1}" ${dn>=today?"disabled":""}>Day ${Math.min(PROGRAMME_DAYS,dn+1)} &rsaquo;</button>
+      <button class="chip" data-act="day" data-d="${dn+1}" ${dn>=today?"disabled":""}>${dayLabel(Math.min(PROGRAMME_DAYS,dn+1))} &rsaquo;</button>
     </div>`;
 }
 // The middle of the day: a hub, not a checklist. Each tile opens its tab.
@@ -3066,8 +3068,8 @@ function askHtml(a,log,wk,locked){
     case"oxyday":{const all=oxyOf(log);return `<div class="ask"><span class="ask-h">What you used from Subconscious today <span class="muted num">${all.length}</span></span>${all.length?`<div class="review">${all.map(o=>`<div class="rv"><span>${oxyArrow(o.g)} ${esc(o.item)}</span><span class="num muted">${esc(o.at)}</span></div>`).join("")}</div>`:`<small class="muted" style="font-weight:500">Nothing logged yet.</small>`}<button class="link" data-guidepage="oxygen" style="align-self:flex-start">Log something you did in Subconscious</button></div>`}
     case"music":return musicCue(a.m);
     case"golink":{const t=typeof a.text==="function"?a.text(log):a.text;return `<div class="golink"><div><b>${esc(a.title)}</b><span>${esc(t)}</span></div><button class="btn" data-guidepage="${a.go}" ${dis}>${esc(a.btn)}</button></div>`}
-    case"prevnums":{const x=curCtx();if(x.dn<=1)return `<div class="numhead"><b>Nothing to update today</b><span>Day 0 was your setup day. From tomorrow, this is where you put in yesterday's final numbers.</span></div>`;
-      const p=x.prev;return `<div class="ask"><span class="ask-h">Day ${x.dn-1}: Your final numbers</span><div class="nums">${[["steps","Steps",1],["protein","Protein (g)",1],["water","Water (L)",0.5]].map(([k,l,st])=>{const t=x.wk[k],v=p[k],hit=v!==undefined&&v!==""&&Number(v)>=t;return `<label class="ask" for="pn-${k}"><span class="num-lbl">${l}<small class="num-sub num">Target ${Number(t).toLocaleString("en-GB")}${hit?` · <b class="hitok">${TICK} Hit</b>`:""}</small></span><input class="input" type="number" inputmode="decimal" min="0" step="${st}" id="pn-${k}" data-pin="${k}" value="${v===undefined?"":esc(v)}" ${dis}></label>`}).join("")}</div></div>`}
+    case"prevnums":{const x=curCtx();if(x.dn<=1)return `<div class="numhead"><b>Nothing to update today</b><span>Day Zero was your setup day. From tomorrow, this is where you put in yesterday's final numbers.</span></div>`;
+      const p=x.prev;return `<div class="ask"><span class="ask-h">${dayLabel(x.dn-1)}: Your final numbers</span><div class="nums">${[["steps","Steps",1],["protein","Protein (g)",1],["water","Water (L)",0.5]].map(([k,l,st])=>{const t=x.wk[k],v=p[k],hit=v!==undefined&&v!==""&&Number(v)>=t;return `<label class="ask" for="pn-${k}"><span class="num-lbl">${l}<small class="num-sub num">Target ${Number(t).toLocaleString("en-GB")}${hit?` · <b class="hitok">${TICK} Hit</b>`:""}</small></span><input class="input" type="number" inputmode="decimal" min="0" step="${st}" id="pn-${k}" data-pin="${k}" value="${v===undefined?"":esc(v)}" ${dis}></label>`}).join("")}</div></div>`}
     case"wake":{const bed=log.tmr_bed||"",w=log.tmr_wake||"",from=bed?mins(bed):(mins(nowHHMM())+30),h=w?((mins(w)-from+1440)%1440)/60:0;
       return `<div class="ask"><div class="nums stacked"><label class="ask" for="a-tmr_wake"><span>${a.label}</span><input class="input" type="time" id="a-tmr_wake" data-input="tmr_wake" value="${esc(w)}" ${dis}></label>${a.nobed?"":`<label class="ask" for="a-tmr_bed"><span>When will you be asleep?<span class="optional">Optional</span></span><input class="input" type="time" id="a-tmr_bed" data-input="tmr_bed" value="${esc(bed)}" ${dis}></label>`}</div>${a.nobed&&w?bedCue(w):""}
         ${w&&!a.nobed?`<div class="train-place${h>=7&&h<=9.5?" ok":""}"><span>${h>=7&&h<=9.5?TICK+" ":""}That's <b class="num">${Math.floor(h)}h ${pad(Math.round((h%1)*60))}m</b> of sleep${bed?"":" if you're asleep in 30 minutes"}. ${h<7?"Aim for 7 to 9 hours: Can you get to bed earlier, or set the alarm a little later?":h>9.5?"That's a long one. Check the alarm time is right.":"Right where you want it."}</span></div>`:""}</div>`}
@@ -3247,11 +3249,11 @@ function stepsView(ph,x,only){
   steps.forEach((s,i)=>{
     if(only&&!only.includes(s.id))return;
     const num=only?only.indexOf(s.id)+1:i+1;
-    // Day 0: a clear break between planning tomorrow and tonight
+    // Day Zero: a clear break between planning tomorrow and tonight
     if(log.zero&&s.id==="e3")html+=zeroSplit(log);
     const done=log[s.id],locked=false,current=i===firstOpen;
     const lastDone=done&&(i===steps.length-1||!log[steps[i+1].id]);
-    // Day 0: finished set-up steps fold away, so tonight is what's left on screen
+    // Day Zero: finished set-up steps fold away, so tonight is what's left on screen
     if(done&&!(S.openStep||{})[s.id]){
       html+=`<div class="step done folded"><div class="step-num">${TICK}</div><div class="step-body">
         <div class="step-head"><h3>${STEP_CUE[s.id]&&!(log.zero&&s.id==="e1")?`<span class="step-cue" aria-hidden="true">${log.zero&&s.id==="e3"?"📵":log.zero&&s.id==="e2"?"📅":STEP_CUE[s.id]}</span>`:""}${s.title}</h3></div>
@@ -3485,7 +3487,7 @@ function scoreView(x){
     return `<div class="sc-num"><span class="muted">${label}</span><b class="num">${has?Number(v).toLocaleString("en-GB")+unit:"–"}</b><small class="num">target ${Number(t).toLocaleString("en-GB")}${unit}</small>${has?`<span class="badge ${hit?"ok":"miss"}">${hit?"Hit":"Under"}</span>`:""}</div>`};
   const part=(l,d,o)=>`<div class="sc-part"><span>${l}</span><b class="num">${d}<small> / ${o}</small></b></div>`;
   return `<section class="scorecard">
-      <span class="eyebrow">Your score for Day ${dn}</span>
+      <span class="eyebrow">Your score for ${dayLabel(dn)}</span>
       <div class="sc-big"><b class="num">${sc.pts}</b><span>${sc.pts===1?"point":"points"}<br><small class="num">${sc.pct}% of today done</small></span></div>
       <p>${msg}</p>
       ${dn>1?`<span class="sc-diff ${diff>=0?"up":"down"}">${diff>0?"+":""}${diff} vs yesterday (${ps.pts})</span>`:""}
@@ -3725,7 +3727,7 @@ function chart({n,series,max,target,fmt,kind,labelEvery}){
   if(target!=null)s+=`<line x1="${pl}" x2="${W-pr}" y1="${y(target)}" y2="${y(target)}" stroke="var(--fg)" stroke-dasharray="4 4" stroke-width="1" opacity=".6"/><text x="${W-pr}" y="${y(target)-5}" text-anchor="end" style="fill:var(--fg)">Target</text>`;
   series.forEach(se=>{
     if(kind==="bar"){
-      se.values.forEach((v,i)=>{if(v==null)return;const h=Math.max(1,(Math.min(v,max)/max)*ih);s+=`<rect x="${xc(i)-bw*.32}" y="${pt+ih-h}" width="${bw*.64}" height="${h}" rx="3" fill="${target!=null&&v<target?"var(--surface-2)":se.color}" stroke="var(--green-ink)" stroke-width="1"><title>Day ${i+1}: ${fmt(v)}</title></rect>`});
+      se.values.forEach((v,i)=>{if(v==null)return;const h=Math.max(1,(Math.min(v,max)/max)*ih);s+=`<rect x="${xc(i)-bw*.32}" y="${pt+ih-h}" width="${bw*.64}" height="${h}" rx="3" fill="${target!=null&&v<target?"var(--surface-2)":se.color}" stroke="var(--green-ink)" stroke-width="1"><title>${dayLabel(i+1)}: ${fmt(v)}</title></rect>`});
     }else{
       const pts=se.values.map((v,i)=>v==null?null:[xc(i),y(Math.min(v,max))]);
       const segs=[];let cur=[];pts.forEach(p=>{if(p)cur.push(p);else if(cur.length){segs.push(cur);cur=[]}});if(cur.length)segs.push(cur);
@@ -3733,7 +3735,7 @@ function chart({n,series,max,target,fmt,kind,labelEvery}){
         if(se.area&&sg.length>1)s+=`<path d="M${sg[0][0]},${pt+ih} L${sg.map(p=>p.join(",")).join(" L")} L${sg[sg.length-1][0]},${pt+ih} Z" fill="${se.color}" opacity=".14"/>`;
         s+=`<polyline points="${sg.map(p=>p.join(",")).join(" ")}" fill="none" stroke="${se.color}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>`;
       });
-      pts.forEach((p,i)=>{if(p)s+=`<circle cx="${p[0]}" cy="${p[1]}" r="${i===pts.length-1?4.5:2.5}" fill="${se.color}"><title>Day ${i+1}: ${fmt(se.values[i])}</title></circle>`});
+      pts.forEach((p,i)=>{if(p)s+=`<circle cx="${p[0]}" cy="${p[1]}" r="${i===pts.length-1?4.5:2.5}" fill="${se.color}"><title>${dayLabel(i+1)}: ${fmt(se.values[i])}</title></circle>`});
     }
   });
   return s+"</svg>";
@@ -3743,7 +3745,7 @@ function heatmap(st,{clickable,sel}={}){
   for(let d=1;d<=PROGRAMME_DAYS;d++){
     const row=st.days[d-1],future=d>st.today;
     const cls=`cell ${future?"future":lvl(row?row.pct:0)}${d===st.today?" today":""}${sel===d?" sel":""}`;
-    const label=future?`Day ${d}, upcoming`:`Day ${d}, ${row.pct}% done`;
+    const label=future?`${dayLabel(d)}, upcoming`:`${dayLabel(d)}, ${row.pct}% done`;
     cells.push(clickable&&!future?`<button class="${cls}" data-hday="${d}" aria-label="${label}" title="${label}">${d}</button>`:`<div class="${cls}" title="${label}">${d}</div>`);
   }
   const start=clientStart(st.c);
@@ -3767,7 +3769,7 @@ function trendCharts(st){
 function progressView(c){
   const st=statsFor(c);
   return `<div class="stack">
-    <div><span class="eyebrow">Your ${PROGRAMME_DAYS} days</span><h1 class="display" style="font-size:clamp(44px,11vw,72px)">Day ${st.today} of ${PROGRAMME_DAYS}</h1></div>
+    <div><span class="eyebrow">Your ${PROGRAMME_DAYS} days</span><h1 class="display" style="font-size:clamp(44px,11vw,72px)">${dayLabel(st.today)} of ${PROGRAMME_DAYS}</h1></div>
     <button class="btn" data-tab="tracker" style="align-self:flex-start">Log today's numbers in the Tracker</button>
     <div class="tiles">
       <div class="tile"><small>Points today</small><b class="num">${st.todayRow.sc.pts}</b></div>
@@ -3807,7 +3809,7 @@ function inviteCard(){
 }
 function testClientCard(){
   return `<section class="card test-card"><div class="sec-head"><h2 class="sec-title" style="font-size:20px">Test accounts</h2></div>
-    <p class="muted" style="font-size:13px">Create a client account for testing. It starts on Day 0 straight away with default targets, and has a <b>Next day</b> button so you can step through the programme without waiting.</p>
+    <p class="muted" style="font-size:13px">Create a client account for testing. It starts on Day Zero straight away with default targets, and has a <b>Next day</b> button so you can step through the programme without waiting.</p>
     <form id="testForm" class="test-form" novalidate>
       <label class="field" for="tc-name">Name<input class="input" id="tc-name" name="name" value="Test Client"></label>
       <label class="field" for="tc-email">Email<input class="input" id="tc-email" name="email" type="email" placeholder="test@growlikevines.com" autocomplete="off"></label>
@@ -3851,9 +3853,9 @@ function coachStats(c){
   }
   return{c,days,rows,n,today,R,score,streak,since,status,flags,trained:count("trained"),meals:n?rows.reduce((a,x)=>a+x.meals,0)/n:0};
 }
-const CSTATUS={new:["","Day 0"],ok:["ok","On track"],warn:["warn","Slipping"],bad:["bad","At risk"]};
+const CSTATUS={new:["","Day Zero"],ok:["ok","On track"],warn:["warn","Slipping"],bad:["bad","At risk"]};
 const sinceTxt=s=>s.today<=0?"Not started":s.since===0?"Active today":s.since===1?"Last active yesterday":`<span style="color:var(--bad)">Last active ${s.since} days ago</span>`;
-function weekStrip(s){const last=s.days.slice(-7);return `<span class="wk-strip" aria-label="Last 7 days">${last.map(x=>`<i class="${x.opened&&x.closed?"full":x.opened||x.closed?"half":""}" title="Day ${x.d}: ${x.opened?"Opened":"Not opened"}, ${x.closed?"closed":"not closed"}"></i>`).join("")}</span>`}
+function weekStrip(s){const last=s.days.slice(-7);return `<span class="wk-strip" aria-label="Last 7 days">${last.map(x=>`<i class="${x.opened&&x.closed?"full":x.opened||x.closed?"half":""}" title="${dayLabel(x.d)}: ${x.opened?"Opened":"Not opened"}, ${x.closed?"closed":"not closed"}"></i>`).join("")}</span>`}
 const statPill=(l,p)=>`<span class="cs-pill ${p>=70?"g":p>=45?"a":"r"}"><b>${l}</b> ${p}%</span>`;
 function overviewView(){
   const all=allClients().map(coachStats),tests=all.filter(s=>s.c.test),f=S.filter||"all";
@@ -3864,7 +3866,7 @@ function overviewView(){
   const card=s=>{const[cls,lab]=preLaunch(s.c)?["","Pre-purchase"]:CSTATUS[s.status],arm=S.delArm===s.c.id,R=s.R,stat=(l,p)=>`<span class="cs ${p>=70?"g":p>=45?"a":"r"}">${l} <b>${p}%</b></span>`;return `<article class="cl-card st-${s.status}">
     <button class="cl-main" data-client="${s.c.id}">
       <div class="cl-top"><b>${esc(s.c.name)}</b>${s.c.test?`<span class="cl-test">Test</span>`:""}<span class="pill ${cls}">${lab}</span></div>
-      <div class="cl-meta">${s.today>0?`Day ${Math.min(s.today,PROGRAMME_DAYS)}/${PROGRAMME_DAYS} · ${s.streak} day streak · ${sinceTxt(s)}${weekStrip(s)}`:preLaunch(s.c)?`Pre-purchase: Starts ${esc(fmtShort(launchDate()))}`:"Setting up for Day 1"}</div>
+      <div class="cl-meta">${s.today>0?`${dayLabel(Math.min(s.today,PROGRAMME_DAYS))}/${PROGRAMME_DAYS} · ${s.streak} day streak · ${sinceTxt(s)}${weekStrip(s)}`:preLaunch(s.c)?`Pre-purchase: Starts ${esc(fmtShort(launchDate()))}`:"Setting up for Day 1"}</div>
       ${s.today>0?`<div class="cl-stats">${stat("Open",R.open)}${stat("Close",R.close)}${stat("Steps",R.steps)}${stat("Protein",R.protein)}${stat("Water",R.water)}</div>
       ${s.flags.length?`<div class="cl-flags">Watch: ${esc(s.flags[0])}${s.flags.length>1?` (+${s.flags.length-1})`:""}</div>`:""}`:""}
     </button>
@@ -3874,7 +3876,7 @@ function overviewView(){
     <div class="detail-head"><div><span class="eyebrow">${fmtLong(TODAY)}</span><h1 class="display" style="font-size:clamp(44px,9vw,68px)">Clients</h1></div></div>
     ${pendingSignupsCard()}
     ${all.length?`<div class="cl-sum"><span><b class="num">${all.length-tests.length}</b> clients${tests.length?` <small class="muted">+${tests.length} test</small>`:""}</span><span><b class="num" style="color:var(--ok)">${counts.ok}</b> on track</span><span><b class="num" style="color:var(--warn)">${counts.warn}</b> slipping</span><span><b class="num" style="color:var(--bad)">${counts.bad}</b> at risk</span></div>
-    <div class="filters" role="group" aria-label="Filter clients">${[["all",`All ${all.length}`],["bad",`At risk ${counts.bad}`],["warn",`Slipping ${counts.warn}`],["ok",`On track ${counts.ok}`],["new",`Day 0 ${counts.new}`],["real",`Real clients ${all.length-tests.length}`],["test",`Test ${tests.length}`]].filter(([k])=>k==="all"||k==="real"||k==="test"?true:counts[k]).map(([k,l])=>`<button class="chip" data-filter="${k}" aria-pressed="${f===k}">${l}</button>`).join("")}</div>
+    <div class="filters" role="group" aria-label="Filter clients">${[["all",`All ${all.length}`],["bad",`At risk ${counts.bad}`],["warn",`Slipping ${counts.warn}`],["ok",`On track ${counts.ok}`],["new",`Day Zero ${counts.new}`],["real",`Real clients ${all.length-tests.length}`],["test",`Test ${tests.length}`]].filter(([k])=>k==="all"||k==="real"||k==="test"?true:counts[k]).map(([k,l])=>`<button class="chip" data-filter="${k}" aria-pressed="${f===k}">${l}</button>`).join("")}</div>
     ${tests.length?`<div class="cl-bulk">${S.delTests?`<span class="cl-warn">${tests.length===1?"Delete the test account and its data?":`Delete all ${tests.length} test accounts and their data?`} This can't be undone.</span><button class="btn danger" data-act="del-tests">Yes, delete them all</button><button class="btn" data-act="del-cancel">Cancel</button>`:`<button class="btn" data-act="del-tests">${tests.length===1?"Delete the test account":`Delete all ${tests.length} test accounts`}</button>`}</div>`:""}
     <div class="cl-list">${rows.map(card).join("")||`<p class="muted">No clients in this view.</p>`}</div>
     <p class="muted" style="font-size:12px">Percentages are from the last 7 full days (or today, on Day 1). Steps, Protein and Water count a day when the target was hit. Status: On track at 70%+ across the five, Slipping at 45 to 69%, At risk under 45% or 2+ days with nothing logged.</p>`
@@ -3909,7 +3911,7 @@ function detailView(c){
   const sel=Math.min(S.detailDay||Math.max(1,Math.min(s.today,PROGRAMME_DAYS)),Math.max(1,s.days.length)),arm=S.delArm===c.id;
   return `<div class="stack">
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="chip" data-act="back">&lsaquo; All clients</button><button class="chip" data-act="review" data-c="${c.id}">Onboarding, targets & account</button></div>
-    <div class="detail-head"><div><span class="eyebrow">Started ${fmtShort(clientStart(c))} · ${s.today>0?`Day ${Math.min(s.today,PROGRAMME_DAYS)} of ${PROGRAMME_DAYS}`:"Day 0"}</span><h1 class="display">${esc(c.name)}</h1><p class="muted" style="margin:4px 0 0">${sinceTxt(s)}</p></div><span class="pill ${cls}" style="font-size:14px">${lab}</span></div>
+    <div class="detail-head"><div><span class="eyebrow">Started ${fmtShort(clientStart(c))} · ${s.today>0?`${dayLabel(Math.min(s.today,PROGRAMME_DAYS))} of ${PROGRAMME_DAYS}`:"Day Zero"}</span><h1 class="display">${esc(c.name)}</h1><p class="muted" style="margin:4px 0 0">${sinceTxt(s)}</p></div><span class="pill ${cls}" style="font-size:14px">${lab}</span></div>
     ${s.today>0?`<div class="tiles">
       <div class="tile"><small>Streak</small><b class="num">${s.streak}</b><small class="muted">days opened and closed</small></div>
       <div class="tile"><small>Day Open</small><b class="num">${s.R.open}%</b></div>
@@ -3924,8 +3926,8 @@ function detailView(c){
     <section class="card"><div class="sec-head"><h2 class="sec-title" style="font-size:20px">Their 21 days</h2><span class="muted" style="font-size:12px">Tap a day to see it</span></div>
       <div class="days-grid">${Array.from({length:PROGRAMME_DAYS},(_,i)=>i+1).map(d=>{const x=s.days[d-1],st=x?(x.opened&&x.closed?"full":x.opened||x.closed?"half":""):"";return `<button class="dg ${st}${d===sel?" cur":""}${!x?" fut":""}" ${x?`data-act="cday" data-d="${d}"`:"disabled"}><small>Day</small><b class="num">${d}</b><span>${st==="full"?TICK:st==="half"?"½":x?"·":""}</span></button>`}).join("")}</div>
       <div class="dg-key"><span><i class="full"></i>Opened and closed</span><span><i class="half"></i>One of the two</span><span><i></i>Missed</span></div></section>
-    <section class="card"><div class="sec-head"><h2 class="sec-title" style="font-size:20px">Day ${sel}</h2><span class="muted num">${fmtShort(dateOf(c,sel))}</span></div>${coachDayLog(s,sel)}</section>`
-    :`<section class="card"><p class="muted" style="margin:0">${esc(c.name.split(" ")[0])} is on Day 0, setting up. Their days will show here from Day 1.</p></section>`}
+    <section class="card"><div class="sec-head"><h2 class="sec-title" style="font-size:20px">${dayLabel(sel)}</h2><span class="muted num">${fmtShort(dateOf(c,sel))}</span></div>${coachDayLog(s,sel)}</section>`
+    :`<section class="card"><p class="muted" style="margin:0">${esc(c.name.split(" ")[0])} is on Day Zero, setting up. Their days will show here from Day 1.</p></section>`}
     ${checkinsCard(c)}
     <section class="card stack" style="gap:10px"><div class="sec-head"><h2 class="sec-title" style="font-size:20px">Note to ${esc(c.name.split(" ")[0])}</h2>${note.at?`<span class="muted" style="font-size:12px">Last sent ${fmtShort(new Date(note.at))}</span>`:""}</div>
       <label for="coachNote" class="muted" style="font-size:13px">Shows at the top of their Today screen.</label>
@@ -3961,7 +3963,7 @@ function settingsView(){
       <label class="ask" for="q-by"><span>Who said it</span><input class="input" id="q-by" value="${esc((quoteOf()||{}).by||"")}" autocomplete="off"></label>
       <div><button class="btn primary" data-act="save-quote">Save quote</button></div></section>
     <section class="card stack" style="gap:10px"><h2 class="sec-title" style="font-size:22px">Start date</h2>
-      <p class="muted" style="font-size:13px;margin:0">Day 1 for everyone who joins before it. Until the day before (their Day 0 setup night), clients see a countdown instead of the app. Clear it to let new clients start straight away. Test accounts always start straight away.</p>
+      <p class="muted" style="font-size:13px;margin:0">Day 1 for everyone who joins before it. Until the day before (their Day Zero setup night), clients see a countdown instead of the app. Clear it to let new clients start straight away. Test accounts always start straight away.</p>
       <label class="field" for="launch-date" style="max-width:240px">Day 1<input class="input" type="date" id="launch-date" value="${esc(launchYmd())}"></label>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" data-act="save-launch">Save start date</button>${launchYmd()?`<button class="btn" data-act="clear-launch">No start date</button>`:""}</div></section>
     <p class="note">Protein targets are placeholders for Ellis to set. Week 2's theme and sticky note come from the Notion page.</p>
@@ -4052,10 +4054,10 @@ root.addEventListener("click",e=>{
   if(act==="del-tests"){if(!S.delTests){S.delTests=true;return render()}const ids=allClients().filter(c=>c.test).map(c=>c.id);b.disabled=true;Promise.all(ids.map(id=>api("/clients/"+id,{method:"DELETE"}).catch(()=>null))).then(()=>{toast(ids.length+" test accounts deleted");S.delTests=false;S.filter="all";return boot()});return}
   if(act==="client-del"){const id=b.dataset.c;if(S.delArm!==id){S.delArm=id;return render()}b.disabled=true;api("/clients/"+id,{method:"DELETE"}).then(()=>{toast("Client removed");S.delArm=null;S.review=null;S.detail=null;return boot()}).catch(x=>{toast(x.message);b.disabled=false});return}
   if(act==="test-next"){b.disabled=true;flush().then(()=>api("/test/nextday",{method:"POST"})).then(()=>{S.viewDay=null;S.open={};return boot()}).then(()=>{window.scrollTo(0,0);toast("Moved to the next day")}).catch(x=>{toast(x.message);b.disabled=false});return}
-  if(act==="test-restart"){if(!S.restartArm){S.restartArm=true;return render()}S.restartArm=false;b.disabled=true;dirty.clear();pendingSet(DATA.me.id,{});api("/test/restart",{method:"POST"}).then(()=>{S.viewDay=null;S.open={};return boot()}).then(()=>{window.scrollTo(0,0);toast("Back to Day 0")}).catch(x=>{toast(x.message);b.disabled=false});return}
+  if(act==="test-restart"){if(!S.restartArm){S.restartArm=true;return render()}S.restartArm=false;b.disabled=true;dirty.clear();pendingSet(DATA.me.id,{});api("/test/restart",{method:"POST"}).then(()=>{S.viewDay=null;S.open={};return boot()}).then(()=>{window.scrollTo(0,0);toast("Back to Day Zero")}).catch(x=>{toast(x.message);b.disabled=false});return}
   if(b.dataset.vidopen){const k="vid_"+b.dataset.vidopen;S.open[k]=!S.open[k];return render()}
   if(b.dataset.vidwatched){const v=b.dataset.vidwatched;b.disabled=true;api("/intro",{method:"POST",body:{video:v}}).then(r=>{DATA.me.intro=r.intro;if(r.start_date)DATA.me.start_date=r.start_date;const i=INTRO_VIDEOS.findIndex(x=>x.k===v);render();const nx=INTRO_VIDEOS[i+1];
-      if(nx){toast("Done. Next: "+nx.title);setTimeout(()=>{const el=document.getElementById("vid-"+nx.k);if(el)el.scrollIntoView({behavior:"smooth",block:"start"})},60)}else{toast("All 3 watched. Welcome to Day 0");window.scrollTo({top:0,behavior:"smooth"})}}).catch(x=>{toast(x.message);b.disabled=false});return}
+      if(nx){toast("Done. Next: "+nx.title);setTimeout(()=>{const el=document.getElementById("vid-"+nx.k);if(el)el.scrollIntoView({behavior:"smooth",block:"start"})},60)}else{toast("All 3 watched. Welcome to Day Zero");window.scrollTo({top:0,behavior:"smooth"})}}).catch(x=>{toast(x.message);b.disabled=false});return}
   if(act==="refresh"){S.booting=false;b.disabled=true;return boot().then(()=>{if(me()&&me().status!=="active")toast("Not yet. Ellis will set your targets soon.")})}
   if(act==="logout"){flush(true);api("/logout",{method:"POST"}).catch(()=>{}).then(()=>{DATA=null;S.session=null;S.review=null;S.detail=null;render()});return}
   if(b.dataset.pillar){S.tab=b.dataset.pillar==="eat"?"nutrition":"workout";S.openPillar=b.dataset.pillar;render();return}
