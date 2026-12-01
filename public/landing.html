@@ -4,21 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Project Reset by Ellis Vine: The 21 day guided reset</title>
-<meta name="description" content="Project Reset is a 21 day, step by step guided process from Ellis Vine. Your nervous system, food, training and sleep in one daily routine on your phone.">
+<meta name="description" content="Project Reset by Ellis Vine: A guided, step by step, self mastery biohacking system. Fix your nervous system, feel like you deserve &amp; begin your physique improvement journey.">
 <meta property="og:title" content="Project Reset by Ellis Vine">
-<meta property="og:description" content="A 21 day, step by step guided process. Change what's below the surface to change what you can achieve above it.">
-<meta property="og:image" content="/logo.webp">
+<meta property="og:description" content="Reset in 21 days &amp; set your new standard.Change the way your system works below the surface, to change what you can achieve above it.">
+<meta property="og:image" content="logo.webp">
 <meta name="theme-color" content="#ffffff">
-<link rel="icon" type="image/png" href="/favicon.png">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preload" href="/home/fonts/barlow-condensed-latin-900-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:ital,wght@1,600&display=swap">
 <style>
-@font-face{font-family:"Barlow Condensed";font-style:italic;font-weight:800;font-display:swap;src:url(/home/fonts/barlow-condensed-latin-800-italic.woff2) format("woff2")}
-@font-face{font-family:"Barlow Condensed";font-style:italic;font-weight:900;font-display:swap;src:url(/home/fonts/barlow-condensed-latin-900-italic.woff2) format("woff2")}
-@font-face{font-family:"Montserrat";font-style:normal;font-weight:400;font-display:swap;src:url(/home/fonts/montserrat-latin-400-normal.woff2) format("woff2")}
-@font-face{font-family:"Montserrat";font-style:normal;font-weight:500;font-display:swap;src:url(/home/fonts/montserrat-latin-500-normal.woff2) format("woff2")}
-@font-face{font-family:"Montserrat";font-style:normal;font-weight:600;font-display:swap;src:url(/home/fonts/montserrat-latin-600-normal.woff2) format("woff2")}
-@font-face{font-family:"Montserrat";font-style:normal;font-weight:700;font-display:swap;src:url(/home/fonts/montserrat-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-style:italic;font-weight:800;font-display:swap;src:url(home/fonts/barlow-condensed-latin-800-italic.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-style:italic;font-weight:900;font-display:swap;src:url(home/fonts/barlow-condensed-latin-900-italic.woff2) format("woff2")}
+@font-face{font-family:"Montserrat";font-style:normal;font-weight:400;font-display:swap;src:url(home/fonts/montserrat-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Montserrat";font-style:normal;font-weight:500;font-display:swap;src:url(home/fonts/montserrat-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Montserrat";font-style:normal;font-weight:600;font-display:swap;src:url(home/fonts/montserrat-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Montserrat";font-style:normal;font-weight:700;font-display:swap;src:url(home/fonts/montserrat-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Grindy Brush";font-style:normal;font-weight:400;font-display:swap;src:url(home/fonts/grindy-brush-regular.woff) format("woff")}
 </style>
 <style>
 /* Project Reset landing. Brand from the logo: chartreuse on white, black for weight, slanted condensed type.
@@ -28,12 +31,14 @@
   --mist:#f3f7ec;
   --line:#e2e8dc;
   --ink:#000000;
+  --grey:#d8d8d8;   /* GrowLikeVines accent grey, used where the page had black bands */
+  --grey-soft:#3f4440;
   --soft:#5d6559;
   --lime:#a9e80c;
   --green:#4f7300;
   --calm:#3d6fd9;
   --wired:#e0662c;
-  --display:"Barlow Condensed","Arial Narrow",Impact,sans-serif;
+  --display:"Bebas Neue","Barlow Condensed","Arial Narrow",Impact,sans-serif;
   --body:"Montserrat",system-ui,sans-serif;
   --wrap:1180px;
 }
@@ -62,8 +67,17 @@ p{margin:0 0 14px}
 .btn.sm{min-height:42px;padding:0 18px;font-size:14px}
 .btn.big{min-height:62px;padding:0 34px;font-size:18px}
 
+[hidden]{display:none!important}
+.with-pic{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,340px);gap:48px;align-items:start;margin-top:48px}
+.with-pic>div>.verdict:first-child{margin-top:0}
+.with-pic .pull{max-width:none}
+.side-pic{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:26px;border:2px solid var(--ink);box-shadow:10px 10px 0 var(--lime)}
+@media (max-width:860px){.with-pic{grid-template-columns:1fr;gap:28px}.side-pic{max-width:420px;box-shadow:8px 8px 0 var(--lime)}}
+/* reset, regulate, restore strip */
+.tri{margin:0;background:var(--grey);color:var(--ink);text-align:center;padding:9px 16px 7px;font-family:var(--display);font-weight:400;font-size:clamp(20px,2.2vw,26px);line-height:1;letter-spacing:.08em;text-transform:uppercase}
+.tri i{font-style:normal;color:var(--green)}
 /* black friday strip */
-.bf{display:block;background:var(--ink);color:#fff;text-align:center;padding:10px 16px;font-size:14px;font-weight:600;text-decoration:none}
+.bf{display:block;background:var(--grey);color:var(--ink);text-align:center;padding:10px 16px;font-size:14px;font-weight:600;text-decoration:none}
 .bf b{display:inline-block;background:var(--lime);color:var(--ink);border-radius:999px;padding:2px 10px;margin-right:8px;font-weight:800}
 
 /* nav */
@@ -79,17 +93,17 @@ p{margin:0 0 14px}
 @media (max-width:420px){.nav .acts .go{display:none}}
 
 /* hero */
-.hero{position:relative;background:#000;color:#fff;min-height:min(88vh,860px);display:flex;align-items:center;overflow:hidden}
+.hero{position:relative;background:#fff;color:var(--ink);min-height:min(88vh,860px);display:flex;align-items:center;overflow:hidden}
 .hero .wrap{position:relative;z-index:1;width:100%;padding-top:80px;padding-bottom:80px}
 .hero-copy{max-width:610px}
 .hero-img{position:absolute;right:0;top:0;width:66%;height:100%;object-fit:cover;object-position:50% 28%;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 34%);mask-image:linear-gradient(90deg,transparent 0,#000 34%)}
-.hero::after{content:"";position:absolute;inset:auto 0 0 0;height:30%;background:linear-gradient(0deg,rgba(0,0,0,.55),transparent);pointer-events:none}
-.hero h1{color:#fff}
-.hero h1 .slab{color:#000}
-.hero .lede{color:#d3dacd}
-.hero .btn:not(.go){background:transparent;color:#fff;border-color:#fff}
-.hero .btn:not(.go):hover{background:#fff;color:#000}
-.hero .facts{color:#d3dacd}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#fff,rgba(255,255,255,0) 16%),linear-gradient(90deg,#fff 0,rgba(255,255,255,.82) 42%,rgba(255,255,255,0) 62%);pointer-events:none}
+.hero h1{color:var(--ink)}
+.hero h1 .slab{color:var(--green)}
+.hero .lede{color:var(--soft)}
+.hero .btn:not(.go){background:transparent;color:var(--ink);border-color:var(--ink)}
+.hero .btn:not(.go):hover{background:var(--ink);color:#fff}
+.hero .facts{color:var(--soft)}
 @media (max-width:860px){
   .hero{flex-direction:column;align-items:stretch;min-height:0}
   .hero-img{position:relative;width:100%;height:min(66vh,560px);object-position:62% 22%;-webkit-mask-image:linear-gradient(180deg,#000 62%,transparent);mask-image:linear-gradient(180deg,#000 62%,transparent)}
@@ -103,14 +117,24 @@ p{margin:0 0 14px}
 .board-copy .d{font-size:clamp(46px,6.4vw,88px)}
 .board-copy .lede{margin-top:20px}
 @media (max-width:980px){.boardsec .wrap{grid-template-columns:1fr}.boardsec{padding-top:70px}}
-.hero h1{font-size:clamp(62px,8.2vw,124px)}
+.hero h1{font-size:clamp(46px,6.4vw,96px)}
+.hero-copy{max-width:660px}
 .hero h1 .line{display:block}
-.hero h1 .slab{display:inline-block;background:var(--lime);padding:0 .14em .02em .06em;margin-left:-.06em;transform:skewX(-6deg)}
-.hero h1 .slab span{display:inline-block;transform:skewX(6deg)}
+.hero h1 .slab{display:inline-block;position:relative;isolation:isolate}
+/* the RESET from the logo: letters sized to the headline caps, underline hanging below */
+.hero h1 .reset-word{display:inline-block;width:auto;max-width:none;height:1.3em;vertical-align:-.4em}
+/* a setting sun behind "Reset" */
+/* a faded, real looking sun behind "Reset", in the colours of the photo's sky:
+   a wide peach & pink haze, then a soft white hot core peeking out behind the word */
+.hero h1 .slab::before,.hero h1 .slab::after{content:"";position:absolute;z-index:-1;left:62%;top:6%;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+.hero h1 .slab::before{width:4.4em;height:4.4em;background:radial-gradient(circle,rgba(250,234,218,.9) 0,rgba(247,220,204,.62) 18%,rgba(244,207,190,.38) 34%,rgba(244,200,183,.18) 50%,rgba(244,200,183,.06) 62%,rgba(244,200,183,0) 72%);filter:blur(6px)}
+.hero h1 .slab::after{width:1.15em;height:1.15em;background:radial-gradient(circle,#fffdf8 0,#fffaf1 34%,rgba(255,240,214,.92) 46%,rgba(252,226,200,.5) 62%,rgba(248,214,192,.16) 80%,rgba(248,214,192,0) 100%);filter:blur(2px)}
 .hero .lede{margin:26px 0 30px}
 .hero .ctas{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .hero .facts{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:28px;font-size:14px;font-weight:600;color:var(--soft);list-style:none;padding:0}
 .hero .facts li{display:flex;align-items:center;gap:8px}
+.hero .facts{max-width:560px;display:grid;grid-template-columns:repeat(2,max-content);gap:9px 28px}
+@media (max-width:520px){.hero .facts{grid-template-columns:1fr}}
 .hero .facts li::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 3px #a9e80c33}
 
 /* process board: the three phones */
@@ -189,25 +213,25 @@ p{margin:0 0 14px}
 
 /* video */
 .video{padding:40px 0 80px}
-.video .frame{position:relative;aspect-ratio:16/9;border-radius:28px;overflow:hidden;background:var(--ink);box-shadow:0 40px 80px -40px rgba(30,45,0,.5)}
+.video .frame{position:relative;aspect-ratio:16/9;border-radius:28px;overflow:hidden;background:var(--grey);box-shadow:0 40px 80px -40px rgba(30,45,0,.5)}
 .video .frame iframe,.video .frame video{position:absolute;inset:0;width:100%;height:100%;border:0}
-.video .poster{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#fff;padding:24px;background:radial-gradient(120% 90% at 80% 10%,#2b3a07 0%,#000 60%)}
+.video .poster{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--ink);padding:24px;background:radial-gradient(120% 90% at 80% 10%,#eef2e4 0%,var(--grey) 62%)}
 .video .poster .play{width:92px;height:92px;border-radius:50%;background:var(--lime);display:grid;place-items:center;margin:0 auto 18px}
 .video .poster .play svg{width:34px;height:34px;margin-left:5px}
 .video .poster .d{font-size:clamp(34px,5vw,64px)}
-.video .poster p{color:#c9d2c3;margin-top:10px}
+.video .poster p{color:var(--grey-soft);margin-top:10px}
 .video .head{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:24px}
 .video .head p{max-width:30em;color:var(--soft);margin:0}
 
 /* philosophy */
-.creed{position:relative;overflow:hidden;background:#000;color:#fff;padding:140px 0;min-height:860px;display:flex;align-items:center}
+.creed{position:relative;overflow:hidden;background:var(--grey);color:var(--ink);padding:140px 0;min-height:860px;display:flex;align-items:center}
 .creed .wrap{width:100%}
 .creed-bg{position:absolute;top:0;right:0;width:62%;height:100%;object-fit:cover;object-position:60% 30%;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 52%);mask-image:linear-gradient(90deg,transparent 0,#000 52%)}
-.creed::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(0,0,0,.6) 0%,rgba(0,0,0,.45) 45%,rgba(0,0,0,0) 66%)}
+.creed::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(216,216,216,.92) 0%,rgba(216,216,216,.7) 45%,rgba(216,216,216,0) 66%)}
 .creed .wrap{position:relative;z-index:2}
-.creed .d{color:#fff}
-.creed .three h3{color:var(--lime)}
-.creed p{color:#e3e8de}
+.creed .d{color:var(--ink)}
+.creed .three h3{color:var(--green)}
+.creed p{color:var(--ink)}
 .creed .d{font-size:clamp(44px,7.4vw,104px);max-width:13ch}
 .creed p{font-size:clamp(17px,1.5vw,20px);max-width:36em;margin-top:28px;font-weight:500}
 .creed-grid{max-width:600px}
@@ -216,7 +240,7 @@ p{margin:0 0 14px}
 @media (max-width:860px){
   .creed{padding:0 0 70px;min-height:0;display:block}
   .creed-bg{position:relative;width:100%;height:420px;object-position:80% 45%;-webkit-mask-image:none;mask-image:none}
-  .creed::before{background:linear-gradient(180deg,rgba(0,0,0,0) 0,rgba(0,0,0,0) 260px,#000 420px,#000 100%)}
+  .creed::before{background:linear-gradient(180deg,rgba(216,216,216,0) 0,rgba(216,216,216,0) 260px,var(--grey) 420px,var(--grey) 100%)}
   .creed .wrap{margin-top:-80px}
 }
 .creed .three{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:54px;border-top:2px solid var(--lime);padding-top:26px}
@@ -299,8 +323,8 @@ section.blk{padding:110px 0}
 /* what you get */
 .gets{display:grid;grid-template-columns:repeat(12,1fr);gap:22px}
 .get{grid-column:span 4;border:1.5px solid var(--line);border-radius:26px;padding:28px;display:flex;flex-direction:column;gap:10px;background:var(--paper)}
-.get.wide{grid-column:span 8;display:grid;grid-template-columns:1fr 210px;gap:24px;align-items:center;background:var(--ink);color:#fff;border-color:var(--ink)}
-.get.wide p{color:#c8d1c2}
+.get.wide{grid-column:span 8;display:grid;grid-template-columns:1fr 210px;gap:24px;align-items:center;background:var(--grey);color:var(--ink);border-color:var(--grey)}
+.get.wide p{color:var(--grey-soft)}
 .get.wide.strip{grid-column:span 12;grid-template-columns:1fr 210px;background:var(--mist);color:var(--ink);border-color:var(--line)}
 .get.wide.strip p{color:var(--soft);max-width:38em}
 .get p{margin:0;color:var(--soft);font-size:16px}
@@ -312,13 +336,13 @@ section.blk{padding:110px 0}
 @media (max-width:640px){.get,.get.wide,.get.wide.strip{grid-column:span 12}}
 
 /* how you start (a real sequence) */
-.start{background:var(--ink);color:#fff}
-.start .lede{color:#b9c3b2}
+.start{background:var(--grey);color:var(--ink)}
+.start .lede{color:var(--grey-soft)}
 .steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:16px;counter-reset:s}
-.steps li{position:relative;padding:22px 20px 24px;border-radius:22px;background:#151a10;counter-increment:s}
-.steps li::before{content:counter(s);display:block;font-family:var(--display);font-style:italic;font-weight:900;font-size:64px;line-height:.85;color:var(--lime);margin-bottom:14px}
+.steps li{position:relative;padding:22px 20px 24px;border-radius:22px;background:#fff;counter-increment:s}
+.steps li::before{content:counter(s);display:block;font-family:var(--display);font-style:italic;font-weight:900;font-size:64px;line-height:.85;color:var(--green);margin-bottom:14px}
 .steps li b{display:block;font-size:17px;margin-bottom:6px}
-.steps li span{font-size:14.5px;color:#b9c3b2;line-height:1.5}
+.steps li span{font-size:14.5px;color:var(--soft);line-height:1.5}
 @media (max-width:980px){.steps{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:520px){.steps{grid-template-columns:1fr}}
 
@@ -339,7 +363,11 @@ section.blk{padding:110px 0}
 .checkout .r{padding:46px;background:var(--mist);display:flex;flex-direction:column;gap:18px;justify-content:center}
 .checkout .price{font-family:var(--display);font-style:italic;font-weight:900;font-size:clamp(78px,9vw,120px);line-height:.85}
 .checkout .price small{font-family:var(--body);font-style:normal;font-weight:600;font-size:16px;color:var(--soft);margin-left:6px;letter-spacing:0}
-.checkout .deal{display:inline-block;background:var(--ink);color:var(--lime);font-weight:800;font-size:14px;border-radius:999px;padding:6px 14px;margin-bottom:16px}
+.checkout .gift{margin:22px 0 0;padding:16px 18px;border-radius:18px;background:var(--mist);border:2px dashed var(--green);font-size:15px;line-height:1.5}
+.checkout .gift b{display:block;font-family:var(--display);font-weight:400;font-size:26px;letter-spacing:.02em;text-transform:uppercase;line-height:1;margin-bottom:6px}
+.faq-more{margin:26px 0 0;font-weight:600}
+.faq-more a,.checkout .note a,footer a[href^="mailto"]{color:var(--ink)}
+.checkout .deal{display:inline-block;background:var(--lime);color:var(--ink);font-weight:800;font-size:14px;border-radius:999px;padding:6px 14px;margin-bottom:16px}
 .checkout ul{list-style:none;padding:0;margin:22px 0 0;display:flex;flex-direction:column;gap:12px}
 .checkout li{display:grid;grid-template-columns:26px 1fr;gap:10px;font-weight:500}
 .checkout li svg{width:22px;height:22px;margin-top:2px}
@@ -363,7 +391,7 @@ footer img{height:40px;width:auto}
 footer .sp{margin-left:auto;display:flex;gap:20px;align-items:center}
 
 /* sticky mobile buy bar */
-.buybar{position:fixed;left:12px;right:12px;bottom:12px;z-index:30;display:none;align-items:center;justify-content:space-between;gap:12px;padding:10px 10px 10px 20px;border-radius:999px;background:var(--ink);color:#fff;box-shadow:0 14px 30px -10px rgba(0,0,0,.5);transform:translateY(140%);transition:transform .35s ease}
+.buybar{position:fixed;left:12px;right:12px;bottom:12px;z-index:30;display:none;align-items:center;justify-content:space-between;gap:12px;padding:10px 10px 10px 20px;border-radius:999px;background:var(--grey);color:var(--ink);box-shadow:0 14px 30px -10px rgba(0,0,0,.35);transform:translateY(140%);transition:transform .35s ease}
 .buybar.show{transform:none}
 .buybar b{font-size:14px;line-height:1.25}
 .buybar .btn{white-space:nowrap;flex:none}
@@ -376,21 +404,253 @@ footer .sp{margin-left:auto;display:flex;gap:20px;align-items:center}
   section.blk{padding:76px 0}.creed{padding:70px 0}
   .get.wide .mini{display:none}.get.wide,.get.wide.strip{grid-template-columns:1fr}
 }
+/* sections added from the words doc, built from the styles above */
+/* "all of this is backwards": a checklist the reader marks as theirs */
+.now-grid{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:56px;align-items:start}
+.now-head{position:sticky;top:110px}
+.now-head .lede{margin-top:20px}
+.now-head .d{font-size:clamp(46px,5.4vw,76px)}
+.marks{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
+.marks li{border-bottom:1.5px solid var(--line)}
+.mark{width:100%;display:grid;grid-template-columns:40px minmax(0,1fr);gap:16px;align-items:center;padding:14px 6px;margin:0;border:0;border-radius:10px;background:none;font:600 clamp(17px,1.6vw,20px)/1.35 var(--body);color:var(--ink);text-align:left;cursor:pointer;transition:background .15s}
+.mark:hover{background:var(--mist)}
+.marks .box{width:34px;height:34px;border:2.5px solid var(--ink);border-radius:7px;display:grid;place-items:center;background:#fff;transition:border-color .15s}
+.marks .box{overflow:visible}
+/* the mark: a rough, bright red Sharpie X drawn in two strokes */
+.sx{display:block;width:46px;height:46px;overflow:visible;pointer-events:none;transform:rotate(-4deg)}
+.sx path{fill:none;stroke:#e8101a;stroke-width:6.6;stroke-linecap:round;stroke-linejoin:round;opacity:.94}
+.sx path+path{stroke-width:5.8}
+.marks .box{position:relative}
+.marks .sx{position:absolute;left:50%;top:50%;margin:-23px 0 0 -21px}
+.marks .sx path{stroke-dasharray:40;stroke-dashoffset:40;transition:stroke-dashoffset .16s ease-out}
+.marks .sx path+path{transition-delay:.12s}
+.mark[aria-pressed="true"] .box{border-color:var(--ink)}
+.mark[aria-pressed="true"] .sx path{stroke-dashoffset:0}
+.marks-ask{font-weight:700;font-size:clamp(19px,1.9vw,24px);line-height:1.3;margin:0 0 16px}
+/* "Take the quiz" in Grindy Brush, in the logo lime with a black edge like the logo so it reads on white */
+/* the example cross in the instruction, same as a marked box */
+.marks-ask .nw{white-space:nowrap}
+.marks-ask .ex{display:inline-block;margin-left:.3em;vertical-align:-.45em}
+.marks-ask .ex{overflow:visible}
+.marks-ask .ex .sx{width:1.9em;height:1.9em}
+.marks-ask .brush{display:block;margin-bottom:4px;font-family:"Grindy Brush","Bebas Neue","Barlow Condensed",sans-serif;font-weight:400;font-style:normal;text-transform:uppercase;font-size:clamp(36px,4.2vw,56px);line-height:1;letter-spacing:.01em;color:#acec0e;-webkit-text-stroke:1.5px #000;paint-order:stroke fill}
+.marks-out{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 20px;margin-top:22px;padding:18px 22px;border-radius:20px;background:var(--mist)}
+.marks-out[hidden]{display:none}
+.marks-out p{margin:0;font-weight:600;font-size:18px}
+.marks-out b{color:#d8262b;font-size:22px}
+@media (max-width:860px){.now-grid{grid-template-columns:1fr;gap:26px}.now-head{position:static}.mark{grid-template-columns:34px minmax(0,1fr);gap:14px;padding:12px 2px}.marks .box{width:30px;height:30px}.marks .sx{width:40px;height:40px;margin:-20px 0 0 -18px}}
+.quote .q-main{display:block}
+.quote .q-sub{display:block;margin-top:14px;font-style:normal;font-weight:500;font-size:clamp(17px,1.6vw,20px);line-height:1.5;color:var(--ink)}
+.quote{margin:46px 0 0;padding:4px 0 4px 24px;border-left:6px solid var(--lime);font-family:var(--body);font-style:italic;font-weight:600;font-size:clamp(22px,2.5vw,32px);line-height:1.35;color:var(--green);max-width:30em}
+.key.two{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:28px}
+.key.two h3{margin-bottom:6px}
+.shift .say{margin:0;color:var(--soft);font-size:15.5px;line-height:1.55}
+.dark{background:var(--grey);color:var(--ink)}
+.dark .lede{color:var(--grey-soft)}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;border-top:2px solid var(--lime);padding-top:26px}
+.cols.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cols p{margin:0;color:var(--grey-soft);font-size:16px;font-weight:500}
+.cols.two p{font-size:17px}
+.verdict{font-size:clamp(19px,2vw,24px);font-weight:600;margin:48px 0 0;max-width:34em}
+.pull{margin:26px 0 0;padding:28px 32px;border-radius:26px;background:var(--lime);color:var(--ink);font-size:clamp(19px,2vw,24px);font-weight:600;line-height:1.45;max-width:46em}
+.sol{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:56px;align-items:center}
+.sol .d,.abt .d{font-size:clamp(46px,6vw,84px)}
+.sol-ph{display:flex;justify-content:center}
+.sol-ph .mk{--w:clamp(220px,22vw,270px)}
+.r4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.r4 .rc h3{font-size:clamp(34px,3.4vw,44px)}
+.r4 .rc p{margin:0;color:var(--soft);font-size:16px}
+.abt{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:60px;align-items:start}
+.abt .creed-img{position:sticky;top:110px}
+.story-h{font-family:var(--display);font-weight:400;font-size:clamp(30px,3vw,40px);line-height:1;text-transform:uppercase;margin:40px 0 10px;padding-top:28px;border-top:2px solid var(--lime)}
+.story-lead{font-size:clamp(19px,1.9vw,23px);font-weight:600;color:var(--ink);line-height:1.4}
+.abt p:not(.lede):not(.method-mid){color:var(--soft)}
+.creed-img{box-shadow:12px 12px 0 var(--lime)}
+.final-intro{margin-bottom:46px}
+.final-intro .d{font-size:clamp(44px,5.6vw,76px);max-width:17em}
+.final-intro .lede{margin:22px 0 0}
+@media (max-width:900px){.cols,.cols.two,.key.two,.r4{grid-template-columns:1fr;gap:16px}.cols p,.cols.two p{font-size:16px}}
+@media (max-width:860px){.sol,.abt{grid-template-columns:1fr;gap:36px}.abt .creed-img{max-width:400px;position:static}}
+@media (max-width:600px){.pull{padding:22px 22px;border-radius:20px}.creed-img{box-shadow:8px 8px 0 var(--lime)}}
+
+.d,.w4 h3,.rc h3,.creed .three h3,.shift .tag,.steps li::before,.checkout .price,.fit h3{font-style:normal;font-weight:400;font-synthesis:none;letter-spacing:.01em}
+
+/* pain points & what Project Reset gives you instead, in blocks down the page */
+.now-intro{margin-bottom:40px}
+.pairs-wrap{max-width:1040px}
+.pairs-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;padding:0 6px 10px;font:700 14px/1.2 var(--body);color:var(--soft)}
+.pairs-head span+span{color:var(--green)}
+.pr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:center}
+.gain{display:grid;grid-template-columns:40px minmax(0,1fr);gap:16px;align-items:center;margin:0;padding:14px 6px;font-weight:600;font-size:clamp(16px,1.5vw,19px);line-height:1.35;color:var(--ink)}
+.tick{display:grid;place-items:center;width:34px;height:34px}
+.tk{width:44px;height:44px;overflow:visible;transform:rotate(-3deg)}
+.tk path{fill:none;stroke:#8ed000;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+.js .pairs .tk path{stroke-dasharray:46;stroke-dashoffset:46;transition:stroke-dashoffset .4s ease-out}
+.js .pairs.in .tk path{stroke-dashoffset:0;transition-delay:calc(var(--i)*.14s + .15s)}
+.pairs-sec{padding:70px 0 80px}
+.pairs-sec .marks-ask .brush{font-size:clamp(30px,3.4vw,44px)}
+@media (max-width:760px){
+  .pairs-head{display:none}
+  .pr{grid-template-columns:1fr;gap:0;padding-bottom:8px}
+  .gain{grid-template-columns:30px minmax(0,1fr);gap:14px;padding:0 2px 6px 2px;font-size:15.5px;color:var(--green)}
+  .tick{width:30px;height:24px}.tk{width:34px;height:34px}
+  .pairs-sec{padding:50px 0 60px}
+}
+
+/* "this is the lifestyle you were always promised": the straight answers */
+.lead-big{font-size:clamp(20px,2.1vw,26px);font-weight:600;color:var(--ink)}
+.answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:56px}
+.answers .rc h3{font-size:clamp(32px,3.2vw,42px)}
+.answers .rc p{margin:0;color:var(--soft);font-size:16px}
+.answers .rc p.big-a{color:var(--ink);font-size:clamp(19px,1.9vw,23px);font-weight:600;line-height:1.4}
+.answers .more{display:inline-block;margin-top:14px;font-weight:700;color:var(--ink);text-decoration:underline;text-decoration-color:var(--lime);text-decoration-thickness:3px;text-underline-offset:4px}
+.answers .rc.wide{grid-column:1/-1}
+.answers .rc .two>div>p+p{margin-top:12px}
+.save .cols p{color:var(--soft)}
+.save .verdict{font-weight:500;font-size:clamp(18px,1.8vw,22px)}
+.answers .rc .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+.answers .rc p.not{margin-top:12px;color:var(--ink);font-weight:700}
+.answers .rc p+p{margin-top:12px}
+.answers .rc .two p+p{margin-top:0}
+@media (max-width:760px){.answers .rc .two{grid-template-columns:1fr;gap:12px}}
+@media (max-width:760px){.answers{grid-template-columns:1fr;gap:14px;margin-top:40px}}
+
+/* who's going to get better results: stressed vs calm, marked with the same X & tick */
+.cols+.cols{margin-top:26px}
+.vs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.vs-card{border:2px solid var(--ink);border-radius:26px;padding:28px 28px 26px;background:#fff}
+.vs-card h3{font-family:var(--display);font-weight:400;font-size:clamp(30px,3vw,40px);line-height:.95;text-transform:uppercase;margin:0 0 16px}
+.vs-row{display:grid;grid-template-columns:1fr;gap:12px}
+@media (min-width:521px) and (max-width:860px){.vs-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.vs-bad,.vs-good{border-radius:18px;padding:16px 16px 18px}
+.vs-bad{background:#f4f4f4}
+.vs-good{background:#f1fbe0}
+.vs-m{display:block;width:40px;height:40px;margin-bottom:6px}
+.vs-m .sx,.vs-m .tk{width:40px;height:40px}
+.vs-bad p,.vs-good p{margin:0;font-size:15.5px;font-weight:600;line-height:1.45}
+.vs-q{margin:16px 0 0;color:var(--soft);font-size:16px}
+.vs-sum{margin:30px 0 0;max-width:54em;font-size:clamp(17px,1.6vw,19px);font-weight:500;line-height:1.55}
+.control{margin:0 0 30px;max-width:46em;font-size:clamp(19px,2vw,24px);font-weight:600;line-height:1.45}
+.answers .rc.wide .more{margin-top:10px}
+@media (max-width:860px){.vs{grid-template-columns:1fr}}
+@media (max-width:520px){.vs-row{grid-template-columns:1fr}.vs-card{padding:22px 20px}}
+
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{transition:none!important;animation:none!important}
   .js .phone{opacity:1}
   .js .board:not(.in) .phone{--y:0px}
 }
+
+/* =========================================================
+   Cinematic layer: scale, photo scenes, popping quotes, reveals
+   ========================================================= */
+:root{--ease:cubic-bezier(.16,.84,.24,1);--shadow:0 40px 80px -48px rgba(20,26,14,.42)}
+body{font-size:17.5px}
+section.blk{padding:clamp(96px,11vw,168px) 0}
+h2.d{font-size:clamp(50px,8vw,128px);line-height:.84;letter-spacing:.005em}
+.sec-intro{margin-bottom:clamp(48px,6vw,88px);gap:clamp(24px,4vw,64px)}
+.lede{font-size:clamp(18px,1.6vw,21px);line-height:1.6}
+.nav{background:rgba(255,255,255,.8)}
+
+/* chapter labels */
+.chapter{display:flex;align-items:center;gap:14px;margin:0 0 clamp(20px,2.4vw,30px);font:700 12.5px/1 var(--body);letter-spacing:.24em;text-transform:uppercase;color:var(--green)}
+.chapter b{font-family:var(--display);font-weight:400;font-size:30px;line-height:.8;letter-spacing:.02em;color:var(--ink)}
+.chapter::after{content:"";flex:none;width:64px;height:2px;background:var(--lime)}
+.dark .chapter{color:var(--grey-soft)}
+
+/* reading progress */
+.prog{position:fixed;left:0;top:0;height:3px;width:100%;z-index:70;background:var(--lime);transform-origin:0 50%;transform:scaleX(0);pointer-events:none}
+
+/* hero */
+@media (min-width:861px){.hero{min-height:min(100svh,1040px)}.hero-img{width:72%}}
+.hero-img{animation:heroIn 16s var(--ease) both}
+@keyframes heroIn{from{transform:scale(1.14);filter:saturate(.7) brightness(1.06)}to{transform:none;filter:none}}
+.hero h1 .line{animation:lineUp 1.1s var(--ease) both}
+.hero h1 .line:nth-child(2){animation-delay:.12s}
+.hero h1 .line:nth-child(3){animation-delay:.24s}
+.hero .lede,.hero .ctas,.hero .facts{animation:lineUp 1.1s var(--ease) both;animation-delay:.42s}
+.hero .ctas{animation-delay:.54s}
+.hero .facts{animation-delay:.66s}
+@keyframes lineUp{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+.cue{position:absolute;left:50%;bottom:26px;z-index:2;width:2px;height:58px;background:rgba(0,0,0,.12);overflow:hidden;transform:translateX(-50%)}
+.cue::after{content:"";position:absolute;left:0;top:-40%;width:100%;height:40%;background:var(--ink);animation:cue 2.2s var(--ease) infinite}
+@keyframes cue{to{top:110%}}
+.grain{position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.06;mix-blend-mode:multiply;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>")}
+
+/* full screen photo scenes */
+.band{position:relative;isolation:isolate;overflow:hidden;min-height:min(96svh,980px);display:flex;align-items:flex-end;background:var(--grey-soft);color:#fff}
+.band-img{position:absolute;left:0;top:-10%;width:100%;height:120%;max-width:none;object-fit:cover;object-position:var(--pos,50% 30%);z-index:-2;transform:translate3d(0,var(--py,0%),0) scale(var(--sc,1.08));will-change:transform}
+.band::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(14,17,12,.38) 0%,rgba(14,17,12,0) 28%,rgba(14,17,12,.22) 52%,rgba(14,17,12,.88) 100%),radial-gradient(120% 90% at 50% 40%,transparent 50%,rgba(14,17,12,.45) 100%)}
+.band::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.12;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>")}
+.band-in{width:100%;padding-bottom:clamp(56px,9vw,128px)}
+.band.soft{align-items:flex-start}
+.band.soft .band-in{padding:clamp(120px,13vw,180px) 24px 0}
+.band.soft::before{background:linear-gradient(180deg,rgba(14,17,12,.55) 0%,rgba(14,17,12,.2) 38%,rgba(14,17,12,0) 55%,rgba(14,17,12,.35) 100%)}
+.band-q{margin:0;max-width:15ch;font-family:var(--display);font-weight:400;font-style:normal;text-transform:uppercase;font-size:clamp(46px,8.2vw,128px);line-height:.86;letter-spacing:.005em;text-wrap:balance;text-shadow:0 2px 30px rgba(0,0,0,.35)}
+.band-q em{font-style:normal;color:var(--lime)}
+.band-sub{margin:26px 0 30px;max-width:34em;font-size:clamp(16px,1.5vw,19px);font-weight:600;color:rgba(255,255,255,.88)}
+.js .band-q .w{display:inline-block;opacity:0;transform:translateY(.5em) rotate(2deg);transition:opacity .8s var(--ease),transform 1s var(--ease);transition-delay:calc(var(--i) * 60ms + 120ms)}
+.band.in .band-q .w{opacity:1;transform:none}
+.js .band-sub,.js .band .btn{opacity:0;transform:translateY(20px);transition:opacity .9s var(--ease) .9s,transform .9s var(--ease) .9s}
+.band.in .band-sub,.band.in .btn{opacity:1;transform:none}
+
+/* quotes that pop */
+.pull{background:none;border-radius:0;padding:4px 0 4px clamp(20px,2.4vw,34px);border-left:6px solid var(--lime);font-weight:700;font-size:clamp(24px,2.9vw,42px);line-height:1.2;letter-spacing:-.015em;max-width:22em;margin-top:clamp(40px,5vw,72px);color:var(--ink)}
+.pull .hl{background-image:linear-gradient(180deg,transparent 60%,rgba(169,232,12,.62) 60%,rgba(169,232,12,.62) 92%,transparent 92%);background-repeat:no-repeat;background-size:0% 100%;-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background-size 1.4s var(--ease) .35s}
+.pull.in .hl{background-size:100% 100%}
+.with-pic .pull{font-size:clamp(22px,2.3vw,32px)}
+.quote .q-main{font-size:clamp(30px,4.2vw,60px);line-height:1.1}
+.js .pop{opacity:0;transform:translateY(36px) scale(.97);transition:opacity 1s var(--ease),transform 1.2s var(--ease)}
+.js .pop.in{opacity:1;transform:none}
+
+/* reveals */
+.js .rv{opacity:0;transform:translateY(28px);transition:opacity .9s var(--ease),transform 1s var(--ease);transition-delay:var(--d,0ms)}
+.js .rv.in{opacity:1;transform:none}
+
+/* cleaner cards & photos */
+.rc,.vs-card{border:1px solid rgba(0,0,0,.08);box-shadow:var(--shadow);background:#fff;border-radius:28px}
+.get{border:1px solid rgba(0,0,0,.07);box-shadow:var(--shadow)}
+.shift,.key .k,.steps li{box-shadow:var(--shadow)}
+.dark .rc{border-color:transparent}
+.side-pic{border:0;border-radius:28px;box-shadow:0 50px 90px -50px rgba(14,17,12,.6)}
+.js .side-pic{clip-path:inset(10% 0 10% 0 round 28px);transform:scale(1.04);transition:clip-path 1.4s var(--ease),transform 1.6s var(--ease)}
+.js .side-pic.in{clip-path:inset(0 0 0 0 round 28px);transform:none}
+
+/* results */
+.proofs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;align-items:start}
+.proof-card{background:#fff;border-radius:30px;overflow:hidden;box-shadow:var(--shadow);border:1px solid rgba(0,0,0,.06)}
+.proof-img{margin:0;position:relative;aspect-ratio:1/1;overflow:hidden;background:var(--grey-soft)}
+.proof-img img{width:100%;height:100%;object-fit:cover;object-position:50% 20%;transition:transform 1.6s var(--ease)}
+.proof-card:hover .proof-img img{transform:scale(1.04)}
+.proof-img figcaption{position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:1fr 1fr;padding:30px 16px 14px;background:linear-gradient(0deg,rgba(0,0,0,.62),transparent);color:#fff;font:700 11.5px/1 var(--body);letter-spacing:.18em;text-transform:uppercase}
+.proof-copy{padding:26px 28px 30px}
+.proof-copy .proof-num{margin:0;font-family:var(--display);font-size:clamp(56px,5vw,84px);line-height:.85;color:var(--green)}
+.proof-copy h3{font-family:var(--display);font-weight:400;font-size:32px;line-height:1;text-transform:uppercase;letter-spacing:.02em;margin:8px 0 10px}
+.proof-copy p{margin:0;color:var(--soft);font-size:16px}
+.proof-q{margin:16px 0 0;padding:0 0 0 18px;border-left:4px solid var(--lime);font-weight:600;font-size:15.5px;line-height:1.55;color:var(--ink)}
+@media (max-width:980px){.proofs{grid-template-columns:1fr;max-width:560px}}
+
+@media (max-width:760px){
+  .band{min-height:88svh}
+  .band-q{font-size:clamp(42px,13vw,66px);max-width:none}
+  .cue{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .hero-img,.hero h1 .line,.hero .lede,.hero .ctas,.hero .facts,.cue::after{animation:none}
+  .js .rv,.js .pop,.js .band-q .w,.js .band-sub,.js .band .btn,.js .side-pic{opacity:1;transform:none;clip-path:none;transition:none}
+  .pull .hl{background-size:100% 100%;transition:none}
+}
 </style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><filter id="sharpie" x="-25%" y="-25%" width="150%" height="150%"><feTurbulence type="fractalNoise" baseFrequency=".07" numOctaves="2" seed="4" result="wob"/><feDisplacementMap in="SourceGraphic" in2="wob" scale="3.2" xChannelSelector="R" yChannelSelector="G" result="w"/><feTurbulence type="fractalNoise" baseFrequency="1.3" numOctaves="1" seed="9" result="grit"/><feDisplacementMap in="w" in2="grit" scale="2.4" xChannelSelector="G" yChannelSelector="B" result="rough"/><feTurbulence type="fractalNoise" baseFrequency="2.2 .5" numOctaves="1" seed="2" result="dry"/><feColorMatrix in="dry" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.6 2.35" result="dryA"/><feComposite in="rough" in2="dryA" operator="in"/></filter></defs></svg>
 
-<a class="bf" href="#checkout"><b>Black Friday</b> Pay nothing today. Try Project Reset free for 7 days, then £75 for all 21 days.</a>
+<p class="tri">Reset<i>.</i> Regulate<i>.</i> Restore<i>.</i></p>
 <header class="nav" id="top">
   <div class="wrap">
-    <a class="logo" href="/" aria-label="Project Reset home"><img src="/logo.webp" alt="Project Reset" width="800" height="580"></a>
+    <a class="logo" href="/" aria-label="Project Reset home"><img src="logo.webp" alt="Project Reset" width="800" height="580"></a>
     <nav aria-label="Page sections">
       <a href="#method">The method</a>
       <a href="#day">How it works</a>
@@ -400,63 +660,418 @@ footer .sp{margin-left:auto;display:flex;gap:20px;align-items:center}
     </nav>
     <div class="acts">
       <a class="btn sm" href="/app">Log in</a>
-      <a class="btn sm go" href="#checkout">Start Free Trial</a>
+      <a class="btn sm go" href="#checkout">Start your 21 days</a>
     </div>
   </div>
 </header>
 
 <main id="main">
   <section class="hero" aria-labelledby="h1">
-    <img class="hero-img" src="/home/ellis-hero.webp" alt="Ellis Vine in the gym, checking his day in the Project Reset app" width="1400" height="1630" fetchpriority="high">
+    <span class="grain" aria-hidden="true"></span>
+    <img class="hero-img" src="home/ellis-hero-beach.webp" alt="Ellis Vine on the beach at sunset" width="1600" height="1388" fetchpriority="high">
     <div class="wrap">
       <div class="hero-copy">
-        <h1 class="d" id="h1"><span class="line">Change what's</span><span class="line">below the</span><span class="line"><span class="slab"><span>surface.</span></span></span></h1>
-        <p class="lede">Project Reset is a 21 day, step by step guided process from Ellis Vine. Your nervous system, food, training and sleep, set out as one simple routine on your phone, so you can change how you think, look and feel.</p>
+        <h1 class="d" id="h1"><span class="line"><span class="slab"><img class="reset-word" src="home/reset-word.webp" alt="Reset" width="675" height="300"></span> in 21 days</span><span class="line">&amp; set your</span><span class="line">new standard.</span></h1>
+        <p class="lede">A guided, step by step, self mastery biohacking system.<br>Fix your nervous system, feel like you deserve &amp; begin your physique improvement journey.</p>
         <div class="ctas">
-          <a class="btn go big" href="#checkout">Start Free Trial</a>
-          <a class="btn big" href="#video">Watch Ellis explain it</a>
+          <a class="btn go big" href="#checkout">Start your 21 days</a>
         </div>
         <ul class="facts">
-          <li>Pay nothing today: 7 days free</li>
           <li>Targets set for you by Ellis</li>
-          <li>Works on any phone</li>
+          <li>Your day planned the night before</li>
+          <li>Customise your own meal plans</li>
+          <li>Training structure for every session</li>
+          <li>Self assessments on Day 7, 14 &amp; 21</li>
+          <li>Track as you go &amp; share in the community within the app</li>
+          <li>Your Project Reset gift box, worth over £50</li>
+          <li>Starts Monday 4 January, onboarding from Sunday 3 January</li>
         </ul>
       </div>
 
+    </div>
+    <span class="cue" aria-hidden="true"></span>
+  </section>
+
+  <section class="blk now" aria-labelledby="nowh">
+    <div class="wrap">
+      <p class="chapter"><b>01</b>The problem</p>
+      <div class="sec-intro now-intro">
+        <h2 class="d" id="nowh">All of this is backwards.</h2>
+        <p class="lede">It isn't normal. We've just started to accept it.</p>
+      </div>
+      <div class="pairs-wrap">
+        <p class="marks-ask"><span class="brush">Take the quiz</span> Mark the ones that sound like <span class="nw">you <span class="ex" aria-hidden="true"><svg class="sx" viewBox="0 0 40 40"><g filter="url(#sharpie)"><path d="M7.5 7.8C13 13.6 20.6 21.8 32.6 33.4"/><path d="M32.4 6.6C25.4 13.8 17.6 23.4 7.6 33.6"/></g></svg></span></span></p>
+        <div class="pairs-head" aria-hidden="true"><span>Right now</span><span>With Project Reset</span></div>
+        <ul class="marks pairs" id="marks" aria-label="Signs you might recognise: tap each one that sounds like you">
+          <li class="pr" style="--i:0"><button type="button" class="mark" aria-pressed="false"><span class="box" aria-hidden="true"><svg class="sx" viewBox="0 0 40 40"><g filter="url(#sharpie)"><path d="M7.5 7.8C13 13.6 20.6 21.8 32.6 33.4"/><path d="M32.4 6.6C25.4 13.8 17.6 23.4 7.6 33.6"/></g></svg></span><span>Soft, flat &amp; can't get as hard as you used to get.</span></button><p class="gain"><span class="tick" aria-hidden="true"><svg class="tk" viewBox="0 0 40 40"><g filter="url(#sharpie)"><path d="M6.5 21.5C9.8 24.6 13 28.2 16.2 32.4C21.4 23.4 27.2 15.2 34.4 7.4"/></g></svg></span><span>You'll see the change: The look &amp; the strength.</span></p></li>
+          <li class="pr" style="--i:1"><button type="button" class="mark" aria-pressed="false"><span class="box" aria-hidden="true"><svg class="sx" viewBox="0 0 40 40"><g filter="url(#sharpie)"><path d="M7.5 7.8C13 13.6 20.6 21.8 32.6 33.4"/><path d="M32.4 6.6C25.4 13.8 17.6 23.4 7.6 33.6"/></g></svg></span><span>Eating just makes you feel tired.</span></button><p class="gain"><span class="tick" aria-hidden="true"><svg class="tk" viewBox="0 0 40 40"><g filter="url(#sharpie)"><path d="M6.5 21.5C9.8 24.6 13 28.2 16.2 32.4C21.4 23.4 27.2 15.2 34.4 7.4"/></g></svg></span><span>Calm before you eat, move after, so your body uses what you've eaten.</span></p></li>
+          <li class="pr" style="--i:2"><button type="button" class="mark" aria-pressed="false"><span class="box" aria-hidden="true"><svg class="sx" viewBox="0 0 40 40"><g filter="url(#sharpie)"><path d="M7.5 7.8C13 13.6 20.6 21.8 32.6 33.4"/><path d="M32.4 6.6C25.4 13.8 17.6 23.4 7.6 33.6"/></g></svg></span><span>Coffee gives you anxiety or drains you more.</span></button><p class="gain"><span class="tick" aria-hidden="true"><svg class="tk" viewBox="0 0 40 40"><g filter="url(#sharpie)"><path d="M6.5 21.5C9.8 24.6 13 28.2 16.2 32.4C21.4 23.4 27.2 15.2 34.4 7.4"/></g></svg></span><span>Start your morning naturally first, with sunlight &amp; movement.</span></p></li>
+          <li class="pr" style="--i:3"><button type="button" class="mark" aria-pressed="false"><span class="box" aria-hidden="true"><svg class="sx" viewBox="0 0 40 40"><g filter="url(#sharpie)"><path d="M7.5 7.8C13 13.6 20.6 21.8 32.6 33.4"/><path d="M32.4 6.6C25.4 13.8 17.6 23.4 7.6 33.6"/></g></svg></span><span>Never feel in the right mood.</span></button><p class="gain"><span class="tick" aria-hidden="true"><svg class="tk" viewBox="0 0 40 40"><g filter="url(#sharpie)"><path d="M6.5 21.5C9.8 24.6 13 28.2 16.2 32.4C21.4 23.4 27.2 15.2 34.4 7.4"/></g></svg></span><span>Doing, not thinking: It's all set the night before.</span></p></li>
+          <li class="pr" style="--i:4"><button type="button" class="mark" aria-pressed="false"><span class="box" aria-hidden="true"><svg class="sx" viewBox="0 0 40 40"><g filter="url(#sharpie)"><path d="M7.5 7.8C13 13.6 20.6 21.8 32.6 33.4"/><path d="M32.4 6.6C25.4 13.8 17.6 23.4 7.6 33.6"/></g></svg></span><span>Feeling tired still after a full night's sleep.</span></button><p class="gain"><span class="tick" aria-hidden="true"><svg class="tk" viewBox="0 0 40 40"><g filter="url(#sharpie)"><path d="M6.5 21.5C9.8 24.6 13 28.2 16.2 32.4C21.4 23.4 27.2 15.2 34.4 7.4"/></g></svg></span><span>Wind it all down, ready for deep, restful sleep.</span></p></li>
+        </ul>
+      </div>
+      <blockquote class="quote"><span class="q-main">‘Most of us treat life like a trip to the supermarket with no shopping list.’</span><span class="q-sub">It's left to chance. What normally happens is it takes twice as long, it's more stressful &amp; you come out without the things you really need, feeling wiped out &amp; drained for it all.</span></blockquote>
+    </div>
+  </section>
+
+  <section class="blk dark whysec" aria-labelledby="whyh">
+    <div class="wrap">
+      <div class="sec-intro">
+        <h2 class="d" id="whyh">You were given the parts. Never the order.</h2>
+        <p class="lede">Every time you started before, you were given a calorie deficit diet plan, a training programme, an expenditure plan, maybe some supplements. Then it was up to you to mould it all together in your already busy life. So you got the recipe, but you never got the winning process formula.</p>
+      </div>
+      <div class="cols">
+        <p>Some people manage it, almost by fluke. Most don't. Then come the questions. Why did she get the results &amp; I didn't? We've got the same coach &amp; the same diet. Is it genetics?</p>
+        <p>Most people start stressed, overwhelmed &amp; low in energy. The first thing they're told to do is get on a calorie deficit: An energy deficit, for someone who's already short on energy.</p>
+        <p>Your body doesn't know the difference between a hard session &amp; a hard day. It's all stress. Under stress, it does what it's built to do: It survives you. It holds on to the fat, turns up the cravings, lowers your energy &amp; slows you down.</p>
+      </div>
+      <div class="cols">
+        <p>Your nervous system was trying to survive you, because you told it that's what you need: You've been stressed at times you shouldn't have been. You're dysregulated. Your mind is confused. Your body is confused. But it's not your fault. It's the system you live in &amp; live by.</p>
+        <p>Generic coaching was never going to fix that. It only made it worse, because it made you more overwhelmed, more stressed &amp; more powerless. Instead of resetting your nervous system, the way you think, the way you act &amp; the way you live, it challenged you without giving you the full instructions. It gave you a diet, a training plan &amp; supplements, but not the full guidance.</p>
+        <p>Some arsehole coach handing you a meal plan, getting on your back about why you can't stick to it &amp; making you feel worthless when you already feel worthless was never going to help. It added to the problem. It made you think about more things. It didn't work within your day. It ruined your day &amp; your confidence went lower.</p>
+      </div>
+      <p class="verdict">You're not a failure. You just never had the right approach.</p>
+      <blockquote class="pull">It was never about the strict meal plans, the calorie deficits or the training programmes. It was about how you were feeling &amp; how you were thinking: Your what, your how, your why &amp; your when.</blockquote>
+    </div>
+  </section>
+
+  <section class="blk better" aria-labelledby="betterh">
+    <div class="wrap">
+      <div class="sec-intro">
+        <h2 class="d" id="betterh">Who's going to get better results?</h2>
+        <p class="lede">Not all calories are equal. The how, the why, the what: It all matters. The context matters more than anything else.</p>
+      </div>
+      <div class="vs">
+        <article class="vs-card">
+          <h3>Morning</h3>
+          <div class="vs-row">
+            <div class="vs-bad"><span class="vs-m" aria-hidden="true"><svg class="sx" viewBox="0 0 40 40"><g filter="url(#sharpie)"><path d="M7.5 7.8C13 13.6 20.6 21.8 32.6 33.4"/><path d="M32.4 6.6C25.4 13.8 17.6 23.4 7.6 33.6"/></g></svg></span><p>Still lying in your bed, scrolling on your phone.</p></div>
+            <div class="vs-good"><span class="vs-m" aria-hidden="true"><svg class="tk" viewBox="0 0 40 40"><g filter="url(#sharpie)"><path d="M6.5 21.5C9.8 24.6 13 28.2 16.2 32.4C21.4 23.4 27.2 15.2 34.4 7.4"/></g></svg></span><p>Outside within 30 minutes of waking, taking in the fresh air.</p></div>
+          </div>
+          <p class="vs-q">Who's going to start their morning better? Who's got the better chance of having a better day that day?</p>
+        </article>
+        <article class="vs-card">
+          <h3>Chicken &amp; rice</h3>
+          <div class="vs-row">
+            <div class="vs-bad"><span class="vs-m" aria-hidden="true"><svg class="sx" viewBox="0 0 40 40"><g filter="url(#sharpie)"><path d="M7.5 7.8C13 13.6 20.6 21.8 32.6 33.4"/><path d="M32.4 6.6C25.4 13.8 17.6 23.4 7.6 33.6"/></g></svg></span><p>Someone eating chicken &amp; rice at the top of a bungee jump, heart pumping in their chest, breathing hard &amp; fast.</p></div>
+            <div class="vs-good"><span class="vs-m" aria-hidden="true"><svg class="tk" viewBox="0 0 40 40"><g filter="url(#sharpie)"><path d="M6.5 21.5C9.8 24.6 13 28.2 16.2 32.4C21.4 23.4 27.2 15.2 34.4 7.4"/></g></svg></span><p>The person eating that same meal, relaxed in their environment.</p></div>
+          </div>
+          <p class="vs-q">Who can digest that meal? Whose body can put it to the right use of energy, build muscle &amp; recover? Who's got more chance of sticking to their diet?</p>
+        </article>
+        <article class="vs-card">
+          <h3>Bedtime</h3>
+          <div class="vs-row">
+            <div class="vs-bad"><span class="vs-m" aria-hidden="true"><svg class="sx" viewBox="0 0 40 40"><g filter="url(#sharpie)"><path d="M7.5 7.8C13 13.6 20.6 21.8 32.6 33.4"/><path d="M32.4 6.6C25.4 13.8 17.6 23.4 7.6 33.6"/></g></svg></span><p>Going to bed with your mind still racing, a million things on your to do list, watching TV till late, stressing about tomorrow morning &amp; things you can't control.</p></div>
+            <div class="vs-good"><span class="vs-m" aria-hidden="true"><svg class="tk" viewBox="0 0 40 40"><g filter="url(#sharpie)"><path d="M6.5 21.5C9.8 24.6 13 28.2 16.2 32.4C21.4 23.4 27.2 15.2 34.4 7.4"/></g></svg></span><p>You've already processed those emotions &amp; planned your approach, so you're present, settling down before bed.</p></div>
+          </div>
+          <p class="vs-q">Who's going to sleep better? Who's going to recover better? Who's going to have fewer cravings the next day, because they're less worn out?</p>
+        </article>
+      </div>
+      <p class="vs-sum">You were never able to stick to a diet. You were never able to control your cravings, because you were too stressed. When the body is stressed, it demands fast, usable energy, which sends your cravings higher for sugary, fast, processed foods. But those foods are too fast. It's not energy you can use then, so it stores as fat, because your body can't use it efficiently while you're at the top of that bungee jump, sat down somewhere else.</p>
+    </div>
+  </section>
+
+  <section class="band" aria-label="Balance">
+    <img class="band-img" src="home/band-curl.webp" alt="" loading="lazy" width="1700" height="2549" style="--pos:50% 22%">
+    <div class="wrap band-in">
+      <blockquote class="band-q" data-words>Balance is a <em>nervous system balanced</em>, not eating shit on weekends.</blockquote>
+    </div>
+  </section>
+
+  <section class="blk solution" aria-labelledby="solh">
+    <div class="wrap sol">
+      <div>
+        <p class="chapter"><b>02</b>The reset</p>
+        <h2 class="d" id="solh">This is the lifestyle you were always promised.</h2>
+        <p class="lede lead-big" style="margin-top:24px">It's not a coaching programme. It's a way of life &amp; it's you holding the pen on every step.</p>
+        <p class="lede">Project Reset is a self mastery guided process, built to reset your body &amp; mind back to their factory settings, in the most natural sense. Then it's high powered with a whole new, upgraded system, built to be ready to adapt to anything you want.</p>
+        <p class="lede">Coaching has always been done backwards. You get a diet &amp; a training programme &amp; you hope it all falls into the right order. That leaves too much to chance. Project Reset is that process, in the right order, step by step, for 21 days.</p>
+        <p class="method-mid" style="margin:26px 0 0">This isn't actually my approach. It's a human approach. I've just written it down for you.</p>
+      </div>
+      <div class="sol-ph"><div class="mk" data-src="close" data-alt="Closing the day in the Project Reset app: Review today, then set up tomorrow"></div></div>
+    </div>
+    <div class="wrap">
+      <div class="answers">
+        <div class="rc"><h3>What is it?</h3><p>A guided, self mastery biohacking approach to regain touch with your highest level of human potential. It's guided because all you have to do is follow the path &amp; the steps in the app. They evoke the senses that let your nervous system regulate the way it should, so your biology &amp; psychology reset. Whether you think about it or not, this neuroscience formula resets the automatic response to what you do.</p><p class="not">Not a fad diet. Not a detox. Not a challenge with a dead end.</p></div>
+        <div class="rc"><h3>Who qualifies?</h3><p class="big-a">So long as you're human &amp; you actually want to feel &amp; look better, that's all.</p><p>Different physiques, different genetics, different environments, different mindsets, different personalities, different people: We are all still human. We are all still capable. The difference is how we approach the daily process of every aspect of life &amp; of being the best version of you, daily. That's what this is resetting.</p></div>
+        <div class="rc wide"><h3>What results are possible?</h3><div class="two"><div><p class="big-a">I can't promise results, because everyone has a different starting point &amp; a different ability level to begin with. But whatever position you start in, you will be better by the end of this, if not before.</p><p>What I am promising you is this: Stick to the process given &amp; it will become automatic. You will see it &amp; you will feel it.</p></div><div><p>A by product of that is you will start looking how you want to look, because this is human biology. It's not against you like you think it is. It's you against you &amp; the reason you're against you is that you didn't have the process.</p><p>You can't fake physiological science. You can't fake neuroscience. You can't trick your brain &amp; you can't lie. If you fake this, it will show up. That's your choice.</p></div></div></div>
+        <div class="rc wide"><h3>Why 21 days?</h3><div class="two"><p class="big-a">21 days is the minimum commitment. You can put your full everything into something for 21 days. If you can't give yourself 21 days in a year to put all your energy into changing what you always claimed you wanted to change about yourself, there's no point ever committing to anything again.</p><p>Get through 21 days &amp; the way you think &amp; the way your body works will reset to what should always have been automatic for a human body &amp; mind. That makes any progress you want so much easier from then on. Your mitochondria &amp; your physiological ability will be better. Your mindset will be better, because of the structure &amp; the system within. It sets everything up to be automatic, so your weak mindset no longer gets in the way of your natural human ability to overcome.</p></div></div>
+        <div class="rc wide"><h3>How does it work?</h3><div class="two"><div><p class="big-a">It's you that holds the pen on what you decide to do each day &amp; what you decide to eat each day. The only things set for you are a step count, a protein count &amp; a water count.</p><p>They hold the balance &amp; keep your nervous system &amp; recovery where they need to be, so you can go &amp; do the things that make the changes. Even on your worst days, if you've hit your steps, your water &amp; your protein, you will still progress.</p></div><div><p>How far you progress depends on how efficient you are &amp; how present you are in the moment, while you're doing the things &amp; while you're eating the food. No one else can control that but you.</p><p>Every day runs in three shifts: Morning, Day &amp; Evening. You open the app, follow the next step &amp; tick it off. You build your own meals from the food options &amp; every tick earns points.</p><a class="more" href="#day">See how a day runs</a></div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="creed" aria-labelledby="creed">
+    <img class="creed-bg" src="home/ellis-beach.webp" alt="" loading="lazy" width="1320" height="2015">
+    <div class="wrap">
+      <div class="creed-grid"><div>
+      <h2 class="d" id="creed">It's not just what you do.</h2>
+      <p>It's how you do it, when you do it &amp; why you do it. Nutrition, training, sleep &amp; your daily routine aren't separate pieces of the puzzle. They influence each other. Project Reset brings them together into one approach, working towards the same outcome.</p>
+      <div class="three">
+        <div><h3>Neurological</h3><p>How you think.</p></div>
+        <div><h3>Physiological</h3><p>What your body does.</p></div>
+        <div><h3>Your nervous system</h3><p>What holds it all together.</p></div>
+      </div>
+      </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="blk theory" aria-labelledby="theoryh">
+    <div class="wrap">
+      <p class="chapter"><b>03</b>The theory</p>
+      <div class="sec-intro">
+        <h2 class="d" id="theoryh">Right in theory. Right in belief.</h2>
+        <p class="lede">What's right, science or religion? One is right in theory. The other is right in belief. For the theory to take form, belief had to come first. Project Reset is fuelled by both.</p>
+      </div>
+      <div class="r4">
+        <div class="rc"><h3>Your nervous system holds the key.</h3><p>Your body is capable. You should be able to drop fat, build muscle &amp; feel all the energy you deserve. Between your body &amp; your mind sits your central nervous system &amp; it holds the key to everything you're capable of. It's listening to your intentions &amp; it's watching your actions. When you don't believe in something, you won't get the results, because your body is listening. It knows your intentions &amp; those mixed signals show up in your results.</p></div>
+        <div class="rc"><h3>Adaptation from stress = evolution.</h3><p>It's why we're in the position we are in the world today. We were stronger, we were faster, we were smarter, we were better &amp; we evolved to where we are now. But many of us have now over evolved, because of technology. It's made us weaker &amp; out of touch with our natural senses. There's a reason for the saying ‘soft touch’. Touch is a sense &amp; we're no longer in touch with what made us human in the first place.</p></div>
+        <div class="rc"><h3>Be what we should be.</h3><p>A tree isn't thinking, 'What if I don't grow this tall?' It grows as tall as it can. A hungry tiger doesn't wait for motivation. It goes &amp; hunts. A dog will run for as long as it wants to &amp; can. It's never the mindset that holds them back. Humans have now given themselves a limit on their potential, because we no longer have the stress we need to adapt from to be better.</p></div>
+        <div class="rc"><h3>Raw energy is real.</h3><p>You can feel someone's emotions, someone's true intentions. We have that ability within us, no different to animals. Animals only communicate through this &amp; they can coexist or fight, no different to humans. But we're becoming less &amp; less in touch with that ability, because everything now is so much more virtual &amp; less lived. That weakens your energy, because you can't cancel out thousands of years of evolution before this moment now.</p></div>
+        <div class="rc"><h3>The stress has changed.</h3><p>Survival stress has been replaced by modern day living stress. Everything is made to order &amp; we've fast tracked every process, so we live in a dysregulated state &amp; so does our nervous system. When it isn't healthy, we stress at home &amp; in comforting places, when we should be parasympathetic. We relax where we should be in a sympathetic state, like the gym, where we're still on our phones.</p></div>
+        <div class="rc"><h3>Everything runs on signals.</h3><p>Imagine a first date with someone you really like &amp; you spend the whole time on your phone. You'd get a very different reaction. Your body works the same way. When your brain is in one moment but your body is in another, your energy is spread &amp; not centred on the moment it should be in. Your body can only work with what it's seeing &amp; doing. So the confusion spreads, the results lessen &amp; you get less out of life, less out of your body &amp; then you play victim. Don't send mixed signals &amp; then complain about mixed results.</p></div>
+        <div class="rc"><h3>Heighten your senses.</h3><p>Your senses are the strongest thing you've got. The further you get from them, the less energy you feel. See the sunlight first thing. Feel the air. Heighten your senses. Why? So you can feel full emotions in all states &amp; get all benefits from them to become fully human.</p></div>
+        <div class="rc"><h3>Guided back on that path.</h3><p>You make eye contact with someone, you touch, you embrace &amp; you get a release of oxytocin. That oxytocin makes you feel warm, comforted &amp; settled. That then in turn allows your nervous system to settle &amp; to calm. That allows your physiological being to process what it needs: To drop fat, to recover, to restore, to reset. But we've got further &amp; further away from those real life modalities. Project Reset will guide you back on that path. That's why this is called a guided self mastery approach.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="blk save human" aria-labelledby="humanh">
+    <div class="wrap">
+      <div class="sec-intro">
+        <h2 class="d" id="humanh">This is not a niche coaching programme. This is human.</h2>
+        <p class="lede">Do not fall for the fads or the challenges of ‘lose inches on your waist &amp; grow your glutes’ or ‘build your arms &amp; tone your abs’. You can do all of those things.</p>
+      </div>
+      <div class="cols">
+        <p>But believe me, if you are not bettering yourself in all areas of life at the same time, there is only so long physiological capabilities can carry you with a mindset &amp; lifestyle that is not aligned with it. That leads to a crash. That lifestyle is for the 10%.</p>
+        <p>That's what you're working for here. You're working to be so strong, physically &amp; mentally, that you can then follow a strict meal plan. You can make progress in calorie deficits, because your biological ability will be higher. Your mitochondria will be stronger. Your nervous system will be working with you, not against you. You will reach your capabilities.</p>
+        <p>This is what you should have always done first. After doing it, you'll either continue with this lifestyle &amp; realise you have the potential to better yourself, or you'll want the next level, which does require further knowledge in this area. Your body can just do the doing &amp; you'll have the structure, the stability &amp; the base to carry forth &amp; onwards towards your goals.</p>
+      </div>
+      <div class="with-pic">
+        <div>
+        <p class="verdict">This is never going to set anyone up to fail. This is as easy or as hard as you want it to be. But if you want it enough, it will show. You'll start demanding more from yourself &amp; you'll start leaning into the hard, because you start seeing what the hard gives you, how much stronger it makes you &amp; how comfortable you become in what you would have once considered an uncomfortable place.</p>
+        <blockquote class="pull">Now you thrive in it, because you create your own stress. You see what happens when you adapt from it: You get stronger, better &amp; happier &amp; you become more present in your conscious mind.</blockquote>
+        </div>
+        <img class="side-pic" src="home/side-stadium.webp" alt="Ellis smiling in a GrowLikeVines top" width="800" height="1000" loading="lazy">
+      </div>
+    </div>
+  </section>
+
+  <section class="blk dark cinema" aria-labelledby="cinemah">
+    <div class="wrap">
+      <div class="sec-intro">
+        <h2 class="d" id="cinemah">This is a cinema experience for your mind &amp; physique.</h2>
+        <p class="lede">In the modern day world, you're so preoccupied in your subconscious. You've got 1,000 tabs open at once. That's why you have anxiety. That's why you're overwhelmed &amp; that's also why your physique is not progressing.</p>
+      </div>
+      <div class="cols">
+        <p>How is your body going to be capable of putting energy into fat loss, recovering &amp; building muscle to then go again each day in the gym, when your busy mind in this busy world is so preoccupied? It's impossible to be fully present in two places at once. That's the problem. That's where you were going wrong before.</p>
+        <p>There's a reason why you enjoy a film so much more at the cinema. The screen is bigger, the sound is louder &amp; you're not allowed your phone. For however long the film's on, you are fully immersed in that experience. So the emotions are stronger, the connection is stronger &amp; then the results are stronger.</p>
+        <p>The gym is no different. Nor is the time out of the gym: When you're eating food, when you're with your family. This starts to become automatic. Don't overthink this. Just open up your awareness. Evoke your senses.</p>
+      </div>
+      <div class="cols">
+        <p>The more in touch you become with your senses, the natural senses that surround you, the more energy you will have. That's all we ever needed.</p>
+        <p>You were relying on energy in all the wrong places, in all the wrong people &amp; in all the wrong things. But that was cheap energy &amp; it taxed you. This energy pays you back.</p>
+        <p>You go out for a walk, you come back &amp; you feel fresher. You need to ask yourself why. You go out for a walk scrolling on your phone &amp; it's not the same. So the physique benefits are not the same.</p>
+      </div>
+      <div class="cols">
+        <p>In all the things in life that we feel the most energy from, whether good or bad, your brain &amp; body go through a process. It's no different to a night out. The anticipation builds. You get showered, you get dressed. That builds up your mood &amp; that has an impact on the night which will follow.</p>
+        <p>Your brain is processing what's about to come, so your body &amp; mind can be braced for the moment which will follow. You will fully immerse yourself &amp; surround yourself in that environment &amp; the best side of you will come out, because you were in your conscious being, because of the process you went through.</p>
+        <p>Now apply this thought process in the gym. Apply it for work. Apply it for home. Be present &amp; see your full potential.</p>
+      </div>
+      <div class="with-pic">
+        <div>
+        <p class="verdict">Fully immerse yourself in Project Reset. This is a combination of different approaches mixed into one. You can't fix your body without fixing your mind &amp; you can't fix your mind without fixing your body. Your body is the carrier of your mind &amp; your mind is what dictates what your body does.</p>
+        </div>
+        <img class="side-pic" src="home/side-focus.webp" alt="Ellis focused on a curl" width="800" height="1000" loading="lazy">
+      </div>
+    </div>
+  </section>
+
+  <section class="pairs-sec" aria-label="Does this sound like you? Part 2">
+    <div class="wrap">
+      <div class="pairs-wrap">
+        <p class="marks-ask"><span class="brush">Keep going</span> Mark the ones that sound like <span class="nw">you <span class="ex" aria-hidden="true"><svg class="sx" viewBox="0 0 40 40"><g filter="url(#sharpie)"><path d="M7.5 7.8C13 13.6 20.6 21.8 32.6 33.4"/><path d="M32.4 6.6C25.4 13.8 17.6 23.4 7.6 33.6"/></g></svg></span></span></p>
+        <div class="pairs-head" aria-hidden="true"><span>Right now</span><span>With Project Reset</span></div>
+        <ul class="marks pairs" aria-label="Signs you might recognise: tap each one that sounds like you">
+          <li class="pr" style="--i:0"><button type="button" class="mark" aria-pressed="false"><span class="box" aria-hidden="true"><svg class="sx" viewBox="0 0 40 40"><g filter="url(#sharpie)"><path d="M7.5 7.8C13 13.6 20.6 21.8 32.6 33.4"/><path d="M32.4 6.6C25.4 13.8 17.6 23.4 7.6 33.6"/></g></svg></span><span>Every day feels like Groundhog Day.</span></button><p class="gain"><span class="tick" aria-hidden="true"><svg class="tk" viewBox="0 0 40 40"><g filter="url(#sharpie)"><path d="M6.5 21.5C9.8 24.6 13 28.2 16.2 32.4C21.4 23.4 27.2 15.2 34.4 7.4"/></g></svg></span><span>Every day could be your best day.</span></p></li>
+          <li class="pr" style="--i:1"><button type="button" class="mark" aria-pressed="false"><span class="box" aria-hidden="true"><svg class="sx" viewBox="0 0 40 40"><g filter="url(#sharpie)"><path d="M7.5 7.8C13 13.6 20.6 21.8 32.6 33.4"/><path d="M32.4 6.6C25.4 13.8 17.6 23.4 7.6 33.6"/></g></svg></span><span>Brain fog &amp; overwhelmed daily.</span></button><p class="gain"><span class="tick" aria-hidden="true"><svg class="tk" viewBox="0 0 40 40"><g filter="url(#sharpie)"><path d="M6.5 21.5C9.8 24.6 13 28.2 16.2 32.4C21.4 23.4 27.2 15.2 34.4 7.4"/></g></svg></span><span>You wake up to a day that's already decided.</span></p></li>
+          <li class="pr" style="--i:2"><button type="button" class="mark" aria-pressed="false"><span class="box" aria-hidden="true"><svg class="sx" viewBox="0 0 40 40"><g filter="url(#sharpie)"><path d="M7.5 7.8C13 13.6 20.6 21.8 32.6 33.4"/><path d="M32.4 6.6C25.4 13.8 17.6 23.4 7.6 33.6"/></g></svg></span><span>Either starving or bloated.</span></button><p class="gain"><span class="tick" aria-hidden="true"><svg class="tk" viewBox="0 0 40 40"><g filter="url(#sharpie)"><path d="M6.5 21.5C9.8 24.6 13 28.2 16.2 32.4C21.4 23.4 27.2 15.2 34.4 7.4"/></g></svg></span><span>Eat as much as you want from the food options.</span></p></li>
+          <li class="pr" style="--i:3"><button type="button" class="mark" aria-pressed="false"><span class="box" aria-hidden="true"><svg class="sx" viewBox="0 0 40 40"><g filter="url(#sharpie)"><path d="M7.5 7.8C13 13.6 20.6 21.8 32.6 33.4"/><path d="M32.4 6.6C25.4 13.8 17.6 23.4 7.6 33.6"/></g></svg></span><span>Not motivated to lift weights.</span></button><p class="gain"><span class="tick" aria-hidden="true"><svg class="tk" viewBox="0 0 40 40"><g filter="url(#sharpie)"><path d="M6.5 21.5C9.8 24.6 13 28.2 16.2 32.4C21.4 23.4 27.2 15.2 34.4 7.4"/></g></svg></span><span>You'll train better, feel better &amp; have all the energy in the world.</span></p></li>
+          <li class="pr" style="--i:4"><button type="button" class="mark" aria-pressed="false"><span class="box" aria-hidden="true"><svg class="sx" viewBox="0 0 40 40"><g filter="url(#sharpie)"><path d="M7.5 7.8C13 13.6 20.6 21.8 32.6 33.4"/><path d="M32.4 6.6C25.4 13.8 17.6 23.4 7.6 33.6"/></g></svg></span><span>You've got fat creeping round the middle.</span></button><p class="gain"><span class="tick" aria-hidden="true"><svg class="tk" viewBox="0 0 40 40"><g filter="url(#sharpie)"><path d="M6.5 21.5C9.8 24.6 13 28.2 16.2 32.4C21.4 23.4 27.2 15.2 34.4 7.4"/></g></svg></span><span>The right signals to drop the fat &amp; build the muscle.</span></p></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" aria-label="Belief">
+    <img class="band-img" src="home/band-flex.webp" alt="" loading="lazy" width="1700" height="2549" style="--pos:50% 18%">
+    <div class="wrap band-in">
+      <blockquote class="band-q" data-words>It's the belief in your capability that <em>propels it all forward</em>.</blockquote>
+    </div>
+  </section>
+
+  <section class="blk method" id="method" aria-labelledby="methodh">
+    <div class="wrap">
+      <p class="chapter"><b>04</b>The method</p>
+      <div class="sec-intro">
+        <h2 class="d" id="methodh">The method</h2>
+        <p class="lede">Most plans give you a list of tasks. On their own, a lot of them look meaningless &amp; they do little for your neurology. Project Reset is written as rules covering four things &amp; it's those four that change the result.</p>
+      </div>
+      <div class="w4">
+        <div><h3>What</h3><p>What you're doing. Every task in your day, from your morning action to your evening meal.</p></div>
+        <div><h3>How</h3><p>How to do it. The cues that make it count: Eating calm, breathing through your nose, training with intent.</p></div>
+        <div><h3>When</h3><p>When to do it. In the right order &amp; at the right time of day, so each task sets up the next.</p></div>
+        <div><h3>Why</h3><p>Why it matters &amp; what you're working towards. Every task has an info button explaining what it does in your brain &amp; body.</p></div>
+      </div>
+      <p class="method-mid">Done together, in that order, the tracker &amp; the rules move you out of a fight or flight, stressed state &amp; into a rest &amp; digest, adaptable state. That's where your body can actually change.</p>
+      <div class="key">
+        <div class="k up"><span class="arr" aria-hidden="true">↑</span><div><h3>Arousal inducing</h3><p>To stimulate. Your morning action &amp; the start of a workout switch your nervous system on, on purpose.</p></div></div>
+        <div class="k mid"><span class="arr" aria-hidden="true">→</span><div><h3>Centring</h3><p>To keep balance. Opening the day, your meals &amp; your walks hold your energy steady.</p></div></div>
+        <div class="k down"><span class="arr" aria-hidden="true">↓</span><div><h3>Arousal reducing</h3><p>To calm. Low arousal tasks, closing the day &amp; your evening bring you down so you can recover.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="blk" id="day" aria-labelledby="dayh">
+    <div class="wrap">
+      <div class="sec-intro">
+        <h2 class="d" id="dayh">How you play it out, every day.</h2>
+        <p class="lede"><b>Your daily rules.</b> Three targets, set for you: Steps, protein &amp; water. Protein is the only number you're given for food. There's no calorie deficit &amp; no restriction. You build your own meal plan from the food options.</p>
+      </div>
+      <div class="shifts">
+        <article class="shift">
+          <div class="tag"><span class="arr" aria-hidden="true">↑</span>Day Open</div>
+          <p class="why">Doing, not thinking.</p>
+          <p class="say">You wake &amp; before you've had a chance to think about it, you do your hard thing. A brisk walk, a run, weights, a home workout: Heart rate over 100, before food. Then you bring it down with breath work, reading, cold water or time with your family. Then Meal 1. There's no negotiation, because it's all set the night before.</p>
+          <ul><li>Your action, planned the night before, with your heart rate over 100 BPM</li><li>On waking: 500ml water, outside within 30 minutes, bright lights</li><li>Your low arousal task to bring it back down, then Meal 1 within 90 minutes of waking</li></ul>
+          <div class="brain"><b>Brain focus</b><dl><dt>Brainstem</dt><dd>the switch from sleep to wake</dd><dt>Hypothalamus (SCN)</dt><dd>shifting to daytime through light &amp; your circadian rhythm</dd><dt>Motor cortex</dt><dd>coordination &amp; physical readiness</dd><dt>Basal ganglia</dt><dd>starting actions &amp; building habits</dd><dt>Locus coeruleus</dt><dd>noradrenaline driven alertness</dd></dl></div>
+        </article>
+        <article class="shift">
+          <div class="tag"><span class="arr" aria-hidden="true">→</span>Your day</div>
+          <p class="why">Let it flow.</p>
+          <p class="say">Hit your steps, your water &amp; your protein &amp; the day can run on autopilot. Calm it down before every meal. Move after you eat. Then close the day while your brain's still sharp. Set tomorrow up: Your meal plan, your hard thing, your intention, your to do list, your alarm. Ping. Done.</p>
+          <ul><li>Calm before each meal, then a walk block straight after it</li><li>Your training session, with steps before, during &amp; after</li><li>Close the day &amp; set up tomorrow, once you've trained</li></ul>
+          <div class="brain"><b>Brain focus</b><dl><dt>Prefrontal cortex</dt><dd>planning, problem solving &amp; closing the day</dd><dt>Insula</dt><dd>body awareness: Hunger, fullness, tension &amp; calm</dd><dt>Motor cortex &amp; basal ganglia</dt><dd>movement, intent &amp; habit in your training</dd></dl></div>
+        </article>
+        <article class="shift">
+          <div class="tag"><span class="arr" aria-hidden="true">↓</span>Day Close</div>
+          <p class="why">Where tomorrow begins.</p>
+          <p class="say">Wind it all down, phone away, ready for deep, restful sleep.</p>
+          <ul><li>Your evening meal: Being fed tells your body it's safe to rest</li><li>Low arousal tasks, moonlight, lights dimmed, phone away</li><li>Rate your zone, aiming for parasympathetic</li></ul>
+          <div class="brain"><b>Brain focus</b><dl><dt>Amygdala</dt><dd>lowering threat in a safe environment to recover</dd><dt>Insula</dt><dd>body awareness that confirms you're calm</dd><dt>Locus coeruleus</dt><dd>calm, low arousal breathing</dd><dt>Hypothalamus (SCN)</dt><dd>shifting to night time through light &amp; your circadian rhythm</dd></dl></div>
+        </article>
+      </div>
+      <div class="key two">
+        <div class="k up"><span class="arr" aria-hidden="true">↕</span><div><h3>Reset, again &amp; again.</h3><p>You reset in the morning, during your day, after your day &amp; in the evening. Up, then back down. That's what keeps you regulated.</p></div></div>
+        <div class="k"><span class="arr" aria-hidden="true">✓</span><div><h3>The tracker.</h3><p>Every task you complete earns points. Tick it off: That's your new dopamine hit. Every tick is a promise kept to yourself. Aim for the highest score you can. Every tick logs the time for you.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="blk save intensive" aria-labelledby="intensiveh">
+    <div class="wrap">
+      <div class="sec-intro">
+        <h2 class="d" id="intensiveh">This is an intensive.</h2>
+        <p class="lede">There will be areas of this that you find monotonous, but what you will learn whilst going through the steps in the process is that you then become present in your conscious mind.</p>
+      </div>
+      <div class="cols">
+        <p>Following through the steps increases your ability in what is within those steps: Your food, your training, your morning routine &amp; your pre bed routine.</p>
+        <p>What you didn't realise until now is you already had your own steps. You just never wrote them down before. A lot of those steps were actually pointing in the wrong direction of where you really wanted to be.</p>
+        <p>So this could take the same time, if not less time, than what you were previously doing. But at least it is totally dedicated to your self betterment.</p>
+      </div>
+      <div class="with-pic">
+        <div>
+        <p class="verdict">Then you will realise the more investment you put in this, the less you will need cheap dopamine from foods that won't work towards your goals &amp; environments that lessen your energy.</p>
+        <p class="verdict">It's not about the running that you can do here. It's not about the lifting. It's not about the breath work. The choices of what you do are endless, so long as you do them at the right time &amp; the right moment. That is guided for you. You make your own choices.</p>
+        <blockquote class="pull">It's about the senses evoked whilst going through the process of those choices.</blockquote>
+        <p class="verdict">Many people have lost sense of reality. There's a clue in that sentence: The word ‘sense’. Even the meaning of the word ‘sense’ has been lost through the years. Now it's time to reset that word to its true meaning.</p>
+        <blockquote class="pull">‘It just makes perfect sense.’</blockquote>
+        </div>
+        <img class="side-pic" src="home/side-lean.webp" alt="Ellis leaning on a bar in the gym" width="800" height="1000" loading="lazy">
+      </div>
+    </div>
+  </section>
+
+  <section class="blk rules" aria-labelledby="rulesh">
+    <div class="wrap">
+      <div class="sec-intro">
+        <h2 class="d" id="rulesh">The rules behind it</h2>
+        <p class="lede">Simply stick to the rules set for each day. The app checks what it can for you &amp; prompts you through the rest.</p>
+      </div>
+      <div class="r3">
+        <div class="rc">
+          <h3>Food</h3>
+          <p class="sub">Energy in, energy out, recover, repeat. No movement, no food.</p>
+          <ul>
+            <li><b>Carbs pair with training, fats pair with recovery.</b> Mixing them up in the wrong place disrupts your nervous system.</li>
+            <li><b>Carbs only before &amp; after training &amp; in your evening meal.</b> Pre workout carbs fuel the session, post workout carbs restore your glycogen &amp; carbs before bed are always fine.</li>
+            <li><b>Never direct carbs &amp; fats in the same meal.</b></li>
+            <li><b>Fruit &amp; veg at least 3 times a day,</b> with no maximum.</li>
+            <li><b>Calm before you eat, move after.</b> Have carbs &amp; sit at your desk, then have carbs &amp; go for a walk &amp; notice the difference.</li>
+          </ul>
+        </div>
+        <div class="rc">
+          <h3>Training</h3>
+          <p class="sub">All effort driven by glycogen fuelled muscle. No energy wasted on your nervous system through poor muscle connection or going beyond failure.</p>
+          <ul>
+            <li><b>Set up:</b> Clear &amp; set your mind, write the workout down, then change your clothes, music &amp; environment.</li>
+            <li><b>Start:</b> Movement prep for balance &amp; body awareness, then a powerful, max effort first movement to signal demand to the muscle.</li>
+            <li><b>During:</b> Blood flow &amp; constant tension, breath directing every rep &amp; visualising the muscle you're working.</li>
+            <li><b>Close:</b> Release tension, a slow walk breathing deep into your stomach, lower your body temperature &amp; change your environment.</li>
+          </ul>
+        </div>
+        <div class="rc">
+          <h3>Senses</h3>
+          <p class="sub">This holds the key. The more sensory signals you use through the day, the more self regulating your nervous system becomes.</p>
+          <div class="senses">
+            <span><b>Sight</b>sunlight, the horizon, dim light at night</span>
+            <span><b>Sound</b>music, nature, silence</span>
+            <span><b>Smell</b>fresh air, coffee, familiar scents</span>
+            <span><b>Touch</b>a warm shower, cold water, bare feet on grass</span>
+            <span><b>Proprioception</b>resistance training, stretching, carrying</span>
+            <span><b>Vestibular</b>walking, balance, changing position</span>
+            <span><b>Interoception</b>noticing your heartbeat, breath &amp; hunger</span>
+            <span><b>Taste</b>sour, sweet, salty, savouring a meal</span>
+          </div>
+          <p class="sub" style="margin-top:14px">The app fills in the senses you've evoked from what you do through the day, so you can see which ones you're missing.</p>
+        </div>
+      </div>
     </div>
   </section>
 
   <section class="boardsec" aria-labelledby="boardh">
     <div class="wrap">
       <div class="board-copy">
+        <p class="chapter"><b>05</b>The app</p>
         <h2 class="d" id="boardh">Your day,<br>in the app</h2>
-        <p class="lede">Every day runs on the same three shifts. Switch on in the Morning, stay centred through the Day, wind down in the Evening. Tap through to see each one.</p>
+        <p class="lede">Every day runs in the same three parts: Day Open switches you on in the morning, Your day keeps you centred &amp; Day Close winds you down in the evening. Tap through to see each one.</p>
       </div>
       <div class="board" id="board">
         <div class="stage" id="stage">
-          <div class="phone left" aria-hidden="true"><div class="notch"></div><div class="scr"><div class="sb"><span>9:41</span><i><svg viewBox="0 0 18 12"><path d="M1 11h2V8H1zm4 0h2V6H5zm4 0h2V3H9zm4 0h2V1h-2z" fill="#000"/></svg><svg viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="#000"/><rect x="2" y="2" width="16" height="8" rx="1.5" fill="#000"/><rect x="23.5" y="4" width="2" height="4" rx="1" fill="#000"/></svg></i></div><div class="view"><img class="on" src="/home/plans.webp" alt=""></div></div></div>
-          <div class="phone right" aria-hidden="true"><div class="notch"></div><div class="scr"><div class="sb"><span>9:41</span><i><svg viewBox="0 0 18 12"><path d="M1 11h2V8H1zm4 0h2V6H5zm4 0h2V3H9zm4 0h2V1h-2z" fill="#000"/></svg><svg viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="#000"/><rect x="2" y="2" width="16" height="8" rx="1.5" fill="#000"/><rect x="23.5" y="4" width="2" height="4" rx="1" fill="#000"/></svg></i></div><div class="view"><img class="on" src="/home/train.webp" alt=""></div></div></div>
+          <div class="phone left" aria-hidden="true"><div class="notch"></div><div class="scr"><div class="sb"><span>9:41</span><i><svg viewBox="0 0 18 12"><path d="M1 11h2V8H1zm4 0h2V6H5zm4 0h2V3H9zm4 0h2V1h-2z" fill="#000"/></svg><svg viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="#000"/><rect x="2" y="2" width="16" height="8" rx="1.5" fill="#000"/><rect x="23.5" y="4" width="2" height="4" rx="1" fill="#000"/></svg></i></div><div class="view"><img class="on" src="home/plans.webp" alt=""></div></div></div>
+          <div class="phone right" aria-hidden="true"><div class="notch"></div><div class="scr"><div class="sb"><span>9:41</span><i><svg viewBox="0 0 18 12"><path d="M1 11h2V8H1zm4 0h2V6H5zm4 0h2V3H9zm4 0h2V1h-2z" fill="#000"/></svg><svg viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="#000"/><rect x="2" y="2" width="16" height="8" rx="1.5" fill="#000"/><rect x="23.5" y="4" width="2" height="4" rx="1" fill="#000"/></svg></i></div><div class="view"><img class="on" src="home/train.webp" alt=""></div></div></div>
           <div class="phone main"><div class="notch"></div><div class="scr"><div class="sb"><span>9:41</span><i><svg viewBox="0 0 18 12"><path d="M1 11h2V8H1zm4 0h2V6H5zm4 0h2V3H9zm4 0h2V1h-2z" fill="#000"/></svg><svg viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="#000"/><rect x="2" y="2" width="16" height="8" rx="1.5" fill="#000"/><rect x="23.5" y="4" width="2" height="4" rx="1" fill="#000"/></svg></i></div><div class="view" id="mainScr">
-            <img class="on" src="/home/today.webp" alt="Today in the app: Day 1 of 21, with your intentions and plan from the night before" data-shift="0">
-            <img src="/home/day.webp" alt="The Day: Each meal ticked, then a walk block straight after" data-shift="1">
-            <img src="/home/evening.webp" alt="The Evening: Your evening meal, then check points to wind down" data-shift="2">
+            <img class="on" src="home/today.webp" alt="Today in the app: Day 1 of 21, with your intentions &amp; plan from the night before" data-shift="0">
+            <img src="home/day.webp" alt="The Day: Each meal ticked, then a walk block straight after" data-shift="1">
+            <img src="home/evening.webp" alt="The Evening: Your evening meal, then check points to wind down" data-shift="2">
           </div></div></div>
         </div>
         <div class="shift-tabs" role="tablist" aria-label="See each part of the day">
-          <button role="tab" aria-selected="true" aria-controls="mainScr" data-go="0"><span class="arr" aria-hidden="true">↑</span>Morning</button>
-          <button role="tab" aria-selected="false" aria-controls="mainScr" data-go="1"><span class="arr" aria-hidden="true">→</span>Day</button>
-          <button role="tab" aria-selected="false" aria-controls="mainScr" data-go="2"><span class="arr" aria-hidden="true">↓</span>Evening</button>
+          <button role="tab" aria-selected="true" aria-controls="mainScr" data-go="0"><span class="arr" aria-hidden="true">↑</span>Day Open</button>
+          <button role="tab" aria-selected="false" aria-controls="mainScr" data-go="1"><span class="arr" aria-hidden="true">→</span>Your day</button>
+          <button role="tab" aria-selected="false" aria-controls="mainScr" data-go="2"><span class="arr" aria-hidden="true">↓</span>Day Close</button>
         </div>
-        <p class="shift-cap" id="shiftCap" aria-live="polite"><b>Switch on.</b> Your action, your check boxes, then bring it back down and open the day.</p>
+        <p class="shift-cap" id="shiftCap" aria-live="polite"><b>Switch on.</b> Log when you got up, do your action to get your heart rate up, eat Meal 1 in a calm state, then review your to do list.</p>
       </div>
     </div>
   </section>
 
-  <section class="video" id="video" aria-labelledby="vh">
+  <section class="video" id="video" aria-labelledby="vh" hidden>
     <div class="wrap">
       <div class="head">
         <h2 class="d" id="vh" style="font-size:clamp(40px,5.6vw,72px)">Hear it from Ellis</h2>
-        <p>What Project Reset is, why it works, and what you'll be able to do by Day 21.</p>
+        <p>Project Reset, in my own words.</p>
       </div>
       <div class="frame" id="videoFrame">
         <div class="poster">
@@ -473,165 +1088,22 @@ footer .sp{margin-left:auto;display:flex;gap:20px;align-items:center}
   <section class="features" aria-labelledby="feath">
     <div class="wrap">
       <div class="feat-head"><h2 class="d" id="feath" style="font-size:clamp(40px,5.6vw,72px)">Inside the app</h2>
-        <p class="lede">Tap through to see each part, and what it does for your brain and body.</p></div>
+        <p class="lede">Tap through to see each part &amp; what it does for your brain &amp; body.</p></div>
       <div class="feat-grid">
         <div>
           <ul class="feat-list" role="tablist" aria-label="App features" aria-orientation="vertical">
-          <li><button type="button" role="tab" id="ft-0" aria-controls="featPhone" aria-selected="true" tabindex="0" data-feat="0"><b>Your day, set the night before</b><span>You plan tomorrow while you close today: Training, meals, your morning action and your intentions. You wake up to a day that's already decided, so your prefrontal cortex isn't burning energy on choices before you've even started.</span></button></li>
-          <li><button type="button" role="tab" id="ft-1" aria-controls="featPhone" aria-selected="false" tabindex="-1" data-feat="1"><b>Wake up and move</b><span>Your action is an arousal-inducing task with your heart rate over 100 BPM: Cardio, cold therapy, sauna, a workout or breath work. Water, daylight within 30 minutes and bright lights tell your brainstem and circadian clock it's daytime.</span></button></li>
-          <li><button type="button" role="tab" id="ft-2" aria-controls="featPhone" aria-selected="false" tabindex="-1" data-feat="2"><b>Calm before you eat</b><span>You digest properly when you're in rest and digest (parasympathetic). Before every meal you check in, and if you're wired there are six ways to get there in under 5 minutes, from slow nasal breathing to a warm drink.</span></button></li>
-          <li><button type="button" role="tab" id="ft-3" aria-controls="featPhone" aria-selected="false" tabindex="-1" data-feat="3"><b>Meals and walk blocks</b><span>Energy in, energy out, recover, repeat. Each meal is built on the food rules, then a walk straight after so your body uses what you've eaten instead of sitting on it.</span></button></li>
-          <li><button type="button" role="tab" id="ft-4" aria-controls="featPhone" aria-selected="false" tabindex="-1" data-feat="4"><b>Training with intent</b><span>Every rep driven by glycogen-fuelled muscle, with no energy wasted on your nervous system. Set-up steps before, a high-stress start and blood flow during, then a close-out that brings you back down.</span></button></li>
-          <li><button type="button" role="tab" id="ft-5" aria-controls="featPhone" aria-selected="false" tabindex="-1" data-feat="5"><b>Rate your state</b><span>Through the day you rate your zone from 1 to 10: Parasympathetic, centred or sympathetic. The app shows where to aim at each point, and the closer you get, the more you score.</span></button></li>
-          <li><button type="button" role="tab" id="ft-6" aria-controls="featPhone" aria-selected="false" tabindex="-1" data-feat="6"><b>Meal plans</b><span>Save a training day and a rest day plan from the approved foods. The app checks every meal against the rules, like no carbs and fats together, and can fill tomorrow in for you.</span></button></li>
-          <li><button type="button" role="tab" id="ft-7" aria-controls="featPhone" aria-selected="false" tabindex="-1" data-feat="7"><b>Your daily score</b><span>Every completed task, check box and sense noticed earns points. Nothing locks you out, so you always keep going, but the more you complete, the higher your score.</span></button></li>
+          <li><button type="button" role="tab" id="ft-0" aria-controls="featPhone" aria-selected="true" tabindex="0" data-feat="0"><b>Your day, set the night before</b><span>You plan tomorrow in Day Close: Your morning action, your intention, your meals, your training, your to do list &amp; your alarm. You wake up to a day that's already decided, so your prefrontal cortex isn't burning energy on choices before you've even started.</span></button></li>
+          <li><button type="button" role="tab" id="ft-1" aria-controls="featPhone" aria-selected="false" tabindex="-1" data-feat="1"><b>Wake up &amp; move</b><span>Your action is an arousal inducing task with your heart rate over 100 BPM: Cardio, cold therapy, sauna, a workout or breath work. Water, daylight within 30 minutes &amp; bright lights tell your brainstem &amp; circadian clock it's daytime.</span></button></li>
+          <li><button type="button" role="tab" id="ft-2" aria-controls="featPhone" aria-selected="false" tabindex="-1" data-feat="2"><b>Calm before you eat</b><span>You digest properly when you're in rest &amp; digest (parasympathetic). Before Meal 1 you rate your zone: Under 6 &amp; you're good to eat, 6 or above &amp; you bring it down first. Before every other meal you check you're calm &amp; if you're not, there are six ways to get there in under 5 minutes, from slow nasal breathing to a warm drink.</span></button></li>
+          <li><button type="button" role="tab" id="ft-3" aria-controls="featPhone" aria-selected="false" tabindex="-1" data-feat="3"><b>Meals &amp; walk blocks</b><span>Energy in, energy out, recover, repeat. Log each meal in Meals with its protein, then take a walk straight after, so your body uses what you've eaten instead of sitting on it.</span></button></li>
+          <li><button type="button" role="tab" id="ft-4" aria-controls="featPhone" aria-selected="false" tabindex="-1" data-feat="4"><b>Training with intent</b><span>Every rep driven by glycogen fuelled muscle, with no energy wasted on your nervous system. In Workout, every session runs in five parts: Set up, movement prep, a powerful first movement, tension &amp; breath through the middle, then a close out that brings you back down.</span></button></li>
+          <li><button type="button" role="tab" id="ft-5" aria-controls="featPhone" aria-selected="false" tabindex="-1" data-feat="5"><b>Rate your state</b><span>Through the day you rate your zone from 1 to 10: Calm (1 to 3), centred (4 to 6) or wired (7 to 10). The app shows where to aim at each point &amp; the closer you get, the more you score.</span></button></li>
+          <li><button type="button" role="tab" id="ft-6" aria-controls="featPhone" aria-selected="false" tabindex="-1" data-feat="6"><b>Meal plans</b><span>Save your favourite meals &amp; set up a training day &amp; a rest day plan from the approved foods, or start from Ellis's example. The app checks every meal against the rules, like no carbs &amp; fats together &amp; can fill tomorrow in for you.</span></button></li>
+          <li><button type="button" role="tab" id="ft-7" aria-controls="featPhone" aria-selected="false" tabindex="-1" data-feat="7"><b>Your daily score</b><span>Every step, meal, walk block, training session &amp; check box you complete earns points &amp; the harder options score double. Nothing locks you out, so you always keep going, but the more you complete, the higher your score.</span></button></li>
           </ul>
         </div>
         <div class="feat-stage">
-          <p class="feat-cap" id="featCap" aria-hidden="true"></p><div class="phone-f" id="featPhone" role="tabpanel"><div class="notch"></div><div class="scr"><div class="sb"><span>9:41</span><i><svg viewBox="0 0 18 12"><path d="M1 11h2V8H1zm4 0h2V6H5zm4 0h2V3H9zm4 0h2V1h-2z" fill="#000"/></svg><svg viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="#000"/><rect x="2" y="2" width="16" height="8" rx="1.5" fill="#000"/><rect x="23.5" y="4" width="2" height="4" rx="1" fill="#000"/></svg></i></div><div class="view"><img class="on" src="/home/today.webp" alt="Your day, set the night before" loading="lazy" width="585" height="1266"><img src="/home/step1.webp" alt="Wake up and move" loading="lazy" width="585" height="1266"><img src="/home/meal1para.webp" alt="Calm before you eat" loading="lazy" width="585" height="1266"><img src="/home/day.webp" alt="Meals and walk blocks" loading="lazy" width="585" height="1266"><img src="/home/train.webp" alt="Training with intent" loading="lazy" width="585" height="1266"><img src="/home/arousal.webp" alt="Rate your state" loading="lazy" width="585" height="1266"><img src="/home/plans.webp" alt="Meal plans" loading="lazy" width="585" height="1266"><img src="/home/score.webp" alt="Your daily score" loading="lazy" width="585" height="1266"></div></div></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="creed" aria-labelledby="creed">
-    <img class="creed-bg" src="/home/ellis-beach.webp" alt="" loading="lazy" width="1320" height="2015">
-    <div class="wrap">
-      <div class="creed-grid"><div>
-      <h2 class="d" id="creed">It's not just what you do.</h2>
-      <p>It's how you do it, when you do it and why you do it. Nutrition, training, sleep and your daily routine aren't separate pieces of the puzzle. They influence each other. Project Reset brings them together into one approach, working towards the same outcome.</p>
-      <div class="three">
-        <div><h3>Neurological</h3><p>Change how your brain thinks, learns, responds and drives your behaviour.</p></div>
-        <div><h3>Physiological</h3><p>Change how your body functions, responds, recovers and adapts.</p></div>
-        <div><h3>Nervous system</h3><p>Improve your ability to handle stress, return to calm and recover properly.</p></div>
-      </div>
-      </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="blk method" id="method" aria-labelledby="methodh">
-    <div class="wrap">
-      <div class="sec-intro">
-        <h2 class="d" id="methodh">The method</h2>
-        <p class="lede">Most plans give you a list of tasks. On their own, a lot of them look meaningless, and they do little for your neurology. Project Reset is written as rules covering four things, and it's those four that change the result.</p>
-      </div>
-      <div class="w4">
-        <div><h3>What</h3><p>What you're doing. Every task in your day, from your morning action to your evening meal.</p></div>
-        <div><h3>How</h3><p>How to do it. The cues that make it count: Eating calm, breathing through your nose, training with intent.</p></div>
-        <div><h3>When</h3><p>When to do it. In the right order and at the right time of day, so each task sets up the next.</p></div>
-        <div><h3>Why</h3><p>Why it matters, and what you're working towards. Every task has an info button explaining what it does in your brain and body.</p></div>
-      </div>
-      <p class="method-mid">Done together, in that order, the tracker and the rules move you out of a fight or flight, stressed state and into a rest and digest, adaptable state. That's where your body can actually change.</p>
-      <div class="key">
-        <div class="k up"><span class="arr" aria-hidden="true">↑</span><div><h3>Arousal inducing</h3><p>To stimulate. Your morning action and the start of a workout switch your nervous system on, on purpose.</p></div></div>
-        <div class="k mid"><span class="arr" aria-hidden="true">→</span><div><h3>Centring</h3><p>To keep balance. Opening the day, your meals and your walks hold your energy steady.</p></div></div>
-        <div class="k down"><span class="arr" aria-hidden="true">↓</span><div><h3>Arousal reducing</h3><p>To calm. Low arousal tasks, closing the day and your evening bring you down so you can recover.</p></div></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="blk" id="day" aria-labelledby="dayh">
-    <div class="wrap">
-      <div class="sec-intro">
-        <h2 class="d" id="dayh">One day.<br>Three shifts.</h2>
-        <p class="lede">Every day follows the same rhythm. The Morning and Evening set it, the Day runs on your food and training. You open the app, follow the next step and tick it off. Every tick logs the time for you.</p>
-      </div>
-      <div class="shifts">
-        <article class="shift">
-          <div class="tag"><span class="arr" aria-hidden="true">↑</span>Morning</div>
-          <p class="why">Switch on, bring it back down, open the day.</p>
-          <ul><li>Your action, planned the night before, with your heart rate over 100 BPM</li><li>On waking: 500ml water, outside within 30 minutes, bright lights</li><li>Your low arousal task to bring it back down, then Meal 1 within 90 minutes of waking</li></ul>
-          <div class="brain"><b>Brain focus</b><dl><dt>Brainstem</dt><dd>the switch from sleep to wake</dd><dt>Hypothalamus (SCN)</dt><dd>shifting to daytime through light and your circadian rhythm</dd><dt>Motor cortex</dt><dd>coordination and physical readiness</dd><dt>Basal ganglia</dt><dd>starting actions and building habits</dd><dt>Locus coeruleus</dt><dd>noradrenaline-driven alertness</dd></dl></div>
-        </article>
-        <article class="shift">
-          <div class="tag"><span class="arr" aria-hidden="true">→</span>Day</div>
-          <p class="why">Eat, move, train. Stay centred.</p>
-          <ul><li>Calm before each meal, then a walk block straight after it</li><li>Your training session, with steps before, during and after</li><li>Close the day and set up tomorrow, once you've trained</li></ul>
-          <div class="brain"><b>Brain focus</b><dl><dt>Prefrontal cortex</dt><dd>planning, problem solving and closing the day</dd><dt>Insula</dt><dd>body awareness: Hunger, fullness, tension and calm</dd><dt>Motor cortex and basal ganglia</dt><dd>movement, intent and habit in your training</dd></dl></div>
-        </article>
-        <article class="shift">
-          <div class="tag"><span class="arr" aria-hidden="true">↓</span>Evening</div>
-          <p class="why">Wind down. Recover for tomorrow.</p>
-          <ul><li>Your evening meal: Being fed tells your body it's safe to rest</li><li>Low arousal tasks, moonlight, lights dimmed, phone away</li><li>Rate your zone, aiming for parasympathetic</li></ul>
-          <div class="brain"><b>Brain focus</b><dl><dt>Amygdala</dt><dd>lowering threat in a safe environment to recover</dd><dt>Insula</dt><dd>body awareness that confirms you're calm</dd><dt>Locus coeruleus</dt><dd>calm, low arousal breathing</dd><dt>Hypothalamus (SCN)</dt><dd>shifting to night time through light and your circadian rhythm</dd></dl></div>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <section class="blk rules" aria-labelledby="rulesh">
-    <div class="wrap">
-      <div class="sec-intro">
-        <h2 class="d" id="rulesh">The rules behind it</h2>
-        <p class="lede">Simply stick to the rules set for each day. The app checks what it can for you, and prompts you through the rest.</p>
-      </div>
-      <div class="r3">
-        <div class="rc">
-          <h3>Food</h3>
-          <p class="sub">Energy in, energy out, recover, repeat. No movement, no food.</p>
-          <ul>
-            <li><b>Carbs pair with training, fats pair with recovery.</b> Mixing them up in the wrong place disrupts your nervous system.</li>
-            <li><b>Carbs only before and after training, and in your evening meal.</b> Pre-workout carbs fuel the session, post-workout carbs restore your glycogen, and carbs before bed are always fine.</li>
-            <li><b>Never direct carbs and fats in the same meal.</b></li>
-            <li><b>Fruit and veg at least 3 times a day,</b> with no maximum.</li>
-            <li><b>Calm before you eat, move after.</b> Have carbs and sit at your desk, then have carbs and go for a walk, and notice the difference.</li>
-          </ul>
-        </div>
-        <div class="rc">
-          <h3>Training</h3>
-          <p class="sub">All effort driven by glycogen-fuelled muscle. No energy wasted on your nervous system through poor muscle connection or going beyond failure.</p>
-          <ul>
-            <li><b>Set up:</b> Clear and set your mind, write the workout down, then change your clothes, music and environment.</li>
-            <li><b>Start:</b> Movement prep for balance and body awareness, then a powerful, max effort first movement to signal demand to the muscle.</li>
-            <li><b>During:</b> Blood flow and constant tension, breath directing every rep, and visualising the muscle you're working.</li>
-            <li><b>Close:</b> Release tension, a slow walk breathing deep into your stomach, lower your body temperature and change your environment.</li>
-          </ul>
-        </div>
-        <div class="rc">
-          <h3>Senses</h3>
-          <p class="sub">This holds the key. The more sensory signals you use through the day, the more self-regulating your nervous system becomes.</p>
-          <div class="senses">
-            <span><b>Sight</b>sunlight, the horizon, dim light at night</span>
-            <span><b>Sound</b>music, nature, silence</span>
-            <span><b>Smell</b>fresh air, coffee, familiar scents</span>
-            <span><b>Touch</b>a warm shower, cold water, bare feet on grass</span>
-            <span><b>Proprioception</b>resistance training, stretching, carrying</span>
-            <span><b>Vestibular</b>walking, balance, changing position</span>
-            <span><b>Interoception</b>noticing your heartbeat, breath and hunger</span>
-            <span><b>Taste</b>sour, sweet, salty, savouring a meal</span>
-          </div>
-          <p class="sub" style="margin-top:14px">You tick the senses you've used in each part of the day, and they add to your score.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="blk who" id="who" aria-labelledby="whoh">
-    <div class="wrap">
-      <div class="sec-intro">
-        <h2 class="d" id="whoh">Who it's for</h2>
-        <p class="lede">You don't need more information. You need a structure you can follow every day that works with your body, not against it.</p>
-      </div>
-      <div class="fit">
-        <figure class="fit-img"><img src="/home/ellis-gym.webp" alt="Ellis Vine training" loading="lazy" width="900" height="1351"></figure>
-        <div class="col">
-          <h3>This is for you if</h3>
-          <ul>
-            <li><span class="m" aria-hidden="true">✓</span><span>You train consistently, but your results have stalled.</span></li>
-            <li><span class="m" aria-hidden="true">✓</span><span>You feel wired during the day and flat at night, or never properly switch off.</span></li>
-            <li><span class="m" aria-hidden="true">✓</span><span>Plans have worked for you before, right up until life got busy.</span></li>
-            <li><span class="m" aria-hidden="true">✓</span><span>You want to understand why your body responds the way it does, not just follow orders.</span></li>
-            <li><span class="m" aria-hidden="true">✓</span><span>You're ready to show up for 21 days and be honest with yourself, even on the off days.</span></li>
-          </ul>
-        </div>
-        <div class="col no">
-          <h3>It's not for you if</h3>
-          <ul>
-            <li><span class="m" aria-hidden="true">✕</span><span>You're looking for a quick fix that doesn't touch your routine.</span></li>
-            <li><span class="m" aria-hidden="true">✕</span><span>You don't want to log your day on your phone.</span></li>
-            <li><span class="m" aria-hidden="true">✕</span><span>You want a strict diet sheet handed to you. Here you build your meals from the food lists and rules.</span></li>
-          </ul>
+          <p class="feat-cap" id="featCap" aria-hidden="true"></p><div class="phone-f" id="featPhone" role="tabpanel"><div class="notch"></div><div class="scr"><div class="sb"><span>9:41</span><i><svg viewBox="0 0 18 12"><path d="M1 11h2V8H1zm4 0h2V6H5zm4 0h2V3H9zm4 0h2V1h-2z" fill="#000"/></svg><svg viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="#000"/><rect x="2" y="2" width="16" height="8" rx="1.5" fill="#000"/><rect x="23.5" y="4" width="2" height="4" rx="1" fill="#000"/></svg></i></div><div class="view"><img class="on" src="home/today.webp" alt="Your day, set the night before" loading="lazy" width="585" height="1266"><img src="home/step1.webp" alt="Wake up &amp; move" loading="lazy" width="585" height="1266"><img src="home/meal1para.webp" alt="Calm before you eat" loading="lazy" width="585" height="1266"><img src="home/day.webp" alt="Meals &amp; walk blocks" loading="lazy" width="585" height="1266"><img src="home/train.webp" alt="Training with intent" loading="lazy" width="585" height="1266"><img src="home/arousal.webp" alt="Rate your state" loading="lazy" width="585" height="1266"><img src="home/plans.webp" alt="Meal plans" loading="lazy" width="585" height="1266"><img src="home/score.webp" alt="Your daily score" loading="lazy" width="585" height="1266"></div></div></div>
         </div>
       </div>
     </div>
@@ -640,47 +1112,214 @@ footer .sp{margin-left:auto;display:flex;gap:20px;align-items:center}
   <section class="blk" id="get" aria-labelledby="geth">
     <div class="wrap">
       <div class="sec-intro">
-        <h2 class="d" id="geth">What you get</h2>
-        <p class="lede">Everything lives in one app on your phone. Simply stick to the rules set for each day, and complete as much as you can. Every completed task earns points.</p>
+        <h2 class="d" id="geth">Everything you need, all in one place.</h2>
+        <p class="lede">Everything lives in one app on your phone: The Process, Meals, Tracker, Workout &amp; Subconscious. Simply stick to the rules set for each day &amp; complete as much as you can. Every completed task earns points.</p>
       </div>
       <div class="gets">
         <article class="get wide">
           <div>
             <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg></div>
-            <h3 style="margin-top:14px">The daily process board</h3>
-            <p>Morning, Day and Evening, one step at a time. You're always shown what's next, with an info button on every task explaining why it matters. Skip a step if you need to: You'll be prompted, never blocked.</p>
+            <h3 style="margin-top:14px">The Process</h3>
+            <p>Day Open, Your day &amp; Day Close, one step at a time. You're always shown what's next, with an info button on every task explaining why it matters. Skip a step if you need to: You'll be prompted, never blocked.</p>
           </div>
           <div class="mini"><div class="mk" data-src="today" data-alt=""></div></div>
         </article>
         <article class="get">
           <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg></div>
           <h3>Targets set by Ellis</h3>
-          <p>Your daily steps, protein and water, set by Ellis from your onboarding form. Track them as you go and see what's left.</p>
+          <p>Your daily steps, protein &amp; water, set by Ellis from your onboarding form. Track them as you go in the Tracker &amp; see what's left.</p>
         </article>
         <article class="get">
           <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4v7a3 3 0 006 0V4M8 4v16M17 4c-2 2-2 6 0 8v8"/></svg></div>
-          <h3>Meal plans built on the rules</h3>
-          <p>Build a training day and a rest day plan from the approved foods, or start from Ellis's example. The app checks every meal against the food rules and fills tomorrow in for you.</p>
+          <h3>Meals built on the rules</h3>
+          <p>Log each meal with its protein, save your favourites &amp; build a training day &amp; a rest day plan from the approved foods, or start from Ellis's example. The app checks every meal against the food rules &amp; fills tomorrow in for you.</p>
         </article>
         <article class="get">
           <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="round"><path d="M3 9v6M7 6v12M17 6v12M21 9v6M7 12h10"/></svg></div>
           <h3>Training with structure</h3>
-          <p>Set-up steps before you train, cues during your session and a close-out after it, so every workout is driven with intent.</p>
+          <p>In Workout, every session runs in five parts: Set up, movement prep, a powerful first movement, cues through the middle &amp; a close out after it, so every workout is driven with intent.</p>
         </article>
         <article class="get">
           <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="round"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg></div>
           <h3>Learn to shift your state</h3>
-          <p>Rate your zone from 1 to 10, parasympathetic to sympathetic, and notice the senses you've used. Over 21 days you learn what switches you on and what brings you down.</p>
+          <p>Rate your zone from 1 to 10 through the day. In Subconscious you keep your to do list &amp; a library of sensory experiences to switch up, hold your centre or bring it down, each with the what, the how &amp; the why. Over 21 days you learn what switches you on &amp; what brings you down.</p>
         </article>
         <article class="get wide strip">
           <div>
             <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div>
-            <h3 style="margin-top:14px">Your score and check-ins</h3>
-            <p>A daily score for everything you complete, your progress across all 21 days, plus check-ins on Day 7, 14 and 21 so you and Ellis can see what's changing.</p>
+            <h3 style="margin-top:14px">Your score &amp; self assessments</h3>
+            <p>A daily score for everything you complete, your progress across all 21 days in the Tracker, plus self assessments on Day 7, 14 &amp; 21: The same questions as your onboarding, so you &amp; Ellis can see what's changed.</p>
           </div>
           <div class="mini"><div class="mk" data-src="score" data-alt=""></div></div>
         </article>
       </div>
+    </div>
+  </section>
+
+  <section class="blk save" aria-labelledby="saveh">
+    <div class="wrap">
+      <p class="chapter"><b>06</b>You</p>
+      <div class="sec-intro">
+        <h2 class="d" id="saveh">No one is here to save you.</h2>
+        <p class="lede">You've got to do it yourself, because that will reinstall your self belief.</p>
+      </div>
+      <div class="cols">
+        <p>You shouldn't have the belief in someone else. You should have it in yourself. If that belief was always in someone else, a coach or a friend, that's too much responsibility, because they're also worrying about themselves. It's simply not possible to maintain that energy balance, especially if your own energy balance isn't where it needs to be. That reliance doesn't make you better. It just makes you more reliant on someone that isn't yourself.</p>
+        <p>The real problem is you've got too used to breaking your own promises. It's become acceptable, but deep down it's not acceptable. It eats away at you &amp; it leaves you paralysed &amp; so overwhelmed that you can't move on it.</p>
+        <p>You'd think you've got comfortable with that, but you haven't. That's why you're here. You're uncomfortable with the way you look &amp; the way you feel. If you're comfortable, you don't need this &amp; that's fine. But if you're uncomfortable, this is the first of its kind that will reset what should be the automatic.</p>
+      </div>
+      <div class="with-pic">
+        <div>
+        <p class="verdict">You'll learn that as you go through the 21 days. You'll start seeing the difference &amp; the more difference you see every single day in how you feel, how you look, how you talk &amp; how you act, the more you'll lean into this &amp; the more you'll believe in yourself. You'll have that trust that there is better.</p>
+        </div>
+        <img class="side-pic" src="home/side-cable.webp" alt="Ellis training on the cable machine" width="800" height="1000" loading="lazy">
+      </div>
+    </div>
+  </section>
+
+  <section class="band" aria-label="No limit">
+    <img class="band-img" src="home/band-back.webp" alt="" loading="lazy" width="1700" height="2549" style="--pos:50% 16%">
+    <div class="wrap band-in">
+      <blockquote class="band-q" data-words>Once you believe in yourself, there is <em>no limit</em> to your capability.</blockquote>
+    </div>
+  </section>
+
+  <section class="pairs-sec" aria-label="Does this sound like you? Part 3">
+    <div class="wrap">
+      <div class="pairs-wrap">
+        <p class="marks-ask"><span class="brush">Keep going</span> Mark the ones that sound like <span class="nw">you <span class="ex" aria-hidden="true"><svg class="sx" viewBox="0 0 40 40"><g filter="url(#sharpie)"><path d="M7.5 7.8C13 13.6 20.6 21.8 32.6 33.4"/><path d="M32.4 6.6C25.4 13.8 17.6 23.4 7.6 33.6"/></g></svg></span></span></p>
+        <div class="pairs-head" aria-hidden="true"><span>Right now</span><span>With Project Reset</span></div>
+        <ul class="marks pairs" aria-label="Signs you might recognise: tap each one that sounds like you">
+          <li class="pr" style="--i:0"><button type="button" class="mark" aria-pressed="false"><span class="box" aria-hidden="true"><svg class="sx" viewBox="0 0 40 40"><g filter="url(#sharpie)"><path d="M7.5 7.8C13 13.6 20.6 21.8 32.6 33.4"/><path d="M32.4 6.6C25.4 13.8 17.6 23.4 7.6 33.6"/></g></svg></span><span>You're convinced you've only ever made progress by eating less.</span></button><p class="gain"><span class="tick" aria-hidden="true"><svg class="tk" viewBox="0 0 40 40"><g filter="url(#sharpie)"><path d="M6.5 21.5C9.8 24.6 13 28.2 16.2 32.4C21.4 23.4 27.2 15.2 34.4 7.4"/></g></svg></span><span>No calorie deficit &amp; no restriction.</span></p></li>
+          <li class="pr" style="--i:1"><button type="button" class="mark" aria-pressed="false"><span class="box" aria-hidden="true"><svg class="sx" viewBox="0 0 40 40"><g filter="url(#sharpie)"><path d="M7.5 7.8C13 13.6 20.6 21.8 32.6 33.4"/><path d="M32.4 6.6C25.4 13.8 17.6 23.4 7.6 33.6"/></g></svg></span><span>You've lost your body confidence.</span></button><p class="gain"><span class="tick" aria-hidden="true"><svg class="tk" viewBox="0 0 40 40"><g filter="url(#sharpie)"><path d="M6.5 21.5C9.8 24.6 13 28.2 16.2 32.4C21.4 23.4 27.2 15.2 34.4 7.4"/></g></svg></span><span>You will feel your absolute best self.</span></p></li>
+          <li class="pr" style="--i:2"><button type="button" class="mark" aria-pressed="false"><span class="box" aria-hidden="true"><svg class="sx" viewBox="0 0 40 40"><g filter="url(#sharpie)"><path d="M7.5 7.8C13 13.6 20.6 21.8 32.6 33.4"/><path d="M32.4 6.6C25.4 13.8 17.6 23.4 7.6 33.6"/></g></svg></span><span>You're anxious for no clear reason &amp; pulling away from people.</span></button><p class="gain"><span class="tick" aria-hidden="true"><svg class="tk" viewBox="0 0 40 40"><g filter="url(#sharpie)"><path d="M6.5 21.5C9.8 24.6 13 28.2 16.2 32.4C21.4 23.4 27.2 15.2 34.4 7.4"/></g></svg></span><span>Whatever the day throws at you, you can handle it.</span></p></li>
+          <li class="pr" style="--i:3"><button type="button" class="mark" aria-pressed="false"><span class="box" aria-hidden="true"><svg class="sx" viewBox="0 0 40 40"><g filter="url(#sharpie)"><path d="M7.5 7.8C13 13.6 20.6 21.8 32.6 33.4"/><path d="M32.4 6.6C25.4 13.8 17.6 23.4 7.6 33.6"/></g></svg></span><span>You feel like it's just not possible for you to look how you want to look.</span></button><p class="gain"><span class="tick" aria-hidden="true"><svg class="tk" viewBox="0 0 40 40"><g filter="url(#sharpie)"><path d="M6.5 21.5C9.8 24.6 13 28.2 16.2 32.4C21.4 23.4 27.2 15.2 34.4 7.4"/></g></svg></span><span>Your body is capable. Set your new standard.</span></p></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="blk dark feel" aria-labelledby="feelh">
+    <div class="wrap">
+      <div class="sec-intro">
+        <h2 class="d" id="feelh">You're in charge.</h2>
+        <p class="lede">Do the hardest thing of your day straight out of bed &amp; whatever the rest of the day throws at you, you can handle it.</p>
+      </div>
+      <p class="control">You control your own nervous system again. You control when you should have energy &amp; when you should have relief &amp; release the tension. You regain the control switch to your nervous system, which controls the fates of your biological ability: When you drop fat, when you build muscle, when you want to be strong, when you want to be calm.</p>
+      <div class="cols two">
+        <p>Every promise you keep proves to your nervous system that you're the one running things. You set the stress. You set the pace. There's no victim mentality here, only full control. You do what you set out to do &amp; it shows in your body.</p>
+        <p>You'll see the change: The energy, the fat loss, the look, the strength &amp; a resilience that shows not only in the gym but in your day to day life. You'll train better, feel better &amp; have all the energy in the world.</p>
+      </div>
+      <blockquote class="pull">One promise to you: You will feel your absolute best self. You can't trick neuroscience.</blockquote>
+    </div>
+  </section>
+
+  <section class="blk about" aria-labelledby="abouth">
+    <div class="wrap abt">
+      <figure class="creed-img"><img src="home/ellis-about.webp" alt="Ellis Vine" loading="lazy" width="900" height="1125"></figure>
+      <div>
+        <p class="chapter"><b>07</b>Ellis</p>
+        <h2 class="d" id="abouth">Why I built Project Reset.</h2>
+        <p class="lede" style="margin-top:24px">I've been coaching for over a decade. I've always had an approach &amp; that's what gets the best out of the body.</p>
+        <p>It used to be easier to get people in shape. People didn't question as much. There wasn't as much stress. People weren't so overstimulated &amp; overwhelmed.</p>
+        <p>I've seen it time &amp; time again: The people who get the best results are the people who go through the process in the right way. But until now, that process was never written down.</p>
+        <h3 class="story-h">My story</h3>
+        <p class="story-lead">Project Reset brought me back from a very dark place. My story isn't done yet, because I'm following Project Reset too.</p>
+        <p>I lost my ability, because I lost my confidence, because my nervous system was unhealthy. My brain was unhealthy, which meant my physique couldn't be as capable as it has been in the past. Then you lose more confidence, you lose more belief &amp; it's a sickness.</p>
+        <p>I was full of mixed signals. I was preaching the wrong message. I was coaching through meal plans, supplements &amp; training &amp; it was more of an admin job than what coaching really should be about. I didn't have a coach myself, because I didn't think I needed one. I thought I knew everything there is to know when it came to the science.</p>
+        <p>What I didn't take into account was my energy. It was so spread, because it was carrying the energy of so many others, which left me with very little myself. If you can handle your own energy, you can spread more. But I wasn't looking after my own energy &amp; it became toxic.</p>
+        <p>Giving up was never an option. After reaching my lowest point, I very soon found my low motivation &amp; my low energy were only getting worse from doing less &amp; less. So I stopped thinking &amp; I started doing more. The more I did, the better I started to think.</p>
+        <p>Some of us have a natural, stronger instinct to feel energy &amp; comfort in the natural settings, in the natural senses available to us. When I was in the worst position of my life, I naturally leaned into the natural senses around us without even thinking. I craved being outside. I didn't want any processed or sugary foods. I wanted to be fully present &amp; fully aware with no distraction. I wrote all of my thoughts down. I wanted to process everything in that moment.</p>
+        <p>What I noticed is I got stronger. I didn't want to be comfortable. But I learned that those uncomfortable places forced me to adapt from the stress, as long as it was me that was placing the stress.</p>
+        <p>That's what this is. You place your own stress. It's yours, so you can control that. Then what happens is the other stresses, the life stresses you thought you didn't have control over, you then realise you do. Because you control your nervous system, you control your emotions, you control your thoughts &amp; you control your actions. This resets your brain.</p>
+        <p>That set me on this path, to strategise this whole system, because this has always been the difference. It was never about the meal plans or the training programmes. It was about the belief &amp; the ability in how someone would follow them. On their own, they are nothing. In the right process, they become powerful.</p>
+        <p>Whenever I got results in my physique, it was never, ever from a diet that I followed. It was never from a training programme. I haven't had a diet or training programme set in over 10 years.</p>
+        <p>The reality was, whenever I got in my best shape in the last decade, the following things were also always aligned: My emotional state, my belief, my want &amp; my intentions matching my actions. The food, the training, they all just maximised the benefits of the way I was thinking &amp; living. That's the truth. It all worked in synergy together.</p>
+        <p>I never looked at my best without also feeling at my best. Whenever I felt at my best, I looked at my best. The two leaned on one another.</p>
+        <p>You wouldn't ever start going backwards or stop progressing for a biological or physiological reason, all the time you were doing the actions needed daily to transform your physique. So it was never the actions. It always begins with your intentions. The moment that slips, whether you've realised it by now or not, your actions would soon slip &amp; the results would soon slip.</p>
+        <p>That is why the process has been set out for you here within Project Reset. Without intentions, there cannot be actions &amp; actions create more positive intentions, until your whole energy system is just aligned in one direction: Your betterment in all areas.</p>
+        <p class="method-mid" style="margin:26px 0 0">So I've spent over a decade putting the pieces together, all into one, working as one. It's been a puzzle for me, so it won't be a puzzle for you.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="blk proof" id="results" aria-labelledby="proofh">
+    <div class="wrap">
+      <p class="chapter"><b>08</b>Results</p>
+      <div class="sec-intro">
+        <h2 class="d" id="proofh">Results.</h2>
+        <p class="lede">Earned through the same values Project Reset is built on.</p>
+      </div>
+      <div class="proofs">
+        <article class="proof-card">
+          <figure class="proof-img"><img src="home/proof-ellis.webp" alt="Ellis before &amp; after 8 days" width="1100" height="1100" loading="lazy"><figcaption><span>Before</span><span>After 8 days</span></figcaption></figure>
+          <div class="proof-copy">
+            <p class="proof-num">8 days</p>
+            <h3>Ellis</h3>
+            <p>My own before &amp; after, 8 days in.</p>
+          </div>
+        </article>
+        <article class="proof-card">
+          <figure class="proof-img"><img src="home/proof-aimee.webp" alt="Aimee before &amp; after losing 100lbs" width="1000" height="1125" loading="lazy"><figcaption><span>Before</span><span>After</span></figcaption></figure>
+          <div class="proof-copy">
+            <p class="proof-num">100lbs</p>
+            <h3>Aimee</h3>
+            <p>The 100 pound loss transformation. Aimee lost exactly 100lbs in exactly 8 months. Absolutely wild.</p>
+            <blockquote class="proof-q">‘I'm so fucking chuffed!! This version of me is who I was always meant to be but didn't know how to get there. Thank you for showing me how to show up for my damn self, it's changed my life.’</blockquote>
+          </div>
+        </article>
+        <article class="proof-card">
+          <figure class="proof-img"><img src="home/proof-sam.webp" alt="Sam after her journey, with her before photo inset" width="820" height="778" loading="lazy"></figure>
+          <div class="proof-copy">
+            <p class="proof-num">At 55</p>
+            <h3>Sam</h3>
+            <p>In her words.</p>
+            <blockquote class="proof-q">‘Four months later I wasn't seeing any changes. That is when I saw Ellis &amp; he said why don't you give it a go. Well, here is the proof that at 55 years of age, it can still be achieved… I am healthy &amp; happy &amp; I am on a journey I will never look back on with anything other than thankfulness. Thank you Ellis for giving me my confidence back.’</blockquote>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="blk who" id="who" aria-labelledby="whoh">
+    <div class="wrap">
+      <p class="chapter"><b>09</b>Start</p>
+      <div class="sec-intro">
+        <h2 class="d" id="whoh">For anyone who actually cares.</h2>
+        <p class="lede"><b>Who qualifies?</b> So long as you're human &amp; you actually want to feel &amp; look better, that's all. Wherever you are in your journey, it doesn't matter. It's the crash course everyone should go through before a calorie deficit or a hard push.</p>
+      </div>
+      <div class="fit">
+        <figure class="fit-img"><img src="home/ellis-gym.webp" alt="Ellis Vine training" loading="lazy" width="900" height="1351"></figure>
+        <div class="col">
+          <h3>This is for you if</h3>
+          <ul>
+            <li><span class="m" aria-hidden="true">✓</span><span>You've got an injury.</span></li>
+            <li><span class="m" aria-hidden="true">✓</span><span>You can't get past a plateau.</span></li>
+            <li><span class="m" aria-hidden="true">✓</span><span>You haven't even got off the starting blocks yet.</span></li>
+            <li><span class="m" aria-hidden="true">✓</span><span>Your motivation is low, or it's high.</span></li>
+            <li><span class="m" aria-hidden="true">✓</span><span>Everything's right on paper (you train hard, eat well, sleep well) &amp; you still aren't seeing the change.</span></li>
+            <li><span class="m" aria-hidden="true">✓</span><span>You've never got the results you wanted at all.</span></li>
+          </ul>
+        </div>
+        <div class="col no">
+          <h3>It's not for you if</h3>
+          <ul>
+            <li><span class="m" aria-hidden="true">✕</span><span>You've already decided it won't work. Tell yourself you can't &amp; it will show up in your actions.</span></li>
+            <li><span class="m" aria-hidden="true">✕</span><span>You're looking for a quick fix that doesn't touch your routine.</span></li>
+            <li><span class="m" aria-hidden="true">✕</span><span>You don't want to log your day on your phone.</span></li>
+            <li><span class="m" aria-hidden="true">✕</span><span>You want a strict diet sheet handed to you. Here you build your meals from the food lists &amp; rules.</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" aria-label="Start date">
+    <img class="band-img" src="home/band-plate.webp" alt="" loading="lazy" width="1700" height="2549" style="--pos:50% 24%">
+    <div class="wrap band-in">
+      <blockquote class="band-q" data-words>The last ever time you'll say <em>‘I'll start on Monday’</em>.</blockquote>
+      <p class="band-sub">The official start date is Sunday 3 January, when your onboarding opens. Full access is granted on Monday 4 January.</p>
+      <a class="btn go big" href="#checkout">Start your 21 days</a>
     </div>
   </section>
 
@@ -691,47 +1330,45 @@ footer .sp{margin-left:auto;display:flex;gap:20px;align-items:center}
         <p class="lede">Ellis looks at your answers himself before setting your targets, so your plan is built around you from Day Zero.</p>
       </div>
       <ol class="steps">
-        <li><b>Start free</b><span>Pay nothing today. £75 is taken after your first 7 days.</span></li>
-        <li><b>Fill in your onboarding form</b><span>Your basics, your stats and a day in your life. Photos are optional.</span></li>
-        <li><b>Ellis sets your targets</b><span>Steps, protein and water, set for you. We'll let you know when they're ready.</span></li>
-        <li><b>Watch 3 short videos</b><span>How the project works, how to set up your meals and your training.</span></li>
-        <li><b>Day Zero</b><span>Plan your first day that evening. Day 1 starts the next morning.</span></li>
+        <li><b>Sign up</b><span>One payment for all 21 days, taken securely by Stripe.</span></li>
+        <li><b>Fill in your onboarding form</b><span>It opens on Sunday 3 January. Your basics, your stats, a day in your life &amp; a 20 question assessment. One clothed photo is needed &amp; the rest are optional.</span></li>
+        <li><b>Ellis sets your targets</b><span>Steps, protein &amp; water, set for you. We'll let you know when they're ready.</span></li>
+        <li><b>Go through 3 short guides</b><span>How the project works, how eating works &amp; how your training works.</span></li>
+        <li><b>Day Zero</b><span>Full access is granted on Monday 4 January. Plan your first day that evening &amp; Day 1 starts the next morning.</span></li>
       </ol>
-    </div>
-  </section>
-
-  <section class="coffee" aria-labelledby="coffeeh">
-    <div class="wrap">
-      <div class="cup" aria-hidden="true"><svg viewBox="0 0 120 120" fill="none" stroke="#000" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 44h62v26a28 28 0 01-28 28h-6a28 28 0 01-28-28z" fill="#a9e80c"/><path d="M84 52h6a12 12 0 010 24h-7"/><path d="M40 16c-4 6 4 10 0 16M56 12c-4 6 4 10 0 16M72 16c-4 6 4 10 0 16"/></svg></div>
-      <div>
-        <h2 class="d" id="coffeeh">The price of a coffee.</h2>
-        <p class="big">£75 for all 21 days works out at <b>£3.57 a day</b>, and you pay nothing for the first 7.</p>
-        <p>That's the same as the coffee you're relying on to get through the day, the one that's keeping your nervous system wired and making it worse. Put that money into this instead.</p>
-      </div>
     </div>
   </section>
 
   <section class="blk checkout" id="checkout" aria-labelledby="checkh">
     <div class="wrap">
+      <div class="final-intro">
+        <h2 class="d" id="finalh">21 days. Set the tone. Change the signals. Change everything forever.</h2>
+        <p class="lede">All you've got to do is play it out. Tick those boxes &amp; see how much you're capable of in such a short amount of time. Once you get going, you'll feel better straight away.</p>
+      </div>
       <div class="card">
         <div class="l">
-          <span class="deal">Black Friday: 7 days free</span>
+          <span class="deal" data-offer>Offer price until 20 December</span>
           <h2 class="d" id="checkh" style="font-size:clamp(48px,6vw,80px)">Project Reset</h2>
           <p class="lede" style="margin-top:14px">21 days, guided step by step by Ellis Vine.</p>
           <ul>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="#4f7300" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>The full 21 day process board on your phone</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="#4f7300" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>Daily targets set for you by Ellis</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="#4f7300" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>Meal plans and the Project Reset food rules</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="#4f7300" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>Training structure and the workout guide</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="#4f7300" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>Check-ins on Day 7, 14 and 21</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="#4f7300" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>The full 21 day guided process, step by step</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="#4f7300" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>Your daily targets: Steps, protein &amp; water, set for you by Ellis</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="#4f7300" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>Daily rules that set out the what, the how, the when &amp; the why</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="#4f7300" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>Food options to build your own meal plan</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="#4f7300" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>Your morning, day &amp; evening routines, plus the approach for training</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="#4f7300" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>The Project Reset app: Your tracker, your ticks &amp; points, your intentions, your self assessments &amp; the community</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="#4f7300" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>Your Project Reset gift box, worth over £50</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="#4f7300" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>Self assessments on Day 7, 14 &amp; 21</li>
           </ul>
+          <div class="gift"><b>The ideal Christmas present.</b> With every purchase you get the Project Reset gift box, worth over £50. It's a mystery box &amp; every item inside will be used in the project.</div>
         </div>
         <div class="r">
-          <div class="price" id="price">21 days<small>guided</small></div>
-          <p class="note" id="priceNote">Then <b>£75 after 7 days</b> for all 21 days. That's £3.57 a day. Cancel within your first 7 days and you won't be charged (<a href="https://billing.stripe.com/p/login/14keXXarc4nV49i6oo" target="_blank" rel="noopener">manage or cancel</a>).</p>
-          <a class="btn go big" id="payBtn" href="/start" data-checkout>Start Free Trial</a>
-          <p class="secure"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg>Card details taken securely by Stripe. Nothing is charged today, and you go straight to your onboarding form.</p>
+          <div class="price" id="price">£129<small>for all 21 days</small></div>
+          <p class="note" id="priceNote"><span data-offer>Offer price until 20 December, then £179. </span>One payment for all 21 days. That's <span id="perDay">£6.14</span> a day. No refunds.</p>
+          <a class="btn go big" id="payBtn" href="/start" data-checkout>Start your 21 days</a>
+          <p class="secure"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg>Card details taken securely by Stripe. Your onboarding form opens on Sunday 3 January &amp; full access is granted on Monday 4 January.</p>
           <p class="note">Already started? <a href="/app">Log in here</a>.</p>
+          <p class="note">Got a question first? Email <a href="mailto:support@projectresetglv.com">support@projectresetGLV.com</a>.</p>
         </div>
       </div>
     </div>
@@ -741,41 +1378,62 @@ footer .sp{margin-left:auto;display:flex;gap:20px;align-items:center}
     <div class="wrap">
       <h2 class="d" id="faqh" style="margin-bottom:28px">Questions</h2>
       <div class="faq">
-        <details><summary>When do I pay?</summary><p>Nothing today. You start with 7 days free, and £75 is taken after your first 7 days for the full 21 days. Cancel within those 7 days and you won't be charged. You can cancel any time <a href="https://billing.stripe.com/p/login/14keXXarc4nV49i6oo" target="_blank" rel="noopener">here</a>, using the email you signed up with.</p></details>
-        <details><summary>What happens after I sign up?</summary><p>You go straight to your onboarding form. Once you've sent it, Ellis reviews your answers and sets your daily targets. When they're ready, you log in, watch 3 short videos and plan your first day that evening.</p></details>
+        <details><summary>When does it start?</summary><p>The official start date is Sunday 3 January, when your onboarding form opens. Full access is granted on Monday 4 January.</p></details>
+        <details><summary>What happens after I sign up?</summary><p>Your onboarding form opens on Sunday 3 January. Once you've sent it, Ellis reviews your answers &amp; sets your daily targets. Full access is granted on Monday 4 January: You log in, go through 3 short guides &amp; plan your first day that evening, your Day Zero.</p></details>
         <details><summary>Is it an app I download?</summary><p>It runs in your phone's browser, so there's nothing to install. You can add it to your home screen so it opens like any other app.</p></details>
-        <details><summary>Do I have to follow a set diet?</summary><p>No. You build your own meals from the Project Reset food lists, following a few simple rules. You can save a training day and a rest day plan, or start from Ellis's example, and the app fills your meals in for you.</p></details>
-        <details><summary>What if I miss a step or have an off day?</summary><p>Nothing locks you out. The app prompts you through each step, and anything you skip just lowers that day's score. The more you complete, the higher it goes.</p></details>
-        <details><summary>Do I need a gym?</summary><p>You train with your own workout for now, and the app gives you the structure around it: Set-up steps before, cues during and a close-out after.</p></details>
-        <details><summary>Who sees my answers and photos?</summary><p>Only Ellis and the coaching team. Photos are optional.</p></details>
+        <details><summary>Is there a calorie deficit?</summary><p>No. We give you all the energy you need. A body under stress holds on to fat, because it doesn't feel safe to let it go.</p></details>
+        <details><summary>What can I eat?</summary><p>You make your own meal plan from the food options: Proteins, carbohydrates, fats, fruit &amp; veg. Eat as much as you want from them. Protein is the only number you track. During the day it's protein, fats, fruit &amp; veg &amp; carbs go around your training. Fruit between meals is absolutely fine. Nobody got fat eating too much fruit.</p></details>
+        <details><summary>Do I have to follow a set diet?</summary><p>No. You build your own meals from the Project Reset food lists, following a few simple rules. You can save a training day &amp; a rest day plan, or start from Ellis's example &amp; the app fills your meals in for you.</p></details>
+        <details><summary>Do I need a gym?</summary><p>No. Your hard thing can be a brisk walk, a fast paced dog walk, a run, a home workout or weights. What matters is that it gets your heart rate up. You train with your own workout for now &amp; the app gives you the structure around it: Set up steps before, cues during &amp; a close out after.</p></details>
+        <details><summary>Is it hard?</summary><p>It will make you do hard things &amp; hard things are supposed to feel hard. But you control the hard &amp; you go at your pace. It's as easy as you want it to be &amp; as hard as you want it to be.</p></details>
+        <details><summary>Will it take up more of my time?</summary><p>Possibly, possibly not. You're busy anyway. This way, your time &amp; energy go on the things you actually want.</p></details>
+        <details><summary>Can I still have coffee?</summary><p>Yes. Start your morning naturally first, with sunlight &amp; movement. Once you've set the tone, if you enjoy coffee, drink some coffee.</p></details>
+        <details><summary>How much is it?</summary><p><span data-offer>£129 for all 21 days until 20 December. After that, it goes up to £179.</span><span data-after hidden>£179 for all 21 days.</span> It's one payment, taken securely by Stripe when you sign up.</p></details>
+        <details><summary>Can I get a refund?</summary><p>No. There are no refunds. Once you start, you commit.</p></details>
+        <details><summary>What's in the gift box?</summary><p>It's a mystery box, worth over £50. Every item inside will be used in the project.</p></details>
+        <details><summary>Can I redo a day I've failed?</summary><p>No. There are no redos on failed days. Once you start, you commit.</p></details>
+        <details><summary>What if life gets in the way?</summary><p>It's okay to slip up from time to time. Emergencies happen, family happens, work happens. Do as much as you can, make peace with it, then reset &amp; go again. There are no redos on failed days: Once you start, you commit. Nothing locks you out. The app prompts you through each step &amp; anything you skip just lowers that day's score.</p></details>
+        <details><summary>What happens after the 21 days?</summary><p>You'll have a higher resilience &amp; a higher stress threshold, so you can push harder if you want to, with deeper deficits &amp; longer sessions. You'll keep so much of this structure in your life. If you want the next level, that's <a href="https://growlikevines.com" target="_blank" rel="noopener">1:1 coaching with GrowLikeVines</a>.</p></details>
+        <details><summary>Who sees my answers &amp; photos?</summary><p>Only Ellis &amp; the coaching team. One clothed photo is needed &amp; the rest are optional.</p></details>
       </div>
+      <p class="faq-more">Still got a question? Email <a href="mailto:support@projectresetglv.com">support@projectresetGLV.com</a>.</p>
     </div>
   </section>
 </main>
 
 <footer>
   <div class="wrap">
-    <img src="/logo.webp" alt="Project Reset" width="800" height="580">
-    <span>Project Reset by Ellis Vine, GrowLikeVines</span>
-    <div class="sp"><a href="/app">Log in</a><a href="#checkout">Start Free Trial</a></div>
+    <img src="logo.webp" alt="Project Reset" width="800" height="580">
+    <span>Project Reset by Ellis Vine, GrowLikeVines. <a href="mailto:support@projectresetglv.com">support@projectresetGLV.com</a></span>
+    <div class="sp"><a href="/app">Log in</a><a href="#checkout">Start your 21 days</a></div>
   </div>
 </footer>
 
-<div class="buybar" id="buybar" aria-hidden="true"><b>7 days free, then £75</b><a class="btn go sm" href="#checkout" tabindex="-1">Start Free Trial</a></div>
+<div class="buybar" id="buybar" aria-hidden="true"><b id="barPrice">£129 until 20 December</b><a class="btn go sm" href="#checkout" tabindex="-1">Start your 21 days</a></div>
 
 <script>
 /* ---- Edit these three to go live ---- */
 const CONFIG={
   stripeLink:"https://buy.stripe.com/8x2aEZ6EH3VDg97bgP5c42b",        // your Stripe Payment Link, e.g. https://buy.stripe.com/xxxx
-  price:"£0",           // shown big in the checkout (what they pay today)
+  offerPrice:"£129",            // shown until the offer ends
+  fullPrice:"£179",             // shown once the offer ends
+  offerEnds:"2026-12-21T00:00:00Z", // the offer runs to the end of 20 December (UK time)
+  stripeLinkAfter:"",           // optional: a second Stripe link at £179, used once the offer ends
   video:""              // YouTube, Vimeo or Loom link, or an .mp4 URL
 };
 /* ------------------------------------- */
 document.documentElement.classList.add("js");
 (function(){
     // checkout
-  if(CONFIG.stripeLink)document.querySelectorAll("[data-checkout]").forEach(a=>a.href=CONFIG.stripeLink);
-  if(CONFIG.price){document.getElementById("price").innerHTML=CONFIG.price.replace(/[<>&]/g,"")+"<small>today</small>"}
+  const onOffer=!CONFIG.offerEnds||Date.now()<Date.parse(CONFIG.offerEnds);
+  const link=(!onOffer&&CONFIG.stripeLinkAfter)?CONFIG.stripeLinkAfter:CONFIG.stripeLink;
+  if(link)document.querySelectorAll("[data-checkout]").forEach(a=>a.href=link);
+  const price=(onOffer?CONFIG.offerPrice:CONFIG.fullPrice).replace(/[<>&]/g,""),num=parseFloat(price.replace(/[^\d.]/g,""));
+  document.getElementById("price").innerHTML=price+"<small>for all 21 days</small>";
+  if(num)document.getElementById("perDay").textContent="£"+(num/21).toFixed(2);
+  document.getElementById("barPrice").textContent=onOffer?price+" until 20 December":price+" for all 21 days";
+  document.querySelectorAll("[data-offer]").forEach(el=>el.hidden=!onOffer);
+  document.querySelectorAll("[data-after]").forEach(el=>el.hidden=onOffer);
 
   // video
   const v=CONFIG.video.trim(),fr=document.getElementById("videoFrame");
@@ -790,7 +1448,7 @@ document.documentElement.classList.add("js");
 
   // phone mockups from real app screens
   const SB='<div class="sb"><span>9:41</span><i><svg viewBox="0 0 18 12"><path d="M1 11h2V8H1zm4 0h2V6H5zm4 0h2V3H9zm4 0h2V1h-2z" fill="#000"/></svg><svg viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="#000"/><rect x="2" y="2" width="16" height="8" rx="1.5" fill="#000"/><rect x="23.5" y="4" width="2" height="4" rx="1" fill="#000"/></svg></i></div>';
-  document.querySelectorAll(".mk[data-src]").forEach(el=>{el.innerHTML=`<div class="notch"></div><div class="scr">${SB}<div class="view"><img src="/home/${el.dataset.src}.webp" alt="${el.dataset.alt||""}" loading="lazy" width="585" height="1266"></div></div>`;if(!el.dataset.alt)el.setAttribute("aria-hidden","true")});
+  document.querySelectorAll(".mk[data-src]").forEach(el=>{el.innerHTML=`<div class="notch"></div><div class="scr">${SB}<div class="view"><img src="home/${el.dataset.src}.webp" alt="${el.dataset.alt||""}" loading="lazy" width="585" height="1266"></div></div>`;if(!el.dataset.alt)el.setAttribute("aria-hidden","true")});
   // inside the app: pick a feature and the phone shows that screen
   const fb=[...document.querySelectorAll("[data-feat]")],fi=[...document.querySelectorAll("#featPhone img")];
   const fcap=document.getElementById("featCap");
@@ -798,6 +1456,12 @@ document.documentElement.classList.add("js");
   fcap.textContent=fb[0].querySelector("span").textContent;
   fb.forEach((b,i)=>{b.addEventListener("click",()=>pick(i));b.addEventListener("keydown",e=>{const d=e.key==="ArrowDown"||e.key==="ArrowRight"?1:e.key==="ArrowUp"||e.key==="ArrowLeft"?-1:0;if(d){e.preventDefault();pick((i+d+fb.length)%fb.length,true)}})});
   fi.forEach(im=>im.loading="eager");
+
+  // the backwards quiz: tap the ones that sound like you, nothing is saved or sent
+  document.querySelectorAll(".mark").forEach(b=>b.addEventListener("click",()=>b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")==="true"?"false":"true")));
+
+  // the green ticks draw in, block by block, as each one scrolls into view
+  document.querySelectorAll(".pairs").forEach(l=>{const io=new IntersectionObserver(es=>{if(es[0].isIntersecting){l.classList.add("in");io.disconnect()}},{threshold:.3});io.observe(l)});
 
   // nav border + mobile buy bar
   const nav=document.querySelector(".nav"),bar=document.getElementById("buybar"),co=document.getElementById("checkout");
@@ -808,7 +1472,7 @@ document.documentElement.classList.add("js");
 
   // the process board: three shifts, auto-advancing until someone takes over
   const board=document.getElementById("board"),imgs=[...document.querySelectorAll("#mainScr img")],tabs=[...document.querySelectorAll("[data-go]")],cap=document.getElementById("shiftCap");
-  const caps=["<b>Switch on.</b> Your action, your check boxes, then bring it back down and open the day.","<b>Stay centred.</b> Each meal, then a walk block. Train, then close the day and set up tomorrow.","<b>Wind down.</b> Your evening meal, low arousal tasks and check points, aiming for calm."];
+  const caps=["<b>Switch on.</b> Log when you got up, do your action to get your heart rate up, eat Meal 1 in a calm state, then review your to do list.","<b>Stay centred.</b> Each meal, then a walk block. Log your steps, water &amp; workout as you go.","<b>Wind down.</b> Look back at your day, clear your head, plan tomorrow, then phone away &amp; bring it down."];
   const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
   let cur=0,timer=null;
   function go(i,user){cur=(i+3)%3;imgs.forEach((im,k)=>im.classList.toggle("on",k===cur));tabs.forEach((t,k)=>{t.setAttribute("aria-selected",k===cur);t.tabIndex=k===cur?0:-1});cap.innerHTML=caps[cur];if(user)stop()}
@@ -823,6 +1487,28 @@ document.documentElement.classList.add("js");
     board.addEventListener("pointermove",e=>{const r=board.getBoundingClientRect(),dx=(e.clientX-r.left)/r.width-.5,dy=(e.clientY-r.top)/r.height-.5;ph.forEach((p,i)=>{const d=i===2?10:16;p.style.setProperty("--px",(dx*d)+"px");p.style.setProperty("--py",(dy*d)+"px")})});
     board.addEventListener("pointerleave",()=>ph.forEach(p=>{p.style.removeProperty("--px");p.style.removeProperty("--py")}));
   }
+})();
+</script>
+<script>
+/* cinematic layer: word by word quotes, popping pull quotes, scroll reveals, parallax & progress */
+(function(){
+  const R=matchMedia("(prefers-reduced-motion: reduce)").matches,IO="IntersectionObserver" in window;
+  const bar=document.createElement("div");bar.className="prog";bar.setAttribute("aria-hidden","true");document.body.appendChild(bar);
+  document.querySelectorAll("[data-words]").forEach(q=>{let i=0;const walk=n=>{[...n.childNodes].forEach(c=>{
+    if(c.nodeType===3){const f=document.createDocumentFragment();c.textContent.split(/(\s+)/).forEach(t=>{if(!t)return;if(/^\s+$/.test(t)){f.appendChild(document.createTextNode(t));return}const w=document.createElement("span");w.className="w";w.style.setProperty("--i",i++);w.textContent=t;f.appendChild(w)});c.replaceWith(f)}
+    else if(c.nodeType===1)walk(c)})};walk(q)});
+  document.querySelectorAll(".pull").forEach(p=>{if(!p.querySelector(".hl")){const m=document.createElement("span");m.className="hl";while(p.firstChild)m.appendChild(p.firstChild);p.appendChild(m)}p.classList.add("pop")});
+  document.querySelectorAll(".quote").forEach(q=>q.classList.add("pop"));
+  const sel=".sec-intro>*,.chapter,.cols>p,.vs-card,.answers .rc,.r4 .rc,.get,.shift,.key .k,.steps li,.fit .col,.proof-card,.verdict,.vs-sum,.method-mid,.creed-grid>*,.story-h";
+  if(IO&&!R){
+    document.querySelectorAll(sel).forEach(el=>{if(el.closest(".hero"))return;el.classList.add("rv");const sib=[...el.parentElement.children].filter(x=>x.matches(sel));el.style.setProperty("--d",Math.min(sib.indexOf(el),6)*80+"ms")});
+    const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{rootMargin:"0px 0px -8% 0px",threshold:.12});
+    document.querySelectorAll(".rv,.pop,.band,.side-pic").forEach(el=>io.observe(el));
+  }else{document.querySelectorAll(".rv,.pop,.band,.side-pic").forEach(el=>el.classList.add("in"))}
+  const bands=[...document.querySelectorAll(".band")];let tick=false;
+  const onScroll=()=>{if(tick)return;tick=true;requestAnimationFrame(()=>{tick=false;const h=document.documentElement;bar.style.transform="scaleX("+(h.scrollTop/((h.scrollHeight-h.clientHeight)||1)).toFixed(4)+")";
+    if(R)return;const vh=innerHeight;bands.forEach(b=>{const r=b.getBoundingClientRect();if(r.bottom<0||r.top>vh)return;const c=(r.top+r.height/2-vh/2)/vh,img=b.querySelector(".band-img");img.style.setProperty("--py",(c*-8).toFixed(2)+"%");img.style.setProperty("--sc",(1.08+Math.max(0,-c)*.05).toFixed(3))})})};
+  addEventListener("scroll",onScroll,{passive:true});addEventListener("resize",onScroll);onScroll();
 })();
 </script>
 </body>
