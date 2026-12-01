@@ -29,11 +29,11 @@ Test accounts: in Client overview, **Test accounts** creates a client that start
 
 ## Deploying on Cloudflare (one-time setup)
 
-The app is a Cloudflare Worker with static assets, deployed from GitHub with Workers Builds (the same way as the REPS dashboard).
+The app is a Cloudflare Worker with static assets, deployed from GitHub with Workers Builds. It needs a Cloudflare Worker: GitHub Pages and Cloudflare Pages can't run it.
 
 1. **Create the database.** **Storage & databases → D1 SQL Database → Create Database**, name it `growlikevines`, and copy its **Database ID**.
-2. **Put the ID in `wrangler.jsonc`** (already done: `4a397150-56d5-4d6c-ae20-cefb863e3516`).
-3. **Create the Worker.** **Workers & Pages → Create application → Import a repository**, pick `repshealth/growlikevines`. Project name `glv-reset-app`, build command empty, deploy command `npx wrangler deploy` (the default). Deploy.
+2. **Put the ID in `wrangler.jsonc`** (already done: `faf88270-5de5-4534-a358-276438897800`).
+3. **Create the Worker.** **Workers & Pages → Create application → Import a repository**, pick `projectresetglv/projectreset`. Project name `glv-reset-app`, build command empty, deploy command `npx wrangler deploy` (the default). Deploy.
 4. **Add the setup key.** In the Worker, **Settings → Variables and Secrets → Add**, type **Secret**, name `SETUP_KEY`, a long random value. Secrets apply straight away.
 5. **Create Ellis's coach account.** Open the Worker's address. A first-time setup screen asks for the setup key and Ellis's details. It never shows again after that.
 6. **Custom domain.** **Settings → Domains & Routes → Add → Custom domain**.

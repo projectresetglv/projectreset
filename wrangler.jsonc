@@ -12,7 +12,7 @@
     {
       "binding": "DB",
       "database_name": "growlikevines",
-      "database_id": "4a397150-56d5-4d6c-ae20-cefb863e3516"
+      "database_id": "faf88270-5de5-4534-a358-276438897800"
     }
   ],
   // Not secret, so they live here (dashboard plain-text variables are replaced on every deploy).
