@@ -809,6 +809,9 @@ body.has-bnav .col{max-width:560px}
 .inv-link{display:flex;gap:8px}
 .inv-link .input{flex:1;min-width:0;font-size:13px}
 .inv-list{display:flex;flex-direction:column;gap:4px;margin-top:14px}
+.promo-form{display:flex;flex-direction:column;gap:16px}
+.promo-go{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.promo-form textarea{font-size:14px}
 .confirm-line{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:600}
 .intro-notes{display:flex;flex-direction:column;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px}
 .in-sec h3{font-size:16px;margin:0 0 4px;font-weight:800;letter-spacing:-.01em}
@@ -3807,6 +3810,103 @@ function inviteCard(){
     ${list.length?`<div class="inv-list"><b>Recent invites</b>${list.map(i=>`<div class="rv"><span>${esc(i.name||i.email)}<small class="muted" style="display:block">${esc(i.email)}</small></span><span>${i.used_at?`<span class="pill ok">Onboarded</span>`:`<button class="link" data-copyinv="${esc(i.link)}">Copy link</button>`}</span></div>`).join("")}</div>`:""}
   </section>`;
 }
+/* ---------- discount codes for a mailing list (coach) ---------- */
+// Ellis uploads a list of names & emails, picks a discount he's made in Stripe & the app makes everyone a one-use code
+const PC_EMAIL=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+function parseCSV(t){const rows=[];let row=[],f="",q=false;
+  for(let i=0;i<t.length;i++){const c=t[i];
+    if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c==='"')q=true;
+    else if(c===","||c==="\t"){row.push(f);f=""}
+    else if(c==="\n"||c==="\r"){if(c==="\r"&&t[i+1]==="\n")i++;row.push(f);rows.push(row);row=[];f=""}
+    else f+=c}
+  row.push(f);rows.push(row);return rows.map(r=>r.map(x=>x.trim())).filter(r=>r.some(Boolean))}
+// Works with or without a header row: Finds the email in each line & treats the rest as the name
+function promoPeople(text){
+  const rows=parseCSV(String(text||"").replace(/^﻿/,""));if(!rows.length)return {people:[],skipped:0,dupes:0};
+  let head=null;if(!rows[0].some(x=>PC_EMAIL.test(x)))head=rows.shift().map(h=>h.toLowerCase());
+  const col=re=>head?head.findIndex(h=>re.test(h)):-1;
+  const ec=col(/e-?mail/),fn=col(/^(first|fore|given)/),ln=col(/^(last|sur|family)/),nc=col(/name/);
+  const seen=new Set(),people=[];let skipped=0,dupes=0;
+  for(const r of rows){
+    const ei=ec>=0?ec:r.findIndex(x=>PC_EMAIL.test(x)),email=String(r[ei]||"").toLowerCase();
+    if(!PC_EMAIL.test(email)){skipped++;continue}
+    if(seen.has(email)){dupes++;continue}seen.add(email);
+    const name=fn>=0?[r[fn],ln>=0?r[ln]:""].filter(Boolean).join(" "):nc>=0&&nc!==ei?r[nc]:r.filter((x,i)=>i!==ei&&x&&!PC_EMAIL.test(x)).join(" ");
+    people.push({name:String(name||"").slice(0,80),email})}
+  return {people,skipped,dupes}}
+function promoCountText(P){const n=(P.people||[]).length;if(!n&&!P.skipped)return "";
+  return `${n} ${n===1?"person":"people"} found${P.skipped?`, ${P.skipped} line${P.skipped===1?"":"s"} skipped with no email`:""}${P.dupes?`, ${P.dupes} repeated email${P.dupes===1?"":"s"} removed`:""}.`}
+const promoBtnText=P=>{const n=(P.people||[]).length;return P.running?"Making codes…":n?`Make ${n} code${n===1?"":"s"}`:"Make codes"};
+// The spreadsheet for the email tool: Each person's code & a checkout link with it (& their email) already filled in
+function promoCSV(list,link){
+  const cell=v=>{let x=String(v??"");if(/^[=+\-@]/.test(x))x="'"+x;return /[",\r\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x};
+  const url=r=>link?link+(link.includes("?")?"&":"?")+"prefilled_promo_code="+encodeURIComponent(r.code)+"&prefilled_email="+encodeURIComponent(r.email):"";
+  const lines=[["Name","First name","Email","Code","Checkout link"],...list.map(r=>[r.name||"",String(r.name||"").trim().split(/\s+/)[0]||"",r.email,r.code,url(r)])];
+  return "﻿"+lines.map(l=>l.map(cell).join(",")).join("\r\n")}
+function downloadText(name,text){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"text/csv;charset=utf-8"}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+function promoCard(){
+  const P=S.promo||(S.promo={});
+  const money=c=>c.percent_off?`${c.percent_off}% off`:c.amount_off!=null?`${c.currency==="gbp"?"£":String(c.currency||"").toUpperCase()+" "}${(c.amount_off/100).toFixed(2).replace(/\.00$/,"")} off`:"";
+  const opts=(P.coupons||[]).map(c=>`<option value="${esc(c.id)}"${c.id===P.coupon?" selected":""}>${esc(c.name)}${money(c)?" ("+esc(money(c))+")":""}</option>`).join("");
+  const res=P.results||[],failed=P.failed||[];
+  return `<section class="card promo-card"><div class="sec-head"><h2 class="sec-title" style="font-size:20px">Discount codes</h2></div>
+    <p class="muted" style="font-size:13px">Give everyone on a mailing list their own Stripe code. Each one is their first name plus 4 characters, like <b>SARAH-7K3Q</b>, & works once. You'll get a spreadsheet of names, emails, codes & one-click checkout links to upload to your email tool.</p>
+    <form id="promoForm" class="promo-form" novalidate>
+      <div class="field"><span>1. The discount</span>
+        ${P.coupons?(P.coupons.length?`<select class="input" id="pc-coupon" data-promo="coupon"><option value="">Pick a discount</option>${opts}</select>`:`<p class="muted" style="font-size:13px;margin:0">No discounts found in Stripe yet. Make one in Stripe under Product catalogue, Coupons, then <button class="link" type="button" data-act="promo-load">load them again</button>.</p>`)
+          :`<div><button class="btn" type="button" data-act="promo-load"${P.loading?" disabled":""}>${P.loading?"Loading…":"Load my discounts from Stripe"}</button></div>`}
+        ${P.loadErr?`<div class="onb-err" role="alert">${esc(P.loadErr)}</div>`:""}
+      </div>
+      <label class="field" for="pc-link">2. Your checkout link <small class="muted" style="font-weight:500">The buy.stripe.com link, so each person gets a one-click link with their code already in</small><input class="input" id="pc-link" data-promo="link" type="url" inputmode="url" placeholder="https://buy.stripe.com/..." value="${esc(P.link||"")}" autocomplete="off"></label>
+      <label class="field" for="pc-exp">3. Codes stop working after <small class="muted" style="font-weight:500">Optional: The end of that day, UK time</small><input class="input" id="pc-exp" data-promo="expires" type="date" value="${esc(P.expires||"")}" min="${ymd(new Date())}"></label>
+      <div class="field"><span>4. Your list</span>
+        <small class="muted" style="font-weight:500">Upload a CSV (in Excel or Google Sheets: Save or download as CSV) or paste it in. One person per line, with their name & email.</small>
+        <input type="file" id="pc-file" accept=".csv,.txt,text/csv,text/plain">
+        <textarea class="input" id="pc-paste" data-promo="paste" rows="4" placeholder="Sarah Jones, sarah@example.com&#10;Tom Smith, tom@example.com">${esc(P.paste||"")}</textarea>
+        <small class="muted" id="pc-count">${promoCountText(P)}</small>
+      </div>
+      <div id="promoErr" class="onb-err" role="alert">${esc(P.err||"")}</div>
+      <div class="promo-go"><button class="btn primary" type="submit"${P.running?" disabled":""}>${promoBtnText(P)}</button><span class="muted" id="pc-progress" aria-live="polite">${esc(P.progress||"")}</span></div>
+    </form>
+    ${res.length?`<div class="invite-made"><b>${TICK} ${res.length} code${res.length===1?"":"s"} ready</b><small>${[P.made?P.made+" new":"",P.kept?P.kept+" already had a code & kept it":""].filter(Boolean).join(", ")}.${P.link?"":" Add your checkout link above before downloading if you want one-click links in the spreadsheet."}</small><div class="promo-go"><button class="btn primary" type="button" data-act="promo-dl">Download spreadsheet</button></div></div>`:""}
+    ${failed.length?`<div class="inv-list"><b>Couldn't make ${failed.length}</b>${failed.slice(0,20).map(f=>`<div class="rv"><span>${esc(f.name||f.email)}<small class="muted" style="display:block">${esc(f.email)}</small></span><span class="muted" style="font-size:12px;text-align:right">${esc(f.error)}</span></div>`).join("")}${failed.length>20?`<small class="muted">& ${failed.length-20} more</small>`:""}</div>`:""}
+    ${P.coupon?`<p class="muted" style="font-size:12px;margin:12px 0 0">Lost the spreadsheet? <button class="link" type="button" data-act="promo-all">Download every code made for this discount</button></p>`:""}
+  </section>`;
+}
+function promoLoad(){const P=S.promo||(S.promo={});P.loading=true;P.loadErr="";S.promoOpen=true;render();
+  api("/promo/coupons").then(r=>{P.coupons=r.coupons||[];if(P.coupons.length===1&&!P.coupon)P.coupon=P.coupons[0].id}).catch(x=>{P.loadErr=x.message}).finally(()=>{P.loading=false;render()})}
+function promoInput(el){const P=S.promo||(S.promo={}),k=el.dataset.promo;P[k]=el.value;
+  if(k==="paste"){const r=promoPeople(el.value);Object.assign(P,{people:r.people,skipped:r.skipped,dupes:r.dupes});
+    const c=root.querySelector("#pc-count");if(c)c.textContent=promoCountText(P);
+    const b=root.querySelector("#promoForm button[type=submit]");if(b&&!P.running)b.textContent=promoBtnText(P)}
+  if(k==="coupon"&&P.shownFor!==el.value){P.shownFor=el.value;P.results=null;P.failed=null;render()}}
+function promoFile(inp){const f=inp.files&&inp.files[0];if(!f)return;
+  if(/\.xlsx?$/i.test(f.name)){const P=S.promo||(S.promo={});P.err="That's an Excel file. Save it as a CSV first (File, Save as, CSV), then upload that.";return render()}
+  if(f.size>2000000){toast("That file is too big");return}
+  const rd=new FileReader();rd.onload=()=>{const P=S.promo||(S.promo={});P.paste=String(rd.result||"");const r=promoPeople(P.paste);Object.assign(P,{people:r.people,skipped:r.skipped,dupes:r.dupes,err:""});render()};rd.readAsText(f)}
+async function promoRun(){
+  const P=S.promo||(S.promo={});if(P.running)return;
+  const say=m=>{P.err=m;const er=root.querySelector("#promoErr");if(er)er.textContent=m};
+  const people=P.people||[],link=String(P.link||"").trim();
+  if(!P.coupon)return say("Pick the discount first.");
+  if(link&&!/^https:\/\/\S+$/.test(link))return say("The checkout link should start with https://");
+  if(!people.length)return say("Add your list first: Upload a CSV or paste it in.");
+  say("");Object.assign(P,{running:true,results:[],failed:[],made:0,kept:0});
+  const b=root.querySelector("#promoForm button[type=submit]");if(b){b.disabled=true;b.textContent=promoBtnText(P)}
+  const show=()=>{P.progress=`${P.results.length+P.failed.length} of ${people.length} done`;const g=root.querySelector("#pc-progress");if(g)g.textContent=P.progress};show();
+  try{
+    for(let i=0;i<people.length;i+=10){
+      const r=await api("/promo/codes",{method:"POST",body:{coupon:P.coupon,expires:P.expires||"",rows:people.slice(i,i+10)}});
+      for(const c of r.codes||[]){P.results.push(c);if(c.existing)P.kept++;else P.made++}
+      P.failed.push(...(r.errors||[]));show()}
+    toast(`${P.results.length} code${P.results.length===1?"":"s"} ready`);
+  }catch(x){P.err=x.message+(P.results.length?` ${P.results.length} code${P.results.length===1?" was":"s were"} made before it stopped. Fix it & press the button again: Anyone who already has a code keeps it.`:"")}
+  P.running=false;P.progress="";S.promoOpen=true;render()}
+function promoAct(act){const P=S.promo||(S.promo={}),link=String(P.link||"").trim();
+  if(act==="promo-load")return promoLoad();
+  if(act==="promo-dl")return downloadText("project-reset-codes.csv",promoCSV(P.results||[],link));
+  if(act==="promo-all")return api("/promo/codes?coupon="+encodeURIComponent(P.coupon||"")).then(r=>{if(!r.codes.length)return toast("No codes made for this discount yet");downloadText("project-reset-codes-all.csv",promoCSV(r.codes,link))}).catch(x=>toast(x.message))}
 function testClientCard(){
   return `<section class="card test-card"><div class="sec-head"><h2 class="sec-title" style="font-size:20px">Test accounts</h2></div>
     <p class="muted" style="font-size:13px">Create a client account for testing. It starts on Day Zero straight away with default targets, and has a <b>Next day</b> button so you can step through the programme without waiting.</p>
@@ -3882,7 +3982,8 @@ function overviewView(){
     <p class="muted" style="font-size:12px">Percentages are from the last 7 full days (or today, on Day 1). Steps, Protein and Water count a day when the target was hit. Status: On track at 70%+ across the five, Slipping at 45 to 69%, At risk under 45% or 2+ days with nothing logged.</p>`
     :`<section class="card"><h2 class="sec-title" style="font-size:22px">No clients yet</h2><p class="muted">When someone fills in the onboarding form, they'll appear here for you to set their targets.</p></section>`}
     <details class="cl-more"><summary>Invite a client</summary>${inviteCard()}</details>
-    <details class="cl-more"><summary>Create a test account</summary>${testClientCard()}</details></div>`;
+    <details class="cl-more"><summary>Create a test account</summary>${testClientCard()}</details>
+    <details class="cl-more" data-promo-box${S.promoOpen?" open":""}><summary>Discount codes for a mailing list</summary>${promoCard()}</details></div>`;
 }
 function coachDayLog(s,sel){
   const x=s.days[sel-1];if(!x)return `<p class="muted">No log for this day.</p>`;const l=x.l,wk=x.wk;
@@ -4005,6 +4106,7 @@ root.addEventListener("submit",e=>{
     if(f.dataset.ownform==="plan"){const cur=Array.isArray(l[k])?l[k]:[];if(!cur.includes(v))edit(k,[...cur,v])}
     else{const t=nowHHMM();edit("oxygen",[...oxyOf(l),{id:uid(),item:v,g:f.dataset.g,from:f.dataset.from,at:t}]);toast(v+" logged "+t)}
     return render()}
+  if(e.target.id==="promoForm"){promoRun();return}
   if(e.target.id==="inviteForm"){e.preventDefault();const f=e.target,er=root.querySelector("#inviteErr"),fd=new FormData(f);busy(f,true);
     api("/invites",{method:"POST",body:{name:fd.get("name"),email:fd.get("email"),send:!!fd.get("send")}}).then(r=>{S.inviteMade=r;toast(r.emailed&&r.emailed.ok?"Invite emailed":"Invite link ready");return api("/invites").then(x=>{S.invites=x.invites;render()})}).catch(x=>{busy(f,false);if(er)er.textContent=x.message});return}
   if(e.target.id==="testForm"){const f=e.target,err=root.querySelector("#testErr"),fd=new FormData(f);busy(f,true);
@@ -4035,10 +4137,13 @@ root.addEventListener("submit",e=>{
       .catch(x=>{err.textContent=x.message;busy(f,false)});return}
   if(e.target.id==="ownForm"){const inp=root.querySelector("#ownTask"),v=inp.value.trim();if(!v)return;setItems(a=>[...a,{id:uid(),kind:"own",label:v}]);render();const n=root.querySelector("#ownTask");if(n)n.focus()}
 });
+root.addEventListener("toggle",e=>{const d=e.target;if(!d.matches||!d.matches("[data-promo-box]"))return;S.promoOpen=d.open;
+  const P=S.promo||(S.promo={});if(d.open&&!P.autoLoaded&&!P.coupons&&!P.loading){P.autoLoaded=true;promoLoad()}},true);
 root.addEventListener("click",e=>{
   const b=e.target.closest("button,[data-client]");if(!b)return;
   for(const t in timers)clearTimeout(timers[t]); // a tap means typing is finished; its value was saved on change
   const act=b.dataset.act;
+  if(act&&act.startsWith("promo-"))return promoAct(act);
   if(act==="onboard"){S.onboard=true;render();window.scrollTo(0,0);return}
   if(act==="onb-back"){S.onboard=false;return render()}
   if(b.dataset.onbtab){showOnbTab(b.dataset.onbtab);return}
@@ -4309,6 +4414,7 @@ root.addEventListener("click",e=>{
 root.addEventListener("keydown",e=>{if(e.target.id==="mpInput"&&e.key==="Enter"){e.preventDefault();const bt=root.querySelector("[data-mpadd]");if(bt)bt.click();return}if(e.target.id==="tmrInput"&&e.key==="Enter"){e.preventDefault();const bt=root.querySelector("[data-tadd]");if(bt)bt.click();return}const tr=e.target.closest("tr[data-client]");if(tr&&(e.key==="Enter"||e.key===" ")){e.preventDefault();tr.click()}});
 let timers={};
 root.addEventListener("input",e=>{
+  if(e.target.dataset&&e.target.dataset.promo){promoInput(e.target);return}
   if(e.target.id==="meal-protein"){S.mealProtein=e.target.value;return}
   if(e.target.dataset.tmrw){const l=curCtx().log;edit("tmr_workout",{...(l.tmr_workout||{}),[e.target.dataset.tmrw]:e.target.value});return}
   if(e.target.dataset.aheadw){const x=curCtx(),dk=ymd(dateOf(x.c,S.aheadDay)),L=(DATA.logs[x.c.id]||{})[dk]||{};saveEdit(x.c.id,dk,"train_plan",{...(L.train_plan||{}),[e.target.dataset.aheadw]:e.target.value});return}
@@ -4327,6 +4433,8 @@ root.addEventListener("input",e=>{
   clearTimeout(timers[k]);timers[k]=setTimeout(()=>edit(k,v),300);
 });
 root.addEventListener("change",e=>{
+  if(e.target.id==="pc-file"){promoFile(e.target);return}
+  if(e.target.dataset&&e.target.dataset.promo){promoInput(e.target);return}
   if(e.target.id==="plan-pick"){const v=e.target.value;if(!v)return;const[k,i]=v.split("|"),pl=myPlan(k),m=pl&&pl.meals[Number(i)];if(m){S.mealDraft=[...new Set(planItems(m.foods))];S.mealFrom=planName(k,pl)+", Meal "+(Number(i)+1)}return render()}
   if(e.target.id==="fav-food"&&S.favDraft){const v=e.target.value;if(v==="__other"){const t=prompt("What was it?");if(t&&t.trim())S.favDraft.items.push(t.trim())}else if(v&&!S.favDraft.items.includes(v))S.favDraft.items.push(v);return render()}
   if(e.target.id==="slot-food"&&S.slotDraft){const v=e.target.value;if(v==="__other"){const t=prompt("What was it?");if(t&&t.trim())S.slotDraft.items.push(t.trim())}else if(v&&!S.slotDraft.items.includes(v))S.slotDraft.items.push(v);return render()}

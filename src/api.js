@@ -69,6 +69,17 @@ SCHEMA.push(`CREATE TABLE IF NOT EXISTS invites (
     used_at TEXT,
     user_id TEXT
   )`);
+// Discount codes Ellis makes for a mailing list: one-use Stripe promotion codes, one per email
+SCHEMA.push(`CREATE TABLE IF NOT EXISTS promo_codes (
+    code TEXT PRIMARY KEY,
+    coupon TEXT NOT NULL,
+    email TEXT NOT NULL,
+    name TEXT,
+    stripe_id TEXT,
+    expires TEXT,
+    created_at TEXT NOT NULL,
+    UNIQUE (coupon, email)
+  )`);
 const SLOTS = ["start", "d7", "d14", "d21"];
 const PHOTO_KINDS = ["clothed", "front", "side", "back", "steps", "screentime"];
 
@@ -188,6 +199,35 @@ async function logsFor(db, userId) {
   const out = {};
   for (const r of results) out[r.date] = JSON.parse(r.data);
   return out;
+}
+
+// ---------- Stripe API, for the coach's discount code tool ----------
+// STRIPE_API_KEY = a Stripe restricted key (rk_live_...) with Coupons: Read & Promotion codes: Write, nothing else.
+// The API version is pinned, so changes on Stripe's side don't break this.
+async function stripeApi(env, method, path, params) {
+  const key = String(env.STRIPE_API_KEY || "").replace(/[\s"']/g, "");
+  if (!key) { const e = new Error("STRIPE_API_KEY isn't set. Add your Stripe restricted key as a secret in the Worker's Settings, Variables and Secrets."); e.status = 500; throw e; }
+  const qs = params ? new URLSearchParams(params).toString() : "";
+  const headers = { authorization: "Bearer " + key, "stripe-version": "2024-06-20" };
+  if (method !== "GET") headers["content-type"] = "application/x-www-form-urlencoded";
+  const r = await fetch("https://api.stripe.com/v1" + path + (method === "GET" && qs ? "?" + qs : ""), { method, headers, body: method === "GET" ? undefined : qs });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) { const e = new Error((d.error && d.error.message) || `Stripe said no (${r.status})`); e.status = r.status; e.code = d.error && d.error.code; throw e; }
+  return d;
+}
+// Codes look like SARAH-7K3Q: the first name (Stripe allows A-Z, 0-9 & dashes only) plus 4 characters
+// that are easy to read (no 0/O, 1/I/L), so two Sarahs don't clash & nobody can guess someone else's code
+const CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+const codeSuffix = () => [...crypto.getRandomValues(new Uint8Array(4))].map(x => CODE_CHARS[x % CODE_CHARS.length]).join("");
+function codeBase(name, email) {
+  const clean = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase().replace(/[^A-Z]/g, "");
+  return (clean(String(name || "").trim().split(/\s+/)[0]) || clean(String(email || "").split("@")[0]) || "RESET").slice(0, 12);
+}
+// 23:59:59 UK time on a date, as a Unix timestamp (UK time is UTC in winter & UTC+1 in summer)
+function londonEndOfDay(ymd) {
+  const utc = Date.parse(ymd + "T23:59:59Z");
+  const hour = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", hour: "2-digit", hourCycle: "h23" }).format(new Date(utc)));
+  return Math.floor((hour === 23 ? utc : utc - 3600000) / 1000);
 }
 
 export async function onRequest(context) {
@@ -497,6 +537,56 @@ export async function onRequest(context) {
         ]);
         return json({ ok: true });
       }
+    }
+
+    // ---------- discount codes for a mailing list ----------
+    // The discounts (coupons) Ellis has made in Stripe, to pick from
+    if (path === "/promo/coupons" && method === "GET") {
+      try {
+        const d = await stripeApi(env, "GET", "/coupons", { limit: "100" });
+        return json({ coupons: (d.data || []).filter(c => c.valid).map(c => ({ id: c.id, name: c.name || c.id, percent_off: c.percent_off, amount_off: c.amount_off, currency: c.currency })) });
+      } catch (e) { return err(e.status === 500 ? 500 : 502, e.message); }
+    }
+    // Make one-use codes for up to 10 people at a time (the page sends the list in batches, to stay inside Cloudflare's limits).
+    // Anyone who already has a code for this discount keeps it, so running the same list twice is safe.
+    if (path === "/promo/codes" && method === "POST") {
+      const b = await readBody(request, 50000);
+      const coupon = String(b.coupon || "").trim();
+      if (!/^[A-Za-z0-9_-]{1,64}$/.test(coupon)) return err(400, "Pick a discount first.");
+      const expires = /^\d{4}-\d{2}-\d{2}$/.test(String(b.expires || "")) ? String(b.expires) : "";
+      if (expires && expires < londonToday()) return err(400, "That expiry date has already passed.");
+      const rows = Array.isArray(b.rows) ? b.rows.slice(0, 10) : [];
+      const codes = [], errors = [];
+      for (const row of rows) {
+        const email = cleanEmail(row && row.email), name = String((row && row.name) || "").trim().slice(0, 80);
+        if (!validEmail(email)) { errors.push({ email: String((row && row.email) || ""), name, error: "That isn't a valid email." }); continue; }
+        const have = await db.prepare("SELECT code FROM promo_codes WHERE coupon = ? AND email = ?").bind(coupon, email).first();
+        if (have) { codes.push({ name, email, code: have.code, existing: true }); continue; }
+        let made = null, last = null;
+        for (let i = 0; i < 4 && !made; i++) {
+          const p = { coupon, code: codeBase(name, email) + "-" + codeSuffix(), max_redemptions: "1", "metadata[email]": email, "metadata[name]": name, "metadata[made_by]": "Project Reset app" };
+          if (expires) p.expires_at = String(londonEndOfDay(expires));
+          try { made = await stripeApi(env, "POST", "/promotion_codes", p); }
+          catch (e) {
+            last = e;
+            // A wrong key or missing permission fails the same way for everyone, so stop & say so
+            if (e.status === 500 || e.status === 401 || e.status === 403) return err(e.status === 500 ? 500 : 502, e.message);
+            if (!/already exists/i.test(e.message)) break; // only a clashing code is worth another go
+          }
+        }
+        if (!made) { errors.push({ email, name, error: last ? last.message : "Couldn't make a code." }); continue; }
+        await db.prepare("INSERT OR IGNORE INTO promo_codes (code, coupon, email, name, stripe_id, expires, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)")
+          .bind(made.code, coupon, email, name, made.id, expires, new Date().toISOString()).run();
+        codes.push({ name, email, code: made.code, existing: false });
+      }
+      return json({ codes, errors });
+    }
+    // Every code made so far for a discount, to download again
+    if (path === "/promo/codes" && method === "GET") {
+      const coupon = String(new URL(request.url).searchParams.get("coupon") || "");
+      const st = db.prepare("SELECT code, coupon, email, name, expires, created_at FROM promo_codes WHERE coupon = ? ORDER BY created_at");
+      const r = await st.bind(coupon).all();
+      return json({ codes: r.results || [] });
     }
 
     // Invite links Ellis makes himself, for clients who didn't come through Stripe
