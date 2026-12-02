@@ -33,10 +33,10 @@ export function welcomeEmail(origin, { name, link }) {
   const html = layout(origin, {
     heading: "You're now part of the reset.",
     body: `<p style="margin:0 0 14px">Hi ${first(name)},</p>
-<p style="margin:0 0 14px">Your 7 day free trial has started. Your first step is your onboarding form: Your basics, your stats and a day in your life.</p>
+<p style="margin:0 0 14px">Thank you for joining Project Reset. Your first step is your onboarding form: Your basics, your stats & a day in your life.</p>
 <p style="margin:0 0 14px">Once it's in, I'll go through your answers myself and set your daily targets for steps, protein and water. You'll get an email as soon as they're ready.</p>`,
     button: { href: link, label: "Fill in my onboarding form" },
-    foot: `This link is just for you, so please don't share it.<br>Nothing has been charged yet. £75 is taken after your first 7 days. Cancel within 7 days and you won't be charged: <a href="${BILLING_URL}" style="color:#4f7300">manage your trial</a>.`
+    foot: `This link is just for you, so please don't share it.`
   });
   return { subject: "You're in. Here's your onboarding form", html, text: text(html) + `\n\nYour onboarding form: ${link}` };
 }
@@ -54,11 +54,31 @@ ${launch ? `<p style="margin:0 0 14px">Project Reset starts on <b>${esc(niceDay(
   return { subject: launch ? "Your targets are set" : "Your targets are set. Time to start", html, text: text(html) + `\n\nLog in: ${origin}/app` };
 }
 
-export function coachNewSignupEmail(origin, { name, email }) {
+// Money from Stripe (in pence) as £119 or £99.50
+const money = (pence, currency) => {
+  const v = (Number(pence) || 0) / 100, c = String(currency || "gbp").toLowerCase();
+  const n = v.toFixed(2).replace(/\.00$/, "");
+  return c === "gbp" ? "£" + n : c === "eur" ? "€" + n : c === "usd" ? "$" + n : n + " " + c.toUpperCase();
+};
+
+// paid: { total, subtotal, discount, currency } in pence, from the Stripe checkout.
+// promo: { code, coupon, madeFor } if they used a promotion code (madeFor = the email the app made that code for).
+// welcomeSent: false if their welcome email couldn't be sent, so Ellis can send them an invite himself.
+export function coachNewSignupEmail(origin, { name, email, paid, promo, welcomeSent = true }) {
+  const p = paid || {};
+  const priceLine = p.total == null ? "" : p.discount > 0
+    ? `<b>${esc(money(p.total, p.currency))}</b> (${esc(money(p.subtotal, p.currency))}, with ${esc(money(p.discount, p.currency))} off)`
+    : `<b>${esc(money(p.total, p.currency))}</b>`;
+  let discountLine = "No discount used";
+  if (promo && promo.code) {
+    discountLine = `Code <b>${esc(promo.code)}</b>${promo.coupon ? ` (${esc(promo.coupon)})` : ""}`;
+    if (promo.madeFor && promo.madeFor !== email) discountLine += `<br><span style="color:#6b7266">This code was made for ${esc(promo.madeFor)}, so it's been passed on.</span>`;
+  } else if (p.discount > 0) discountLine = `${esc(money(p.discount, p.currency))} off${promo && promo.coupon ? ` (${esc(promo.coupon)})` : ""}`;
   const html = layout(origin, {
     heading: "New sign-up",
-    body: `<p style="margin:0 0 14px"><b>${esc(name || "Someone")}</b> (${esc(email)}) has just started their 7 day free trial.</p>
-<p style="margin:0 0 14px">Their onboarding link has been emailed to them. You'll get another email when they've sent their form.</p>`
+    body: `<p style="margin:0 0 14px"><b>${esc(name || "Someone")}</b> (${esc(email)}) has just bought Project Reset.</p>
+<p style="margin:0 0 14px;line-height:1.7">${priceLine ? `Paid: ${priceLine}<br>` : ""}Discount: ${discountLine}</p>
+${welcomeSent ? `<p style="margin:0 0 14px">You'll get another email when they've sent their onboarding form.</p>` : `<p style="margin:0 0 14px"><b>Their welcome email couldn't be sent.</b> Make them an invite in the coach view (Invite a client) so they can get started.</p>`}`
   });
   return { subject: `New sign-up: ${name || email}`, html, text: text(html) };
 }

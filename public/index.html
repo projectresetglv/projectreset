@@ -2104,9 +2104,9 @@ function onboardView(){
   PHOTO_BUF={};
   if(S.inviteOnly&&!S.inviteData)return `<div class="login wrap"><div class="onb-card">
     <div><span class="eyebrow">Welcome to Project Reset</span><h1 class="display" style="font-size:clamp(40px,9vw,60px)">Your onboarding</h1>
-    <p>${esc(S.inviteErr||"Your onboarding form opens from the link in your welcome email. Start your free trial and it'll be in your inbox within a minute or two.")}</p>
+    <p>${esc(S.inviteErr||"Your onboarding form opens from the link in your welcome email. Join Project Reset & it'll be in your inbox within a minute or two.")}</p>
     <p class="muted">Can't find it? Check your spam folder for an email from Project Reset.</p></div>
-    <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn primary" href="/#checkout" style="text-decoration:none">Start Free Trial</a><button class="btn" data-act="onb-back">Log in</button></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn primary" href="/#checkout" style="text-decoration:none">Join Project Reset</a><button class="btn" data-act="onb-back">Log in</button></div>
   </div></div>`;
   return `<div class="login wrap"><div class="onb-card">
     <div><button class="chip" data-act="onb-back">&lsaquo; Back to log in</button></div>
@@ -2224,9 +2224,10 @@ function introView(c){
     <div class="stack">${blocks}</div>`;
 }
 
-// Stripe customer portal: manage the card, or cancel within the 7 day free trial
+// Stripe customer portal (not shown at the moment: Project Reset is one payment, with no trial to manage)
 const BILLING_URL="https://billing.stripe.com/p/login/14keXXarc4nV49i6oo";
-const billingNote=()=>`<p class="muted" style="font-size:13px">Your payment: <a href="${BILLING_URL}" target="_blank" rel="noopener">manage your card or cancel your trial</a>. Cancel within your first 7 days and you won't be charged.</p>`;
+// One payment, no trial: There is nothing for clients to manage, so the old trial note is gone
+const billingNote=()=>"";
 /* ---------- pre-launch countdown: clients who join before the start date ---------- */
 const DEFAULT_LAUNCH="";
 const launchYmd=()=>{const st=DATA.settings||{};return st.launch===undefined||st.launch===null?DEFAULT_LAUNCH:st.launch};
@@ -3798,7 +3799,7 @@ function coachView(){
 function inviteCard(){
   const list=S.invites||[],last=S.inviteMade;
   return `<section class="card invite-card"><div class="sec-head"><h2 class="sec-title" style="font-size:20px">Invite a client</h2></div>
-    <p class="muted" style="font-size:13px">For anyone joining without the free trial checkout. Make them a one-off onboarding link: Send it yourself, or have the app email it to them.</p>
+    <p class="muted" style="font-size:13px">For anyone joining without going through the Stripe checkout. Make them a one-off onboarding link: Send it yourself, or have the app email it to them.</p>
     <form id="inviteForm" class="test-form" novalidate>
       <label class="field" for="iv-name">Their name<input class="input" id="iv-name" name="name" autocomplete="off"></label>
       <label class="field" for="iv-email">Their email<input class="input" id="iv-email" name="email" type="email" autocomplete="off"></label>

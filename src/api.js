@@ -230,6 +230,30 @@ function londonEndOfDay(ymd) {
   return Math.floor((hour === 23 ? utc : utc - 3600000) / 1000);
 }
 
+// What was paid & which discount was used, for Ellis's new sign-up email. Never stops the webhook: if a lookup fails, it's left out.
+async function purchaseDetails(env, db, ses) {
+  const td = ses.total_details || {};
+  const paid = { total: ses.amount_total, subtotal: ses.amount_subtotal, discount: td.amount_discount || 0, currency: ses.currency };
+  const d = (ses.discounts || [])[0] || {};
+  const promoId = typeof d.promotion_code === "string" ? d.promotion_code : d.promotion_code && d.promotion_code.id;
+  const couponOf = c => c && typeof c === "object" ? (c.name || c.id) : "";
+  const promo = { code: d.promotion_code && d.promotion_code.code || "", coupon: couponOf(d.coupon), madeFor: "" };
+  if (promoId) {
+    try {
+      const row = await db.prepare("SELECT code, email FROM promo_codes WHERE stripe_id = ?").bind(promoId).first();
+      if (row) { promo.code = promo.code || row.code; promo.madeFor = row.email; }
+    } catch (e) { /* not important */ }
+    if (env.STRIPE_API_KEY && (!promo.code || !promo.coupon)) {
+      try {
+        const pc = await stripeApi(env, "GET", "/promotion_codes/" + encodeURIComponent(promoId));
+        promo.code = promo.code || pc.code || "";
+        promo.coupon = promo.coupon || couponOf(pc.coupon);
+      } catch (e) { /* not important */ }
+    }
+  }
+  return { paid, promo: promo.code || promo.coupon ? promo : null };
+}
+
 export async function onRequest(context) {
   const { request, env, params, ctx } = context;
   // Send emails after the response, so nobody waits on them
@@ -270,7 +294,7 @@ export async function onRequest(context) {
       return json({ ok: true }, 200, { "set-cookie": await startSession(db, id, request) });
     }
 
-    // Stripe: a free trial has started. Make an invite, email the client their onboarding link and tell Ellis.
+    // Stripe: someone has bought Project Reset. Make an invite, email the client their onboarding link and tell Ellis.
     if (path === "/stripe/webhook" && method === "POST") {
       if (!env.STRIPE_WEBHOOK_SECRET) return err(500, "STRIPE_WEBHOOK_SECRET isn't set");
       const raw = await request.text();
@@ -298,7 +322,7 @@ export async function onRequest(context) {
       if (inv.used_at) return json({ received: true, action: "already onboarded" });
       // A resent event (from Stripe's dashboard) sends the welcome email again, but only alerts Ellis once
       const welcome = await sendEmail(env, email, welcomeEmail(origin, { name, link: `${origin}/start?invite=${inv.token}` }));
-      const coach = isNew ? await sendEmail(env, await coachEmails(env, db), coachNewSignupEmail(origin, { name, email })) : { skipped: "not new" };
+      const coach = isNew ? await sendEmail(env, await coachEmails(env, db), coachNewSignupEmail(origin, { name, email, ...(await purchaseDetails(env, db, ses)), welcomeSent: !!(welcome && welcome.ok) })) : { skipped: "not new" };
       return json({ received: true, action: isNew ? "invite created" : "invite resent", welcome, coach });
     }
 
@@ -318,7 +342,7 @@ export async function onRequest(context) {
       if (env.STRIPE_WEBHOOK_SECRET) {
         const t = String(b.invite || "");
         invite = /^[a-f0-9]{48}$/.test(t) ? await db.prepare("SELECT * FROM invites WHERE token = ?").bind(t).first() : null;
-        if (!invite) return err(403, "Start your free trial first, then use the link in your welcome email.");
+        if (!invite) return err(403, "Join Project Reset first, then use the link in your welcome email.");
         if (invite.used_at) return err(409, "This link has already been used. Log in instead.");
       }
       const email = cleanEmail(b.email);
