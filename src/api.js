@@ -236,13 +236,15 @@ export async function onRequest(context) {
       const raw = await request.text();
       if (!(await verifyStripe(raw, request.headers.get("stripe-signature"), env.STRIPE_WEBHOOK_SECRET))) return err(400, "Bad signature");
       const ev = JSON.parse(raw);
-      // Stripe sends every checkout on the account here, so only act on the Project Reset Payment Link
-      // (STRIPE_PAYMENT_LINK = its plink_... id, from the Payment Link's page in Stripe).
+      // Stripe sends every checkout on the account here, so only act on the Project Reset Payment Links
+      // (STRIPE_PAYMENT_LINK = their plink_... ids from each Payment Link's page in Stripe, separated by commas,
+      // e.g. "plink_aaa,plink_bbb" for a full-price link & an offer link).
       // The reply says what happened, so it shows in Stripe's webhook log.
       const ses = (ev.data && ev.data.object) || {}, cd = ses.customer_details || {};
       if (ev.type !== "checkout.session.completed") return json({ received: true, action: "ignored: event " + ev.type });
-      if (!env.STRIPE_PAYMENT_LINK) return json({ received: true, action: "ignored: STRIPE_PAYMENT_LINK isn't set" });
-      if (ses.payment_link !== String(env.STRIPE_PAYMENT_LINK).trim()) return json({ received: true, action: "ignored: payment link " + (ses.payment_link || "none") + " isn't the Project Reset link" });
+      const links = String(env.STRIPE_PAYMENT_LINK || "").split(",").map(s => s.trim()).filter(Boolean);
+      if (!links.length) return json({ received: true, action: "ignored: STRIPE_PAYMENT_LINK isn't set" });
+      if (!links.includes(ses.payment_link)) return json({ received: true, action: "ignored: payment link " + (ses.payment_link || "none") + " isn't a Project Reset link" });
       const email = cleanEmail(cd.email || ses.customer_email), name = String(cd.name || "").trim().slice(0, 80);
       if (!validEmail(email)) return json({ received: true, action: "ignored: no customer email" });
       let inv = await db.prepare("SELECT * FROM invites WHERE session_id = ?").bind(String(ses.id)).first(), isNew = false;
