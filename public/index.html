@@ -3796,6 +3796,24 @@ function coachView(){
   return overviewView();
 }
 // Ellis makes an onboarding link for anyone who didn't come through Stripe
+/* ---------- buyers & their sign-up links (coach) ---------- */
+// Stripe buyers get their app access in their gift box, so Ellis needs each person's own sign-up link
+function buyersCSV(list){
+  const cell=v=>{let x=String(v??"");if(/^[=+\-@]/.test(x))x="'"+x;return /[",\r\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x};
+  const day=t=>t?new Date(t).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}):"";
+  const lines=[["Name","First name","Email","Paid on","Signed up","Sign-up link"],...list.map(b=>[b.name||"",String(b.name||"").trim().split(/\s+/)[0]||"",b.email,day(b.created_at),b.used_at?"Yes":"No",b.link])];
+  return "\uFEFF"+lines.map(l=>l.map(cell).join(",")).join("\r\n")}
+function buyersCard(){
+  const list=S.buyers||[],waiting=list.filter(b=>!b.used_at).length;
+  const day=t=>new Date(t).toLocaleDateString("en-GB",{day:"numeric",month:"short"});
+  return `<section class="card invite-card"><div class="sec-head"><h2 class="sec-title" style="font-size:20px">Buyers &amp; sign-up links</h2></div>
+    <p class="muted" style="font-size:13px">Everyone who's paid through Stripe. Each person has their own sign-up link: Copy it for their gift box card, or download them all as a spreadsheet for printing.</p>
+    ${list.length?`<p style="font-size:13px;font-weight:700;margin:10px 0 0">${list.length} buyer${list.length===1?"":"s"} · ${waiting} still to sign up</p>
+    <div style="margin-top:10px"><button class="btn primary" type="button" data-act="buyers-dl">Download all links</button></div>
+    <div class="inv-list">${list.map(b=>`<div class="rv"><span>${esc(b.name||b.email)}<small class="muted" style="display:block">${esc(b.email)} · Paid ${esc(day(b.created_at))}</small></span><span>${b.used_at?`<span class="pill ok">Signed up</span>`:`<button class="link" type="button" data-copyinv="${esc(b.link)}">Copy link</button>`}</span></div>`).join("")}</div>`
+    :`<p class="muted" style="font-size:13px;margin-top:10px">No buyers yet. They'll appear here as soon as someone pays.</p>`}
+  </section>`;
+}
 function inviteCard(){
   const list=S.invites||[],last=S.inviteMade;
   return `<section class="card invite-card"><div class="sec-head"><h2 class="sec-title" style="font-size:20px">Invite a client</h2></div>
@@ -3982,7 +4000,8 @@ function overviewView(){
     <div class="cl-list">${rows.map(card).join("")||`<p class="muted">No clients in this view.</p>`}</div>
     <p class="muted" style="font-size:12px">Percentages are from the last 7 full days (or today, on Day 1). Steps, Protein and Water count a day when the target was hit. Status: On track at 70%+ across the five, Slipping at 45 to 69%, At risk under 45% or 2+ days with nothing logged.</p>`
     :`<section class="card"><h2 class="sec-title" style="font-size:22px">No clients yet</h2><p class="muted">When someone fills in the onboarding form, they'll appear here for you to set their targets.</p></section>`}
-    <details class="cl-more"><summary>Invite a client</summary>${inviteCard()}</details>
+    <details class="cl-more"><summary>Buyers &amp; sign-up links${S.buyers&&S.buyers.length?` (${S.buyers.length})`:""}</summary>${buyersCard()}</details>
+<details class="cl-more"><summary>Invite a client</summary>${inviteCard()}</details>
     <details class="cl-more"><summary>Create a test account</summary>${testClientCard()}</details>
     <details class="cl-more" data-promo-box${S.promoOpen?" open":""}><summary>Discount codes for a mailing list</summary>${promoCard()}</details></div>`;
 }
@@ -4080,7 +4099,7 @@ async function boot(){
   try{const d=await api("/state");
     if(d.me.role==="client"){d.logs={[d.me.id]:d.logs||{}};
       const pd=pendingGet(d.me.id);for(const day in pd){d.logs[d.me.id][day]=pd[day];dirty.add(day)}}
-    DATA=d;S.needsSetup=false;if(d.me.role==="coach")api("/invites").then(x=>{S.invites=x.invites;render()}).catch(()=>{});
+    DATA=d;S.needsSetup=false;if(d.me.role==="coach"){api("/invites").then(x=>{S.invites=x.invites;render()}).catch(()=>{});api("/buyers").then(x=>{S.buyers=x.buyers;render()}).catch(()=>{})}
     if(dirty.size)setTimeout(flush,0);
     WEEKS=(d.settings&&d.settings.weeks?d.settings.weeks:DEFAULT_WEEKS).map(w=>({...DEFAULT_WEEKS[0],...w}));
   }catch(e){
@@ -4145,6 +4164,7 @@ root.addEventListener("click",e=>{
   for(const t in timers)clearTimeout(timers[t]); // a tap means typing is finished; its value was saved on change
   const act=b.dataset.act;
   if(act&&act.startsWith("promo-"))return promoAct(act);
+  if(act==="buyers-dl")return downloadText("project-reset-buyers.csv",buyersCSV(S.buyers||[]));
   if(act==="onboard"){S.onboard=true;render();window.scrollTo(0,0);return}
   if(act==="onb-back"){S.onboard=false;return render()}
   if(b.dataset.onbtab){showOnbTab(b.dataset.onbtab);return}

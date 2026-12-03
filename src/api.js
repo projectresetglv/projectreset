@@ -633,6 +633,11 @@ export async function onRequest(context) {
       const emailed = b.send ? await sendEmail(env, email, welcomeEmail(origin, { name: name || inv.name || "", link })) : null;
       return json({ link, email, name: name || inv.name || "", emailed });
     }
+    // Everyone who paid through Stripe, with their personal sign-up link, so Ellis can put it in their gift box
+    if (path === "/buyers" && method === "GET") {
+      const r = await db.prepare("SELECT token, email, name, created_at, used_at FROM invites WHERE session_id NOT LIKE 'manual-%' ORDER BY created_at DESC LIMIT 2000").all();
+      return json({ buyers: (r.results || []).map(i => ({ ...i, link: `${origin}/start?invite=${i.token}` })) });
+    }
     if (path === "/invites" && method === "GET") {
       const r = await db.prepare("SELECT token, email, name, created_at, used_at FROM invites WHERE session_id LIKE 'manual-%' ORDER BY created_at DESC LIMIT 30").all();
       return json({ invites: (r.results || []).map(i => ({ ...i, link: `${origin}/start?invite=${i.token}` })) });
