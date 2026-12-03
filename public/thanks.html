@@ -3,33 +3,40 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>You're in: Project Reset</title>
+<title>Welcome to Project Reset</title>
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;display=swap">
 <style>
+/* Same look as the landing page: white paper, black ink, lime, the slanted condensed headline & the brushed RESET word */
 @font-face{font-family:"Barlow Condensed";font-style:italic;font-weight:900;font-display:swap;src:url(/home/fonts/barlow-condensed-latin-900-italic.woff2) format("woff2")}
 @font-face{font-family:"Montserrat";font-weight:500;font-display:swap;src:url(/home/fonts/montserrat-latin-500-normal.woff2) format("woff2")}
 @font-face{font-family:"Montserrat";font-weight:700;font-display:swap;src:url(/home/fonts/montserrat-latin-700-normal.woff2) format("woff2")}
+:root{--ink:#000;--soft:#5d6559;--green:#4f7300;--lime:#a9e80c;--line:#e2e8dc;--display:"Bebas Neue","Barlow Condensed","Arial Narrow",Impact,sans-serif}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;display:grid;place-items:center;background:#000;color:#fff;font:500 17px/1.6 Montserrat,system-ui,sans-serif;padding:24px;
-  background-image:radial-gradient(90% 70% at 85% 0%,#2b3a07 0%,#000 60%)}
-main{max-width:560px;text-align:center}
-img{width:120px;height:auto;margin:0 auto 28px;display:block;background:#fff;border-radius:18px;padding:10px}
-h1{font-family:"Barlow Condensed",Impact,sans-serif;font-style:italic;font-weight:900;text-transform:uppercase;font-size:clamp(52px,12vw,86px);line-height:.88;margin:0 0 22px}
-h1 span{display:inline-block;background:#a9e80c;color:#000;padding:0 .12em;transform:skewX(-6deg)}
-p{color:#d3dacd;margin:0 0 14px}
-p b{color:#fff}
-.small{font-size:14px;color:#9aa494;margin-top:26px}
-a{color:#a9e80c}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#fff;color:var(--ink);font:500 17px/1.6 Montserrat,system-ui,sans-serif;padding:32px 22px;-webkit-font-smoothing:antialiased}
+main{max-width:600px;text-align:center}
+.logo{width:150px;height:auto;margin:0 auto 34px;display:block}
+h1{font-family:var(--display);font-style:italic;font-weight:900;text-transform:uppercase;font-size:clamp(52px,12vw,92px);line-height:.86;letter-spacing:-.005em;margin:0 0 26px}
+h1 .line{display:block}
+h1 .reset{display:inline-block;height:1.08em;width:auto;vertical-align:-.2em;margin-left:.04em}
+p{margin:0 0 16px;color:#2b2f29}
+p b{color:var(--ink)}
+.hl{background-image:linear-gradient(180deg,transparent 60%,rgba(169,232,12,.62) 60%,rgba(169,232,12,.62) 92%,transparent 92%);-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.small{font-size:14px;color:var(--soft);margin-top:30px;padding-top:22px;border-top:1px solid var(--line)}
+a{color:var(--green);font-weight:700}
 </style>
 </head>
 <body>
 <main>
-  <img src="/logo.webp" alt="Project Reset" width="800" height="580">
-  <h1>You're now part of the <span>reset.</span></h1>
-  <p><b>Thank you for your order.</b> Your confirmation email is on its way & should land within a minute or two.</p>
-  <p><b>Your Project Reset gift box will be posted to you after 20 December.</b> Inside is your access to the app & everything you need to get going in January.</p>
-  <p class="small">Can't see the email? Check your spam or promotions folder for an email from Project Reset.<br>Any questions? Email <a href="mailto:support@projectresetglv.co.uk">support@projectresetglv.co.uk</a>.</p>
+  <img class="logo" src="/logo.webp" alt="Project Reset" width="800" height="580">
+  <h1><span class="line">Welcome to</span><span class="line">Project <img class="reset" src="/home/reset-word.webp" alt="Reset" width="675" height="300"></span></h1>
+  <p><b>Thank you for joining Project Reset.</b> You've backed yourself, &amp; that's where every change starts.</p>
+  <p><span class="hl">Your confirmation email is on its way</span> &amp; should land within a minute or two, with further details.</p>
+  <p class="small">Can't see it? Check your spam or promotions folder for an email from Project Reset.<br>Any questions? Email <a href="mailto:support@projectresetglv.co.uk">support@projectresetglv.co.uk</a>.</p>
 </main>
 </body>
 </html>
