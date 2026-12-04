@@ -654,8 +654,12 @@ export async function onRequest(context) {
       const { hash, salt } = await hashPassword(String(b.password));
       const id = randomId();
       const targets = { steps: 10000, protein: 150, water: 3 };
-      await db.prepare("INSERT INTO users (id, email, name, role, pw_hash, pw_salt, status, form, targets, start_date, created_at, assigned_at, test) VALUES (?, ?, ?, 'client', ?, ?, 'active', ?, ?, ?, ?, ?, 1)")
-        .bind(id, email, name, hash, salt, JSON.stringify({ name, email, test: true }), JSON.stringify(targets), londonToday(), new Date().toISOString(), new Date().toISOString()).run();
+      // Test accounts skip onboarding & the intro guides: they log straight into the app, on Day Zero or Day 1
+      const now = new Date().toISOString();
+      const intro = Object.fromEntries(INTRO_VIDEOS.map(k => [k, now]));
+      const start = b.start === "one" ? dayBefore(londonToday()) : londonToday();
+      await db.prepare("INSERT INTO users (id, email, name, role, pw_hash, pw_salt, status, form, targets, start_date, created_at, assigned_at, test, intro) VALUES (?, ?, ?, 'client', ?, ?, 'active', ?, ?, ?, ?, ?, 1, ?)")
+        .bind(id, email, name, hash, salt, JSON.stringify({ name, email, test: true }), JSON.stringify(targets), start, now, now, JSON.stringify(intro)).run();
       return json({ ok: true });
     }
 

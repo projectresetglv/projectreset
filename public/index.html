@@ -2192,7 +2192,8 @@ const INTRO_NOTES={
     ["Log it as you go","Tick each step in the Workout tab as you do it. It shows in your Tracker and in your Day Close."]]
 };
 const notesHtml=k=>`<div class="intro-notes">${(INTRO_NOTES[k]||[]).map(([h,b])=>`<div class="in-sec"><h3>${esc(h)}</h3>${Array.isArray(b)?`<ul>${b.map(x=>`<li>${x}</li>`).join("")}</ul>`:`<p>${esc(b)}</p>`}</div>`).join("")}</div>`;
-const introDone=c=>INTRO_VIDEOS.every(v=>c.intro&&c.intro[v.k]);
+// Test accounts skip the intro guides
+const introDone=c=>!!(c&&c.test)||INTRO_VIDEOS.every(v=>c.intro&&c.intro[v.k]);
 function videoEmbed(url,title,soon){
   if(!url)return `<div class="vid-soon"><span class="vid-play">▶</span><b>Video coming soon</b><small>${esc(soon||"Ellis is recording this one. You can mark it watched for now.")}</small></div>`;
   let m;
@@ -3927,15 +3928,21 @@ function promoAct(act){const P=S.promo||(S.promo={}),link=String(P.link||"").tri
   if(act==="promo-dl")return downloadText("project-reset-codes.csv",promoCSV(P.results||[],link));
   if(act==="promo-all")return api("/promo/codes?coupon="+encodeURIComponent(P.coupon||"")).then(r=>{if(!r.codes.length)return toast("No codes made for this discount yet");downloadText("project-reset-codes-all.csv",promoCSV(r.codes,link))}).catch(x=>toast(x.message))}
 function testClientCard(){
+  const t=S.testMade,login=location.origin+"/login";
+  const msg=t?`Here's your Project Reset test account.\n\nLog in at: ${login}\nEmail: ${t.email}\nPassword: ${t.password}`:"";
   return `<section class="card test-card"><div class="sec-head"><h2 class="sec-title" style="font-size:20px">Test accounts</h2></div>
-    <p class="muted" style="font-size:13px">Create a client account for testing. It starts on Day Zero straight away with default targets, and has a <b>Next day</b> button so you can step through the programme without waiting.</p>
+    <p class="muted" style="font-size:13px">Create a client account for testing. It skips onboarding &amp; the intro guides, so they log straight into the app with default targets. It has a <b>Next day</b> button to step through the programme without waiting.</p>
+    <div class="inv-link" style="margin:10px 0 14px"><input class="input" readonly value="${esc(login)}" aria-label="Login page for testers"><button class="btn" type="button" data-copytext="${esc(login)}">Copy</button></div>
     <form id="testForm" class="test-form" novalidate>
       <label class="field" for="tc-name">Name<input class="input" id="tc-name" name="name" value="Test Client"></label>
       <label class="field" for="tc-email">Email<input class="input" id="tc-email" name="email" type="email" placeholder="test@growlikevines.com" autocomplete="off"></label>
       <label class="field" for="tc-pw">Password (8+ characters)<input class="input" id="tc-pw" name="password" type="text" autocomplete="off"></label>
+      <label class="field" for="tc-start">Start on<select class="input" id="tc-start" name="start"><option value="zero">Day Zero (the set-up evening)</option><option value="one">Day 1</option></select></label>
       <div id="testErr" class="onb-err" role="alert"></div>
       <button class="btn" type="submit">Create test client</button>
-    </form></section>`;
+    </form>
+    ${t?`<div class="invite-made"><b>${TICK} Test account ready for ${esc(t.name||t.email)}</b><small style="white-space:pre-line">${esc(msg)}</small><div style="margin-top:10px"><button class="btn primary" type="button" data-copytext="${esc(msg)}">Copy login details</button></div></div>`:""}
+  </section>`;
 }
 function pendingSignupsCard(){const ps=pendingClients();return ps.length?`<section class="card signups"><div class="sec-head"><h2 class="sec-title" style="font-size:22px">New sign-ups</h2><span class="pill warn">${ps.length} waiting for targets</span></div>
       ${ps.map(p=>`<div class="signup-row"><div><b>${esc(p.name)}</b><small class="muted">${esc((f=>isLegacy(f)?[f.goal,f.weight&&f.weight+"kg",f.activity]:[f.occupation,f.weight_lb&&f.weight_lb+" lbs",f.height,f.intention&&"“"+f.intention+"”"])(p.form||{}).filter(Boolean).join(" · "))}</small><small class="muted">Form sent ${esc(fmtWhen(p.created_at))}</small></div><button class="btn primary" data-act="review" data-c="${p.id}">Review & set targets</button></div>`).join("")}</section>`:""}
@@ -4130,7 +4137,7 @@ root.addEventListener("submit",e=>{
   if(e.target.id==="inviteForm"){e.preventDefault();const f=e.target,er=root.querySelector("#inviteErr"),fd=new FormData(f);busy(f,true);
     api("/invites",{method:"POST",body:{name:fd.get("name"),email:fd.get("email"),send:!!fd.get("send")}}).then(r=>{S.inviteMade=r;toast(r.emailed&&r.emailed.ok?"Invite emailed":"Invite link ready");return api("/invites").then(x=>{S.invites=x.invites;render()})}).catch(x=>{busy(f,false);if(er)er.textContent=x.message});return}
   if(e.target.id==="testForm"){const f=e.target,err=root.querySelector("#testErr"),fd=new FormData(f);busy(f,true);
-    api("/test-client",{method:"POST",body:Object.fromEntries(fd)}).then(()=>{toast("Test client created. Log out and log in as "+fd.get("email"));return boot()}).catch(x=>{err.textContent=x.message;busy(f,false)});return}
+    api("/test-client",{method:"POST",body:Object.fromEntries(fd)}).then(()=>{S.testMade={name:fd.get("name"),email:String(fd.get("email")||"").trim().toLowerCase(),password:fd.get("password")};toast("Test account created");return boot()}).catch(x=>{err.textContent=x.message;busy(f,false)});return}
   if(e.target.id==="setupForm"){const f=e.target,err=root.querySelector("#setupErr"),fd=new FormData(f);busy(f,true);
     api("/setup",{method:"POST",body:Object.fromEntries(fd)}).then(()=>{S.needsSetup=false;toast("Coach account created");return afterLogin()}).catch(x=>{err.textContent=x.message;busy(f,false)});return}
   if(e.target.id==="onbForm"){const f=e.target,a=readOnb(f),fd=new FormData(f),err=root.querySelector("#onbErr");
@@ -4308,6 +4315,7 @@ root.addEventListener("click",e=>{
     const ph=WORKOUT.find(p=>p.steps.some(s=>s.k===k)),lg=curCtx().log;if(ph&&wkDone(lg,ph)===ph.steps.length){const nx=WORKOUT.find(p=>wkDone(lg,p)<p.steps.length);S.wkPhase=nx?nx.k:null;toast(nx?`${ph.name} done. Next: ${nx.name}`:"Workout complete")}return render()}
   if(b.dataset.wkphase){S.wkPhase=S.wkPhase===b.dataset.wkphase?"__none":b.dataset.wkphase;return render()}
   if(b.dataset.wkwhy){S.wkWhy=!S.wkWhy;return render()}
+  if(b.dataset.copytext){const t=b.dataset.copytext;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast("Copied")).catch(()=>toast("Couldn't copy: Select it & copy it yourself"));return}
   if(b.dataset.copyinv){const t=b.dataset.copyinv;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast("Link copied")).catch(()=>{const i=root.querySelector("#inv-link");if(i){i.select();document.execCommand("copy");toast("Link copied")}});return}
   if(b.dataset.copytodos){const l=curCtx().log,have=new Set(todosOf(l,"tmr_todos").map(t=>t.t)),add=todosOf(l,"todos").filter(t=>!t.done&&!have.has(t.t)).map(t=>({...t,id:uid(),done:""}));edit("tmr_todos",[...todosOf(l,"tmr_todos"),...add]);toast(`${add.length} ${add.length===1?"task":"tasks"} copied to tomorrow`);return render()}
   if(b.dataset.tmrmode){const m=b.dataset.tmrmode;edit("tmr_mmode",m);if(m!=="plan")edit("tmr_mplan","");if(m!=="favs")edit("tmr_favs",[]);return render()}
