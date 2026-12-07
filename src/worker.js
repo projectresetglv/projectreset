@@ -1,6 +1,11 @@
 // Project Reset: one Worker serves the app (public/) and the API (/api/*).
 import { onRequest } from "./api.js";
 
+// Maintenance: while this is true, the landing page is closed & visitors to "/" see public/maintenance.html instead.
+// Signed-in clients, the app (/app, /login, /start), the API & the terms, privacy & thank you pages keep working.
+// Set it back to false to reopen the landing page.
+const MAINTENANCE = true;
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -14,7 +19,16 @@ export default {
     // Visitors get the landing page at "/"; signed-in clients go straight to the app.
     // /app, /login and /start all open the app (/start opens the onboarding form, for after payment).
     const p = url.pathname;
-    if (p === "/" && !/(?:^|;\s*)pr_session=/.test(request.headers.get("cookie") || "")) {
+    const signedIn = /(?:^|;\s*)pr_session=/.test(request.headers.get("cookie") || "");
+    if (MAINTENANCE && ((p === "/" && !signedIn) || p === "/landing" || p === "/landing.html")) {
+      // 503 + Retry-After tells search engines it's temporary; no-store so nobody keeps a cached copy afterwards
+      const page = await env.ASSETS.fetch(new Request(new URL("/maintenance", url)));
+      const h = new Headers(page.headers);
+      h.set("cache-control", "no-store");
+      h.set("retry-after", "3600");
+      return new Response(page.body, { status: 503, headers: h });
+    }
+    if (p === "/" && !signedIn) {
       return env.ASSETS.fetch(new Request(new URL("/landing", url), request));
     }
     if (p === "/app" || p === "/login" || p === "/start") {

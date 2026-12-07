@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Project Reset: down for maintenance</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;display=swap">
+<style>
+/* Shown at "/" while MAINTENANCE is on in src/worker.js. Same look as the thank you page. */
+@font-face{font-family:"Barlow Condensed";font-style:italic;font-weight:900;font-display:swap;src:url(/home/fonts/barlow-condensed-latin-900-italic.woff2) format("woff2")}
+@font-face{font-family:"Montserrat";font-weight:500;font-display:swap;src:url(/home/fonts/montserrat-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Montserrat";font-weight:700;font-display:swap;src:url(/home/fonts/montserrat-latin-700-normal.woff2) format("woff2")}
+:root{--ink:#000;--soft:#5d6559;--green:#4f7300;--lime:#a9e80c;--line:#e2e8dc;--display:"Bebas Neue","Barlow Condensed","Arial Narrow",Impact,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#fff;color:var(--ink);font:500 17px/1.6 Montserrat,system-ui,sans-serif;padding:32px 22px;-webkit-font-smoothing:antialiased}
+main{max-width:560px;text-align:center}
+.logo{width:150px;height:auto;margin:0 auto 34px;display:block}
+h1{font-family:var(--display);font-style:italic;font-weight:900;text-transform:uppercase;font-size:clamp(52px,12vw,92px);line-height:.86;letter-spacing:-.005em;margin:0 0 26px}
+h1 span{display:block}
+p{margin:0 0 16px;color:#2b2f29}
+p b{color:var(--ink)}
+.hl{background-image:linear-gradient(180deg,transparent 60%,rgba(169,232,12,.62) 60%,rgba(169,232,12,.62) 92%,transparent 92%);-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.small{font-size:14px;color:var(--soft);margin-top:30px;padding-top:22px;border-top:1px solid var(--line)}
+a{color:var(--green);font-weight:700}
+</style>
+</head>
+<body>
+<main>
+  <img class="logo" src="/logo.webp" alt="Project Reset" width="800" height="580">
+  <h1><span>Down for</span><span>maintenance</span></h1>
+  <p><b>We're making a few improvements to the Project Reset website.</b></p>
+  <p><span class="hl">We'll be back up shortly.</span> Thanks for your patience.</p>
+  <p class="small">Already a member? <a href="/app">Log in here</a>.<br>Any questions? Email <a href="mailto:support@projectresetglv.co.uk">support@projectresetglv.co.uk</a>.</p>
+</main>
+</body>
+</html>
