@@ -112,7 +112,9 @@ SCHEMA.push(`CREATE TABLE IF NOT EXISTS reservations (
     error TEXT,
     consent_at TEXT,
     created_at TEXT NOT NULL,
-    updated_at TEXT
+    updated_at TEXT,
+    gift INTEGER,
+    gift_to TEXT
   )`);
 const SLOTS = ["start", "d7", "d14", "d21"];
 const PHOTO_KINDS = ["clothed", "front", "side", "back", "steps", "screentime"];
@@ -129,6 +131,9 @@ async function ensureSchema(db) {
   try { await db.prepare("ALTER TABLE users ADD COLUMN username TEXT").run(); } catch (e) { /* already there */ }
   try { await db.prepare("ALTER TABLE users ADD COLUMN avatar TEXT").run(); } catch (e) { /* already there */ }
   try { await db.prepare("CREATE UNIQUE INDEX IF NOT EXISTS users_username ON users (lower(username))").run(); } catch (e) { /* older SQLite */ }
+  // Reservations bought as a gift: only gifts have a postal address (for the card with the app access)
+  try { await db.prepare("ALTER TABLE reservations ADD COLUMN gift INTEGER").run(); } catch (e) { /* already there */ }
+  try { await db.prepare("ALTER TABLE reservations ADD COLUMN gift_to TEXT").run(); } catch (e) { /* already there */ }
   schemaReady = true;
 }
 
@@ -366,9 +371,11 @@ async function scheduleReservation(env, db, r, setupIntent) {
     }
     let inv = r.invoice_id;
     if (!inv) {
-      const a = JSON.parse(r.address || "{}");
-      const cu = { name: r.name, email: r.email, "invoice_settings[default_payment_method]": pm, "shipping[name]": r.name, "shipping[address][line1]": a.line1 || "", "shipping[address][city]": a.city || "", "shipping[address][postal_code]": a.postcode || "", "shipping[address][country]": a.country || "GB", "metadata[project_reset]": "reserved" };
-      if (a.line2) cu["shipping[address][line2]"] = a.line2;
+      const a = r.address ? JSON.parse(r.address) : null;
+      const cu = { name: r.name, email: r.email, "invoice_settings[default_payment_method]": pm, "metadata[project_reset]": r.gift ? "reserved as a gift" : "reserved" };
+      if (a && a.line1) Object.assign(cu, { "shipping[name]": r.name, "shipping[address][line1]": a.line1, "shipping[address][city]": a.city || "", "shipping[address][postal_code]": a.postcode || "", "shipping[address][country]": a.country || "GB" });
+      if (a && a.line2) cu["shipping[address][line2]"] = a.line2;
+      if (r.gift && r.gift_to) cu["metadata[gift_for]"] = r.gift_to;
       await stripeApi(env, "POST", "/customers/" + encodeURIComponent(customer), cu);
       const x = await stripeApi(env, "POST", "/invoices", {
         customer, collection_method: "charge_automatically", auto_advance: "true", default_payment_method: pm,
@@ -486,7 +493,7 @@ export async function onRequest(context) {
           await db.prepare("INSERT OR IGNORE INTO invites (token, session_id, email, name, customer, created_at) VALUES (?, ?, ?, ?, ?, ?)").bind(token, r.session_id, r.email, r.name, r.customer || "", new Date().toISOString()).run();
           let madeFor = "";
           if (r.promo_id) { try { const row = await db.prepare("SELECT email FROM promo_codes WHERE stripe_id = ?").bind(r.promo_id).first(); madeFor = row ? row.email : ""; } catch (e) { /* not important */ } }
-          const reserve = { amount: r.amount, full: r.full_amount, date: r.charge_date };
+          const reserve = { amount: r.amount, full: r.full_amount, date: r.charge_date, gift: !!r.gift, giftTo: r.gift_to || "", address: r.address ? JSON.parse(r.address) : null };
           const welcome = await sendEmail(env, r.email, welcomeEmail(origin, { name: r.name, reserve }));
           await sendEmail(env, await coachEmails(env, db), coachNewSignupEmail(origin, { name: r.name, email: r.email, reserve, invoiceProblem: sch.ok ? "" : sch.error, promo: r.code ? { code: r.code, coupon: "", madeFor } : null, welcomeSent: !!(welcome && welcome.ok) }));
         }
@@ -552,12 +559,14 @@ export async function onRequest(context) {
       const now = reserveNow(await getReserve(db));
       if (!now.open) return err(410, "Reservations are closed. You can still join at the normal checkout.");
       const b = await readBody(request);
-      const name = String(b.name || "").trim().slice(0, 80), email = cleanEmail(b.email), a = b.address || {};
+      const name = String(b.name || "").trim().slice(0, 80), email = cleanEmail(b.email), a = b.address || {}, gift = !!b.gift;
       const line = (v, n = 100) => String(v || "").trim().slice(0, n);
-      const addr = { line1: line(a.line1), line2: line(a.line2), city: line(a.city, 60), postcode: line(a.postcode, 12).toUpperCase(), country: "GB" };
+      // Only gifts are posted (a card with the app access, in an envelope), so only gifts need an address
+      const addr = gift ? { line1: line(a.line1), line2: line(a.line2), city: line(a.city, 60), postcode: line(a.postcode, 12).toUpperCase(), country: "GB" } : null;
+      const giftTo = gift ? line(b.giftTo, 60) : "";
       if (!name) return err(400, "Enter your name.");
       if (!validEmail(email)) return err(400, "Enter a valid email.");
-      if (!addr.line1 || !addr.city || !addr.postcode) return err(400, "Enter your delivery address, so we can post your gift box.");
+      if (gift && (!addr.line1 || !addr.city || !addr.postcode)) return err(400, "Enter the address to post the gift card to.");
       if (!b.consent) return err(400, "Tick the box to agree to the payment on " + longDay(now.date) + ".");
       const pr = await reserveCode(env, db, b.code, now.price);
       if (pr.error) return err(400, pr.error);
@@ -576,17 +585,19 @@ export async function onRequest(context) {
         try { delete params["custom_text[submit][message]"]; ses = await stripeApi(env, "POST", "/checkout/sessions", params); }
         catch (e2) { console.error("reserve checkout (plain):", e2.message); return err(502, "Card details can't be opened right now. Try again in a few minutes."); }
       }
-      await db.prepare("INSERT INTO reservations (session_id, name, email, address, amount, full_amount, code, promo_id, single_use, charge_date, status, consent_at, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'started', ?, ?)")
-        .bind(ses.id, name, email, JSON.stringify(addr), pr.amount, now.price, pr.code || null, pr.promoId || null, pr.singleUse ? 1 : 0, now.date, new Date().toISOString(), new Date().toISOString()).run();
+      await db.prepare("INSERT INTO reservations (session_id, name, email, address, amount, full_amount, code, promo_id, single_use, charge_date, status, consent_at, created_at, gift, gift_to) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'started', ?, ?, ?, ?)")
+        .bind(ses.id, name, email, addr ? JSON.stringify(addr) : null, pr.amount, now.price, pr.code || null, pr.promoId || null, pr.singleUse ? 1 : 0, now.date, new Date().toISOString(), new Date().toISOString(), gift ? 1 : 0, giftTo || null).run();
       return json({ url: ses.url });
     }
 
     // The onboarding form checks its invite link
     if (path === "/invite" && method === "GET") {
       const t = new URL(request.url).searchParams.get("token") || "";
-      const inv = /^[a-f0-9]{48}$/.test(t) ? await db.prepare("SELECT email, name, used_at FROM invites WHERE token = ?").bind(t).first() : null;
+      const inv = /^[a-f0-9]{48}$/.test(t) ? await db.prepare("SELECT i.email, i.name, i.used_at, r.gift, r.gift_to FROM invites i LEFT JOIN reservations r ON r.session_id = i.session_id WHERE i.token = ?").bind(t).first() : null;
       if (!inv) return err(404, "That link isn't right. Use the link in your welcome email.");
       if (inv.used_at) return err(409, "This link has already been used. Log in instead.");
+      // A gift is used by someone else, so their own details go in, not the buyer's
+      if (inv.gift) return json({ email: "", name: inv.gift_to || "", gift: true });
       return json({ email: inv.email, name: inv.name || "" });
     }
 
@@ -983,7 +994,7 @@ export async function onRequest(context) {
     // ---------- reservations (coach) ----------
     if (path === "/reservations" && method === "GET") {
       const s = await getReserve(db), now = reserveNow(s);
-      const r = await db.prepare("SELECT session_id, name, email, address, amount, full_amount, code, charge_date, status, invoice_id, invoice_url, error, created_at FROM reservations WHERE status != 'started' ORDER BY created_at DESC LIMIT 2000").all();
+      const r = await db.prepare("SELECT session_id, name, email, address, amount, full_amount, code, charge_date, status, invoice_id, invoice_url, error, created_at, gift, gift_to FROM reservations WHERE status != 'started' ORDER BY created_at DESC LIMIT 2000").all();
       const list = (r.results || []).map(x => ({ ...x, address: x.address ? JSON.parse(x.address) : null }));
       return json({ settings: s, now: { ...now, day: longDay(now.date) }, link: origin + "/reserve", list });
     }
@@ -1038,7 +1049,7 @@ export async function onRequest(context) {
     }
 
     if (path === "/buyers" && method === "GET") {
-      const r = await db.prepare("SELECT i.token, i.email, i.name, i.created_at, i.used_at, r.status AS reserve_status, r.charge_date AS reserve_date FROM invites i LEFT JOIN reservations r ON r.session_id = i.session_id WHERE i.session_id NOT LIKE 'manual-%' ORDER BY i.created_at DESC LIMIT 2000").all();
+      const r = await db.prepare("SELECT i.token, i.email, i.name, i.created_at, i.used_at, r.status AS reserve_status, r.charge_date AS reserve_date, r.gift AS gift, r.gift_to AS gift_to FROM invites i LEFT JOIN reservations r ON r.session_id = i.session_id WHERE i.session_id NOT LIKE 'manual-%' ORDER BY i.created_at DESC LIMIT 2000").all();
       return json({ buyers: (r.results || []).map(i => ({ ...i, link: `${origin}/start?invite=${i.token}` })) });
     }
     if (path === "/invites" && method === "GET") {

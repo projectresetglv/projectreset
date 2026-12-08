@@ -46,17 +46,21 @@ export function welcomeEmail(origin, { name, reserve }) {
 
 // Reserve now, pay later: nothing's been taken yet, so this says when the card will be charged
 const longDay = ymd => new Date(ymd + "T12:00:00Z").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).replace(",", "");
+const oneLine = a => a ? [a.line1, a.line2, a.city, a.postcode].filter(Boolean).join(", ") : "";
 function reservedEmail(origin, { name, reserve }) {
+  const g = reserve.gift, who = reserve.giftTo ? esc(reserve.giftTo) : "";
   const html = layout(origin, {
-    heading: "Your spot is reserved.",
+    heading: g ? "Your gift is reserved." : "Your spot is reserved.",
     body: `<p style="margin:0 0 14px">Hi ${first(name)},</p>
-<p style="margin:0 0 14px">Thank you for reserving your spot. You're now part of Project Reset.</p>
+<p style="margin:0 0 14px">${g ? `Thank you for reserving Project Reset as a gift${who ? ` for ${who}` : ""}. What a brilliant thing to give someone.` : "Thank you for reserving your spot. You're now part of Project Reset."}</p>
 <p style="margin:0 0 14px"><b>Nothing has been taken today.</b> We'll charge <b>${esc(money(reserve.amount))}</b> to the card you added on <b>${esc(longDay(reserve.date))}</b>.</p>
-<p style="margin:0 0 14px"><b>Your Project Reset gift box will be posted to you after 20 December.</b> Inside is your access to the app & everything you need to get going in January.</p>
-<p style="margin:0 0 14px">Until then, there's nothing you need to do. Just keep an eye out for your box.</p>`,
-    foot: `Any questions, or need to change your card? Email <a href="mailto:support@projectresetglv.co.uk" style="color:#4f7300">support@projectresetglv.co.uk</a>.`
+${g ? `<p style="margin:0 0 14px"><b>We'll post a card in an envelope to ${esc(oneLine(reserve.address)) || "the address you gave us"} after 20 December.</b> Inside is ${who ? `${who}'s` : "their"} access to the app, ready for you to give.</p>
+<p style="margin:0 0 14px">Until then, there's nothing you need to do. Just keep an eye out for the envelope.</p>`
+  : `<p style="margin:0 0 14px"><b>Your access to the app will come to this email address in January, before we start.</b></p>
+<p style="margin:0 0 14px">Until then, there's nothing you need to do.</p>`}`,
+    foot: `Any questions, or need to change your card${g ? " or the address" : ""}? Email <a href="mailto:support@projectresetglv.co.uk" style="color:#4f7300">support@projectresetglv.co.uk</a>.`
   });
-  return { subject: "Your spot is reserved. Here's what happens next", html, text: text(html) };
+  return { subject: g ? "Your gift is reserved. Here's what happens next" : "Your spot is reserved. Here's what happens next", html, text: text(html) };
 }
 // When the reserved charge doesn't go through: a link to Stripe's page to pay another way
 export function reservePaymentFailedEmail(origin, { name, amount, url }) {
@@ -119,6 +123,7 @@ export function coachNewSignupEmail(origin, { name, email, paid, promo, welcomeS
     heading: reserve ? "New reservation" : "New sign-up",
     body: `<p style="margin:0 0 14px"><b>${esc(name || "Someone")}</b> (${esc(email)}) has just ${reserve ? "reserved a spot on" : "bought"} Project Reset.</p>
 <p style="margin:0 0 14px;line-height:1.7">${priceLine ? `${reserve ? `Pays on ${esc(longDay(reserve.date))}` : "Paid"}: ${priceLine}<br>` : ""}Discount: ${discountLine}</p>
+${reserve ? `<p style="margin:0 0 14px;line-height:1.7">${reserve.gift ? `<b>It's a gift</b>${reserve.giftTo ? ` for ${esc(reserve.giftTo)}` : ""}. Post the card to:<br>${esc(oneLine(reserve.address))}` : "Not a gift, so there's nothing to post. They'll need their app access by email."}</p>` : ""}
 ${invoiceProblem ? `<p style="margin:0 0 14px"><b>Their card's saved, but the payment for ${esc(longDay(reserve.date))} couldn't be scheduled yet.</b> It'll try again automatically, or use Try again under Reservations in the coach view. Stripe said: ${esc(invoiceProblem)}</p>` : ""}
 ${welcomeSent ? `<p style="margin:0 0 14px">You'll get another email when they've sent their onboarding form.</p>` : `<p style="margin:0 0 14px"><b>Their welcome email couldn't be sent.</b> Make them an invite in the coach view (Invite a client) so they can get started.</p>`}`
   });

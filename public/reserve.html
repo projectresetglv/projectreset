@@ -49,6 +49,8 @@ input:focus{outline:3px solid rgba(169,232,12,.6);outline-offset:1px;border-colo
 .small{font-size:13px;color:var(--soft);text-align:center;margin:18px 0 0}
 a{color:var(--green);font-weight:700}
 .closed{text-align:center}
+.gift-tick{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+fieldset[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -70,17 +72,21 @@ a{color:var(--green);font-weight:700}
     <form id="f" novalidate>
       <fieldset><legend>Your details</legend>
         <label>Full name<input type="text" name="name" autocomplete="name" required></label>
-        <label>Email<input type="email" name="email" autocomplete="email" required><small>Your confirmation comes here.</small></label>
+        <label>Email<input type="email" name="email" autocomplete="email" required><small>Your confirmation comes here. If it's for you, so does your app access.</small></label>
       </fieldset>
 
-      <fieldset><legend>Where to post your gift box</legend>
-        <label>Address line 1<input type="text" name="line1" autocomplete="address-line1" required></label>
+      <label class="consent gift-tick"><input type="checkbox" name="gift" id="gift">
+        <span><b>This is a gift</b><br>We'll post a card in an envelope with their access to the app, ready for you to give.</span></label>
+
+      <fieldset id="giftBox" hidden><legend>Where should we post the gift card?</legend>
+        <label><span>Who's it for? <small>(optional)</small></span><input type="text" name="giftTo" autocomplete="off"><small>Their first name, so the card can be addressed to them.</small></label>
+        <label>Address line 1<input type="text" name="line1" autocomplete="address-line1"></label>
         <label><span>Address line 2 <small>(optional)</small></span><input type="text" name="line2" autocomplete="address-line2"></label>
         <div class="row">
-          <label>Town or city<input type="text" name="city" autocomplete="address-level2" required></label>
-          <label>Postcode<input type="text" name="postcode" autocomplete="postal-code" required></label>
+          <label>Town or city<input type="text" name="city" autocomplete="address-level2"></label>
+          <label>Postcode<input type="text" name="postcode" autocomplete="postal-code"></label>
         </div>
-        <span class="hint">UK addresses only. Outside the UK? Email <a href="mailto:support@projectresetglv.co.uk">support@projectresetglv.co.uk</a> first.</span>
+        <span class="hint">Your own address, so you can hand it over, or theirs. UK addresses only. Outside the UK? Email <a href="mailto:support@projectresetglv.co.uk">support@projectresetglv.co.uk</a> first.</span>
       </fieldset>
 
       <fieldset><legend>Discount code <small class="hint">(optional)</small></legend>
@@ -125,6 +131,7 @@ a{color:var(--green);font-weight:700}
       applied=d.code;f.code.value=d.code.code;$("#codeOk").textContent=`Code applied: ${money(d.code.off)} off.`;show();return true;
     }).catch(x=>{$("#codeErr").textContent=x.message;return false}).finally(()=>{$("#apply").disabled=false});
   }
+  $("#gift").addEventListener("change",e=>{$("#giftBox").hidden=!e.target.checked;if(e.target.checked)f.giftTo.focus()});
   $("#apply").addEventListener("click",applyCode);
   f.code.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();applyCode()}});
   f.code.addEventListener("input",()=>{if(applied){applied=null;$("#codeOk").textContent="";show()}});
@@ -133,12 +140,13 @@ a{color:var(--green);font-weight:700}
     const v=k=>f[k].value.trim(), miss=[];
     if(!v("name"))miss.push("your name");
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v("email")))miss.push("a valid email");
-    if(!v("line1")||!v("city")||!v("postcode"))miss.push("your delivery address");
+    const gift=$("#gift").checked;
+    if(gift&&(!v("line1")||!v("city")||!v("postcode")))miss.push("the address to post the gift card to");
     if(miss.length){er.textContent="Please add "+miss.join(", ").replace(/, ([^,]*)$/," & $1")+".";return}
     if(!$("#consent").checked){er.textContent="Tick the box to agree to the payment on "+info.day+".";return}
     if(v("code")&&!applied&&!(await applyCode())){er.textContent="Check your discount code, or clear it to carry on without one.";return}
     const b=$("#go");b.disabled=true;b.textContent="Opening card details…";
-    api("/reserve",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({name:v("name"),email:v("email"),code:applied?applied.code:"",consent:true,address:{line1:v("line1"),line2:v("line2"),city:v("city"),postcode:v("postcode")}})})
+    api("/reserve",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({name:v("name"),email:v("email"),code:applied?applied.code:"",consent:true,gift,giftTo:gift?v("giftTo"):"",address:gift?{line1:v("line1"),line2:v("line2"),city:v("city"),postcode:v("postcode")}:null})})
       .then(d=>{location.href=d.url})
       .catch(x=>{er.textContent=x.message;b.disabled=false;b.textContent="Continue to card details"});
   });

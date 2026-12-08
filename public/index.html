@@ -3949,7 +3949,7 @@ function buyersCard(){
     <p class="muted" style="font-size:13px">Everyone who's paid or reserved through Stripe. Each person has their own sign-up link: Copy it for their gift box card, or download them all as a spreadsheet for printing.</p>
     ${list.length?`<p style="font-size:13px;font-weight:700;margin:10px 0 0">${list.length} buyer${list.length===1?"":"s"} · ${waiting} still to sign up</p>
     <div style="margin-top:10px"><button class="btn primary" type="button" data-act="buyers-dl">Download all links</button></div>
-    <div class="inv-list">${list.map(b=>`<div class="rv"><span>${esc(b.name||b.email)}<small class="muted" style="display:block">${esc(b.email)} · ${b.reserve_status?(b.reserve_status==="paid"?"Reserved, now paid":b.reserve_status==="cancelled"?"Reservation cancelled":`Reserved ${esc(day(b.created_at))}, pays ${esc(rvDay(b.reserve_date))}`):`Paid ${esc(day(b.created_at))}`}</small></span><span>${b.used_at?`<span class="pill ok">Signed up</span>`:`<button class="link" type="button" data-copyinv="${esc(b.link)}">Copy link</button>`}</span></div>`).join("")}</div>`
+    <div class="inv-list">${list.map(b=>`<div class="rv"><span>${esc(b.name||b.email)}<small class="muted" style="display:block">${esc(b.email)} · ${b.reserve_status?(b.reserve_status==="paid"?"Reserved, now paid":b.reserve_status==="cancelled"?"Reservation cancelled":`Reserved ${esc(day(b.created_at))}, pays ${esc(rvDay(b.reserve_date))}`):`Paid ${esc(day(b.created_at))}`}${b.gift?` · Gift${b.gift_to?" for "+esc(b.gift_to):""}`:""}</small></span><span>${b.used_at?`<span class="pill ok">Signed up</span>`:`<button class="link" type="button" data-copyinv="${esc(b.link)}">Copy link</button>`}</span></div>`).join("")}</div>`
     :`<p class="muted" style="font-size:13px;margin-top:10px">No buyers yet. They'll appear here as soon as someone pays.</p>`}
   </section>`;
 }
@@ -3960,8 +3960,8 @@ const rvDay=ymd=>ymd?new Date(ymd+"T12:00:00Z").toLocaleDateString("en-GB",{day:
 function rvStatus(x){return x.status==="paid"?["Paid","ok"]:x.status==="failed"?["Payment failed","bad"]:x.status==="needs_invoice"?["Not scheduled yet","bad"]:x.status==="cancelled"?["Cancelled",""]:["Pays "+rvDay(x.charge_date),""]}
 function rvCSV(list){
   const cell=v=>{let x=String(v??"");if(/^[=+\-@]/.test(x))x="'"+x;return /[",\r\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x};
-  const lines=[["Name","Email","Address line 1","Address line 2","Town or city","Postcode","Pays","Full price","Discount code","Charge date","Status","Reserved on"],
-    ...list.map(x=>{const a=x.address||{};return [x.name,x.email,a.line1,a.line2,a.city,a.postcode,gbpC(x.amount),gbpC(x.full_amount),x.code||"",x.charge_date,rvStatus(x)[0],new Date(x.created_at).toLocaleDateString("en-GB")]})];
+  const lines=[["Name","Email","Gift","Gift for","Address line 1","Address line 2","Town or city","Postcode","Pays","Full price","Discount code","Charge date","Status","Reserved on"],
+    ...list.map(x=>{const a=x.address||{};return [x.name,x.email,x.gift?"Yes":"No",x.gift_to||"",a.line1,a.line2,a.city,a.postcode,gbpC(x.amount),gbpC(x.full_amount),x.code||"",x.charge_date,rvStatus(x)[0],new Date(x.created_at).toLocaleDateString("en-GB")]})];
   return "\uFEFF"+lines.map(l=>l.map(cell).join(",")).join("\r\n")}
 function reservationsCard(){
   const d=S.rv;
@@ -3971,14 +3971,15 @@ function reservationsCard(){
   const due=list.filter(x=>x.status==="scheduled"||x.status==="needs_invoice"),paid=list.filter(x=>x.status==="paid"),failed=list.filter(x=>x.status==="failed");
   const toMove=due.filter(x=>x.charge_date!==s.date).length,sum=a=>a.reduce((t,x)=>t+x.amount,0);
   const row=x=>{const [lab,cls]=rvStatus(x),can=["scheduled","needs_invoice","failed"].includes(x.status);
-    return `<div class="rv"><span>${esc(x.name)}<small class="muted" style="display:block">${esc(x.email)} · ${gbpC(x.amount)}${x.code?` with ${esc(x.code)}`:""} · reserved ${rvDay(new Date(x.created_at).toISOString().slice(0,10))}</small>${x.error&&x.status!=="paid"&&x.status!=="cancelled"?`<small style="display:block;color:var(--bad)">${esc(x.error)}</small>`:""}</span>
+    const a=x.address;
+    return `<div class="rv"><span>${esc(x.name)}${x.gift?` <span class="pill ok">Gift${x.gift_to?" for "+esc(x.gift_to):""}</span>`:""}${x.gift&&a?`<small style="display:block">Post to: ${esc([a.line1,a.line2,a.city,a.postcode].filter(Boolean).join(", "))}</small>`:""}<small class="muted" style="display:block">${esc(x.email)} · ${gbpC(x.amount)}${x.code?` with ${esc(x.code)}`:""} · reserved ${rvDay(new Date(x.created_at).toISOString().slice(0,10))}</small>${x.error&&x.status!=="paid"&&x.status!=="cancelled"?`<small style="display:block;color:var(--bad)">${esc(x.error)}</small>`:""}</span>
       <span class="rv-act"><span class="pill ${cls}">${lab}</span>${x.status==="needs_invoice"?`<button class="link" data-rvretry="${esc(x.session_id)}">Try again</button>`:""}${x.status==="failed"&&x.invoice_url?`<button class="link" data-copytext="${esc(x.invoice_url)}">Copy pay link</button>`:""}${can?`<button class="link" data-rvcancel="${esc(x.session_id)}">Cancel</button>`:""}</span></div>`};
   return `<section class="card stack">
     <p class="muted" style="font-size:13px;margin:0">People reserve their spot with a card &amp; pay nothing until the charge date, when Stripe charges the card automatically. Share this page:</p>
     <div class="inv-link"><input class="input" readonly value="${esc(d.link)}" aria-label="Reserve page link"><button class="btn" data-copytext="${esc(d.link)}">Copy</button></div>
     <p class="muted" style="font-size:12px;margin:-6px 0 0">Add <b>?code=</b> &amp; someone's discount code to the end of the link to fill it in for them.</p>
     <p style="margin:0;font-size:14px">${d.now.open?`<span class="pill ok">Open</span> Reserving at <b>${gbpC(d.now.price)}</b>, charged on <b>${esc(d.now.day)}</b>`:`<span class="pill">Closed</span> The reserve page sends people to the normal checkout.`}</p>
-    ${list.length?`<div class="cl-sum"><span><b class="num">${live.length}</b> reserved</span><span><b class="num">${gbpC(sum(due))}</b> to collect</span><span><b class="num" style="color:var(--ok)">${paid.length}</b> paid</span><span><b class="num" style="color:var(--bad)">${failed.length}</b> failed</span></div>`:""}
+    ${list.length?`<div class="cl-sum"><span><b class="num">${live.length}</b> reserved</span><span><b class="num">${live.filter(x=>x.gift).length}</b> gifts to post</span><span><b class="num">${gbpC(sum(due))}</b> to collect</span><span><b class="num" style="color:var(--ok)">${paid.length}</b> paid</span><span><b class="num" style="color:var(--bad)">${failed.length}</b> failed</span></div>`:""}
     ${toMove?`<div class="cl-bulk"><span class="cl-warn">${toMove} reservation${toMove===1?" is":"s are"} still set to be charged on an earlier date. Move ${toMove===1?"it":"them"} to ${rvDay(s.date)}? Tell ${toMove===1?"them":"those people"} too: Their confirmation email has the old date.</span><button class="btn primary" data-act="rv-move">Move to ${rvDay(s.date)}</button></div>`:""}
     <details class="rv-set"${S.rvSetOpen?" open":""} data-rv-set><summary>Price &amp; charge date</summary>
     <form id="rvForm" class="test-form" novalidate>
@@ -3991,7 +3992,7 @@ function reservationsCard(){
       <div id="rvErr" class="onb-err" role="alert"></div>
       <button class="btn primary" type="submit">Save</button>
     </form></details>
-    ${list.length?`<div><button class="btn" type="button" data-act="rv-dl">Download with addresses</button></div><div class="inv-list">${list.map(row).join("")}</div>`:`<p class="muted" style="font-size:13px;margin:0">No reservations yet. They'll appear here as soon as someone reserves.</p>`}
+    ${list.length?`<div><button class="btn" type="button" data-act="rv-dl">Download as a spreadsheet</button></div><div class="inv-list">${list.map(row).join("")}</div>`:`<p class="muted" style="font-size:13px;margin:0">No reservations yet. They'll appear here as soon as someone reserves.</p>`}
   </section>`;
 }
 function inviteCard(){
