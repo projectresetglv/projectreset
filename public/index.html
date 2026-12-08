@@ -3936,7 +3936,7 @@ function coachView(){
 }
 // Ellis makes an onboarding link for anyone who didn't come through Stripe
 /* ---------- buyers & their sign-up links (coach) ---------- */
-// Stripe buyers get their app access in their gift box, so Ellis needs each person's own sign-up link
+// Stripe buyers get their app access from Ellis (by email, or on a posted card for gifts), so he needs each person's own sign-up link
 function buyersCSV(list){
   const cell=v=>{let x=String(v??"");if(/^[=+\-@]/.test(x))x="'"+x;return /[",\r\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x};
   const day=t=>t?new Date(t).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}):"";
@@ -3946,7 +3946,7 @@ function buyersCard(){
   const list=S.buyers||[],waiting=list.filter(b=>!b.used_at).length;
   const day=t=>new Date(t).toLocaleDateString("en-GB",{day:"numeric",month:"short"});
   return `<section class="card invite-card"><div class="sec-head"><h2 class="sec-title" style="font-size:20px">Buyers &amp; sign-up links</h2></div>
-    <p class="muted" style="font-size:13px">Everyone who's paid or reserved through Stripe. Each person has their own sign-up link: Copy it for their gift box card, or download them all as a spreadsheet for printing.</p>
+    <p class="muted" style="font-size:13px">Everyone who's paid or reserved through Stripe. Each person has their own sign-up link: Copy it to send to them or for a gift card, or download them all as a spreadsheet.</p>
     ${list.length?`<p style="font-size:13px;font-weight:700;margin:10px 0 0">${list.length} buyer${list.length===1?"":"s"} · ${waiting} still to sign up</p>
     <div style="margin-top:10px"><button class="btn primary" type="button" data-act="buyers-dl">Download all links</button></div>
     <div class="inv-list">${list.map(b=>`<div class="rv"><span>${esc(b.name||b.email)}<small class="muted" style="display:block">${esc(b.email)} · ${b.reserve_status?(b.reserve_status==="paid"?"Reserved, now paid":b.reserve_status==="cancelled"?"Reservation cancelled":`Reserved ${esc(day(b.created_at))}, pays ${esc(rvDay(b.reserve_date))}`):`Paid ${esc(day(b.created_at))}`}${b.gift?` · Gift${b.gift_to?" for "+esc(b.gift_to):""}`:""}</small></span><span>${b.used_at?`<span class="pill ok">Signed up</span>`:`<button class="link" type="button" data-copyinv="${esc(b.link)}">Copy link</button>`}</span></div>`).join("")}</div>`

@@ -990,7 +990,7 @@ export async function onRequest(context) {
       const emailed = b.send ? await sendEmail(env, email, welcomeEmail(origin, { name: name || inv.name || "", link })) : null;
       return json({ link, email, name: name || inv.name || "", emailed });
     }
-    // Everyone who paid through Stripe, with their personal sign-up link, so Ellis can put it in their gift box
+    // Everyone who paid through Stripe, with their personal sign-up link, so Ellis can send it or put it on a gift card
     // ---------- reservations (coach) ----------
     if (path === "/reservations" && method === "GET") {
       const s = await getReserve(db), now = reserveNow(s);

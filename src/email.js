@@ -29,7 +29,7 @@ ${foot ? `<table role="presentation" width="100%" style="max-width:560px"><tr><t
 const text = html => html.replace(/<br\s*\/?>/g, "\n").replace(/<\/(p|tr|li)>/g, "\n").replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/\n{3,}/g, "\n\n").trim();
 
 // ---------- the emails ----------
-// Sent the moment someone pays. Their app access comes in the gift box, so this email has no link.
+// Sent the moment someone pays. Their app access is emailed to them in January, so this email has no link.
 // (Their invite is still made & saved when they pay.)
 export function welcomeEmail(origin, { name, reserve }) {
   if (reserve) return reservedEmail(origin, { name, reserve });
@@ -37,8 +37,8 @@ export function welcomeEmail(origin, { name, reserve }) {
     heading: "You're now part of the reset.",
     body: `<p style="margin:0 0 14px">Hi ${first(name)},</p>
 <p style="margin:0 0 14px">Thank you for your order. You're now part of Project Reset.</p>
-<p style="margin:0 0 14px"><b>Your Project Reset gift box will be posted to you after 20 December.</b> Inside is your access to the app & everything you need to get going in January.</p>
-<p style="margin:0 0 14px">Until then, there's nothing you need to do. Just keep an eye out for your box.</p>`,
+<p style="margin:0 0 14px"><b>Your access to the app will come to this email address in January, before we start.</b></p>
+<p style="margin:0 0 14px">Until then, there's nothing you need to do.</p>`,
     foot: `Any questions? Email <a href="mailto:support@projectresetglv.co.uk" style="color:#4f7300">support@projectresetglv.co.uk</a>.`
   });
   return { subject: "You're in. Here's what happens next", html, text: text(html) };
