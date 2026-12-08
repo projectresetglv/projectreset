@@ -172,6 +172,11 @@ async function getLaunch(db) {
   const r = await db.prepare("SELECT value FROM settings WHERE key = 'launch'").first();
   return r ? String(JSON.parse(r.value).date || "") : DEFAULT_LAUNCH;
 }
+// Date sums on YYYY-MM-DD strings (noon UTC, so clock changes never shift the day)
+const ymdAdd = (ymd, n) => { const d = new Date(ymd + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const ymdDiff = (a, b) => Math.round((Date.parse(b + "T12:00:00Z") - Date.parse(a + "T12:00:00Z")) / 86400000);
+// "Sarah Jones" → "Sarah J." for the leaderboard: other members only ever see a first name & initial
+const shortName = n => { const w = String(n || "").trim().split(/\s+/).filter(Boolean); return !w.length ? "Member" : w.length === 1 ? w[0] : `${w[0]} ${w[w.length - 1][0].toUpperCase()}.`; };
 function dayBefore(ymd) { const d = new Date(ymd + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() - 1); return d.toISOString().slice(0, 10); }
 async function getSettings(db) {
   const row = await db.prepare("SELECT value FROM settings WHERE key = 'weeks'").first();
@@ -479,6 +484,52 @@ export async function onRequest(context) {
     }
 
     // The client's own food settings: foods they never eat (hidden from their picker and shopping list) and their saved meal plans
+    // ---------- leaderboard ----------
+    // Everyone on Day 1 to 21 & how they're doing against their OWN steps, protein & water targets: today & this week (Mon to Sun).
+    // Members see a first name & initial only. Anyone can hide themselves (prefs.leaderboard === false) & still sees their own row.
+    // Test accounts only see, & are only seen by, other test accounts. The coach sees everyone.
+    if (path === "/leaderboard" && method === "GET") {
+      if (me.role === "client" && me.status !== "active") return err(403, "The leaderboard opens once your targets are set.");
+      const today = londonToday();
+      const monday = ymdAdd(today, -((new Date(today + "T12:00:00Z").getUTCDay() + 6) % 7));
+      const week = Array.from({ length: 7 }, (_, i) => ymdAdd(monday, i));
+      const coach = me.role === "coach", viewerTest = !!me.test;
+      const { results: users } = await db.prepare("SELECT id, name, start_date, targets, prefs, test FROM users WHERE role = 'client' AND status = 'active' AND start_date IS NOT NULL").all();
+      const pool = users.filter(u => {
+        if (!coach && !!u.test !== viewerTest) return false;
+        const p = u.prefs ? JSON.parse(u.prefs) : {};
+        u.hidden = p.leaderboard === false;
+        return coach || u.id === me.id || !u.hidden;
+      });
+      const { results: rows } = await db.prepare("SELECT user_id, date, data FROM logs WHERE date >= ? AND date <= ?").bind(monday, today).all();
+      const logs = {};
+      for (const r of rows) { try { (logs[r.user_id] = logs[r.user_id] || {})[r.date] = JSON.parse(r.data); } catch (e) { /* skip a bad row */ } }
+      const n = v => Number(v) || 0;
+      const people = [];
+      for (const u of pool) {
+        const t = u.targets ? JSON.parse(u.targets) : null;
+        const dn = ymdDiff(u.start_date, today); // Day 1 is the day after start_date (Day Zero)
+        if (!t || dn < 1 || dn > 21) continue;
+        const score = d => { const l = (logs[u.id] || {})[d] || {}; const v = { steps: n(l.steps), protein: n(l.protein), water: n(l.water) };
+          const hit = ["steps", "protein", "water"].filter(k => n(t[k]) > 0 && v[k] >= n(t[k])); return { v, hit }; };
+        const days = week.map(d => { const x = ymdDiff(u.start_date, d); return d > today || x < 1 || x > 21 ? null : score(d).hit.length; });
+        const now = score(today);
+        people.push({
+          name: coach ? u.name : shortName(u.name), you: u.id === me.id, hidden: (coach || u.id === me.id) ? u.hidden : undefined, test: coach ? !!u.test : undefined, day: dn,
+          today: { ...now.v, targets: { steps: n(t.steps), protein: n(t.protein), water: n(t.water) }, hit: now.hit },
+          week: { days, goals: days.reduce((a, b) => a + (b || 0), 0), possible: days.filter(b => b !== null).length * 3, perfect: days.filter(b => b === 3).length }
+        });
+      }
+      // The totals count real members who are showing; the coach's totals leave test accounts out
+      const all = people.filter(p => coach ? !p.test : !p.hidden);
+      const count = k => all.filter(p => p.today.hit.includes(k)).length;
+      return json({
+        today, week, people,
+        summary: { people: all.length, steps: count("steps"), protein: count("protein"), water: count("water"), all: all.filter(p => p.today.hit.length === 3).length,
+          weekGoals: all.reduce((a, p) => a + p.week.goals, 0), weekPossible: all.reduce((a, p) => a + p.week.possible, 0), weekPerfect: all.reduce((a, p) => a + p.week.perfect, 0) }
+      });
+    }
+
     if (path === "/prefs" && method === "POST") {
       if (me.role !== "client") return err(403, "Only clients have food settings.");
       const b = await readBody(request);
