@@ -307,7 +307,7 @@ function londonEndOfDay(ymd) {
 
 // ---------- reserve now, pay later ----------
 // Settings live in the coach view. Prices are in pence. From priceAfterFrom (UK date) the later price applies.
-const RESERVE_DEFAULTS = { open: true, date: "2027-01-01", price: 12900, priceAfter: 15900, priceAfterFrom: "2026-12-21" };
+const RESERVE_DEFAULTS = { open: true, date: "2027-01-01", price: 12900, priceAfter: null, priceAfterFrom: "" };
 const RESERVE_HOUR = 9; // cards are charged at 9am UK time on the charge date
 const INVOICE_VERSION = "2024-10-28.acacia"; // the Stripe API version with scheduled invoice charging
 const gbp = p => "£" + ((Number(p) || 0) / 100).toFixed(2).replace(/\.00$/, "");
