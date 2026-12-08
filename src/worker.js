@@ -4,7 +4,7 @@ import { onRequest } from "./api.js";
 // Maintenance: while this is true, the landing page is closed & visitors to "/" see public/maintenance.html instead.
 // Signed-in clients, the app (/app, /login, /start), the API & the terms, privacy & thank you pages keep working.
 // Set it back to false to reopen the landing page.
-const MAINTENANCE = true;
+const MAINTENANCE = false;
 
 export default {
   async fetch(request, env, ctx) {

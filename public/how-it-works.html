@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>How it works | Project Reset by Ellis Vine</title>
+<meta name="description" content="Watch how Project Reset works: the 21-day guided physique and wellness experience.">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@500;600;700;800&display=swap">
+<style>
+/* HOW IT WORKS VIDEO PAGE (7 Dec): reached from "See how it works video" on the homepage.
+   Clean: the bar, the logo, one heading, the video, then the two buttons.
+   Turn a phone sideways and the video fills the whole screen; turn it back and the page returns. */
+:root{--ink:#000;--soft:#5d6559;--lime:#a9e80c;--green:#4f7300;--display:"Bebas Neue","Arial Narrow",Impact,sans-serif;--body:"Montserrat",system-ui,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#fff;color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+.wrap{max-width:1060px;margin:0 auto;padding:0 20px}
+:focus-visible{outline:3px solid var(--green);outline-offset:3px;border-radius:6px}
+/* top bar, as on the homepage */
+.statement{background:#000;color:#fff;text-align:center;padding:7px 16px 6px}
+.statement p{margin:0;font-family:var(--display);font-size:clamp(18px,1.6vw,24px);line-height:1;letter-spacing:.03em;text-transform:uppercase;white-space:nowrap}
+.statement span{color:var(--lime)}
+.top{display:flex;justify-content:center;padding:clamp(16px,2vw,26px) 0 0}
+.top img{width:clamp(96px,9vw,130px);height:auto;filter:drop-shadow(0 12px 18px rgba(20,26,14,.2))}
+main{padding:clamp(18px,2.6vw,34px) 0 clamp(56px,7vw,100px);text-align:center}
+h1{margin:0;font-family:var(--display);font-weight:400;font-size:clamp(40px,5vw,68px);line-height:1;letter-spacing:.02em;text-transform:uppercase}
+.sub{margin:8px 0 0;font-weight:600;font-size:clamp(15px,1.3vw,17px);color:var(--soft)}
+/* the video frame: 16:9, ready for a landscape video */
+.vid{position:relative;width:100%;aspect-ratio:16/9;margin:clamp(20px,2.6vw,32px) auto 0;border-radius:14px;overflow:hidden;background:#0b0b0b;box-shadow:0 24px 50px -22px rgba(0,0,0,.45)}
+.vid video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+/* until the video file is added: a calm placeholder in the same frame */
+.vid-ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#fff;background:radial-gradient(90% 80% at 50% 40%,#1d2216 0%,#0b0b0b 70%)}
+.vid-ph img{width:clamp(80px,10vw,120px);height:auto;opacity:.95}
+.vid-ph .pl{display:grid;place-items:center;width:clamp(56px,6vw,76px);aspect-ratio:1;border-radius:50%;background:var(--lime);box-shadow:0 0 0 8px rgba(169,232,12,.16)}
+.vid-ph .pl svg{width:42%;height:42%;margin-left:6%}
+.vid-ph b{font-family:var(--display);font-weight:400;font-size:clamp(20px,2vw,26px);line-height:1;letter-spacing:.06em;text-transform:uppercase}
+.vid[data-ready] .vid-ph{display:none}
+/* big play button over the poster until the video starts */
+.vid-go{position:absolute;inset:0;z-index:2;display:grid;place-items:center;width:100%;border:0;padding:0;background:linear-gradient(180deg,rgba(0,0,0,0) 55%,rgba(0,0,0,.35));cursor:pointer}
+.vid-go span{display:grid;place-items:center;width:clamp(64px,7vw,92px);aspect-ratio:1;border-radius:50%;background:var(--lime);box-shadow:0 0 0 10px rgba(169,232,12,.22),0 12px 30px rgba(0,0,0,.45);transition:transform .2s ease}
+.vid-go:hover span{transform:scale(1.06)}
+.vid-go svg{width:40%;height:40%;margin-left:7%}
+.vid.playing .vid-go{display:none}
+.turn{display:none;align-items:center;justify-content:center;gap:8px;margin:12px 0 0;font-weight:600;font-size:14px;color:var(--soft)}
+.turn svg{width:20px;height:20px;flex:none}
+/* buttons, as on the homepage */
+.ctas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;width:max-content;max-width:100%;margin:clamp(28px,3.4vw,44px) auto 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:58px;padding:0 26px;border:3px solid #000;border-radius:6px;background:#fff;color:var(--lime);text-decoration:none;white-space:nowrap;transform:skewX(-8deg);box-shadow:5px 5px 0 #000;font-family:var(--display);font-size:clamp(23px,1.9vw,28px);letter-spacing:.05em;line-height:1;transition:translate .15s ease,box-shadow .15s ease;text-shadow:0.045em 0.000em 0 #000,0.039em 0.022em 0 #000,0.023em 0.039em 0 #000,0.000em 0.045em 0 #000,-0.022em 0.039em 0 #000,-0.039em 0.022em 0 #000,-0.045em 0.000em 0 #000,-0.039em -0.022em 0 #000,-0.023em -0.039em 0 #000,-0.000em -0.045em 0 #000,0.023em -0.039em 0 #000,0.039em -0.023em 0 #000,0.085em 0.000em 0 #000,0.079em 0.033em 0 #000,0.060em 0.060em 0 #000,0.033em 0.079em 0 #000,0.000em 0.085em 0 #000,-0.033em 0.079em 0 #000,-0.060em 0.060em 0 #000,-0.079em 0.033em 0 #000,-0.085em 0.000em 0 #000,-0.079em -0.033em 0 #000,-0.060em -0.060em 0 #000,-0.033em -0.079em 0 #000,-0.000em -0.085em 0 #000,0.033em -0.079em 0 #000,0.060em -0.060em 0 #000,0.079em -0.033em 0 #000,0.125em 0.000em 0 #fff,0.115em 0.048em 0 #fff,0.088em 0.088em 0 #fff,0.048em 0.115em 0 #fff,0.000em 0.125em 0 #fff,-0.048em 0.115em 0 #fff,-0.088em 0.088em 0 #fff,-0.115em 0.048em 0 #fff,-0.125em 0.000em 0 #fff,-0.115em -0.048em 0 #fff,-0.088em -0.088em 0 #fff,-0.048em -0.115em 0 #fff,-0.000em -0.125em 0 #fff,0.048em -0.115em 0 #fff,0.088em -0.088em 0 #fff,0.115em -0.048em 0 #fff,0.160em 0.000em 0 #fff,0.148em 0.061em 0 #fff,0.113em 0.113em 0 #fff,0.061em 0.148em 0 #fff,0.000em 0.160em 0 #fff,-0.061em 0.148em 0 #fff,-0.113em 0.113em 0 #fff,-0.148em 0.061em 0 #fff,-0.160em 0.000em 0 #fff,-0.148em -0.061em 0 #fff,-0.113em -0.113em 0 #fff,-0.061em -0.148em 0 #fff,-0.000em -0.160em 0 #fff,0.061em -0.148em 0 #fff,0.113em -0.113em 0 #fff,0.148em -0.061em 0 #fff}
+.btn.go{background:var(--lime);color:#fff}
+.btn:hover{translate:-2px -2px;box-shadow:7px 7px 0 #000}
+.btn:active{translate:2px 2px;box-shadow:2px 2px 0 #000}
+.small{margin:16px 0 0;font-weight:600;font-size:13px;color:var(--soft)}
+footer{border-top:1px solid #e2e8dc;padding:30px 0 46px;font-size:14px;color:var(--soft);text-align:center}
+footer a{color:var(--ink)}
+@media (max-width:899px){
+  .wrap{padding:0 14px}
+  .statement{padding:5px 10px 4px}
+  .statement p{font-size:min(4vw,20px);letter-spacing:.02em}
+  .vid{border-radius:10px}
+  .turn{display:flex}
+  .ctas{width:100%;grid-template-columns:1fr;gap:16px;padding-right:5px}
+  .btn{min-height:52px;padding:0 8px;border-width:2.5px;box-shadow:4px 4px 0 #000;font-size:clamp(17px,5.2vw,23px);letter-spacing:.04em}
+}
+@media (max-width:380px){.btn{font-size:16px;letter-spacing:.02em}}
+/* PHONE TURNED SIDEWAYS: the video covers the whole screen, everything else steps aside */
+@media (orientation:landscape) and (max-height:540px){
+  body{overflow:hidden;background:#000}
+  .statement,.top,h1,.sub,.turn,.ctas,.small,footer{display:none}
+  main{padding:0}
+  main .wrap{padding:0;max-width:none}
+  .vid{position:fixed;inset:0;z-index:50;width:100vw;height:100vh;height:100dvh;aspect-ratio:auto;margin:0;border-radius:0;box-shadow:none}
+}
+@media (prefers-reduced-motion:reduce){.btn{transition:none}}
+</style>
+</head>
+<body>
+<header class="statement"><p>The first app to <span>connect it all together</span></p></header>
+<div class="wrap top"><a href="/" aria-label="Project Reset homepage"><img src="logo.webp" alt="Project Reset" width="800" height="580"></a></div>
+<main>
+  <div class="wrap">
+    <h1>How it works</h1>
+    <div class="vid" id="vid" role="region" aria-label="How it works video">
+      <!-- placeholder until the video file is added (see VIDEO below) -->
+      <div class="vid-ph" aria-hidden="true">
+        <img src="logo.webp" alt="" width="800" height="580">
+        <span class="pl"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z" fill="#000"/></svg></span>
+        <b>Video coming soon</b>
+      </div>
+    </div>
+    <p class="turn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M3 15a9 9 0 0 0 5 6M21 9a9 9 0 0 0-5-6"/></svg>Turn sideways for full screen</p>
+    <div class="ctas">
+      <!-- 8 Dec: goes to the reserve page -->
+      <a class="btn go" href="https://projectresetglv.co.uk/reserve" data-reserve>RESERVE YOUR SPACE NOW</a>
+      <a class="btn" href="/">BACK</a>
+    </div>
+    <p class="small">Pay nothing until 1 January · Day 1 is Monday 4 January</p>
+  </div>
+</main>
+<footer><div class="wrap">Project Reset by Ellis Vine, GrowLikeVines. <a href="mailto:support@projectresetglv.co.uk">support@projectresetGLV.co.uk</a></div></footer>
+<script>
+/* ---- the video: add the file path here when it arrives (and a poster image if wanted) ---- */
+const VIDEO={src:"home/how-it-works.mp4",poster:"home/how-it-works-poster.webp"};
+/* ------------------------------------------------------------------------------------------ */
+/* 8 Dec, HIGH QUALITY STREAMING: the same video is also cut into small pieces in home/hiw/ at 1080p, 720p and 540p
+   (each piece a normal .mp4 of about 4 seconds, a few MB, far under any per-file limit, Cloudflare Pages' 25 MiB too).
+   Where the browser can stream (hls.js from cdnjs; every current browser, iPhones on iOS 17.1 and later), it plays
+   those pieces and picks the sharpest quality the connection allows, like YouTube. Anywhere else, or if anything
+   goes wrong, it plays VIDEO.src as before. HQ.levels lists the pieces: per quality, its size, codecs, the bytes at
+   the start of every piece that set up the decoder (init), then [seconds, bytes after init] for each piece in order.
+   To swap the video: replace VIDEO.src, VIDEO.poster AND every file in home/hiw/ plus HQ.levels together
+   (or set HQ.levels to [] to use VIDEO.src alone). */
+const HQ={base:"home/hiw/",lib:"https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.6.16/hls.min.js",sri:"sha384-5E8B0pTlZZJMabWpC0fyYf6OUpe15jJij34BqBAh4NXoHAlLNOjCPRrwtOXOQFAn",levels:[{"tag":"540","w":960,"h":540,"codecs":"avc1.64001f,mp4a.40.2","init":1394,"bw":1992661,"avg":1321513,"segs":[[4.0,570328],[4.0,826623],[4.0,815809],[4.0,579348],[4.0,307215],[4.0,301869],[4.0,664189],[4.0,756823],[4.0,571888],[4.0,622449],[4.0,889213],[4.0,808351],[4.0,809044],[4.0,884912],[4.0,322490],[4.0,790087],[4.0,773625],[4.0,808776],[4.0,663504],[4.0,483285],[4.0,867965],[4.0,841472],[4.0,850745],[4.0,816464],[4.0,755330],[4.0,786897],[4.0,646477],[4.0,751088],[4.0,669644],[4.0,643016],[4.0,690392],[4.0,608107],[4.0,413604],[4.0,502109],[4.0,720021],[4.0,379471],[4.0,676805],[4.0,555990],[4.0,905755],[4.0,734151],[4.0,816969],[4.0,778210],[4.0,652128],[4.0,768093],[4.0,873804],[4.0,824465],[4.0,382938],[4.0,341380],[4.0,224395],[2.733333,100884]]},{"tag":"720","w":1280,"h":720,"codecs":"avc1.64001f,mp4a.40.2","init":1392,"bw":4477270,"avg":3017325,"segs":[[4.0,1169848],[4.0,1862047],[4.0,1847055],[4.0,1311343],[4.0,579674],[4.0,573497],[4.0,1475783],[4.0,1703427],[4.0,1228507],[4.0,1319250],[4.0,2034890],[4.0,1835423],[4.0,1812516],[4.0,1968179],[4.0,755221],[4.0,1784920],[4.0,1771532],[4.0,1812458],[4.0,1509821],[4.0,1163723],[4.0,1888395],[4.0,2013117],[4.0,1924194],[4.0,1823550],[4.0,1665489],[4.0,1801585],[4.0,1558275],[4.0,1736589],[4.0,1626525],[4.0,1627149],[4.0,1720792],[4.0,1502865],[4.0,1045408],[4.0,1221187],[4.0,1653466],[4.0,1121958],[4.0,1584474],[4.0,1221900],[4.0,2035123],[4.0,1761786],[4.0,1838061],[4.0,1812837],[4.0,1442690],[4.0,1833608],[4.0,1988111],[4.0,1800810],[4.0,821439],[4.0,737991],[4.0,448932],[2.733333,177965]]},{"tag":"1080","w":1920,"h":1080,"codecs":"avc1.640029,mp4a.40.2","init":1393,"bw":8121480,"avg":4364983,"segs":[[4.0,2001966],[4.0,3325782],[4.0,3338056],[4.0,1722918],[4.0,685057],[4.0,702081],[4.0,2347860],[4.0,3109803],[4.0,1902656],[4.0,1945494],[4.0,3391777],[4.0,2577824],[4.0,3511094],[4.0,3691582],[4.0,975054],[4.0,2485008],[4.0,2514430],[4.0,2641974],[4.0,1971388],[4.0,1783032],[4.0,2704904],[4.0,3148720],[4.0,3633396],[4.0,3052692],[4.0,2479592],[4.0,2245195],[4.0,1965746],[4.0,2259823],[4.0,2011487],[4.0,1880026],[4.0,2008202],[4.0,1909534],[4.0,1322198],[4.0,1527585],[4.0,2078861],[4.0,1347528],[4.0,2063216],[4.0,1586152],[4.0,3008768],[4.0,2267556],[4.0,2493625],[4.0,2491058],[4.0,1834839],[4.0,2308655],[4.0,3291719],[4.0,2292632],[4.0,996598],[4.0,813192],[4.0,548326],[2.733333,236812]]}]};
+const SHOW_MODE=false;
+(function(){
+  const box=document.getElementById("vid");
+  if(!VIDEO.src)return;
+  const v=document.createElement("video");
+  if(VIDEO.poster)v.poster=VIDEO.poster;
+  v.controls=true;v.playsInline=true;v.preload="metadata";
+  v.setAttribute("playsinline","");v.setAttribute("webkit-playsinline","");
+  box.appendChild(v);box.setAttribute("data-ready","");
+  // one big play button over the poster; the normal controls take over once it starts
+  const go=document.createElement("button");go.type="button";go.className="vid-go";go.setAttribute("aria-label","Play the how it works video");
+  go.innerHTML='<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l14 8-14 8z" fill="#000"/></svg></span>';
+  box.appendChild(go);
+  const note=SHOW_MODE?document.createElement("p"):null;
+  if(note){note.className="small";note.style.marginTop="10px";box.insertAdjacentElement("afterend",note);}
+  const say=t=>{if(note)note.textContent=t;};
+  // 8 Dec: remember where you are in the video, so if the page reloads (e.g. the preview updating to a new version) it picks up from the same point
+  const KEY="pr-vid", MAXAGE=30*60*1000; let last=0;
+  const keep=()=>{try{sessionStorage.setItem(KEY,JSON.stringify({t:v.currentTime,at:Date.now()}));}catch(e){}};
+  v.addEventListener("timeupdate",()=>{if(Date.now()-last>1500){last=Date.now();keep();}});
+  v.addEventListener("pause",keep);
+  v.addEventListener("ended",()=>{try{sessionStorage.removeItem(KEY);}catch(e){}});
+  const total=HQ.levels.length?HQ.levels[0].segs.reduce((a,s)=>a+s[0],0):0;
+  let resumeT=0;
+  try{const w=JSON.parse(sessionStorage.getItem(KEY)||"null");if(w&&Date.now()-w.at<MAXAGE&&w.t>3&&(!total||w.t<total-3))resumeT=w.t;}catch(e){}
+  if(resumeT)go.setAttribute("aria-label","Carry on watching the how it works video");
+  let mode="",hls=null,started=false;
+  // the single file: the backup, and the only way on browsers that can't stream
+  const useFile=()=>{
+    if(mode==="file")return;
+    const t=hls?(v.currentTime||0):0, playing=started&&!v.paused;
+    if(hls){try{hls.destroy();}catch(e){}hls=null;}
+    mode="file";say("Playing: the single video file (backup)");
+    const at=t>0?t:resumeT;
+    if(at>0)v.addEventListener("loadedmetadata",()=>{if(!v.duration||at<v.duration-3)v.currentTime=at;},{once:true});
+    v.src=VIDEO.src;
+    if(playing||started){const p=v.play();if(p&&p.catch)p.catch(()=>{});}
+  };
+  // streaming: the playlists are written here from HQ.levels, so only .mp4 pieces sit in the files
+  const lists={};
+  const build=()=>{
+    const master=new URL(HQ.base+"master.m3u8",document.baseURI).href;
+    let m="#EXTM3U\n#EXT-X-VERSION:7\n#EXT-X-INDEPENDENT-SEGMENTS\n";
+    HQ.levels.forEach(l=>{
+      m+="#EXT-X-STREAM-INF:BANDWIDTH="+l.bw+",AVERAGE-BANDWIDTH="+l.avg+",RESOLUTION="+l.w+"x"+l.h+",FRAME-RATE=30.000,CODECS=\""+l.codecs+"\"\n"+l.tag+".m3u8\n";
+      const td=Math.ceil(Math.max.apply(null,l.segs.map(s=>s[0])));
+      let p="#EXTM3U\n#EXT-X-VERSION:7\n#EXT-X-TARGETDURATION:"+td+"\n#EXT-X-MEDIA-SEQUENCE:0\n#EXT-X-PLAYLIST-TYPE:VOD\n#EXT-X-INDEPENDENT-SEGMENTS\n#EXT-X-MAP:URI=\""+l.tag+"/000.mp4\",BYTERANGE=\""+l.init+"@0\"\n";
+      l.segs.forEach((s,i)=>{p+="#EXTINF:"+s[0].toFixed(6)+",\n#EXT-X-BYTERANGE:"+s[1]+"@"+l.init+"\n"+l.tag+"/"+String(i).padStart(3,"0")+".mp4\n";});
+      lists[new URL(l.tag+".m3u8",master).href]=p+"#EXT-X-ENDLIST\n";
+    });
+    lists[master]=m;
+    return master;
+  };
+  const useHls=()=>{
+    if(mode)return;
+    const H=window.Hls;
+    if(!H||!H.isSupported()||!HQ.levels.length){useFile();return;}
+    mode="hls";
+    const master=build();
+    const Base=H.DefaultConfig.loader;
+    class PL extends Base{
+      load(ctx,cfg,cb){
+        const t=lists[ctx.url];
+        if(t===undefined)return super.load(ctx,cfg,cb);
+        this.context=ctx;this.callbacks=cb;
+        const st=this.stats,now=performance.now();
+        st.loading.start=st.loading.first=st.loading.end=now;st.loaded=st.total=t.length;
+        setTimeout(()=>{if(this.callbacks)this.callbacks.onSuccess({url:ctx.url,data:t},st,ctx,null);},0);
+      }
+    }
+    let fixed=false;
+    hls=new H({pLoader:PL,autoStartLoad:false,startLevel:Math.min(1,HQ.levels.length-1),capLevelToPlayerSize:false,maxBufferLength:30,backBufferLength:30});
+    hls.on(H.Events.ERROR,(e,d)=>{
+      if(!d||!d.fatal)return;
+      if(d.type===H.ErrorTypes.MEDIA_ERROR&&!fixed){fixed=true;try{hls.recoverMediaError();return;}catch(x){}}
+      useFile();
+    });
+    hls.on(H.Events.LEVEL_SWITCHED,(e,d)=>{const l=hls&&hls.levels[d.level];if(l)say("Playing: streaming at "+l.height+"p");});
+    hls.loadSource(master);hls.attachMedia(v);
+    say("Ready to stream");
+  };
+  const start=()=>{
+    if(!mode)useFile(); // the streaming player hasn't arrived yet: don't keep anyone waiting
+    if(mode==="hls"&&hls&&!started)hls.startLoad(resumeT>0?resumeT:-1);
+    started=true;
+  };
+  // 8 Dec, REAL FULL SCREEN: press play with the phone sideways and it opens the phone's own full-screen player
+  // (iPhone: by playing without playsinline, the only way iPhones allow; Android, iPad, computers: the Fullscreen API).
+  // Turned sideways while it plays, a small "Full screen" button shows for a few seconds, as phones only allow it from a tap.
+  const land=matchMedia("(orientation: landscape) and (max-height: 540px)");
+  const iPhone=/iPhone|iPod/.test(navigator.userAgent);
+  const canFS=!!(document.fullscreenEnabled&&v.requestFullscreen);
+  const isFull=()=>!!(document.fullscreenElement||v.webkitDisplayingFullscreen);
+  const enterFull=()=>{
+    try{
+      if(canFS){const p=v.requestFullscreen();if(p&&p.catch)p.catch(()=>{});return;}
+      if(v.webkitEnterFullscreen&&v.readyState>=1)v.webkitEnterFullscreen();
+    }catch(e){}
+  };
+  const inlineOff=()=>{v.removeAttribute("playsinline");v.removeAttribute("webkit-playsinline");v.playsInline=false;};
+  const inlineOn=()=>{v.setAttribute("playsinline","");v.setAttribute("webkit-playsinline","");v.playsInline=true;};
+  const fs=document.createElement("button");fs.type="button";fs.textContent="Full screen";fs.setAttribute("aria-label","Watch the video full screen");
+  fs.style.cssText="position:absolute;z-index:3;top:12px;right:12px;display:none;padding:11px 18px;border:2px solid #000;border-radius:999px;background:#a9e80c;color:#000;font:700 15px/1 Montserrat,system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.45)";
+  box.appendChild(fs);
+  let fsTimer=0;
+  const showFs=()=>{
+    clearTimeout(fsTimer);
+    const want=land.matches&&started&&!isFull()&&(canFS||!!v.webkitEnterFullscreen);
+    fs.style.display=want?"block":"none";
+    if(want)fsTimer=setTimeout(()=>{fs.style.display="none";},6000);
+  };
+  fs.addEventListener("click",()=>{fs.style.display="none";enterFull();});
+  v.addEventListener("webkitbeginfullscreen",showFs);
+  v.addEventListener("webkitendfullscreen",()=>{inlineOn();showFs();});
+  document.addEventListener("fullscreenchange",showFs);
+  v.addEventListener("pause",showFs);
+  go.addEventListener("click",()=>{
+    start();
+    const side=land.matches;
+    if(side&&iPhone&&!canFS)inlineOff();
+    const p=v.play();if(p&&p.catch)p.catch(()=>{});
+    if(side&&canFS)enterFull();
+  });
+  v.addEventListener("play",()=>{start();box.classList.add("playing");showFs();});
+  // fetch the streaming player; if it can't load in 4 seconds, the single file is used
+  if(HQ.levels.length){
+    const s=document.createElement("script");
+    s.src=HQ.lib;s.async=true;s.crossOrigin="anonymous";if(HQ.sri)s.integrity=HQ.sri;
+    const wait=setTimeout(()=>{if(!mode)useFile();},4000);
+    s.onload=()=>{clearTimeout(wait);useHls();};
+    s.onerror=()=>{clearTimeout(wait);useFile();};
+    document.head.appendChild(s);
+  }else useFile();
+  // turned sideways: the CSS fills the screen; where the browser allows, also go true full screen
+  const sync=()=>{
+    try{
+      if(land.matches){if(!document.fullscreenElement&&canFS&&started)v.requestFullscreen().catch(()=>{});}
+      else if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});
+    }catch(e){}
+    showFs();
+  };
+  land.addEventListener?land.addEventListener("change",sync):land.addListener(sync);
+})();
+/* inside a preview frame the reserve page opens in a new tab so it isn't blocked; on the real site it opens in the same tab */
+(function(){try{if(window.self!==window.top)document.querySelectorAll("[data-reserve]").forEach(a=>{a.target="_blank";a.rel="noopener"});}catch(e){}})();
+</script>
+</body>
+</html>
