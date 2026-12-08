@@ -50,7 +50,7 @@ All set in **Settings → Variables and Secrets**, type **Secret**:
 | `RESEND_API_KEY` | Sending emails |
 | `STRIPE_PAYMENT_LINK` | The Project Reset Payment Link `plink_` id(s), comma separated. Only their checkouts create invites |
 | `STRIPE_WEBHOOK_SECRET` | The `whsec_` secret of the Stripe webhook pointing at `/api/stripe/webhook` (event: `checkout.session.completed`). Turns on invite-only sign-up |
-| `STRIPE_API_KEY` | A Stripe **restricted** key (`rk_live_`) with Coupons: Read & Promotion codes: Write, for the coach's **Discount codes for a mailing list** tool |
+| `STRIPE_API_KEY` | A Stripe **restricted** key (`rk_live_`) with Coupons: Read & Promotion codes: Write (discount codes), plus Checkout Sessions: Write, Customers: Write, Invoices: Write & SetupIntents: Read (reserve now, pay later at `/reserve`) |
 
 ## Running it locally
 

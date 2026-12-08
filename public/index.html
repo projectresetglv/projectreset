@@ -724,6 +724,10 @@ body.has-bnav .col{max-width:560px}
 .lb-d.h1{background:color-mix(in srgb,var(--lime) 30%,var(--surface))}
 .lb-d.h2{background:color-mix(in srgb,var(--lime) 60%,var(--surface))}
 .lb-d.h3{background:var(--lime)}
+.rv-act{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:none}
+.rv-act .link{min-height:0;padding:2px 0;font-size:12px}
+.rv-set summary{cursor:pointer;font-weight:700;font-size:14px}
+.rv-set[open] summary{margin-bottom:10px}
 .lb-show{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
 .lb-show .link{align-self:flex-start;font-size:13px}
 .lb-av{overflow:hidden}
@@ -3942,11 +3946,52 @@ function buyersCard(){
   const list=S.buyers||[],waiting=list.filter(b=>!b.used_at).length;
   const day=t=>new Date(t).toLocaleDateString("en-GB",{day:"numeric",month:"short"});
   return `<section class="card invite-card"><div class="sec-head"><h2 class="sec-title" style="font-size:20px">Buyers &amp; sign-up links</h2></div>
-    <p class="muted" style="font-size:13px">Everyone who's paid through Stripe. Each person has their own sign-up link: Copy it for their gift box card, or download them all as a spreadsheet for printing.</p>
+    <p class="muted" style="font-size:13px">Everyone who's paid or reserved through Stripe. Each person has their own sign-up link: Copy it for their gift box card, or download them all as a spreadsheet for printing.</p>
     ${list.length?`<p style="font-size:13px;font-weight:700;margin:10px 0 0">${list.length} buyer${list.length===1?"":"s"} · ${waiting} still to sign up</p>
     <div style="margin-top:10px"><button class="btn primary" type="button" data-act="buyers-dl">Download all links</button></div>
-    <div class="inv-list">${list.map(b=>`<div class="rv"><span>${esc(b.name||b.email)}<small class="muted" style="display:block">${esc(b.email)} · Paid ${esc(day(b.created_at))}</small></span><span>${b.used_at?`<span class="pill ok">Signed up</span>`:`<button class="link" type="button" data-copyinv="${esc(b.link)}">Copy link</button>`}</span></div>`).join("")}</div>`
+    <div class="inv-list">${list.map(b=>`<div class="rv"><span>${esc(b.name||b.email)}<small class="muted" style="display:block">${esc(b.email)} · ${b.reserve_status?(b.reserve_status==="paid"?"Reserved, now paid":b.reserve_status==="cancelled"?"Reservation cancelled":`Reserved ${esc(day(b.created_at))}, pays ${esc(rvDay(b.reserve_date))}`):`Paid ${esc(day(b.created_at))}`}</small></span><span>${b.used_at?`<span class="pill ok">Signed up</span>`:`<button class="link" type="button" data-copyinv="${esc(b.link)}">Copy link</button>`}</span></div>`).join("")}</div>`
     :`<p class="muted" style="font-size:13px;margin-top:10px">No buyers yet. They'll appear here as soon as someone pays.</p>`}
+  </section>`;
+}
+/* ---------- coach: reserve now, pay later ---------- */
+function rvLoad(){S.rvBusy=true;api("/reservations").then(d=>{S.rv=d;S.rvErr=""}).catch(x=>{S.rvErr=x.message}).finally(()=>{S.rvBusy=false;render()})}
+const gbpC=p=>"£"+((Number(p)||0)/100).toFixed(2).replace(/\.00$/,"");
+const rvDay=ymd=>ymd?new Date(ymd+"T12:00:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"short",timeZone:"UTC"}):"";
+function rvStatus(x){return x.status==="paid"?["Paid","ok"]:x.status==="failed"?["Payment failed","bad"]:x.status==="needs_invoice"?["Not scheduled yet","bad"]:x.status==="cancelled"?["Cancelled",""]:["Pays "+rvDay(x.charge_date),""]}
+function rvCSV(list){
+  const cell=v=>{let x=String(v??"");if(/^[=+\-@]/.test(x))x="'"+x;return /[",\r\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x};
+  const lines=[["Name","Email","Address line 1","Address line 2","Town or city","Postcode","Pays","Full price","Discount code","Charge date","Status","Reserved on"],
+    ...list.map(x=>{const a=x.address||{};return [x.name,x.email,a.line1,a.line2,a.city,a.postcode,gbpC(x.amount),gbpC(x.full_amount),x.code||"",x.charge_date,rvStatus(x)[0],new Date(x.created_at).toLocaleDateString("en-GB")]})];
+  return "\uFEFF"+lines.map(l=>l.map(cell).join(",")).join("\r\n")}
+function reservationsCard(){
+  const d=S.rv;
+  if(S.rvErr)return `<section class="card"><p class="onb-err" role="alert">${esc(S.rvErr)}</p></section>`;
+  if(!d)return `<section class="card"><p class="muted" style="margin:0">Loading reservations…</p></section>`;
+  const s=d.settings,list=d.list||[],live=list.filter(x=>x.status!=="cancelled");
+  const due=list.filter(x=>x.status==="scheduled"||x.status==="needs_invoice"),paid=list.filter(x=>x.status==="paid"),failed=list.filter(x=>x.status==="failed");
+  const toMove=due.filter(x=>x.charge_date!==s.date).length,sum=a=>a.reduce((t,x)=>t+x.amount,0);
+  const row=x=>{const [lab,cls]=rvStatus(x),can=["scheduled","needs_invoice","failed"].includes(x.status);
+    return `<div class="rv"><span>${esc(x.name)}<small class="muted" style="display:block">${esc(x.email)} · ${gbpC(x.amount)}${x.code?` with ${esc(x.code)}`:""} · reserved ${rvDay(new Date(x.created_at).toISOString().slice(0,10))}</small>${x.error&&x.status!=="paid"&&x.status!=="cancelled"?`<small style="display:block;color:var(--bad)">${esc(x.error)}</small>`:""}</span>
+      <span class="rv-act"><span class="pill ${cls}">${lab}</span>${x.status==="needs_invoice"?`<button class="link" data-rvretry="${esc(x.session_id)}">Try again</button>`:""}${x.status==="failed"&&x.invoice_url?`<button class="link" data-copytext="${esc(x.invoice_url)}">Copy pay link</button>`:""}${can?`<button class="link" data-rvcancel="${esc(x.session_id)}">Cancel</button>`:""}</span></div>`};
+  return `<section class="card stack">
+    <p class="muted" style="font-size:13px;margin:0">People reserve their spot with a card &amp; pay nothing until the charge date, when Stripe charges the card automatically. Share this page:</p>
+    <div class="inv-link"><input class="input" readonly value="${esc(d.link)}" aria-label="Reserve page link"><button class="btn" data-copytext="${esc(d.link)}">Copy</button></div>
+    <p class="muted" style="font-size:12px;margin:-6px 0 0">Add <b>?code=</b> &amp; someone's discount code to the end of the link to fill it in for them.</p>
+    <p style="margin:0;font-size:14px">${d.now.open?`<span class="pill ok">Open</span> Reserving at <b>${gbpC(d.now.price)}</b>, charged on <b>${esc(d.now.day)}</b>`:`<span class="pill">Closed</span> The reserve page sends people to the normal checkout.`}</p>
+    ${list.length?`<div class="cl-sum"><span><b class="num">${live.length}</b> reserved</span><span><b class="num">${gbpC(sum(due))}</b> to collect</span><span><b class="num" style="color:var(--ok)">${paid.length}</b> paid</span><span><b class="num" style="color:var(--bad)">${failed.length}</b> failed</span></div>`:""}
+    ${toMove?`<div class="cl-bulk"><span class="cl-warn">${toMove} reservation${toMove===1?" is":"s are"} still set to be charged on an earlier date. Move ${toMove===1?"it":"them"} to ${rvDay(s.date)}? Tell ${toMove===1?"them":"those people"} too: Their confirmation email has the old date.</span><button class="btn primary" data-act="rv-move">Move to ${rvDay(s.date)}</button></div>`:""}
+    <details class="rv-set"${S.rvSetOpen?" open":""} data-rv-set><summary>Price &amp; charge date</summary>
+    <form id="rvForm" class="test-form" novalidate>
+      <label class="confirm-line"><input type="checkbox" name="open"${s.open?" checked":""}> Taking reservations</label>
+      <label class="field" for="rv-date">Charge date<input class="input" type="date" id="rv-date" name="date" value="${esc(s.date)}"><small class="muted">Cards are charged at 9am UK time. Reservations close the day before.</small></label>
+      <label class="field" for="rv-price">Price (£)<input class="input" id="rv-price" name="price" inputmode="decimal" value="${s.price/100}"></label>
+      <label class="field" for="rv-after"><span>Later price (£) <span class="muted">(optional)</span></span><input class="input" id="rv-after" name="priceAfter" inputmode="decimal" value="${s.priceAfter?s.priceAfter/100:""}"></label>
+      <label class="field" for="rv-from">Later price starts on<input class="input" type="date" id="rv-from" name="priceAfterFrom" value="${esc(s.priceAfterFrom||"")}"></label>
+      <small class="muted">The price people reserve at is the one they pay, even if it changes later.</small>
+      <div id="rvErr" class="onb-err" role="alert"></div>
+      <button class="btn primary" type="submit">Save</button>
+    </form></details>
+    ${list.length?`<div><button class="btn" type="button" data-act="rv-dl">Download with addresses</button></div><div class="inv-list">${list.map(row).join("")}</div>`:`<p class="muted" style="font-size:13px;margin:0">No reservations yet. They'll appear here as soon as someone reserves.</p>`}
   </section>`;
 }
 function inviteCard(){
@@ -4142,6 +4187,7 @@ function overviewView(){
     <p class="muted" style="font-size:12px">Percentages are from the last 7 full days (or today, on Day 1). Steps, Protein and Water count a day when the target was hit. Status: On track at 70%+ across the five, Slipping at 45 to 69%, At risk under 45% or 2+ days with nothing logged.</p>`
     :`<section class="card"><h2 class="sec-title" style="font-size:22px">No clients yet</h2><p class="muted">When someone fills in the onboarding form, they'll appear here for you to set their targets.</p></section>`}
     <details class="cl-more" data-lb-box${S.lbOpen?" open":""}><summary>Leaderboard</summary><section class="card stack">${lbSeg()}${leaderboardBody()}</section></details>
+<details class="cl-more" data-rv-box${S.rvOpen?" open":""}><summary>Reservations: pay in January${S.rv&&S.rv.list&&S.rv.list.length?` (${S.rv.list.filter(x=>x.status!=="cancelled").length})`:""}</summary>${reservationsCard()}</details>
 <details class="cl-more"><summary>Buyers &amp; sign-up links${S.buyers&&S.buyers.length?` (${S.buyers.length})`:""}</summary>${buyersCard()}</details>
 <details class="cl-more"><summary>Invite a client</summary>${inviteCard()}</details>
     <details class="cl-more"><summary>Create a test account</summary>${testClientCard()}</details>
@@ -4275,6 +4321,9 @@ root.addEventListener("submit",e=>{
     api("/test-client",{method:"POST",body:Object.fromEntries(fd)}).then(()=>{S.testMade={name:fd.get("name"),email:String(fd.get("email")||"").trim().toLowerCase(),password:fd.get("password")};toast("Test account created");return boot()}).catch(x=>{err.textContent=x.message;busy(f,false)});return}
   if(e.target.id==="setupForm"){const f=e.target,err=root.querySelector("#setupErr"),fd=new FormData(f);busy(f,true);
     api("/setup",{method:"POST",body:Object.fromEntries(fd)}).then(()=>{S.needsSetup=false;toast("Coach account created");return afterLogin()}).catch(x=>{err.textContent=x.message;busy(f,false)});return}
+  if(e.target.id==="rvForm"){const f=e.target,fd=new FormData(f),er=root.querySelector("#rvErr");er.textContent="";busy(f,true);
+    api("/reserve/settings",{method:"PUT",body:{open:!!fd.get("open"),date:fd.get("date"),price:String(fd.get("price")||"").replace(/[£,\s]/g,""),priceAfter:String(fd.get("priceAfter")||"").replace(/[£,\s]/g,""),priceAfterFrom:fd.get("priceAfterFrom")||""}})
+      .then(()=>{toast("Saved");rvLoad()}).catch(x=>{busy(f,false);er.textContent=x.message});return}
   if(e.target.id==="unForm"){const f=e.target,er=root.querySelector("#unErr"),v=String(new FormData(f).get("username")||"").trim();
     if(!UN_OK(v)){er.textContent="Use 3 to 20 letters, numbers, full stops or underscores, with no spaces.";return}
     busy(f,true);api("/profile",{method:"POST",body:{username:v}}).then(r=>{DATA.me.username=r.username;S.lb=null;toast(r.username?"Username saved":"Username removed");render()}).catch(x=>{busy(f,false);er.textContent=x.message});return}
@@ -4304,6 +4353,8 @@ root.addEventListener("submit",e=>{
   if(e.target.id==="ownForm"){const inp=root.querySelector("#ownTask"),v=inp.value.trim();if(!v)return;setItems(a=>[...a,{id:uid(),kind:"own",label:v}]);render();const n=root.querySelector("#ownTask");if(n)n.focus()}
 });
 root.addEventListener("toggle",e=>{const d=e.target;if(d.matches&&d.matches("[data-lb-box]")){S.lbOpen=d.open;if(d.open&&!S.lb&&!S.lbBusy)lbLoad();return}
+  if(d.matches&&d.matches("[data-rv-box]")){S.rvOpen=d.open;if(d.open&&!S.rv&&!S.rvBusy)rvLoad();return}
+  if(d.matches&&d.matches("[data-rv-set]")){S.rvSetOpen=d.open;return}
   if(!d.matches||!d.matches("[data-promo-box]"))return;S.promoOpen=d.open;
   const P=S.promo||(S.promo={});if(d.open&&!P.autoLoaded&&!P.coupons&&!P.loading){P.autoLoaded=true;promoLoad()}},true);
 root.addEventListener("click",e=>{
@@ -4312,6 +4363,11 @@ root.addEventListener("click",e=>{
   const act=b.dataset.act;
   if(b.dataset.trk){S.trk=b.dataset.trk;if(S.trk==="lb")lbLoad();return render()}
   if(b.dataset.lbtab){S.lbTab=b.dataset.lbtab;return render()}
+  if(act==="rv-dl")return downloadText("project-reset-reservations.csv",rvCSV((S.rv&&S.rv.list)||[]));
+  if(act==="rv-move"){b.disabled=true;api("/reserve/move",{method:"POST",body:{}}).then(r=>{toast(r.failed&&r.failed.length?`Moved ${r.moved}. ${r.failed.length} couldn't be moved: ${r.failed[0]}`:`Moved ${r.moved} to the new date`);rvLoad()}).catch(x=>{b.disabled=false;toast(x.message)});return}
+  if(b.dataset.rvretry){b.disabled=true;api("/reservations/"+b.dataset.rvretry+"/retry",{method:"POST",body:{}}).then(()=>{toast("Payment scheduled");rvLoad()}).catch(x=>{b.disabled=false;toast(x.message)});return}
+  if(b.dataset.rvcancel){if(!confirm("Cancel this reservation? Their card won't be charged. Let them know yourself."))return;b.disabled=true;
+    api("/reservations/"+b.dataset.rvcancel+"/cancel",{method:"POST",body:{}}).then(()=>{toast("Reservation cancelled");rvLoad()}).catch(x=>{b.disabled=false;toast(x.message)});return}
   if(act==="av-remove"){api("/profile",{method:"POST",body:{avatar:null}}).then(()=>{DATA.me.avatar=null;S.lb=null;toast("Picture removed");render()}).catch(x=>toast(x.message));return}
   if(b.dataset.lbclear){const w=b.dataset.lbclear;if(!confirm(w==="avatar"?"Remove this member's picture?":"Clear this member's username? They'll show as their first name & initial until they pick another."))return;
     api("/profile/clear",{method:"POST",body:{id:b.dataset.uid,what:w}}).then(()=>{toast(w==="avatar"?"Picture removed":"Username cleared");lbLoad()}).catch(x=>toast(x.message));return}

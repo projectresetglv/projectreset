@@ -1,7 +1,7 @@
 // Project Reset API, running in the Worker (see worker.js) with a D1 database.
 // Bindings: DB = the D1 database (wrangler.jsonc), SETUP_KEY = secret used once to create Ellis's coach account.
 // Emails and Stripe: see email.js. STRIPE_WEBHOOK_SECRET turns on invite-only onboarding (the link in the welcome email).
-import { welcomeEmail, targetsReadyEmail, coachNewSignupEmail, coachOnboardedEmail, sendEmail, coachEmails, verifyStripe } from "./email.js";
+import { welcomeEmail, targetsReadyEmail, coachNewSignupEmail, coachOnboardedEmail, sendEmail, coachEmails, verifyStripe, reservePaymentFailedEmail, coachReserveProblemEmail } from "./email.js";
 
 const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS users (
@@ -87,6 +87,32 @@ SCHEMA.push(`CREATE TABLE IF NOT EXISTS avatars (
     mime TEXT NOT NULL,
     data TEXT NOT NULL,
     created_at TEXT NOT NULL
+  )`);
+// Reserve now, pay later: the buyer saves a card on Stripe's page (nothing is taken), then a Stripe
+// invoice charges it automatically on the charge date. status: started (sent to Stripe), needs_invoice
+// (card saved but the invoice couldn't be made yet), scheduled, paid, failed or cancelled.
+SCHEMA.push(`CREATE TABLE IF NOT EXISTS reservations (
+    session_id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    email TEXT NOT NULL,
+    address TEXT,
+    amount INTEGER NOT NULL,
+    full_amount INTEGER NOT NULL,
+    code TEXT,
+    promo_id TEXT,
+    single_use INTEGER,
+    charge_date TEXT NOT NULL,
+    status TEXT NOT NULL,
+    customer TEXT,
+    setup_intent TEXT,
+    payment_method TEXT,
+    invoice_id TEXT,
+    item_id TEXT,
+    invoice_url TEXT,
+    error TEXT,
+    consent_at TEXT,
+    created_at TEXT NOT NULL,
+    updated_at TEXT
   )`);
 const SLOTS = ["start", "d7", "d14", "d21"];
 const PHOTO_KINDS = ["clothed", "front", "side", "back", "steps", "screentime"];
@@ -253,11 +279,11 @@ async function logsFor(db, userId) {
 // ---------- Stripe API, for the coach's discount code tool ----------
 // STRIPE_API_KEY = a Stripe restricted key (rk_live_...) with Coupons: Read & Promotion codes: Write, nothing else.
 // The API version is pinned, so changes on Stripe's side don't break this.
-async function stripeApi(env, method, path, params) {
+async function stripeApi(env, method, path, params, version) {
   const key = String(env.STRIPE_API_KEY || "").replace(/[\s"']/g, "");
   if (!key) { const e = new Error("STRIPE_API_KEY isn't set. Add your Stripe restricted key as a secret in the Worker's Settings, Variables and Secrets."); e.status = 500; throw e; }
   const qs = params ? new URLSearchParams(params).toString() : "";
-  const headers = { authorization: "Bearer " + key, "stripe-version": "2024-06-20" };
+  const headers = { authorization: "Bearer " + key, "stripe-version": version || "2024-06-20" };
   if (method !== "GET") headers["content-type"] = "application/x-www-form-urlencoded";
   const r = await fetch("https://api.stripe.com/v1" + path + (method === "GET" && qs ? "?" + qs : ""), { method, headers, body: method === "GET" ? undefined : qs });
   const d = await r.json().catch(() => ({}));
@@ -277,6 +303,95 @@ function londonEndOfDay(ymd) {
   const utc = Date.parse(ymd + "T23:59:59Z");
   const hour = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", hour: "2-digit", hourCycle: "h23" }).format(new Date(utc)));
   return Math.floor((hour === 23 ? utc : utc - 3600000) / 1000);
+}
+
+// ---------- reserve now, pay later ----------
+// Settings live in the coach view. Prices are in pence. From priceAfterFrom (UK date) the later price applies.
+const RESERVE_DEFAULTS = { open: true, date: "2027-01-01", price: 12900, priceAfter: 15900, priceAfterFrom: "2026-12-21" };
+const RESERVE_HOUR = 9; // cards are charged at 9am UK time on the charge date
+const INVOICE_VERSION = "2024-10-28.acacia"; // the Stripe API version with scheduled invoice charging
+const gbp = p => "£" + ((Number(p) || 0) / 100).toFixed(2).replace(/\.00$/, "");
+const longDay = ymd => new Date(ymd + "T12:00:00Z").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).replace(",", "");
+async function getReserve(db) {
+  const r = await db.prepare("SELECT value FROM settings WHERE key = 'reserve'").first();
+  return { ...RESERVE_DEFAULTS, ...(r ? JSON.parse(r.value) : {}) };
+}
+function reserveNow(s) {
+  const today = londonToday();
+  return { open: !!s.open && today < s.date, date: s.date, price: s.priceAfterFrom && s.priceAfter && today >= s.priceAfterFrom ? s.priceAfter : s.price };
+}
+// The UTC time of a whole hour on a UK date (UK time is UTC in winter & UTC+1 in summer)
+function londonAt(ymd, hour) {
+  const guess = Date.parse(`${ymd}T${String(hour).padStart(2, "0")}:00:00Z`);
+  const tz = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", timeZoneName: "shortOffset" }).formatToParts(new Date(guess)).find(x => x.type === "timeZoneName");
+  const m = tz && tz.value.match(/GMT([+-]\d+)/);
+  return guess - (m ? Number(m[1]) : 0) * 3600000;
+}
+// A discount code typed on the reserve page: checked against Stripe & earlier reservations
+async function reserveCode(env, db, raw, price) {
+  const code = String(raw || "").trim().toUpperCase().replace(/\s+/g, "");
+  if (!code) return { amount: price, off: 0 };
+  if (!/^[A-Z0-9_-]{2,40}$/.test(code)) return { error: "That code isn't right. Check it & try again." };
+  let pc;
+  try {
+    const list = await stripeApi(env, "GET", "/promotion_codes", { code, limit: "5" });
+    const all = list.data || [];
+    pc = all.find(x => x.active) || null;
+    if (!pc) return { error: all.length ? "That code has already been used or has ended." : "That code isn't valid. Check it & try again." };
+  } catch (e) { console.error("reserve code check:", e.message); return { error: "Codes can't be checked right now. Try again in a minute, or carry on without one." }; }
+  const c = pc.coupon || {};
+  if (!c.valid) return { error: "That code has ended." };
+  if (pc.expires_at && pc.expires_at * 1000 < Date.now()) return { error: "That code has expired." };
+  const used = await db.prepare("SELECT COUNT(*) AS n FROM reservations WHERE promo_id = ? AND status NOT IN ('started', 'cancelled')").bind(pc.id).first();
+  if (pc.max_redemptions && (pc.times_redeemed || 0) + ((used && used.n) || 0) >= pc.max_redemptions) return { error: "That code has already been used." };
+  let off = 0;
+  if (c.percent_off) off = Math.round(price * c.percent_off / 100);
+  else if (c.amount_off && String(c.currency || "gbp").toLowerCase() === "gbp") off = c.amount_off;
+  else return { error: "That code can't be used here." };
+  off = Math.min(off, price);
+  return { code: pc.code, promoId: pc.id, singleUse: pc.max_redemptions === 1, off, amount: price - off, label: c.name || "" };
+}
+// After Stripe's page: make the invoice that charges the saved card on the charge date. Safe to run again.
+async function scheduleReservation(env, db, r, setupIntent) {
+  const set = (cols, vals) => db.prepare(`UPDATE reservations SET ${cols.map(c => c + " = ?").join(", ")}, updated_at = ? WHERE session_id = ?`).bind(...vals, new Date().toISOString(), r.session_id).run();
+  try {
+    let pm = r.payment_method, customer = r.customer;
+    const si = setupIntent || r.setup_intent;
+    if (!pm) {
+      const x = await stripeApi(env, "GET", "/setup_intents/" + encodeURIComponent(si));
+      pm = typeof x.payment_method === "string" ? x.payment_method : x.payment_method && x.payment_method.id;
+      customer = customer || (typeof x.customer === "string" ? x.customer : x.customer && x.customer.id);
+      if (!pm || !customer) throw new Error("Stripe didn't return the saved card");
+      await set(["payment_method", "customer", "setup_intent"], [pm, customer, si]); Object.assign(r, { payment_method: pm, customer, setup_intent: si });
+    }
+    let inv = r.invoice_id;
+    if (!inv) {
+      const a = JSON.parse(r.address || "{}");
+      const cu = { name: r.name, email: r.email, "invoice_settings[default_payment_method]": pm, "shipping[name]": r.name, "shipping[address][line1]": a.line1 || "", "shipping[address][city]": a.city || "", "shipping[address][postal_code]": a.postcode || "", "shipping[address][country]": a.country || "GB", "metadata[project_reset]": "reserved" };
+      if (a.line2) cu["shipping[address][line2]"] = a.line2;
+      await stripeApi(env, "POST", "/customers/" + encodeURIComponent(customer), cu);
+      const x = await stripeApi(env, "POST", "/invoices", {
+        customer, collection_method: "charge_automatically", auto_advance: "true", default_payment_method: pm,
+        automatically_finalizes_at: String(Math.floor(londonAt(r.charge_date, RESERVE_HOUR) / 1000)),
+        pending_invoice_items_behavior: "exclude", currency: "gbp", description: "Project Reset: 21 days. Thank you for reserving your spot.",
+        "metadata[kind]": "reserve", "metadata[session]": r.session_id
+      }, INVOICE_VERSION);
+      inv = x.id; await set(["invoice_id"], [inv]); r.invoice_id = inv;
+    }
+    if (!r.item_id) {
+      const it = await stripeApi(env, "POST", "/invoiceitems", {
+        customer, invoice: inv, amount: String(r.amount), currency: "gbp",
+        description: r.code ? `Project Reset (code ${r.code}: ${gbp(r.full_amount - r.amount)} off ${gbp(r.full_amount)})` : "Project Reset"
+      }, INVOICE_VERSION);
+      await set(["item_id"], [it.id]); r.item_id = it.id;
+    }
+    await set(["status", "error"], ["scheduled", null]); r.status = "scheduled";
+    return { ok: true };
+  } catch (e) {
+    console.error("reservation invoice:", e.message);
+    await set(["status", "error"], ["needs_invoice", String(e.message).slice(0, 300)]); r.status = "needs_invoice";
+    return { ok: false, error: e.message };
+  }
 }
 
 // What was paid & which discount was used, for Ellis's new sign-up email. Never stops the webhook: if a lookup fails, it's left out.
@@ -354,6 +469,56 @@ export async function onRequest(context) {
       // e.g. "plink_aaa,plink_bbb" for a full-price link & an offer link).
       // The reply says what happened, so it shows in Stripe's webhook log.
       const ses = (ev.data && ev.data.object) || {}, cd = ses.customer_details || {};
+      // Reserve now, pay later: the card's saved, so schedule the charge, make their invite & send the emails
+      if (ev.type === "checkout.session.completed" && ses.mode === "setup" && ses.metadata && ses.metadata.kind === "reserve") {
+        const r = await db.prepare("SELECT * FROM reservations WHERE session_id = ?").bind(String(ses.id)).first();
+        if (!r) return json({ received: true, action: "ignored: no reservation for this checkout" });
+        if (r.status === "cancelled") return json({ received: true, action: "ignored: reservation cancelled" });
+        if (!r.customer && ses.customer) { r.customer = typeof ses.customer === "string" ? ses.customer : ses.customer.id; await db.prepare("UPDATE reservations SET customer = ? WHERE session_id = ?").bind(r.customer, r.session_id).run(); }
+        // Only one delivery of this event does the first-time work (Stripe can send it twice at once)
+        let first = r.status === "started";
+        if (first) { const w = await db.prepare("UPDATE reservations SET status = 'needs_invoice', setup_intent = ? WHERE session_id = ? AND status = 'started'").bind(String(ses.setup_intent || ""), r.session_id).run(); if (w && w.meta && w.meta.changes === 0) return json({ received: true, action: "already being set up" }); }
+        const already = r.status === "scheduled" || r.status === "paid";
+        const sch = already ? { ok: true } : await scheduleReservation(env, db, r, ses.setup_intent);
+        if (first) {
+          if (r.single_use && r.promo_id) { try { await stripeApi(env, "POST", "/promotion_codes/" + encodeURIComponent(r.promo_id), { active: "false" }); } catch (e) { console.error("promo off:", e.message); } }
+          const token = randomId(24);
+          await db.prepare("INSERT OR IGNORE INTO invites (token, session_id, email, name, customer, created_at) VALUES (?, ?, ?, ?, ?, ?)").bind(token, r.session_id, r.email, r.name, r.customer || "", new Date().toISOString()).run();
+          let madeFor = "";
+          if (r.promo_id) { try { const row = await db.prepare("SELECT email FROM promo_codes WHERE stripe_id = ?").bind(r.promo_id).first(); madeFor = row ? row.email : ""; } catch (e) { /* not important */ } }
+          const reserve = { amount: r.amount, full: r.full_amount, date: r.charge_date };
+          const welcome = await sendEmail(env, r.email, welcomeEmail(origin, { name: r.name, reserve }));
+          await sendEmail(env, await coachEmails(env, db), coachNewSignupEmail(origin, { name: r.name, email: r.email, reserve, invoiceProblem: sch.ok ? "" : sch.error, promo: r.code ? { code: r.code, coupon: "", madeFor } : null, welcomeSent: !!(welcome && welcome.ok) }));
+        }
+        // If the invoice couldn't be made, a 500 makes Stripe send this again later, which tries again (without more emails)
+        return json({ received: true, action: sch.ok ? (already ? "reservation already scheduled" : "reservation scheduled") : "card saved, invoice not made yet: " + sch.error }, sch.ok ? 200 : 500);
+      }
+      // The invoices that charge reservations: keep their status up to date
+      if (ev.type.startsWith("invoice.")) {
+        const meta = ses.metadata || {};
+        if (meta.kind !== "reserve" || !meta.session) return json({ received: true, action: "ignored: not a reservation invoice" });
+        const r = await db.prepare("SELECT * FROM reservations WHERE session_id = ?").bind(String(meta.session)).first();
+        if (!r) return json({ received: true, action: "ignored: unknown reservation" });
+        const upd = (status, extra = {}) => db.prepare("UPDATE reservations SET status = ?, invoice_url = COALESCE(?, invoice_url), error = ?, updated_at = ? WHERE session_id = ?").bind(status, extra.url || null, extra.error || null, new Date().toISOString(), r.session_id).run();
+        const url = ses.hosted_invoice_url || null;
+        if (ev.type === "invoice.paid") { await upd("paid", { url }); return json({ received: true, action: "reservation paid" }); }
+        if (ev.type === "invoice.payment_failed" || ev.type === "invoice.finalization_failed") {
+          const why = (ses.last_finalization_error && ses.last_finalization_error.message) || (ev.type === "invoice.payment_failed" ? "The card payment didn't go through" : "Stripe couldn't finalise the invoice");
+          if (r.status === "paid" || r.status === "cancelled") return json({ received: true, action: "ignored: reservation is " + r.status });
+          await upd("failed", { url, error: why });
+          if (r.status !== "failed") {
+            if (url) await sendEmail(env, r.email, reservePaymentFailedEmail(origin, { name: r.name, amount: r.amount, url }));
+            await sendEmail(env, await coachEmails(env, db), coachReserveProblemEmail(origin, { name: r.name, email: r.email, amount: r.amount, why, toldThem: !!url }));
+          }
+          return json({ received: true, action: "reservation payment failed" });
+        }
+        if (["invoice.voided", "invoice.deleted", "invoice.marked_uncollectible"].includes(ev.type)) {
+          if (r.status !== "paid") await upd("cancelled");
+          return json({ received: true, action: "reservation cancelled" });
+        }
+        if (ev.type === "invoice.finalized" && url) { await db.prepare("UPDATE reservations SET invoice_url = ? WHERE session_id = ?").bind(url, r.session_id).run(); return json({ received: true, action: "invoice link saved" }); }
+        return json({ received: true, action: "ignored: event " + ev.type });
+      }
       if (ev.type !== "checkout.session.completed") return json({ received: true, action: "ignored: event " + ev.type });
       const links = String(env.STRIPE_PAYMENT_LINK || "").split(",").map(s => s.trim()).filter(Boolean);
       if (!links.length) return json({ received: true, action: "ignored: STRIPE_PAYMENT_LINK isn't set" });
@@ -373,6 +538,47 @@ export async function onRequest(context) {
       const welcome = await sendEmail(env, email, welcomeEmail(origin, { name, link: `${origin}/start?invite=${inv.token}` }));
       const coach = isNew ? await sendEmail(env, await coachEmails(env, db), coachNewSignupEmail(origin, { name, email, ...(await purchaseDetails(env, db, ses)), welcomeSent: !!(welcome && welcome.ok) })) : { skipped: "not new" };
       return json({ received: true, action: isNew ? "invite created" : "invite resent", welcome, coach });
+    }
+
+    // ---------- reserve now, pay later (the /reserve page) ----------
+    if (path === "/reserve/info" && method === "GET") {
+      const now = reserveNow(await getReserve(db));
+      const out = { open: now.open, date: now.date, day: longDay(now.date), price: now.price };
+      const code = new URL(request.url).searchParams.get("code");
+      if (code && now.open) { const c = await reserveCode(env, db, code, now.price); out.code = c.error ? { error: c.error } : { code: c.code, off: c.off, amount: c.amount }; }
+      return json(out);
+    }
+    if (path === "/reserve" && method === "POST") {
+      const now = reserveNow(await getReserve(db));
+      if (!now.open) return err(410, "Reservations are closed. You can still join at the normal checkout.");
+      const b = await readBody(request);
+      const name = String(b.name || "").trim().slice(0, 80), email = cleanEmail(b.email), a = b.address || {};
+      const line = (v, n = 100) => String(v || "").trim().slice(0, n);
+      const addr = { line1: line(a.line1), line2: line(a.line2), city: line(a.city, 60), postcode: line(a.postcode, 12).toUpperCase(), country: "GB" };
+      if (!name) return err(400, "Enter your name.");
+      if (!validEmail(email)) return err(400, "Enter a valid email.");
+      if (!addr.line1 || !addr.city || !addr.postcode) return err(400, "Enter your delivery address, so we can post your gift box.");
+      if (!b.consent) return err(400, "Tick the box to agree to the payment on " + longDay(now.date) + ".");
+      const pr = await reserveCode(env, db, b.code, now.price);
+      if (pr.error) return err(400, pr.error);
+      const day = longDay(now.date);
+      const params = {
+        mode: "setup", currency: "gbp", customer_creation: "always", customer_email: email, "payment_method_types[0]": "card", locale: "en-GB",
+        success_url: `${origin}/thanks?reserved=${now.date}`, cancel_url: `${origin}/reserve`,
+        "metadata[app]": "project-reset", "metadata[kind]": "reserve",
+        "setup_intent_data[description]": `Project Reset: ${gbp(pr.amount)} on ${day}`, "setup_intent_data[metadata][kind]": "reserve",
+        "custom_text[submit][message]": `Nothing is taken today. ${gbp(pr.amount)} will be charged to this card on ${day}.`
+      };
+      let ses;
+      try { ses = await stripeApi(env, "POST", "/checkout/sessions", params); }
+      catch (e) {
+        console.error("reserve checkout:", e.message);
+        try { delete params["custom_text[submit][message]"]; ses = await stripeApi(env, "POST", "/checkout/sessions", params); }
+        catch (e2) { console.error("reserve checkout (plain):", e2.message); return err(502, "Card details can't be opened right now. Try again in a few minutes."); }
+      }
+      await db.prepare("INSERT INTO reservations (session_id, name, email, address, amount, full_amount, code, promo_id, single_use, charge_date, status, consent_at, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'started', ?, ?)")
+        .bind(ses.id, name, email, JSON.stringify(addr), pr.amount, now.price, pr.code || null, pr.promoId || null, pr.singleUse ? 1 : 0, now.date, new Date().toISOString(), new Date().toISOString()).run();
+      return json({ url: ses.url });
     }
 
     // The onboarding form checks its invite link
@@ -774,8 +980,65 @@ export async function onRequest(context) {
       return json({ link, email, name: name || inv.name || "", emailed });
     }
     // Everyone who paid through Stripe, with their personal sign-up link, so Ellis can put it in their gift box
+    // ---------- reservations (coach) ----------
+    if (path === "/reservations" && method === "GET") {
+      const s = await getReserve(db), now = reserveNow(s);
+      const r = await db.prepare("SELECT session_id, name, email, address, amount, full_amount, code, charge_date, status, invoice_id, invoice_url, error, created_at FROM reservations WHERE status != 'started' ORDER BY created_at DESC LIMIT 2000").all();
+      const list = (r.results || []).map(x => ({ ...x, address: x.address ? JSON.parse(x.address) : null }));
+      return json({ settings: s, now: { ...now, day: longDay(now.date) }, link: origin + "/reserve", list });
+    }
+    if (path === "/reserve/settings" && method === "PUT") {
+      const b = await readBody(request), s = await getReserve(db);
+      const ymd = v => /^\d{4}-\d{2}-\d{2}$/.test(String(v || "")) && !isNaN(Date.parse(v));
+      const pence = v => Math.round(Number(v) * 100);
+      const next = { ...s };
+      if ("open" in b) next.open = !!b.open;
+      if ("date" in b) { if (!ymd(b.date)) return err(400, "Pick a charge date."); if (b.date <= londonToday()) return err(400, "The charge date needs to be after today."); next.date = b.date; }
+      if ("price" in b) { const p = pence(b.price); if (!(p >= 100 && p <= 100000)) return err(400, "Enter a price in pounds, like 129."); next.price = p; }
+      if ("priceAfter" in b) { if (b.priceAfter === "" || b.priceAfter == null) next.priceAfter = null; else { const p = pence(b.priceAfter); if (!(p >= 100 && p <= 100000)) return err(400, "Enter the later price in pounds, like 159."); next.priceAfter = p; } }
+      if ("priceAfterFrom" in b) { if (b.priceAfterFrom && !ymd(b.priceAfterFrom)) return err(400, "Pick the date the later price starts."); next.priceAfterFrom = b.priceAfterFrom || ""; }
+      await db.prepare("INSERT INTO settings (key, value) VALUES ('reserve', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").bind(JSON.stringify(next)).run();
+      return json({ ok: true, settings: next });
+    }
+    // Moves every reservation that's still to be charged onto the current charge date
+    if (path === "/reserve/move" && method === "POST") {
+      const s = await getReserve(db);
+      const r = await db.prepare("SELECT * FROM reservations WHERE status IN ('scheduled', 'needs_invoice') AND charge_date != ?").bind(s.date).all();
+      let moved = 0; const failed = [];
+      for (const x of r.results || []) {
+        try {
+          if (x.invoice_id) await stripeApi(env, "POST", "/invoices/" + encodeURIComponent(x.invoice_id), { automatically_finalizes_at: String(Math.floor(londonAt(s.date, RESERVE_HOUR) / 1000)) }, INVOICE_VERSION);
+          await db.prepare("UPDATE reservations SET charge_date = ?, updated_at = ? WHERE session_id = ?").bind(s.date, new Date().toISOString(), x.session_id).run();
+          moved++;
+        } catch (e) { failed.push(`${x.name}: ${e.message}`); }
+      }
+      return json({ ok: true, moved, failed });
+    }
+    const rvM = path.match(/^\/reservations\/(cs_[A-Za-z0-9_]+)\/(cancel|retry)$/);
+    if (rvM && method === "POST") {
+      const x = await db.prepare("SELECT * FROM reservations WHERE session_id = ?").bind(rvM[1]).first();
+      if (!x) return err(404, "No such reservation");
+      if (rvM[2] === "retry") {
+        if (x.status !== "needs_invoice") return err(400, "This reservation is already set up.");
+        const sch = await scheduleReservation(env, db, x);
+        return sch.ok ? json({ ok: true }) : err(502, "Stripe said: " + sch.error);
+      }
+      if (x.status === "paid") return err(400, "They've already paid. Refund them in Stripe instead.");
+      if (x.status === "cancelled") return json({ ok: true });
+      if (x.invoice_id) {
+        try {
+          const inv = await stripeApi(env, "GET", "/invoices/" + encodeURIComponent(x.invoice_id), null, INVOICE_VERSION);
+          if (inv.status === "draft") await stripeApi(env, "DELETE", "/invoices/" + encodeURIComponent(x.invoice_id), null, INVOICE_VERSION);
+          else if (inv.status === "open") await stripeApi(env, "POST", "/invoices/" + encodeURIComponent(x.invoice_id) + "/void", {}, INVOICE_VERSION);
+          else if (inv.status === "paid") { await db.prepare("UPDATE reservations SET status = 'paid' WHERE session_id = ?").bind(x.session_id).run(); return err(400, "They've already paid. Refund them in Stripe instead."); }
+        } catch (e) { if (e.status !== 404) return err(502, "Stripe said: " + e.message); }
+      }
+      await db.prepare("UPDATE reservations SET status = 'cancelled', updated_at = ? WHERE session_id = ?").bind(new Date().toISOString(), x.session_id).run();
+      return json({ ok: true });
+    }
+
     if (path === "/buyers" && method === "GET") {
-      const r = await db.prepare("SELECT token, email, name, created_at, used_at FROM invites WHERE session_id NOT LIKE 'manual-%' ORDER BY created_at DESC LIMIT 2000").all();
+      const r = await db.prepare("SELECT i.token, i.email, i.name, i.created_at, i.used_at, r.status AS reserve_status, r.charge_date AS reserve_date FROM invites i LEFT JOIN reservations r ON r.session_id = i.session_id WHERE i.session_id NOT LIKE 'manual-%' ORDER BY i.created_at DESC LIMIT 2000").all();
       return json({ buyers: (r.results || []).map(i => ({ ...i, link: `${origin}/start?invite=${i.token}` })) });
     }
     if (path === "/invites" && method === "GET") {

@@ -31,7 +31,8 @@ const text = html => html.replace(/<br\s*\/?>/g, "\n").replace(/<\/(p|tr|li)>/g,
 // ---------- the emails ----------
 // Sent the moment someone pays. Their app access comes in the gift box, so this email has no link.
 // (Their invite is still made & saved when they pay.)
-export function welcomeEmail(origin, { name }) {
+export function welcomeEmail(origin, { name, reserve }) {
+  if (reserve) return reservedEmail(origin, { name, reserve });
   const html = layout(origin, {
     heading: "You're now part of the reset.",
     body: `<p style="margin:0 0 14px">Hi ${first(name)},</p>
@@ -41,6 +42,43 @@ export function welcomeEmail(origin, { name }) {
     foot: `Any questions? Email <a href="mailto:support@projectresetglv.co.uk" style="color:#4f7300">support@projectresetglv.co.uk</a>.`
   });
   return { subject: "You're in. Here's what happens next", html, text: text(html) };
+}
+
+// Reserve now, pay later: nothing's been taken yet, so this says when the card will be charged
+const longDay = ymd => new Date(ymd + "T12:00:00Z").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).replace(",", "");
+function reservedEmail(origin, { name, reserve }) {
+  const html = layout(origin, {
+    heading: "Your spot is reserved.",
+    body: `<p style="margin:0 0 14px">Hi ${first(name)},</p>
+<p style="margin:0 0 14px">Thank you for reserving your spot. You're now part of Project Reset.</p>
+<p style="margin:0 0 14px"><b>Nothing has been taken today.</b> We'll charge <b>${esc(money(reserve.amount))}</b> to the card you added on <b>${esc(longDay(reserve.date))}</b>.</p>
+<p style="margin:0 0 14px"><b>Your Project Reset gift box will be posted to you after 20 December.</b> Inside is your access to the app & everything you need to get going in January.</p>
+<p style="margin:0 0 14px">Until then, there's nothing you need to do. Just keep an eye out for your box.</p>`,
+    foot: `Any questions, or need to change your card? Email <a href="mailto:support@projectresetglv.co.uk" style="color:#4f7300">support@projectresetglv.co.uk</a>.`
+  });
+  return { subject: "Your spot is reserved. Here's what happens next", html, text: text(html) };
+}
+// When the reserved charge doesn't go through: a link to Stripe's page to pay another way
+export function reservePaymentFailedEmail(origin, { name, amount, url }) {
+  const html = layout(origin, {
+    heading: "Your payment didn't go through.",
+    body: `<p style="margin:0 0 14px">Hi ${first(name)},</p>
+<p style="margin:0 0 14px">We tried to take the <b>${esc(money(amount))}</b> for your Project Reset spot today, but your card payment didn't go through. It happens, usually because a card has changed or the bank wants you to confirm it.</p>
+<p style="margin:0 0 14px">You can pay on the secure page below, with the same card or a different one.</p>`,
+    button: { href: url, label: "Pay for my spot" },
+    foot: `Any questions? Email <a href="mailto:support@projectresetglv.co.uk" style="color:#4f7300">support@projectresetglv.co.uk</a>.`
+  });
+  return { subject: "Your Project Reset payment didn't go through", html, text: text(html) + `\n\nPay here: ${url}` };
+}
+export function coachReserveProblemEmail(origin, { name, email, amount, why, toldThem }) {
+  const html = layout(origin, {
+    heading: "A reserved payment failed",
+    body: `<p style="margin:0 0 14px"><b>${esc(name)}</b> (${esc(email)}) reserved a spot, but their <b>${esc(money(amount))}</b> payment didn't go through.</p>
+<p style="margin:0 0 14px">Stripe said: ${esc(why)}</p>
+<p style="margin:0 0 14px">${toldThem ? "They've been emailed a link to pay. " : ""}You'll see it under Reservations in the coach view.</p>`,
+    button: { href: origin + "/app", label: "Open the coach view" }
+  });
+  return { subject: `Reserved payment failed: ${name}`, html, text: text(html) };
 }
 
 export function targetsReadyEmail(origin, { name, targets, launch }) {
@@ -66,8 +104,9 @@ const money = (pence, currency) => {
 // paid: { total, subtotal, discount, currency } in pence, from the Stripe checkout.
 // promo: { code, coupon, madeFor } if they used a promotion code (madeFor = the email the app made that code for).
 // welcomeSent: false if their welcome email couldn't be sent, so Ellis can send them an invite himself.
-export function coachNewSignupEmail(origin, { name, email, paid, promo, welcomeSent = true }) {
+export function coachNewSignupEmail(origin, { name, email, paid, promo, welcomeSent = true, reserve, invoiceProblem }) {
   const p = paid || {};
+  if (reserve) Object.assign(p, { total: reserve.amount, subtotal: reserve.full, discount: reserve.full - reserve.amount, currency: "gbp" });
   const priceLine = p.total == null ? "" : p.discount > 0
     ? `<b>${esc(money(p.total, p.currency))}</b> (${esc(money(p.subtotal, p.currency))}, with ${esc(money(p.discount, p.currency))} off)`
     : `<b>${esc(money(p.total, p.currency))}</b>`;
@@ -77,12 +116,13 @@ export function coachNewSignupEmail(origin, { name, email, paid, promo, welcomeS
     if (promo.madeFor && promo.madeFor !== email) discountLine += `<br><span style="color:#6b7266">This code was made for ${esc(promo.madeFor)}, so it's been passed on.</span>`;
   } else if (p.discount > 0) discountLine = `${esc(money(p.discount, p.currency))} off${promo && promo.coupon ? ` (${esc(promo.coupon)})` : ""}`;
   const html = layout(origin, {
-    heading: "New sign-up",
-    body: `<p style="margin:0 0 14px"><b>${esc(name || "Someone")}</b> (${esc(email)}) has just bought Project Reset.</p>
-<p style="margin:0 0 14px;line-height:1.7">${priceLine ? `Paid: ${priceLine}<br>` : ""}Discount: ${discountLine}</p>
+    heading: reserve ? "New reservation" : "New sign-up",
+    body: `<p style="margin:0 0 14px"><b>${esc(name || "Someone")}</b> (${esc(email)}) has just ${reserve ? "reserved a spot on" : "bought"} Project Reset.</p>
+<p style="margin:0 0 14px;line-height:1.7">${priceLine ? `${reserve ? `Pays on ${esc(longDay(reserve.date))}` : "Paid"}: ${priceLine}<br>` : ""}Discount: ${discountLine}</p>
+${invoiceProblem ? `<p style="margin:0 0 14px"><b>Their card's saved, but the payment for ${esc(longDay(reserve.date))} couldn't be scheduled yet.</b> It'll try again automatically, or use Try again under Reservations in the coach view. Stripe said: ${esc(invoiceProblem)}</p>` : ""}
 ${welcomeSent ? `<p style="margin:0 0 14px">You'll get another email when they've sent their onboarding form.</p>` : `<p style="margin:0 0 14px"><b>Their welcome email couldn't be sent.</b> Make them an invite in the coach view (Invite a client) so they can get started.</p>`}`
   });
-  return { subject: `New sign-up: ${name || email}`, html, text: text(html) };
+  return { subject: `${reserve ? "New reservation" : "New sign-up"}: ${name || email}`, html, text: text(html) };
 }
 
 export function coachOnboardedEmail(origin, { name, email }) {

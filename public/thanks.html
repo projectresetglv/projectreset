@@ -35,8 +35,15 @@ a{color:var(--green);font-weight:700}
   <img class="logo" src="/logo.webp" alt="Project Reset" width="800" height="580">
   <h1><span class="line">Welcome to</span><span class="line">Project <img class="reset" src="/home/reset-word.webp" alt="Reset" width="675" height="300"></span></h1>
   <p><b>Thank you for joining Project Reset.</b> You've backed yourself, &amp; that's where every change starts.</p>
+  <p id="reserved" hidden><b>Your spot is reserved &amp; nothing has been taken today.</b> We'll charge your card on <span id="rday"></span>.</p>
   <p><span class="hl">Your confirmation email is on its way</span> &amp; should land within a minute or two, with further details.</p>
   <p class="small">Can't see it? Check your spam or promotions folder for an email from Project Reset.<br>Any questions? Email <a href="mailto:support@projectresetglv.co.uk">support@projectresetglv.co.uk</a>.</p>
 </main>
+<script>
+// After reserving (pay later), Stripe sends people here with ?reserved=YYYY-MM-DD
+(function(){const d=new URLSearchParams(location.search).get("reserved");if(!d||!/^\d{4}-\d{2}-\d{2}$/.test(d))return;
+document.getElementById("rday").textContent=new Date(d+"T12:00:00Z").toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}).replace(",","");
+document.getElementById("reserved").hidden=false})();
+</script>
 </body>
 </html>

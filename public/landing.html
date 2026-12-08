@@ -671,6 +671,8 @@ h2.d{font-size:clamp(50px,8vw,128px);line-height:.84;letter-spacing:.005em}
    Copy doc rebuild (Dec 2026): eyebrows, section buttons, pillars, join & final call to action
    ========================================================= */
 .hero .hero-eyebrow{margin-bottom:22px;animation:lineUp 1.1s var(--ease) both}
+.reserve-link{display:inline-block;margin-top:14px;font-weight:700;color:inherit;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--lime);text-decoration-thickness:3px}
+.reserve-link[hidden]{display:none}
 .cta-row{display:flex;flex-direction:column;align-items:flex-start;gap:12px;margin-top:clamp(44px,5vw,64px)}
 .cta-row small{font-size:14.5px;font-weight:600;color:var(--soft)}
 .dark .cta-row small{color:var(--grey-soft)}
@@ -1126,6 +1128,7 @@ h2.d{font-size:clamp(50px,8vw,128px);line-height:.84;letter-spacing:.005em}
           <p class="price-line"><span data-offer><b data-p="offer">£129</b> pre-Christmas offer, until midnight on 20 December. <span data-p="full">£159</span> from 21 December. Starter gift box included for a limited time only.</span><span data-after hidden><b data-p="full">£159</b> for all 21 days.</span></p>
           <a class="btn go big" id="payBtn" href="/start" data-checkout target="_blank" rel="noopener">JOIN THE RESET</a>
           <small class="offer-note" data-offer>Pre-Christmas offer, with your starter gift box included.</small>
+          <a class="reserve-link" href="/reserve" data-reserve hidden>Or reserve your spot today &amp; pay on <span data-reserve-day>1 January</span> &rarr;</a>
           <p class="secure">Opens in a new tab. Takes a few minutes.</p>
         </div>
       </div>
@@ -1161,6 +1164,10 @@ document.documentElement.classList.add("js");
   document.querySelectorAll('[data-p="full"]').forEach(el=>el.textContent=CONFIG.fullPrice);
   document.querySelectorAll("[data-offer]").forEach(el=>el.hidden=!onOffer);
   document.querySelectorAll("[data-after]").forEach(el=>el.hidden=onOffer);
+  // reserve now, pay later: shows only while reservations are open, with the charge date from the coach view
+  fetch("/api/reserve/info").then(r=>r.ok?r.json():null).then(d=>{if(!d||!d.open)return;
+    document.querySelectorAll("[data-reserve-day]").forEach(el=>el.textContent=new Date(d.date+"T12:00:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"long",timeZone:"UTC"}));
+    document.querySelectorAll("[data-reserve]").forEach(el=>el.hidden=false)}).catch(()=>{});
 
   // phone mockups from real app screens
   const SB='<div class="sb"><span>9:41</span><i><svg viewBox="0 0 18 12"><path d="M1 11h2V8H1zm4 0h2V6H5zm4 0h2V3H9zm4 0h2V1h-2z" fill="#000"/></svg><svg viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="#000"/><rect x="2" y="2" width="16" height="8" rx="1.5" fill="#000"/><rect x="23.5" y="4" width="2" height="4" rx="1" fill="#000"/></svg></i></div>';
