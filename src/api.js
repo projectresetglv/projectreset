@@ -80,6 +80,14 @@ SCHEMA.push(`CREATE TABLE IF NOT EXISTS promo_codes (
     created_at TEXT NOT NULL,
     UNIQUE (coupon, email)
   )`);
+// Leaderboard profile pictures: small squares, resized in the browser first. users.avatar holds the current picture's id.
+SCHEMA.push(`CREATE TABLE IF NOT EXISTS avatars (
+    id TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL,
+    mime TEXT NOT NULL,
+    data TEXT NOT NULL,
+    created_at TEXT NOT NULL
+  )`);
 const SLOTS = ["start", "d7", "d14", "d21"];
 const PHOTO_KINDS = ["clothed", "front", "side", "back", "steps", "screentime"];
 
@@ -91,6 +99,10 @@ async function ensureSchema(db) {
   try { await db.prepare("ALTER TABLE users ADD COLUMN test INTEGER NOT NULL DEFAULT 0").run(); } catch (e) { /* already there */ }
   try { await db.prepare("ALTER TABLE users ADD COLUMN intro TEXT").run(); } catch (e) { /* already there */ }
   try { await db.prepare("ALTER TABLE users ADD COLUMN prefs TEXT").run(); } catch (e) { /* already there */ }
+  // Leaderboard profile: a username (unique, any capitals) & a picture
+  try { await db.prepare("ALTER TABLE users ADD COLUMN username TEXT").run(); } catch (e) { /* already there */ }
+  try { await db.prepare("ALTER TABLE users ADD COLUMN avatar TEXT").run(); } catch (e) { /* already there */ }
+  try { await db.prepare("CREATE UNIQUE INDEX IF NOT EXISTS users_username ON users (lower(username))").run(); } catch (e) { /* older SQLite */ }
   schemaReady = true;
 }
 
@@ -160,8 +172,40 @@ const publicUser = u => ({
   targets: u.targets ? JSON.parse(u.targets) : null,
   start_date: u.start_date, created_at: u.created_at, assigned_at: u.assigned_at, test: !!u.test,
   intro: u.intro ? JSON.parse(u.intro) : {},
-  prefs: u.prefs ? JSON.parse(u.prefs) : {}
+  prefs: u.prefs ? JSON.parse(u.prefs) : {},
+  username: u.username || null, avatar: u.avatar || null
 });
+
+// Usernames for the leaderboard: 3 to 20 letters, numbers, full stops or underscores. Returns [cleaned, error].
+const USERNAME_RESERVED = ["ellis", "ellisvine", "coach", "admin", "projectreset", "growlikevines", "glv", "support", "moderator", "you"];
+const USERNAME_BLOCKED = ["fuck", "shit", "cunt", "nigg", "fagg", "wank", "twat", "slut", "whore", "bitch", "rape", "nazi"];
+function checkUsername(raw) {
+  const u = String(raw == null ? "" : raw).trim().replace(/^@+/, "");
+  if (!u) return [null, ""];
+  if (u.length < 3 || u.length > 20) return [null, "Usernames are 3 to 20 characters."];
+  if (!/^[A-Za-z0-9._]+$/.test(u)) return [null, "Use letters, numbers, full stops or underscores, with no spaces."];
+  const flat = u.toLowerCase().replace(/[._]/g, "").replace(/scunthorp/g, "");
+  if (USERNAME_RESERVED.includes(flat) || ["projectreset", "growlikevines", "ellisvine", "admin"].some(w => flat.includes(w))) return [null, "That username's reserved. Try another."];
+  const leet = flat.replace(/[013457]/g, c => ({ 0: "o", 1: "i", 3: "e", 4: "a", 5: "s", 7: "t" })[c]);
+  if (USERNAME_BLOCKED.some(w => leet.includes(w) || leet.replace(/i/g, "l").includes(w) || flat.replace(/[0-9]/g, "").includes(w))) return [null, "Pick a different username."];
+  return [u, ""];
+}
+async function usernameTaken(db, u, exceptId) {
+  return !!(await db.prepare("SELECT id FROM users WHERE lower(username) = lower(?) AND id != ?").bind(u, exceptId || "").first());
+}
+// Saves a picture (a data URL from the browser) as the user's leaderboard picture, replacing any old one. null removes it.
+async function setAvatar(db, userId, dataUrl) {
+  const del = db.prepare("DELETE FROM avatars WHERE user_id = ?").bind(userId);
+  if (dataUrl === null) { await db.batch([del, db.prepare("UPDATE users SET avatar = NULL WHERE id = ?").bind(userId)]); return null; }
+  const m = String(dataUrl || "").match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
+  if (!m) throw new Error("That picture couldn't be read. Try a JPG or PNG.");
+  if (m[2].length > 200000) throw new Error("That picture is too large. Try a smaller one.");
+  const id = randomId();
+  await db.batch([del,
+    db.prepare("INSERT INTO avatars (id, user_id, mime, data, created_at) VALUES (?, ?, ?, ?, ?)").bind(id, userId, m[1], m[2], new Date().toISOString()),
+    db.prepare("UPDATE users SET avatar = ? WHERE id = ?").bind(id, userId)]);
+  return id;
+}
 
 // The three intro videos, watched in order after the onboarding form
 const INTRO_VIDEOS = ["overview", "meals", "workout"];
@@ -358,11 +402,14 @@ export async function onRequest(context) {
       if (!b.consent) return err(400, "Please tick the consent box.");
       const taken = await db.prepare("SELECT id FROM users WHERE email = ?").bind(email).first();
       if (taken) return err(409, "There's already an account with that email. Log in instead.");
+      const [username, unErr] = checkUsername(b.username);
+      if (unErr) return err(400, unErr);
+      if (username && await usernameTaken(db, username)) return err(409, "That username's taken. Try another.");
       const form = { ...(b.form || {}), email, name, consent_at: new Date().toISOString() };
       const { hash, salt } = await hashPassword(String(b.password));
       const id = randomId();
-      await db.prepare("INSERT INTO users (id, email, name, role, pw_hash, pw_salt, status, form, created_at) VALUES (?, ?, ?, 'client', ?, ?, 'pending', ?, ?)")
-        .bind(id, email, name, hash, salt, JSON.stringify(form).slice(0, 100000), new Date().toISOString()).run();
+      await db.prepare("INSERT INTO users (id, email, name, role, pw_hash, pw_salt, status, form, created_at, username) VALUES (?, ?, ?, 'client', ?, ?, 'pending', ?, ?, ?)")
+        .bind(id, email, name, hash, salt, JSON.stringify(form).slice(0, 100000), new Date().toISOString(), username).run();
       if (b.assessment && typeof b.assessment === "object") await saveAssessment(db, id, "start", b.assessment);
       if (invite) await db.prepare("UPDATE invites SET used_at = ?, user_id = ? WHERE token = ?").bind(new Date().toISOString(), id, invite.token).run();
       later(coachEmails(env, db).then(to => sendEmail(env, to, coachOnboardedEmail(origin, { name, email }))));
@@ -484,9 +531,49 @@ export async function onRequest(context) {
     }
 
     // The client's own food settings: foods they never eat (hidden from their picker and shopping list) and their saved meal plans
+    // ---------- leaderboard profile ----------
+    // The client's own username & picture. Send username ("" clears it) &/or avatar (a data URL, or null to remove it).
+    if (path === "/profile" && method === "POST") {
+      if (me.role !== "client") return err(403, "Only members have a leaderboard profile.");
+      const b = await readBody(request, 400000);
+      const out = {};
+      if ("username" in b) {
+        const [u, e] = checkUsername(b.username);
+        if (e) return err(400, e);
+        if (u && await usernameTaken(db, u, me.id)) return err(409, "That username's taken. Try another.");
+        try { await db.prepare("UPDATE users SET username = ? WHERE id = ?").bind(u, me.id).run(); }
+        catch (x) { return err(409, "That username's taken. Try another."); }
+        out.username = u;
+      }
+      if ("avatar" in b) {
+        try { out.avatar = await setAvatar(db, me.id, b.avatar === null ? null : b.avatar); } catch (x) { return err(400, x.message); }
+      }
+      return json({ ok: true, ...out });
+    }
+    // The coach can clear a member's username &/or picture (for anything that isn't OK)
+    if (path === "/profile/clear" && method === "POST") {
+      if (me.role !== "coach") return err(403, "Coach only");
+      const b = await readBody(request);
+      const u = await db.prepare("SELECT id FROM users WHERE id = ? AND role = 'client'").bind(String(b.id || "")).first();
+      if (!u) return err(404, "No such member");
+      if (b.what === "username" || b.what === "both") await db.prepare("UPDATE users SET username = NULL WHERE id = ?").bind(u.id).run();
+      if (b.what === "avatar" || b.what === "both") await setAvatar(db, u.id, null);
+      return json({ ok: true });
+    }
+    // A leaderboard picture: for its owner, the coach & members who can see that person on the leaderboard
+    const avM = path.match(/^\/avatar\/([a-f0-9]{32})$/);
+    if (avM && method === "GET") {
+      const a = await db.prepare("SELECT a.mime, a.data, u.id AS uid, u.status, u.test, u.prefs FROM avatars a JOIN users u ON u.id = a.user_id WHERE a.id = ?").bind(avM[1]).first();
+      let ok = !!a && (me.role === "coach" || a.uid === me.id);
+      if (a && !ok && me.status === "active" && a.status === "active" && !!a.test === !!me.test) { const p = a.prefs ? JSON.parse(a.prefs) : {}; ok = p.leaderboard !== false; }
+      if (!ok) return err(404, "Not found");
+      const bytes = Uint8Array.from(atob(a.data), c => c.charCodeAt(0));
+      return new Response(bytes, { headers: { "content-type": a.mime, "cache-control": "private, max-age=604800, immutable" } });
+    }
+
     // ---------- leaderboard ----------
     // Everyone on Day 1 to 21 & how they're doing against their OWN steps, protein & water targets: today & this week (Mon to Sun).
-    // Members see a first name & initial only. Anyone can hide themselves (prefs.leaderboard === false) & still sees their own row.
+    // Members see a username & picture if the person has set them, otherwise a first name & initial. Anyone can hide themselves (prefs.leaderboard === false) & still sees their own row.
     // Test accounts only see, & are only seen by, other test accounts. The coach sees everyone.
     if (path === "/leaderboard" && method === "GET") {
       if (me.role === "client" && me.status !== "active") return err(403, "The leaderboard opens once your targets are set.");
@@ -494,7 +581,7 @@ export async function onRequest(context) {
       const monday = ymdAdd(today, -((new Date(today + "T12:00:00Z").getUTCDay() + 6) % 7));
       const week = Array.from({ length: 7 }, (_, i) => ymdAdd(monday, i));
       const coach = me.role === "coach", viewerTest = !!me.test;
-      const { results: users } = await db.prepare("SELECT id, name, start_date, targets, prefs, test FROM users WHERE role = 'client' AND status = 'active' AND start_date IS NOT NULL").all();
+      const { results: users } = await db.prepare("SELECT id, name, username, avatar, start_date, targets, prefs, test FROM users WHERE role = 'client' AND status = 'active' AND start_date IS NOT NULL").all();
       const pool = users.filter(u => {
         if (!coach && !!u.test !== viewerTest) return false;
         const p = u.prefs ? JSON.parse(u.prefs) : {};
@@ -515,7 +602,8 @@ export async function onRequest(context) {
         const days = week.map(d => { const x = ymdDiff(u.start_date, d); return d > today || x < 1 || x > 21 ? null : score(d).hit.length; });
         const now = score(today);
         people.push({
-          name: coach ? u.name : shortName(u.name), you: u.id === me.id, hidden: (coach || u.id === me.id) ? u.hidden : undefined, test: coach ? !!u.test : undefined, day: dn,
+          name: coach ? u.name : (u.username || shortName(u.name)), username: coach || u.id === me.id ? u.username || null : undefined, avatar: u.avatar || null,
+          id: coach ? u.id : undefined, you: u.id === me.id, hidden: (coach || u.id === me.id) ? u.hidden : undefined, test: coach ? !!u.test : undefined, day: dn,
           today: { ...now.v, targets: { steps: n(t.steps), protein: n(t.protein), water: n(t.water) }, hit: now.hit },
           week: { days, goals: days.reduce((a, b) => a + (b || 0), 0), possible: days.filter(b => b !== null).length * 3, perfect: days.filter(b => b === 3).length }
         });
@@ -606,6 +694,7 @@ export async function onRequest(context) {
           db.prepare("DELETE FROM logs WHERE user_id = ?").bind(client.id),
           db.prepare("DELETE FROM notes WHERE client_id = ?").bind(client.id),
           db.prepare("DELETE FROM photos WHERE user_id = ?").bind(client.id),
+          db.prepare("DELETE FROM avatars WHERE user_id = ?").bind(client.id),
           db.prepare("DELETE FROM assessments WHERE user_id = ?").bind(client.id),
           db.prepare("DELETE FROM sessions WHERE user_id = ?").bind(client.id),
           db.prepare("DELETE FROM users WHERE id = ?").bind(client.id)
