@@ -268,7 +268,8 @@ const doneAt = (l, ks) => ks.every(k => l[k]) ? (ks.map(k => l[k]).filter(isHM).
 function dayGlance(l) {
   const oxy = Array.isArray(l.oxygen) ? l.oxygen.filter(o => o && o.item) : [];
   const am = oxy.find(o => o.from === "am");
-  const meals = Array.isArray(l.meals) ? l.meals.filter(m => m && m.done) : [];
+  // Meals logged in the Meals tab live in food_entries (each with its protein), the same list protein adds up from
+  const meals = Array.isArray(l.food_entries) ? l.food_entries.filter(f => f && typeof f === "object") : [];
   const wname = String(l.workout_name || (l.workout && l.workout !== "My own workout" ? l.workout : "") || "").slice(0, 60);
   return {
     wake: isHM(l.m1) ? l.m1 : "", open: doneAt(l, DAY_OPEN), close: doneAt(l, DAY_CLOSE),
@@ -867,7 +868,7 @@ export async function onRequest(context) {
             if (g.close) o.closed++;
             o.choices += g.choices.length;
             o.steps += n(l.steps); o.water += n(l.water); o.protein += n(l.protein);
-            const meals = Array.isArray(l.meals) ? l.meals.filter(m => m && m.done).length : 0;
+            const meals = g.meals;
             o.meals += meals;
             if (l.train_done) o.workouts++;
             if (OPEN.every(k => l[k]) && CLOSE.every(k => l[k])) o.fullDays++;
