@@ -698,11 +698,30 @@ body.has-bnav .col{max-width:560px}
 .trk-bar{height:10px;border-radius:999px;background:var(--line);overflow:hidden}
 .trk-bar i{display:block;height:100%;background:var(--lime);border-radius:999px;transition:width .3s}
 /* leaderboard */
-.lb-sum{background:var(--night);color:#f2f5f1;border-radius:20px;padding:16px}
-.lb-sum .lb-big{font-family:var(--display,"Barlow Condensed"),Impact,sans-serif;font-style:italic;font-weight:900;font-size:44px;line-height:.9;text-transform:uppercase;color:var(--lime)}
+.lb-sum{background:var(--bg);color:var(--fg);border:2px solid var(--ink);border-radius:20px;padding:16px}
+.lb-sum .lb-big,.cm-big{font-family:var(--display,"Barlow Condensed"),Impact,sans-serif;font-style:italic;font-weight:900;font-size:44px;line-height:.9;text-transform:uppercase;color:var(--ink);background:linear-gradient(180deg,transparent 58%,var(--lime) 58%,var(--lime) 92%,transparent 92%);padding:0 4px}
 .lb-sum .lb-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
-.lb-sum .lb-stats span{background:#1a1d19;border-radius:12px;padding:8px 10px;font-size:11px;font-weight:700;color:#9aa494;text-transform:uppercase;letter-spacing:.5px}
-.lb-sum .lb-stats b{display:block;font-size:18px;color:#fff;letter-spacing:0;text-transform:none}
+.lb-sum .lb-stats span{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.lb-sum .lb-stats b{display:block;font-size:18px;color:var(--fg);letter-spacing:0;text-transform:none}
+/* community score */
+.cm{background:var(--bg);border:2px solid var(--ink);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:14px}
+.cm-head p{margin:6px 0 2px;font-weight:700}
+.cm-head small{color:var(--muted);font-weight:600}
+.cm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.cm-t{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
+.cm-t>span{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.cm-t b{font-size:22px;font-weight:800;line-height:1.1;color:var(--fg)}
+.cm-t i{display:block;height:6px;border-radius:999px;background:var(--line);overflow:hidden}
+.cm-t i em{display:block;height:100%;background:var(--lime);border-radius:999px}
+.cm-t small{font-size:11.5px;color:var(--muted);font-weight:600}
+.cm-wins{display:flex;flex-wrap:wrap;gap:6px}
+.cm-win{display:inline-flex;align-items:center;gap:5px;background:var(--pale);border:1.5px solid var(--lime);border-radius:999px;padding:5px 10px;font-size:12.5px;font-weight:700}
+.cm-sofar{margin:0;font-size:13px;color:var(--muted)}
+.cm-sofar b{color:var(--fg)}
+.lb-join{background:var(--pale);border:1.5px solid var(--lime);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.lb-join p{margin:0;font-size:14px}
+.lb-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-top:6px}
+.lb-h h2{margin:0}
 .lb-list{display:flex;flex-direction:column;gap:8px}
 .lb-row{display:flex;gap:10px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:12px}
 .lb-row.you{border:2px solid var(--lime);background:color-mix(in srgb,var(--lime) 8%,var(--surface))}
@@ -2174,8 +2193,9 @@ function onboardView(){
         <section class="card onb-sec as-intro"><span class="eyebrow">Advanced assessment</span><h2 class="sec-title" style="font-size:22px">How the last 7 days have felt</h2>
           <p class="muted" style="font-size:13px">Answer based on your overall experience during the previous 7 days. Score each question from 1 to 10. There are no right answers: This is your starting point.</p></section>
         ${assessFields()}
-        <section class="card onb-sec"><span class="eyebrow">Optional</span><h2 class="sec-title" style="font-size:22px">Your leaderboard profile</h2>
-          <p class="muted" style="font-size:13px;margin-top:-6px">Once you start, there's a leaderboard where everyone can see how the group's getting on with steps, protein &amp; water. Pick a username &amp; picture to show there instead of your name, so you can stay anonymous if you'd rather. Leave them empty &amp; others see your first name &amp; initial. You can change this any time from your profile.</p>
+        <section class="card onb-sec"><span class="eyebrow">Optional</span><h2 class="sec-title" style="font-size:22px">Community &amp; leaderboard</h2>
+          <p class="muted" style="font-size:13px;margin-top:-6px">Once you start, there's a community score that adds up what everyone achieves together, like steps walked &amp; meals logged. Your numbers count towards it without your name. There's also a leaderboard you can choose to join, showing how you're getting on with steps, protein &amp; water. You can change your mind any time from your profile.</p>
+          <label class="consent" for="onb-lb"><input type="checkbox" id="onb-lb" name="leaderboard"><span><b>Join the leaderboard</b><br><span class="muted">Others see your username &amp; picture below, or your first name &amp; initial if you leave them empty.</span></span></label>
           <div class="prof-row"><span class="lb-av" id="onb-av" style="background:var(--surface-2);color:var(--muted)">${CAMERA}</span>
             <label class="chip upload" for="onb-avf"><span id="onb-avl">Add a picture</span><input type="file" id="onb-avf" data-avatarpick="1" accept="image/*"></label></div>
           <label class="field" for="onb-un"><span>Username <span class="muted">(optional)</span></span><input class="input" id="onb-un" name="username" maxlength="20" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="e.g. steps_queen"><small class="muted">3 to 20 letters, numbers, full stops or underscores.</small></label>
@@ -2531,8 +2551,9 @@ function tabHead(title,lead,x){
     ${dayNav(x)}`;
 }
 /* ---------- leaderboard ---------- */
-// Everyone on Day 1 to 21 against their OWN steps, protein & water targets: today, or this week (Mon to Sun).
-// Members see first names & initials only; anyone can hide themselves. The coach sees full names.
+// Community score: what everyone on Day 1 to 21 has done together, with no names. Everyone counts.
+// Leaderboard: optional. Members who join are ranked against their OWN steps, protein & water targets, today or this week
+// (Mon to Sun), by username & picture or first name & initial. The coach sees full names & everyone.
 function lbLoad(){S.lbBusy=true;api("/leaderboard").then(d=>{S.lb=d;S.lbErr=""}).catch(x=>{S.lbErr=x.message}).finally(()=>{S.lbBusy=false;render()})}
 const LB_KEYS=[["steps","Steps"],["protein","Protein"],["water","Water"]];
 const lbFmt=(k,v)=>k==="water"?`${Number(v||0).toLocaleString("en-GB",{maximumFractionDigits:2})}L`:k==="protein"?`${Math.round(Number(v||0))}g`:Number(v||0).toLocaleString("en-GB");
@@ -2541,42 +2562,68 @@ const lbInit=n=>{const w=String(n||"?").replace(/\./g," ").split(/[\s_]+/).filte
 const avatarHtml=(name,av,cls="lb-av")=>`<span class="${cls}" style="background:${av?"var(--surface-2)":lbCol(name)}">${av?`<img src="/api/avatar/${esc(av)}" alt="" loading="lazy">`:esc(lbInit(name))}</span>`;
 const shortNameC=n=>{const w=String(n||"").trim().split(/\s+/).filter(Boolean);return !w.length?"Member":w.length===1?w[0]:`${w[0]} ${w[w.length-1][0].toUpperCase()}.`};
 const lbShownAs=m=>m.username||shortNameC(m.name);
+const lbJoined=()=>((DATA.me.prefs||{}).leaderboard===true);
 function lbShowBox(){
-  const m=DATA.me,hidden=(m.prefs||{}).leaderboard===false,anon=!m.username&&!m.avatar;
-  return `<div class="lb-show"><label class="consent" for="lb-show"><input type="checkbox" id="lb-show"${hidden?"":" checked"}><span><b>Show me on the leaderboard</b><br><span class="muted">Others see your ${m.username?"username":"first name &amp; initial"}${m.avatar?" &amp; picture":""}, plus your steps, protein &amp; water.${hidden?" You're hidden: Only you can see your row.":""}</span></span></label>
+  const m=DATA.me,joined=lbJoined(),anon=!m.username&&!m.avatar;
+  return `<div class="lb-show"><label class="consent" for="lb-show"><input type="checkbox" id="lb-show"${joined?" checked":""}><span><b>Join the leaderboard</b> <span class="muted">(optional)</span><br><span class="muted">${joined?"You're on it. ":""}Other members see your ${m.username?"username":"first name &amp; initial"}${m.avatar?" &amp; picture":""} &amp; how you're getting on with steps, protein &amp; water. Your numbers count towards the community score either way, without your name.</span></span></label>
     ${S.tab==="account"?"":`<button class="link" data-tab="account">${anon?"Rather stay anonymous? Set a username &amp; picture":"Change your username or picture"}</button>`}</div>`;
+}
+// Community milestones: 1, 2.5, 5, 10, 25, 50… times a starting amount for each number
+const CM_KEYS=[["steps","Steps walked",10000],["meals","Meals logged",10],["water","Water drunk",10],["protein","Protein eaten",1000],["workouts","Workouts done",5],["fullDays","Full days",5]];
+const cmLadder=start=>Array.from({length:24},(_,i)=>start*[1,2.5,5][i%3]*10**Math.floor(i/3));
+const cmFmt=(k,v)=>k==="water"?`${Number(v||0).toLocaleString("en-GB",{maximumFractionDigits:1})}L`:k==="protein"?(v>=1000?`${(v/1000).toLocaleString("en-GB",{maximumFractionDigits:1})}kg`:`${Math.round(v)}g`):Math.round(v||0).toLocaleString("en-GB");
+const cmWin=(k,v)=>k==="steps"?`${cmFmt(k,v)} steps`:k==="meals"?`${cmFmt(k,v)} meals`:k==="water"?`${cmFmt(k,v)} of water`:k==="protein"?`${cmFmt(k,v)} of protein`:k==="workouts"?`${cmFmt(k,v)} workouts`:`${cmFmt(k,v)} full days`;
+function communityBody(){
+  const d=S.lb,week=S.lbTab==="week";
+  if(S.lbErr)return `<p class="onb-err" role="alert">${esc(S.lbErr)}</p>`;
+  if(!d||!d.community)return `<p class="muted">Loading the community…</p>`;
+  const c=week?d.community.week:d.community.today,so=d.community.sofar;
+  if(!c.members)return `<section class="card"><p class="muted" style="margin:0">The community score starts on Day 1, once members are on the programme.</p></section>`;
+  const tiles=CM_KEYS.map(([k,l,start])=>{const v=c[k],next=cmLadder(start).find(x=>x>v),pc=next?Math.min(100,Math.round(v/next*100)):100;
+    return `<div class="cm-t"><span>${l}</span><b>${cmFmt(k,v)}</b><i><em style="width:${pc}%"></em></i><small>${next?`Next milestone: ${cmFmt(k,next)}`:"Every milestone hit"}</small></div>`}).join("");
+  const wins=CM_KEYS.map(([k,,start])=>{const got=cmLadder(start).filter(x=>x<=c[k]).pop();return got?`<span class="cm-win">${TICK}${cmWin(k,got)}</span>`:""}).filter(Boolean);
+  return `<section class="cm" aria-label="Community score">
+    <div class="cm-head"><span class="cm-big">${c.goals.toLocaleString("en-GB")}</span><p>goals hit together ${week?"this week":"today"}</p><small>${c.logged} of ${c.members} member${c.members===1?"":"s"} logged ${week?"this week":"today"} · ${c.possible?Math.round(c.goals/c.possible*100):0}% of all steps, protein &amp; water goals</small></div>
+    <div class="cm-grid">${tiles}</div>
+    ${wins.length?`<div><small class="muted" style="font-weight:700">Unlocked ${week?"this week":"today"}</small><div class="cm-wins" style="margin-top:6px">${wins.join("")}</div></div>`:""}
+    <p class="cm-sofar">Together so far: <b>${cmFmt("steps",so.steps)}</b> steps, <b>${cmFmt("meals",so.meals)}</b> meals logged, <b>${cmFmt("water",so.water)}</b> of water &amp; <b>${cmFmt("fullDays",so.fullDays)}</b> full days.</p>
+  </section>`;
 }
 const LB_COL=["#a9e80c","#f6c28b","#a9c7de","#d4c4f2","#f2d56b","#a8dcc2"];
 const lbCol=n=>LB_COL[[...String(n)].reduce((a,c)=>a+c.charCodeAt(0),0)%LB_COL.length];
 const lbPct=p=>LB_KEYS.reduce((a,[k])=>a+(p.today.targets[k]?Math.min(1,p.today[k]/p.today.targets[k]):0),0);
-const trkSwitch=()=>`<div class="seg" role="tablist" aria-label="Tracker"><button role="tab" data-trk="mine" aria-selected="${S.trk!=="lb"}">My day</button><button role="tab" data-trk="lb" aria-selected="${S.trk==="lb"}">Leaderboard</button></div>`;
-const lbSeg=()=>`<div class="seg" role="tablist" aria-label="Leaderboard"><button role="tab" data-lbtab="today" aria-selected="${(S.lbTab||"today")==="today"}">Today</button><button role="tab" data-lbtab="week" aria-selected="${S.lbTab==="week"}">This week</button></div>`;
+const trkSwitch=()=>`<div class="seg" role="tablist" aria-label="Tracker"><button role="tab" data-trk="mine" aria-selected="${S.trk!=="lb"}">My day</button><button role="tab" data-trk="lb" aria-selected="${S.trk==="lb"}">Community</button></div>`;
+const lbSeg=()=>`<div class="seg" role="tablist" aria-label="Community &amp; leaderboard"><button role="tab" data-lbtab="today" aria-selected="${(S.lbTab||"today")==="today"}">Today</button><button role="tab" data-lbtab="week" aria-selected="${S.lbTab==="week"}">This week</button></div>`;
 function leaderboardBody(){
   const d=S.lb,week=S.lbTab==="week",coach=DATA&&DATA.me.role==="coach";
   if(S.lbErr)return `<p class="onb-err" role="alert">${esc(S.lbErr)}</p>`;
   if(!d)return `<p class="muted">Loading the leaderboard…</p>`;
-  const s=d.summary,mine=d.people.find(p=>p.you);
+  const s=d.summary,mine=d.people.find(p=>p.you),joined=coach||d.joined;
   const ppl=[...d.people].sort(week?(a,b)=>b.week.goals-a.week.goals||b.week.perfect-a.week.perfect||lbPct(b)-lbPct(a):(a,b)=>b.today.hit.length-a.today.hit.length||lbPct(b)-lbPct(a));
   const DL=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
   const sum=!s.people?"":week
     ?`<section class="lb-sum"><span class="lb-big">${s.weekGoals}</span><p style="margin:6px 0 0;font-weight:700">goals hit together this week</p><div class="lb-stats"><span>Of all goals<b>${s.weekPossible?Math.round(s.weekGoals/s.weekPossible*100):0}%</b></span><span>Perfect days<b>${s.weekPerfect}</b></span><span>On the board<b>${s.people}</b></span></div></section>`
     :`<section class="lb-sum"><span class="lb-big">${s.all} of ${s.people}</span><p style="margin:6px 0 0;font-weight:700">hit all three today</p><div class="lb-stats"><span>Steps<b>${s.steps}/${s.people}</b></span><span>Protein<b>${s.protein}/${s.people}</b></span><span>Water<b>${s.water}/${s.people}</b></span></div></section>`;
-  const row=(p,i)=>{const tags=[p.you?"You":"",coach&&p.test?"Test":"",p.hidden?"Hidden":""].filter(Boolean).map(t=>`<span class="pill" style="background:var(--line)">${t}</span>`).join(" ");
+  const row=(p,i)=>{const tags=[p.you?"You":"",coach&&p.test?"Test":"",p.hidden?(coach?"Not joined":"Only you can see this"):""].filter(Boolean).map(t=>`<span class="pill" style="background:var(--line)">${t}</span>`).join(" ");
     const body=week
       ?`<div class="lb-days">${p.week.days.map((h,j)=>`<span class="lb-d ${h===null?"n":"h"+h}" title="${DL[j]}: ${h===null?"not on the programme":h+" of 3"}" aria-label="${DL[j]}: ${h===null?"not on the programme":h+" of 3 goals"}">${h===3?TICK:""}</span>`).join("")}</div>`
       :`<div class="lb-goals">${LB_KEYS.map(([k,l])=>{const t=p.today.targets[k],v=p.today[k],hit=p.today.hit.includes(k),pc=t?Math.min(100,Math.round(v/t*100)):0;return `<span class="lb-g${hit?" hit":""}">${l}<b>${lbFmt(k,v)}${hit?TICK:""}</b><i><em style="width:${pc}%"></em></i></span>`}).join("")}</div>`;
     return `<div class="lb-row${p.you?" you":""}"><span class="lb-rank">${i+1}</span>${avatarHtml(p.name,p.avatar)}
       <div class="lb-main"><div><b>${esc(p.name)}</b> ${tags}${coach&&(p.username||p.avatar)?`<div class="lb-mod">${p.username?`<span class="muted">Shows as <b>${esc(p.username)}</b></span><button class="link" data-lbclear="username" data-uid="${esc(p.id)}">Clear username</button>`:""}${p.avatar?`<button class="link" data-lbclear="avatar" data-uid="${esc(p.id)}">Remove picture</button>`:""}</div>`:"<br>"}<small>Day ${p.day}${week?` · ${p.week.perfect} perfect day${p.week.perfect===1?"":"s"}`:` · ${p.today.hit.length} of 3 hit`}</small></div>${body}</div>
       <span class="lb-score">${week?p.week.goals:p.today.hit.length}<small>${week?`of ${p.week.possible}`:"of 3"}</small></span></div>`};
-  const list=ppl.length?`<div class="lb-list">${ppl.map(row).join("")}</div>`:`<section class="card"><p class="muted" style="margin:0">No one's on Day 1 to 21 yet. The leaderboard fills up from Day 1.</p></section>`;
-  const show=coach||!mine?"":lbShowBox();
-  return `${sum}${list}${show}`;
+  const others=ppl.filter(p=>!p.you||!p.hidden).length;
+  const list=ppl.length?`<div class="lb-list">${ppl.map(row).join("")}</div>`:"";
+  const empty=!others&&!coach?`<p class="muted" style="margin:0;font-size:13px">No one else has joined yet.</p>`:"";
+  const join=coach||!mine||joined?"":`<div class="lb-join"><p><b>The leaderboard is optional.</b> Join it to see your name alongside everyone else who has, ranked against your own targets.</p><div><button class="btn primary" data-act="lb-join">Join the leaderboard</button></div></div>`;
+  const show=coach||!mine||!joined?"":lbShowBox();
+  if(!ppl.length&&coach)return `<p class="muted" style="margin:0">No one's on Day 1 to 21 yet. The leaderboard fills up from Day 1.</p>`;
+  return `${joined&&others?sum:""}${join}${list}${empty}${show}`;
 }
 /* ---------- client: your profile (top right) ---------- */
 function accountView(){
   const m=DATA.me,c=me(),dn=c&&c.status==="active"?clientDayNum(c):null;
   return `<div class="stack"><div><button class="chip" data-tab="today">&lsaquo; Back</button></div>
-    <div class="tab-head"><div><h1 class="display">Your profile</h1><p class="muted">How you show up on the leaderboard. Stay anonymous if you'd rather.</p></div></div>
+    <div class="tab-head"><div><h1 class="display">Your profile</h1><p class="muted">How you show up on the leaderboard, if you join it. Stay anonymous if you'd rather.</p></div></div>
     <section class="card stack"><h2 class="sec-title" style="font-size:20px">Leaderboard profile</h2>
       <div class="prof-row">${avatarHtml(lbShownAs(m),m.avatar)}
         <div class="prof-btns"><label class="chip upload" for="av-now"><span>${m.avatar?"Change picture":"Add a picture"}</span><input type="file" id="av-now" data-avatarnow="1" accept="image/*"></label>
@@ -2586,7 +2633,7 @@ function accountView(){
         <small class="muted">3 to 20 letters, numbers, full stops or underscores. Leave it empty to show your first name &amp; initial.</small>
         <div id="unErr" class="onb-err" role="alert"></div></form>
       <div><small class="muted" style="font-weight:700">How others see you</small>
-        <div class="lb-row you" style="margin-top:6px">${avatarHtml(lbShownAs(m),m.avatar)}<div class="lb-main"><div><b>${esc(lbShownAs(m))}</b><br><small>${dn!==null&&dn>=1?"Day "+dn:"On the leaderboard from Day 1"}</small></div></div></div></div>
+        <div class="lb-row you" style="margin-top:6px">${avatarHtml(lbShownAs(m),m.avatar)}<div class="lb-main"><div><b>${esc(lbShownAs(m))}</b><br><small>${!lbJoined()?"Only shown if you join the leaderboard":dn!==null&&dn>=1?"Day "+dn:"On the leaderboard from Day 1"}</small></div></div></div></div>
     </section>
     ${lbShowBox()}
     <section class="card stack"><h2 class="sec-title" style="font-size:20px">Your account</h2>
@@ -2609,7 +2656,8 @@ const UN_OK=u=>!u||/^@?[A-Za-z0-9._]{3,20}$/.test(u);
 let AVATAR_BUF=null; // the picture picked during onboarding, uploaded once the account exists
 function leaderboardView(){
   if(!S.lb&&!S.lbBusy&&!S.lbErr)lbLoad();
-  return `<div class="stack"><div class="tab-head"><div><h1 class="display">Tracker</h1><p class="muted">How everyone's getting on with their steps, protein &amp; water.</p></div></div>${trkSwitch()}${lbSeg()}${leaderboardBody()}</div>`;
+  return `<div class="stack"><div class="tab-head"><div><h1 class="display">Tracker</h1><p class="muted">What everyone's achieved together. Everyone counts, nobody's named.</p></div></div>${trkSwitch()}${lbSeg()}${communityBody()}
+    <div class="lb-h"><h2 class="sec-title" style="font-size:22px">Leaderboard</h2>${lbJoined()?`<span class="pill ok">You're on it</span>`:`<span class="muted" style="font-size:13px">Optional</span>`}</div>${S.lbErr?"":leaderboardBody()}</div>`;
 }
 function trackerView(){
   if(S.trk==="lb")return leaderboardView();
@@ -4187,7 +4235,7 @@ function overviewView(){
     <div class="cl-list">${rows.map(card).join("")||`<p class="muted">No clients in this view.</p>`}</div>
     <p class="muted" style="font-size:12px">Percentages are from the last 7 full days (or today, on Day 1). Steps, Protein and Water count a day when the target was hit. Status: On track at 70%+ across the five, Slipping at 45 to 69%, At risk under 45% or 2+ days with nothing logged.</p>`
     :`<section class="card"><h2 class="sec-title" style="font-size:22px">No clients yet</h2><p class="muted">When someone fills in the onboarding form, they'll appear here for you to set their targets.</p></section>`}
-    <details class="cl-more" data-lb-box${S.lbOpen?" open":""}><summary>Leaderboard</summary><section class="card stack">${lbSeg()}${leaderboardBody()}</section></details>
+    <details class="cl-more" data-lb-box${S.lbOpen?" open":""}><summary>Community &amp; leaderboard</summary><section class="card stack">${lbSeg()}${communityBody()}<h3 style="margin:6px 0 0">Leaderboard <span class="muted" style="font-size:13px;font-weight:600">(everyone, including people who haven't joined)</span></h3>${S.lbErr?"":leaderboardBody()}</section></details>
 <details class="cl-more" data-rv-box${S.rvOpen?" open":""}><summary>Reservations: pay in January${S.rv&&S.rv.list&&S.rv.list.length?` (${S.rv.list.filter(x=>x.status!=="cancelled").length})`:""}</summary>${reservationsCard()}</details>
 <details class="cl-more"><summary>Buyers &amp; sign-up links${S.buyers&&S.buyers.length?` (${S.buyers.length})`:""}</summary>${buyersCard()}</details>
 <details class="cl-more"><summary>Invite a client</summary>${inviteCard()}</details>
@@ -4337,7 +4385,7 @@ root.addEventListener("submit",e=>{
     const un=String(fd.get("username")||"").trim();if(!UN_OK(un))miss.push("a username of 3 to 20 letters, numbers, full stops or underscores (or leave it empty)");
     if(miss.length){err.textContent="Please fill in: "+miss.join(", ")+".";err.scrollIntoView({block:"center"});return}
     busy(f,true);err.textContent="";
-    api("/signup",{method:"POST",body:{name:a.name,email:a.email,password:pw,consent:true,invite:S.invite,username:un,form:a,assessment:{scores:as.scores,ditl:ditlOf(a)}}})
+    api("/signup",{method:"POST",body:{name:a.name,email:a.email,password:pw,consent:true,invite:S.invite,username:un,leaderboard:!!fd.get("leaderboard"),form:a,assessment:{scores:as.scores,ditl:ditlOf(a)}}})
       .then(()=>{err.textContent="Uploading your photos…";const av=AVATAR_BUF;AVATAR_BUF=null;return (av?api("/profile",{method:"POST",body:{avatar:av}}).then(()=>[],()=>["Profile picture"]):Promise.resolve([])).then(f0=>uploadPhotos("start").then(f=>[...f0,...f]))})
       .then(failed=>{toast(failed.length?"Sent. "+failed.join(", ")+" didn't upload: Add it on the next screen":"Sent to Ellis");return afterLogin()})
       .catch(x=>{err.textContent=x.message;err.scrollIntoView({block:"center"});busy(f,false)});return}
@@ -4369,6 +4417,7 @@ root.addEventListener("click",e=>{
   if(b.dataset.rvretry){b.disabled=true;api("/reservations/"+b.dataset.rvretry+"/retry",{method:"POST",body:{}}).then(()=>{toast("Payment scheduled");rvLoad()}).catch(x=>{b.disabled=false;toast(x.message)});return}
   if(b.dataset.rvcancel){if(!confirm("Cancel this reservation? Their card won't be charged. Let them know yourself."))return;b.disabled=true;
     api("/reservations/"+b.dataset.rvcancel+"/cancel",{method:"POST",body:{}}).then(()=>{toast("Reservation cancelled");rvLoad()}).catch(x=>{b.disabled=false;toast(x.message)});return}
+  if(act==="lb-join"){savePrefs({...(DATA.me.prefs||{}),leaderboard:true});toast("You've joined the leaderboard");render();setTimeout(lbLoad,900);return}
   if(act==="av-remove"){api("/profile",{method:"POST",body:{avatar:null}}).then(()=>{DATA.me.avatar=null;S.lb=null;toast("Picture removed");render()}).catch(x=>toast(x.message));return}
   if(b.dataset.lbclear){const w=b.dataset.lbclear;if(!confirm(w==="avatar"?"Remove this member's picture?":"Clear this member's username? They'll show as their first name & initial until they pick another."))return;
     api("/profile/clear",{method:"POST",body:{id:b.dataset.uid,what:w}}).then(()=>{toast(w==="avatar"?"Picture removed":"Username cleared");lbLoad()}).catch(x=>toast(x.message));return}
@@ -4664,7 +4713,7 @@ root.addEventListener("input",e=>{
   clearTimeout(timers[k]);timers[k]=setTimeout(()=>edit(k,v),300);
 });
 root.addEventListener("change",e=>{
-  if(e.target.id==="lb-show"){savePrefs({...(DATA.me.prefs||{}),leaderboard:e.target.checked});toast(e.target.checked?"You're on the leaderboard":"You're hidden from the leaderboard");if(S.tab==="tracker")setTimeout(lbLoad,900);else{S.lb=null;render()}return}
+  if(e.target.id==="lb-show"){savePrefs({...(DATA.me.prefs||{}),leaderboard:e.target.checked});toast(e.target.checked?"You've joined the leaderboard":"You've left the leaderboard");if(S.tab==="tracker")setTimeout(lbLoad,900);else{S.lb=null;render()}return}
   if(e.target.id==="pc-file"){promoFile(e.target);return}
   if(e.target.dataset&&e.target.dataset.promo){promoInput(e.target);return}
   if(e.target.id==="plan-pick"){const v=e.target.value;if(!v)return;const[k,i]=v.split("|"),pl=myPlan(k),m=pl&&pl.meals[Number(i)];if(m){S.mealDraft=[...new Set(planItems(m.foods))];S.mealFrom=planName(k,pl)+", Meal "+(Number(i)+1)}return render()}
