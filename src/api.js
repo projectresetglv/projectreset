@@ -116,6 +116,14 @@ SCHEMA.push(`CREATE TABLE IF NOT EXISTS reservations (
     gift INTEGER,
     gift_to TEXT
   )`);
+// Respect: one member giving another a high five, at most once a day each
+SCHEMA.push(`CREATE TABLE IF NOT EXISTS respects (
+    from_id TEXT NOT NULL,
+    to_id TEXT NOT NULL,
+    date TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    PRIMARY KEY (from_id, to_id, date)
+  )`);
 const SLOTS = ["start", "d7", "d14", "d21"];
 const PHOTO_KINDS = ["clothed", "front", "side", "back", "steps", "screentime"];
 
@@ -252,6 +260,25 @@ const ymdAdd = (ymd, n) => { const d = new Date(ymd + "T12:00:00Z"); d.setUTCDat
 const ymdDiff = (a, b) => Math.round((Date.parse(b + "T12:00:00Z") - Date.parse(a + "T12:00:00Z")) / 86400000);
 // "Sarah Jones" → "Sarah J." for the leaderboard: other members only ever see a first name & initial
 const shortName = n => { const w = String(n || "").trim().split(/\s+/).filter(Boolean); return !w.length ? "Member" : w.length === 1 ? w[0] : `${w[0]} ${w[w.length - 1][0].toUpperCase()}.`; };
+// ---------- a day at a glance (community page & member profiles) ----------
+const DAY_OPEN = ["m1", "m2", "m3", "m4"], DAY_CLOSE = ["e1", "e2", "e3", "e5"]; // the Day Open & Day Close steps (public/index.html MORNING & EVENING)
+const isHM = v => typeof v === "string" && /^\d\d:\d\d$/.test(v);
+// The time a set of steps was finished (the latest tick), or "" if not all done
+const doneAt = (l, ks) => ks.every(k => l[k]) ? (ks.map(k => l[k]).filter(isHM).sort().pop() || "done") : "";
+function dayGlance(l) {
+  const oxy = Array.isArray(l.oxygen) ? l.oxygen.filter(o => o && o.item) : [];
+  const am = oxy.find(o => o.from === "am");
+  const meals = Array.isArray(l.meals) ? l.meals.filter(m => m && m.done) : [];
+  const wname = String(l.workout_name || (l.workout && l.workout !== "My own workout" ? l.workout : "") || "").slice(0, 60);
+  return {
+    wake: isHM(l.m1) ? l.m1 : "", open: doneAt(l, DAY_OPEN), close: doneAt(l, DAY_CLOSE),
+    action: am ? { item: String(am.item).slice(0, 60), at: isHM(am.at) ? am.at : (isHM(l.m2) ? l.m2 : "") } : (l.m2 ? { item: "", at: isHM(l.m2) ? l.m2 : "" } : null),
+    meals: meals.length, protein: Number(l.protein) || 0,
+    choices: oxy.filter(o => o.from !== "am").map(o => ({ item: String(o.item).slice(0, 60), g: o.g || "", at: isHM(o.at) ? o.at : "" })),
+    workout: l.train_done ? { name: wname, at: isHM(l.train_done) ? l.train_done : "" } : null, rest: l.train === "no"
+  };
+}
+
 function dayBefore(ymd) { const d = new Date(ymd + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() - 1); return d.toISOString().slice(0, 10); }
 async function getSettings(db) {
   const row = await db.prepare("SELECT value FROM settings WHERE key = 'weeks'").first();
@@ -796,7 +823,7 @@ export async function onRequest(context) {
     // Test accounts only see, & are only counted with, other test accounts. The coach sees everyone, & real members' totals.
     if (path === "/leaderboard" && method === "GET") {
       if (me.role === "client" && me.status !== "active") return err(403, "The community opens once your targets are set.");
-      const today = londonToday();
+      const today = londonToday(), askDate = new URL(request.url).searchParams.get("date");
       const monday = ymdAdd(today, -((new Date(today + "T12:00:00Z").getUTCDay() + 6) % 7));
       const week = Array.from({ length: 7 }, (_, i) => ymdAdd(monday, i));
       const coach = me.role === "coach", viewerTest = !!me.test;
@@ -812,6 +839,8 @@ export async function onRequest(context) {
         members.push({ ...u, t, dn, joined: p.leaderboard === true });
       }
       const first = members.reduce((a, u) => { const d1 = ymdAdd(u.start_date, 1); return d1 < a ? d1 : a; }, monday);
+      // The day the community page is showing: today unless another programme day is asked for
+      const day = /^\d{4}-\d{2}-\d{2}$/.test(askDate || "") && askDate >= first && askDate <= today ? askDate : today;
       const ids = members.map(u => u.id), logs = {};
       if (ids.length) {
         const { results: rows } = await db.prepare(`SELECT user_id, date, data FROM logs WHERE date >= ? AND date <= ? AND user_id IN (${ids.map(() => "?").join(",")})`).bind(first, today, ...ids).all();
@@ -820,16 +849,23 @@ export async function onRequest(context) {
       const logOf = (u, d) => (logs[u.id] || {})[d] || {};
       const inProg = (u, d) => { const x = ymdDiff(u.start_date, d); return d <= today && x >= 1 && x <= 21; };
       const hitsOf = (u, l) => ["steps", "protein", "water"].filter(k => n(u.t[k]) > 0 && n(l[k]) >= n(u.t[k]));
-      const OPEN = ["m1", "m2", "m3", "m4"], CLOSE = ["e1", "e2", "e3", "e5"]; // the Day Open & Day Close steps (public/index.html MORNING & EVENING)
+      const OPEN = DAY_OPEN, CLOSE = DAY_CLOSE;
       // Adds up one group's numbers over some dates
       const tally = (group, dates) => {
-        const o = { members: group.length, logged: 0, steps: 0, water: 0, protein: 0, meals: 0, workouts: 0, fullDays: 0, goals: 0, possible: 0 };
+        const o = { members: 0, logged: 0, steps: 0, water: 0, protein: 0, meals: 0, workouts: 0, fullDays: 0, goals: 0, possible: 0,
+          opened: 0, actions: 0, closed: 0, choices: 0, target: { steps: 0, water: 0, protein: 0 } };
         for (const u of group) {
-          let any = false;
+          let any = false, inAny = false;
           for (const d of dates) {
             if (!inProg(u, d)) continue;
-            const l = logOf(u, d);
+            const l = logOf(u, d), g = dayGlance(l);
+            inAny = true;
             o.possible += 3;
+            o.target.steps += n(u.t.steps); o.target.water += n(u.t.water); o.target.protein += n(u.t.protein);
+            if (g.open) o.opened++;
+            if (g.action) o.actions++;
+            if (g.close) o.closed++;
+            o.choices += g.choices.length;
             o.steps += n(l.steps); o.water += n(l.water); o.protein += n(l.protein);
             const meals = Array.isArray(l.meals) ? l.meals.filter(m => m && m.done).length : 0;
             o.meals += meals;
@@ -839,6 +875,7 @@ export async function onRequest(context) {
             if (n(l.steps) || n(l.water) || n(l.protein) || meals || OPEN.some(k => l[k])) any = true;
           }
           if (any) o.logged++;
+          if (inAny) o.members++;
         }
         o.water = Math.round(o.water * 10) / 10;
         return o;
@@ -846,7 +883,10 @@ export async function onRequest(context) {
       // The community: the coach's totals leave test accounts out
       const counted = coach ? members.filter(u => !u.test) : members;
       const sofar = Array.from({ length: Math.max(0, ymdDiff(first, today)) + 1 }, (_, i) => ymdAdd(first, i));
-      const community = { today: tally(counted, [today]), week: tally(counted, week), sofar: tally(counted, sofar) };
+      const community = { date: day, day: tally(counted, [day]), today: tally(counted, [today]), week: tally(counted, week), sofar: tally(counted, sofar),
+        // the days the page can show, newest first (Day numbers are the viewer's own)
+        dates: sofar.slice().reverse().slice(0, 21).map(d => ({ date: d, day: coach ? null : (() => { const x = ymdDiff(me.start_date, d); return x >= 1 && x <= 21 ? x : null; })() })),
+        viewerDay: coach ? null : ymdDiff(me.start_date, today) };
       // The leaderboard: members who've joined (the coach sees everyone), plus the viewer's own row
       const people = [];
       for (const u of members) {
@@ -855,7 +895,7 @@ export async function onRequest(context) {
         const days = week.map(d => inProg(u, d) ? hitsOf(u, logOf(u, d)).length : null);
         people.push({
           name: coach ? u.name : (u.username || shortName(u.name)), username: coach || u.id === me.id ? u.username || null : undefined, avatar: u.avatar || null,
-          id: coach ? u.id : undefined, you: u.id === me.id, hidden: (coach || u.id === me.id) ? !u.joined : undefined, test: coach ? !!u.test : undefined, day: u.dn,
+          id: coach || u.joined || u.id === me.id ? u.id : undefined, you: u.id === me.id, hidden: (coach || u.id === me.id) ? !u.joined : undefined, test: coach ? !!u.test : undefined, day: u.dn,
           today: { steps: n(now.steps), protein: n(now.protein), water: n(now.water), targets: { steps: n(u.t.steps), protein: n(u.t.protein), water: n(u.t.water) }, hit: nowHit },
           week: { days, goals: days.reduce((a, b) => a + (b || 0), 0), possible: days.filter(b => b !== null).length * 3, perfect: days.filter(b => b === 3).length }
         });
@@ -868,6 +908,51 @@ export async function onRequest(context) {
         summary: { people: all.length, steps: count("steps"), protein: count("protein"), water: count("water"), all: all.filter(p => p.today.hit.length === 3).length,
           weekGoals: all.reduce((a, p) => a + p.week.goals, 0), weekPossible: all.reduce((a, p) => a + p.week.possible, 0), weekPerfect: all.reduce((a, p) => a + p.week.perfect, 0) }
       });
+    }
+
+    // ---------- member profiles (members who've joined the leaderboard) & respect ----------
+    const memM = path.match(/^\/member\/([a-f0-9]{32})$/);
+    const canSee = async id => {
+      const u = await db.prepare("SELECT id, name, username, avatar, start_date, targets, prefs, test, status FROM users WHERE id = ? AND role = 'client'").bind(id).first();
+      if (!u || u.status !== "active" || !u.start_date) return null;
+      const p = u.prefs ? JSON.parse(u.prefs) : {};
+      u.joined = p.leaderboard === true;
+      if (me.role === "coach" || u.id === me.id) return u;
+      if (me.role !== "client" || me.status !== "active" || !!me.test !== !!u.test || !u.joined) return null;
+      return u;
+    };
+    if (memM && method === "GET") {
+      const u = await canSee(memM[1]);
+      if (!u) return err(404, "That member's profile isn't available. They may have left the leaderboard.");
+      const today = londonToday(), first = ymdAdd(u.start_date, 1), dn = ymdDiff(u.start_date, today);
+      const ask = new URL(request.url).searchParams.get("date") || today;
+      const date = /^\d{4}-\d{2}-\d{2}$/.test(ask) && ask >= first && ask <= today ? ask : today;
+      const row = await db.prepare("SELECT data FROM logs WHERE user_id = ? AND date = ?").bind(u.id, date).first();
+      let l = {}; try { l = row ? JSON.parse(row.data) : {}; } catch (e) { /* a bad row */ }
+      const t = u.targets ? JSON.parse(u.targets) : {}, n = v => Number(v) || 0;
+      const rc = await db.prepare("SELECT COUNT(*) AS c FROM respects WHERE to_id = ?").bind(u.id).first();
+      const given = await db.prepare("SELECT 1 AS x FROM respects WHERE from_id = ? AND to_id = ? AND date = ?").bind(me.id, u.id, today).first();
+      const days = Math.max(0, Math.min(ymdDiff(first, today), 20)) + 1;
+      return json({
+        id: u.id, you: u.id === me.id, name: me.role === "coach" ? u.name : (u.username || shortName(u.name)), avatar: u.avatar || null, joined: u.joined,
+        day: dn, date, dayOf: ymdDiff(u.start_date, date),
+        dates: Array.from({ length: days }, (_, i) => { const d = ymdAdd(today, -i); return { date: d, day: ymdDiff(u.start_date, d) }; }).filter(x => x.day >= 1),
+        targets: { steps: n(t.steps), protein: n(t.protein), water: n(t.water) },
+        log: { steps: n(l.steps), protein: n(l.protein), water: n(l.water), ...dayGlance(l) },
+        respect: { count: (rc && rc.c) || 0, given: !!given }
+      });
+    }
+    if (path === "/respect" && method === "POST") {
+      const b = await readBody(request);
+      const u = await canSee(String(b.id || ""));
+      if (!u || !u.joined) return err(404, "That member isn't on the leaderboard.");
+      if (u.id === me.id) return err(400, "You can't give yourself respect, but nice try.");
+      const today = londonToday();
+      const had = await db.prepare("SELECT 1 AS x FROM respects WHERE from_id = ? AND to_id = ? AND date = ?").bind(me.id, u.id, today).first();
+      if (had) await db.prepare("DELETE FROM respects WHERE from_id = ? AND to_id = ? AND date = ?").bind(me.id, u.id, today).run();
+      else await db.prepare("INSERT INTO respects (from_id, to_id, date, created_at) VALUES (?, ?, ?, ?)").bind(me.id, u.id, today, new Date().toISOString()).run();
+      const rc = await db.prepare("SELECT COUNT(*) AS c FROM respects WHERE to_id = ?").bind(u.id).first();
+      return json({ ok: true, given: !had, count: (rc && rc.c) || 0 });
     }
 
     if (path === "/prefs" && method === "POST") {
@@ -947,6 +1032,7 @@ export async function onRequest(context) {
           db.prepare("DELETE FROM notes WHERE client_id = ?").bind(client.id),
           db.prepare("DELETE FROM photos WHERE user_id = ?").bind(client.id),
           db.prepare("DELETE FROM avatars WHERE user_id = ?").bind(client.id),
+          db.prepare("DELETE FROM respects WHERE from_id = ? OR to_id = ?").bind(client.id, client.id),
           db.prepare("DELETE FROM assessments WHERE user_id = ?").bind(client.id),
           db.prepare("DELETE FROM sessions WHERE user_id = ?").bind(client.id),
           db.prepare("DELETE FROM users WHERE id = ?").bind(client.id)
