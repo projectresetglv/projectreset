@@ -2528,6 +2528,7 @@ function reviewView(){
         <label class="field" for="tg-steps">Steps a day<input class="input" id="tg-steps" type="number" min="1000" step="500" value="${t.steps}"></label>
         <label class="field" for="tg-protein">Protein a day (g)<input class="input" id="tg-protein" type="number" min="20" step="5" value="${t.protein}"></label>
         <label class="field" for="tg-water">Water a day (L)<input class="input" id="tg-water" type="number" min="1" step="0.5" value="${t.water}"></label>
+        ${active?"":`<label class="consent" for="tg-day1"><input type="checkbox" id="tg-day1"><span><b>Skip Day Zero</b><br><span class="muted">Start ${esc(f.name.split(" ")[0])} straight on Day 1 today, without the intro videos or the set-up night.</span></span></label>`}
         <button class="btn primary" data-act="assign" data-c="${f.id}" style="min-height:52px">${active?"Save targets":preLaunch(f)?"Assign targets":"Assign targets & start Day Zero"}</button>
         ${active?"":preLaunch(f)?`<small class="muted">They'll see their targets on their countdown page. Their app opens on ${esc(fmtDay(day0Date()))} for Day Zero, and Day 1 is ${esc(fmtDay(launchDate()))}.</small>`:`<small class="muted">They start on Day Zero once they've watched the intro videos, and Day 1 begins the next morning.</small>`}
       </section>
@@ -4408,6 +4409,14 @@ function coachDayLog(s,sel){
     ${l.day_summary?`<div class="cd-sec"><h4>Their summary of the day</h4><p style="font-size:13.5px;margin:0">“${esc(l.day_summary)}”</p></div>`:""}
   </div>`;
 }
+// Skip Day Zero: for a client on Day Zero (or still on the intro videos), today becomes Day 1. Two taps, like delete.
+function skipZeroCard(c,s){
+  if(introDone(c)&&s.today>0)return "";
+  const fn=esc(c.name.split(" ")[0]),arm=S.skipArm===c.id;
+  return `<section class="card stack" style="gap:10px"><div class="sec-head"><h2 class="sec-title" style="font-size:20px">Skip Day Zero</h2></div>
+    <p class="muted" style="font-size:13px;margin:0">Puts ${fn} straight on Day 1 today, skipping ${introDone(c)?"":"the intro videos &amp; "}the Day Zero set-up night.${introDone(c)?" Anything they've already logged today stays on Day Zero.":""}</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn${arm?" primary":""}" data-act="skip-zero" data-c="${c.id}">${arm?`Tap again to start ${fn} on Day 1`:`Start ${fn} on Day 1 today`}</button>${arm?`<button class="btn" data-act="skip-cancel">Cancel</button>`:""}</div></section>`;
+}
 function detailView(c){
   if(!c){S.detail=null;return overviewView()}
   const s=coachStats(c),[cls,lab]=CSTATUS[s.status],note=(DATA.notes||{})[c.id]||{};
@@ -4430,7 +4439,8 @@ function detailView(c){
       <div class="days-grid">${Array.from({length:PROGRAMME_DAYS},(_,i)=>i+1).map(d=>{const x=s.days[d-1],st=x?(x.opened&&x.closed?"full":x.opened||x.closed?"half":""):"";return `<button class="dg ${st}${d===sel?" cur":""}${!x?" fut":""}" ${x?`data-act="cday" data-d="${d}"`:"disabled"}><small>Day</small><b class="num">${d}</b><span>${st==="full"?TICK:st==="half"?"½":x?"·":""}</span></button>`}).join("")}</div>
       <div class="dg-key"><span><i class="full"></i>Opened and closed</span><span><i class="half"></i>One of the two</span><span><i></i>Missed</span></div></section>
     <section class="card"><div class="sec-head"><h2 class="sec-title" style="font-size:20px">${dayLabel(sel)}</h2><span class="muted num">${fmtShort(dateOf(c,sel))}</span></div>${coachDayLog(s,sel)}</section>`
-    :`<section class="card"><p class="muted" style="margin:0">${esc(c.name.split(" ")[0])} is on Day Zero, setting up. Their days will show here from Day 1.</p></section>`}
+    :`<section class="card"><p class="muted" style="margin:0">${esc(c.name.split(" ")[0])} ${introDone(c)?"is on Day Zero, setting up":"hasn't watched the intro videos yet"}. Their days will show here from Day 1.</p></section>`}
+    ${skipZeroCard(c,s)}
     ${checkinsCard(c)}
     <section class="card stack" style="gap:10px"><div class="sec-head"><h2 class="sec-title" style="font-size:20px">Note to ${esc(c.name.split(" ")[0])}</h2>${note.at?`<span class="muted" style="font-size:12px">Last sent ${fmtShort(new Date(note.at))}</span>`:""}</div>
       <label for="coachNote" class="muted" style="font-size:13px">Shows at the top of their Today screen.</label>
@@ -4580,9 +4590,11 @@ root.addEventListener("click",e=>{
   if(act==="ck-close"){S.checkin=null;PHOTO_BUF={};render();window.scrollTo(0,0);return}
   if(act==="review"){S.review=b.dataset.c;S.delArm=null;render();window.scrollTo(0,0);return}
   if(act==="review-back"){S.review=false;return render()}
-  if(act==="assign"){const id=b.dataset.c,c=allUsers().find(x=>x.id===id);if(!c)return;const g=q=>Number((root.querySelector(q)||{}).value)||0;const t={steps:g("#tg-steps"),protein:g("#tg-protein"),water:g("#tg-water")};if(!t.steps||!t.protein||!t.water)return toast("Fill in all three targets");const first=c.status==="pending";b.disabled=true;
-    api("/clients/"+id+"/targets",{method:"POST",body:t}).then(()=>{toast(first?"Targets assigned. "+c.name.split(" ")[0]+" can start once they've watched the intro videos":"Targets saved");if(first){S.review=null;S.detail=null}return boot()}).catch(x=>{toast(x.message);b.disabled=false});return}
+  if(act==="assign"){const id=b.dataset.c,c=allUsers().find(x=>x.id===id);if(!c)return;const g=q=>Number((root.querySelector(q)||{}).value)||0;const t={steps:g("#tg-steps"),protein:g("#tg-protein"),water:g("#tg-water")};if(!t.steps||!t.protein||!t.water)return toast("Fill in all three targets");const first=c.status==="pending",day1=first&&!!(root.querySelector("#tg-day1")||{}).checked;if(day1)t.day1=true;b.disabled=true;
+    api("/clients/"+id+"/targets",{method:"POST",body:t}).then(()=>{toast(day1?"Targets assigned. "+c.name.split(" ")[0]+" starts on Day 1 today":first?"Targets assigned. "+c.name.split(" ")[0]+" can start once they've watched the intro videos":"Targets saved");if(first){S.review=null;S.detail=null}return boot()}).catch(x=>{toast(x.message);b.disabled=false});return}
   if(act==="client-pw"){const id=b.dataset.c,v=(root.querySelector("#cpw")||{}).value||"";if(v.length<8)return toast("Use 8+ characters");b.disabled=true;api("/clients/"+id+"/password",{method:"POST",body:{password:v}}).then(()=>{toast("Password set. Send it to them.");root.querySelector("#cpw").value="";b.disabled=false}).catch(x=>{toast(x.message);b.disabled=false});return}
+  if(act==="skip-cancel"){S.skipArm=null;return render()}
+  if(act==="skip-zero"){const id=b.dataset.c,c=allUsers().find(x=>x.id===id);if(S.skipArm!==id){S.skipArm=id;return render()}b.disabled=true;api("/clients/"+id+"/day1",{method:"POST"}).then(()=>{S.skipArm=null;S.detailDay=null;return boot()}).then(()=>toast((c?c.name.split(" ")[0]:"They")+" is on Day 1 today")).catch(x=>{toast(x.message);b.disabled=false});return}
   if(act==="del-cancel"){S.delArm=null;S.delTests=false;return render()}
   if(act==="del-tests"){if(!S.delTests){S.delTests=true;return render()}const ids=allClients().filter(c=>c.test).map(c=>c.id);b.disabled=true;Promise.all(ids.map(id=>api("/clients/"+id,{method:"DELETE"}).catch(()=>null))).then(()=>{toast(ids.length+" test accounts deleted");S.delTests=false;S.filter="all";return boot()});return}
   if(act==="client-del"){const id=b.dataset.c;if(S.delArm!==id){S.delArm=id;return render()}b.disabled=true;api("/clients/"+id,{method:"DELETE"}).then(()=>{toast("Client removed");S.delArm=null;S.review=null;S.detail=null;return boot()}).catch(x=>{toast(x.message);b.disabled=false});return}

@@ -281,6 +281,19 @@ function dayGlance(l) {
 }
 
 function dayBefore(ymd) { const d = new Date(ymd + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() - 1); return d.toISOString().slice(0, 10); }
+// Skip Day Zero: today becomes Day 1. The intro videos count as watched (so finishing them can't reset the start), & anything
+// logged on Day Zero moves back a day with it, so their set-up stays on Day Zero & today starts clean
+async function startOnDay1(db, u) {
+  const today = londonToday(), dn = u.start_date ? ymdDiff(u.start_date, today) : 0, now = new Date().toISOString();
+  let intro = {}; try { intro = u.intro ? JSON.parse(u.intro) || {} : {}; } catch (e) { intro = {}; }
+  for (const k of INTRO_VIDEOS) if (!intro[k]) intro[k] = now;
+  const q = [];
+  if (dn === 0) q.push(
+    db.prepare("UPDATE logs SET date = '~' || date(date, '-1 day') WHERE user_id = ?").bind(u.id),
+    db.prepare("UPDATE logs SET date = substr(date, 2) WHERE user_id = ? AND date LIKE '~%'").bind(u.id));
+  q.push(db.prepare("UPDATE users SET start_date = ?, intro = ? WHERE id = ?").bind(dayBefore(today), JSON.stringify(intro), u.id));
+  await db.batch(q);
+}
 async function getSettings(db) {
   const row = await db.prepare("SELECT value FROM settings WHERE key = 'weeks'").first();
   const q = await db.prepare("SELECT value FROM settings WHERE key = 'quote'").first();
@@ -994,7 +1007,7 @@ export async function onRequest(context) {
     // ---------- coach only ----------
     if (me.role !== "coach") return err(403, "Coach only");
 
-    const cM = path.match(/^\/clients\/([a-f0-9]{32})(?:\/(targets|note|password))?$/);
+    const cM = path.match(/^\/clients\/([a-f0-9]{32})(?:\/(targets|note|password|day1))?$/);
     if (cM) {
       const client = await db.prepare("SELECT * FROM users WHERE id = ? AND role = 'client'").bind(cM[1]).first();
       if (!client) return err(404, "Client not found");
@@ -1006,10 +1019,23 @@ export async function onRequest(context) {
         if (client.status === "pending") {
           await db.prepare("UPDATE users SET targets = ?, status = 'active', start_date = ?, assigned_at = ? WHERE id = ?")
             .bind(JSON.stringify(t), londonToday(), new Date().toISOString(), client.id).run();
-          if (!client.test) { const launch = await getLaunch(db); later(sendEmail(env, client.email, targetsReadyEmail(origin, { name: client.name, targets: t, launch: launch && londonToday() < dayBefore(launch) ? launch : "" }))); }
+          // Ellis can start them straight on Day 1, skipping the intro videos & Day Zero
+          const day1 = b.day1 === true;
+          if (day1) await startOnDay1(db, { ...client, start_date: londonToday() });
+          if (!client.test) { const launch = day1 ? "" : await getLaunch(db); later(sendEmail(env, client.email, targetsReadyEmail(origin, { name: client.name, targets: t, day1, launch: launch && londonToday() < dayBefore(launch) ? launch : "" }))); }
         } else {
           await db.prepare("UPDATE users SET targets = ? WHERE id = ?").bind(JSON.stringify(t), client.id).run();
         }
+        return json({ ok: true });
+      }
+      // Skip Day Zero for a client who's on it (or still on the intro videos): today becomes their Day 1
+      if (cM[2] === "day1" && method === "POST") {
+        const fn = String(client.name || "They").trim().split(/\s+/)[0];
+        if (client.status !== "active") return err(400, `Set ${fn}'s targets first.`);
+        let intro = {}; try { intro = client.intro ? JSON.parse(client.intro) || {} : {}; } catch (e) {}
+        const dn = client.start_date ? ymdDiff(client.start_date, londonToday()) : 0;
+        if (INTRO_VIDEOS.every(k => intro[k]) && dn >= 1) return err(400, `${fn} is already on Day ${dn}.`);
+        await startOnDay1(db, client);
         return json({ ok: true });
       }
       if (cM[2] === "note" && method === "PUT") {
