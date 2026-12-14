@@ -1253,6 +1253,11 @@ body.dox-on .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top,0px))}
 .mfav-g{flex:none;font-weight:800;font-size:14px;background:var(--night);color:var(--lime);border-radius:999px;padding:4px 10px}
 .mfav-act{display:flex;gap:18px;padding:0 14px 12px 80px}
 .fav-tile>span[aria-hidden]{font-size:18px;line-height:1.2}
+.fav-tile[aria-pressed="true"]{background:var(--lime);border-color:var(--ink)}
+.mb-g .fav-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.mb-or{font-weight:700;color:var(--fg);margin:2px 0 -2px}
+.mb-back{align-self:flex-start;font-weight:700}
+.dox-foot.mb-foot{position:sticky;bottom:0;z-index:2;margin:4px -20px calc(-24px - env(safe-area-inset-bottom));padding:12px 20px calc(14px + env(safe-area-inset-bottom));background:#fff;border-top:1.5px solid var(--line);box-shadow:0 -12px 24px -18px rgba(0,0,0,.25)}
 @media (prefers-reduced-motion:reduce){.mb-tk{animation:none}.mb-t{transition:none}}
 .dox-start{border:1.5px solid var(--fg);border-radius:18px;padding:16px;background:#fff;display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
 .dox-start b{font-size:17px}
@@ -2280,7 +2285,7 @@ function render(){
   if(!DATA){S.session=null;root.innerHTML=S.needsSetup?setupView():S.onboard?onboardView():loginView();return}
   S.session={role:DATA.me.role,clientId:DATA.me.id};
   document.body.classList.toggle("has-bnav",navOn());
-  const mbY=(root.querySelector(".dox.mb")||{}).scrollTop||0;
+  const ovK=root.querySelector(".dox[data-sk]"),ovKeep=ovK?{k:ovK.dataset.sk,y:ovK.scrollTop}:null;
   root.innerHTML=topBar()+`<main class="wrap"><div class="${S.session.role==="coach"?"wide":"col"}">${S.session.role==="coach"?coachView():clientView()}</div></main>`;
   if(S.session.role==="client"&&DATA&&DOX()){if(!S.doxBooted){S.doxBooted=true;try{const k=localStorage.getItem(doxKey()),x=curCtx();if(k&&k===x.dk&&x.dn>0&&!x.log.m4)S.dox=true}catch(e){}}
     if(!S.dcxBooted){S.dcxBooted=true;try{const v=JSON.parse(localStorage.getItem(dcxKey())||"null"),x=curCtx();if(v&&v.dk===x.dk&&x.dn>0&&!x.log.e5&&!S.dox){S.dcx=true;S.dcxSub=v.sub||0}}catch(e){}}
@@ -2288,7 +2293,8 @@ function render(){
     if(S.mlxOpen&&S.mlx&&S.tab==="today"&&!S.viewDay)root.insertAdjacentHTML("beforeend",mlxView());
     else if(S.dox&&S.tab==="today"&&!S.viewDay)root.insertAdjacentHTML("beforeend",doxView());
     else if(S.dcx&&S.tab==="today"&&!S.viewDay)root.insertAdjacentHTML("beforeend",dcxView())}
-  if(S.mb&&S.tab==="meals"&&S.session.role==="client"){root.insertAdjacentHTML("beforeend",mbView());if(mbY){const n=root.querySelector(".dox.mb");if(n)n.scrollTop=mbY}}
+  if(S.mb&&S.tab==="meals"&&S.session.role==="client")root.insertAdjacentHTML("beforeend",mbView());
+  if(ovKeep&&ovKeep.y){const n=root.querySelector(".dox[data-sk]");if(n&&n.dataset.sk===ovKeep.k)n.scrollTop=ovKeep.y}
   document.body.classList.toggle("dox-on",!!root.querySelector(".dox"));
   if(!IMM&&S.session.role==="client")immResume();
   // Scroll so the next thing to do starts just below the sticky header
@@ -3471,30 +3477,38 @@ function favsNew(){const favs=favsOf();
   return `<button class="mb-hero" data-favnew="1"><span class="mb-hero-em" aria-hidden="true">🍗🍚🥦</span><span class="mb-hero-t"><b>Create a meal</b><small>Tap what's in it. Save it once, use it any day.</small></span><span class="mb-hero-plus" aria-hidden="true">+</span></button>
     ${favs.length?`<div class="mfav-list">${favs.map(f=>`<div class="mfav"><button class="mfav-main" data-favedit="${f.id}" aria-label="Edit ${esc(f.name)}"><span class="mfav-em" aria-hidden="true">${[...new Set((f.items||[]).map(emOf))].slice(0,4).map(e=>`<i>${e}</i>`).join("")}</span><span class="mfav-t"><b>${esc(f.name)}</b><small>${esc((f.items||[]).join(", "))}</small></span><span class="mfav-g num">${Number(f.protein)||0}g</span></button><div class="mfav-act"><button class="link" data-favedit="${f.id}">Edit</button><button class="link" data-favdel="${f.id}" style="color:var(--bad)">${S.favDelArm===f.id?"Sure?":"Delete"}</button></div></div>`).join("")}</div>`
     :`<p class="muted" style="text-align:center;margin:4px 0">No favourites yet. Start with the meal you have most often.</p>`}`}
+// Shared by the meal builder & logging a meal in The Reset: every food in squares, grouped; tap to tick
+function foodGridHtml(its,attr){const c=its.some(isCarb),f=its.some(isFat);
+  return MB_G.map(([k,nm,d])=>{const cat=FOOD_CATS.find(x=>x.k===k);if(!cat)return "";const list=cat.items.filter(it=>!isExcluded(k,it)||its.includes(it)),n=list.filter(it=>its.includes(it)).length,clash=(k==="fat"&&c)||((k==="ecarbs"||k==="pcarbs")&&f);
+    return `<section class="mb-g mb-${k}"><div class="mb-gh"><span class="mb-ic" aria-hidden="true">${ICO[k]||ICO.food}</span><span class="mb-gt"><b>${nm}</b><small${clash?' class="mb-clash"':""}>${clash?(k==="fat"?"Best kept out of meals with carbs":"Best kept out of meals with fats"):d}</small></span>${n?`<span class="mb-n num">${n}</span>`:""}</div>
+      <div class="mb-grid">${list.map(it=>{const on=its.includes(it);return `<button class="mb-t${clash&&!on?" soft":""}" ${attr} data-v="${esc(it)}" aria-pressed="${on}"><span class="em" aria-hidden="true">${emOf(it)}</span><span class="nm">${esc(it)}</span>${on?`<span class="mb-tk" aria-hidden="true">${TICK}</span>`:""}</button>`}).join("")}</div></section>`}).join("")}
+function foodOwnHtml(its,attr,id,addAttr){const known=new Set(FOOD_CATS.flatMap(x=>x.items)),own=its.filter(n=>!known.has(FOOD_ALIAS[n]||n));
+  return `<section class="mb-g"><div class="mb-gh"><span class="mb-ic" aria-hidden="true">${ICO.food}</span><span class="mb-gt"><b>Anything else?</b><small>Not on the list? Type it in.</small></span></div>
+    ${own.length?`<div class="dox-items">${own.map(it=>`<span class="chip on">${esc(it)}<button class="dox-x" ${attr} data-v="${esc(it)}" aria-label="Remove ${esc(it)}">×</button></span>`).join("")}</div>`:""}
+    <div class="dox-row"><input class="input" id="${id}" maxlength="40" placeholder="e.g. Salsa"><button class="btn" ${addAttr}>Add</button></div></section>`}
+function protPickHtml(pv,attr,id){const has=pv!==""&&pv!=null;
+  return `<section class="mb-g mb-pro"><div class="mb-gh"><span class="mb-ic" aria-hidden="true">${ICO.protein}</span><span class="mb-gt"><b>Protein in this meal</b><small>A palm of meat or fish is about 30g, 2 eggs about 12g & a scoop of whey about 25g.</small></span></div>
+    <div class="mb-pq">${[20,30,40,50,60].map(g=>`<button class="dox-opt" ${attr} data-v="${g}" aria-pressed="${has&&Number(pv)===g}">${g}g</button>`).join("")}</div>
+    <label class="dox-field">Or type it (g)<input class="input num mb-prot" type="number" inputmode="numeric" min="0" max="400" id="${id}" value="${esc(pv??"")}" placeholder="e.g. 35"></label></section>`}
+function favTilesHtml(fv,attr,cur){return fv.length?`<section class="mb-g mb-favs"><div class="mb-gh"><span class="mb-ic" aria-hidden="true">${ICO.meals}</span><span class="mb-gt"><b>Your favourites</b><small>Tap one to fill it in. You can still change it.</small></span></div>
+    <div class="fav-grid">${fv.map(f=>`<button class="fav-tile" ${attr} data-id="${esc(f.id)}" aria-pressed="${cur===f.id}"><span aria-hidden="true">${[...new Set((f.items||[]).map(emOf))].slice(0,4).join("")}</span><b>${esc(f.name)}</b><small>${Number(f.protein)||0}g protein</small></button>`).join("")}</div></section>`:""}
+const foodSumTxt=(its,pv)=>`${its.length} ${its.length===1?"food":"foods"}${pv!==""&&pv!=null&&!isNaN(Number(pv))?" · "+Math.round(Number(pv))+"g protein":""}`;
+const foodSumHtml=(its,pv,err)=>`${err?`<p class="dox-err" role="alert">${esc(err)}</p>`:""}<div class="mb-sum"><b>${foodSumTxt(its,pv)}</b><small>${its.length?esc(its.join(", ")):"Nothing picked yet"}</small></div>`;
 // The builder: every food on show in squares, grouped; tap to tick
 function mbView(){const B=S.mb,its=B.items,inC=S.xAnim?" in":"";S.xAnim=false;
-  const c=its.some(isCarb),f=its.some(isFat),known=new Set(FOOD_CATS.flatMap(x=>x.items)),own=its.filter(n=>!known.has(FOOD_ALIAS[n]||n)),pv=B.protein;
-  const kick=B.mode==="slot"?`Meal ${B.slot+1} of your plan`:B.id?"Edit favourite":"New favourite";
-  const grp=([k,nm,d])=>{const cat=FOOD_CATS.find(x=>x.k===k);if(!cat)return "";const list=cat.items.filter(it=>!isExcluded(k,it)||its.includes(it)),n=list.filter(it=>its.includes(it)).length,clash=(k==="fat"&&c)||((k==="ecarbs"||k==="pcarbs")&&f);
-    return `<section class="mb-g mb-${k}"><div class="mb-gh"><span class="mb-ic" aria-hidden="true">${ICO[k]||ICO.food}</span><span class="mb-gt"><b>${nm}</b><small${clash?' class="mb-clash"':""}>${clash?(k==="fat"?"Best kept out of meals with carbs":"Best kept out of meals with fats"):d}</small></span>${n?`<span class="mb-n num">${n}</span>`:""}</div>
-      <div class="mb-grid">${list.map(it=>{const on=its.includes(it);return `<button class="mb-t${clash&&!on?" soft":""}" data-mb="t" data-v="${esc(it)}" aria-pressed="${on}"><span class="em" aria-hidden="true">${emOf(it)}</span><span class="nm">${esc(it)}</span>${on?`<span class="mb-tk" aria-hidden="true">${TICK}</span>`:""}</button>`}).join("")}</div></section>`};
+  const pv=B.protein,kick=B.mode==="slot"?`Meal ${B.slot+1} of your plan`:B.id?"Edit favourite":"New favourite";
   const nameF=`<label class="dox-field mb-name">Name it<input class="input" id="mb-name" maxlength="40" value="${esc(B.name||"")}" placeholder="e.g. Chicken &amp; rice"></label>`;
-  return `<div class="dox mb${inC}" role="dialog" aria-modal="true" aria-label="Build your meal"><div class="dox-in">
+  return `<div class="dox mb${inC}" data-sk="mb" role="dialog" aria-modal="true" aria-label="Build your meal"><div class="dox-in">
     <div class="dox-top"><button class="imm-x" data-mb="close" aria-label="Close without saving">×</button><span class="dox-kick">${kick}</span><span style="width:42px"></span></div>
     <div class="mb-head"><h1 class="dox-title mb-title">Build your meal.</h1><p class="dox-sub">Tap everything that's in it.</p></div>
     ${B.mode==="fav"?nameF:""}
-    ${MB_G.map(grp).join("")}
-    <section class="mb-g"><div class="mb-gh"><span class="mb-ic" aria-hidden="true">${ICO.food}</span><span class="mb-gt"><b>Anything else?</b><small>Not on the list? Type it in.</small></span></div>
-      ${own.length?`<div class="dox-items">${own.map(it=>`<span class="chip on">${esc(it)}<button class="dox-x" data-mb="t" data-v="${esc(it)}" aria-label="Remove ${esc(it)}">×</button></span>`).join("")}</div>`:""}
-      <div class="dox-row"><input class="input" id="mb-own" maxlength="40" placeholder="e.g. Salsa"><button class="btn" data-mb="own">Add</button></div></section>
-    <section class="mb-g mb-pro"><div class="mb-gh"><span class="mb-ic" aria-hidden="true">${ICO.protein}</span><span class="mb-gt"><b>Protein in this meal</b><small>A palm of meat or fish is about 30g, 2 eggs about 12g & a scoop of whey about 25g.</small></span></div>
-      <div class="mb-pq">${[20,30,40,50,60].map(g=>`<button class="dox-opt" data-mb="pq" data-v="${g}" aria-pressed="${pv!==""&&pv!=null&&Number(pv)===g}">${g}g</button>`).join("")}</div>
-      <label class="dox-field">Or type it (g)<input class="input num" type="number" inputmode="numeric" min="0" max="400" id="mb-prot" value="${esc(pv??"")}" placeholder="e.g. 35"></label></section>
+    ${foodGridHtml(its,'data-mb="t"')}
+    ${foodOwnHtml(its,'data-mb="t"',"mb-own",'data-mb="own"')}
+    ${protPickHtml(pv,'data-mb="pq"',"mb-prot")}
     ${B.mode==="slot"?`<button class="confirm${B.favToo?" on":""}" data-mb="favtoo" aria-pressed="${!!B.favToo}"><span class="tick">${TICK}</span><span>Save it as a favourite too</span></button>${B.favToo?nameF:""}`:""}
     ${ruleNote(its)}
-    <div class="mb-foot">${S.mbErr?`<p class="dox-err">${esc(S.mbErr)}</p>`:""}<div class="mb-sum"><b>${mbSumTxt()}</b><small>${its.length?esc(its.join(", ")):"Nothing picked yet"}</small></div><button class="dox-go" data-mb="save">${B.mode==="slot"?`Add to Meal ${B.slot+1}`:B.id?"Save changes":"Save favourite"}</button></div>
+    <div class="mb-foot">${foodSumHtml(its,pv,S.mbErr)}<button class="dox-go" data-mb="save">${B.mode==="slot"?`Add to Meal ${B.slot+1}`:B.id?"Save changes":"Save favourite"}</button></div>
   </div></div>`}
-function mbSumTxt(){const B=S.mb,n=B.items.length,pv=B.protein;return `${n} ${n===1?"food":"foods"}${pv!==""&&pv!=null&&!isNaN(Number(pv))?" · "+Math.round(Number(pv))+"g protein":""}`}
 function mbOpen(o){S.mb={items:[],protein:"",name:"",...o};S.mbErr="";S.xAnim=true;render()}
 function mbRead(){const n=root.querySelector("#mb-name"),p=root.querySelector("#mb-prot");if(S.mb){if(n)S.mb.name=n.value;if(p)S.mb.protein=p.value}}
 function mbClick(b){const a=b.dataset.mb,B=S.mb;S.mbErr="";if(!B)return render();mbRead();
@@ -4869,7 +4883,7 @@ function doxActItem(x){const pl=Array.isArray(x.prev.tmr_up)?x.prev.tmr_up:[];re
 function doxView(){
   const x=curCtx(),l=x.log,pr=x.prev||{},i=MORNING.findIndex(s=>!l[s.id]);if(i<0){S.dox=false;return ""}
   const s=MORNING[i],n=i+1,tint=["up","up","down","centre"][i],anim=S.doxLast!==s.id;S.doxLast=s.id;
-  let title="",sub="",body="",foot="";
+  let title="",sub="",body="",foot="",pk=false;
   if(s.id==="m1"){title="Wake up.";sub="Do something hard upon waking.";
     body=`${pr.intentions?doxCard("Your intention for today",esc(pr.intentions)):""}${pr.tmr_wake?`<p class="dox-note">Alarm set for ${esc(pr.tmr_wake)}</p>`:""}
       ${S.doxWake?`<label class="dox-field">What time did you get out of bed?<input class="input" type="time" id="dox-wake" value="${esc(l.woke_at||nowHHMM())}"></label>`:""}`;
@@ -4885,29 +4899,25 @@ function doxView(){
       foot=`<button class="dox-go" data-dox="downstart">Start bringing it down</button><button class="link" data-dox="eatanyway">Eat anyway</button>`}
     if(fresh&&v&&(v<6||S.doxAnyway)){body+=v<6?`<div class="dox-ok">${TICK} You're good to eat.</div>`:"";
       if(f){body+=doxCard("Meal 1 logged at "+esc(f.at),`${esc(f.t||f.name||"")} · ${Number(f.protein)||0}g protein`);foot=`<button class="dox-go" data-step="m3">Next</button>`}
-      else{body+=doxFoodHtml(x);foot=""}}}
+      else{body+=doxFoodHtml(x);foot="";if(doxPicking(x)){const F=S.doxFood||{items:[],protein:""};pk=true;foot=`${foodSumHtml(F.items,F.protein,S.doxErr)}<button class="dox-go" data-dox="logmeal">Log Meal 1</button>`}}}}
   else{title="Your subconscious.";sub="Review your to-do list, add anything new, then check where you are.";
     body=MORNING[3].asks.map(a=>askHtml(a,l,x.wk,false)).join("");foot=`<button class="dox-go" data-dox="finish">Finish Day Open</button>`}
   const inC=S.doxAnim?" in":"";S.doxAnim=false;
-  return `<div class="dox st-${tint}${inC}" role="dialog" aria-modal="true" aria-label="Day Open">
+  return `<div class="dox st-${tint}${inC}" data-sk="dox-${s.id}" role="dialog" aria-modal="true" aria-label="Day Open">
     <div class="dox-bg" aria-hidden="true"><span class="imm-blob b1"></span><span class="imm-blob b2"></span></div>
     <div class="dox-in"><div class="dox-top"><button class="imm-x" data-dox="close" aria-label="Close & save my place">×</button><span class="dox-kick">Day Open · Step ${n} of 4</span><span style="width:42px"></span></div>
       <div class="dox-dash" aria-hidden="true">${MORNING.map((q,k)=>`<i class="${k<=i?"on":""}"></i>`).join("")}</div>
-      <div class="dox-body${anim?" anim":""}"><span class="dox-cue" aria-hidden="true">${STEP_CUE[s.id]||""}</span><h1 class="dox-title">${title}</h1>${sub?`<p class="dox-sub">${sub}</p>`:""}${body}${S.doxErr?`<p class="dox-err" role="alert">${esc(S.doxErr)}</p>`:""}</div>
-      <div class="dox-foot">${foot}</div></div></div>`}
+      <div class="dox-body${anim?" anim":""}"><span class="dox-cue" aria-hidden="true">${STEP_CUE[s.id]||""}</span><h1 class="dox-title">${title}</h1>${sub?`<p class="dox-sub">${sub}</p>`:""}${body}${S.doxErr&&!pk?`<p class="dox-err" role="alert">${esc(S.doxErr)}</p>`:""}</div>
+      <div class="dox-foot${pk?" mb-foot":""}">${foot}</div></div></div>`}
 // Meal 1: last night's plan in one tap, or pick what you're eating
 function doxFoodHtml(x){const rs=plannedMeals(x),pi=rs.findIndex(r=>!r.done),r=pi>=0?rs[pi]:null,F=S.doxFood||{items:[],protein:""},cats=FOOD_CATS.filter(c=>c.items&&c.items.length),fv=favsOf();
   const plan=r&&!S.doxPick?`<div class="dox-card"><span class="dox-lbl">Your planned Meal 1</span><b>${esc(r.m.name||"Meal "+(r.slot+1))}</b><span>${esc((r.m.items||[]).join(", "))}${r.m.protein!=null&&r.m.protein!==""?` · ${Number(r.m.protein)}g protein`:""}</span>
       ${r.m.protein==null||r.m.protein===""?`<label class="dox-field">Protein (g)<input class="input" type="number" inputmode="numeric" min="0" max="400" id="dox-pprot" placeholder="e.g. 40"></label>`:""}
       <button class="dox-go" data-dox="logplan" data-i="${pi}">Log it</button></div><button class="link" data-dox="pick">Eating something different?</button>`:"";
   if(plan)return plan;
-  return `<div class="dox-card"><span class="dox-lbl">What are you eating?</span>
-    ${fv.length?`<div class="dox-opts">${fv.map(f=>`<button class="dox-opt" data-dox="fav" data-id="${esc(f.id)}" aria-pressed="${F.fav===f.id}">⭐ ${esc(f.name)}</button>`).join("")}</div>`:""}
-    <div class="nf-items dox-items">${F.items.length?F.items.map(it=>`<span class="chip on">${esc(it)}<button class="dox-x" data-dox="fdel" data-v="${esc(it)}" aria-label="Remove ${esc(it)}">×</button></span>`).join(""):`<span class="muted">Pick from your food list below.</span>`}</div>
-    <select class="input dox-sel" id="dox-food" aria-label="Add a food from your list"><option value="">+ Add a food from your list</option>${cats.map(c=>`<optgroup label="${esc(c.name)}">${c.items.map(i=>`<option>${esc(i)}</option>`).join("")}</optgroup>`).join("")}</select>
-    <div class="dox-row"><input class="input" id="dox-own" maxlength="40" placeholder="Something else? Type it"><button class="btn" data-dox="fown">Add</button></div>
-    <label class="dox-field">Protein (g)<input class="input" type="number" inputmode="numeric" min="0" max="400" id="dox-prot" value="${esc(F.protein??"")}" placeholder="e.g. 40"></label>
-    <button class="dox-go" data-dox="logmeal">Log Meal 1</button>${r?`<button class="link" data-dox="unpick">Back to my planned Meal 1</button>`:""}</div>`}
+  return `${r?`<button class="link mb-back" data-dox="unpick">‹ Back to my planned Meal 1</button>`:""}${favTilesHtml(fv,'data-dox="fav"',F.fav)}
+    ${fv.length?`<p class="dox-note mb-or">Or tap what's in it</p>`:""}${foodGridHtml(F.items,'data-dox="tile"')}${foodOwnHtml(F.items,'data-dox="tile"',"dox-own",'data-dox="fown"')}${protPickHtml(F.protein,'data-dox="pq"',"dox-prot")}`}
+const doxPicking=x=>S.doxPick||!plannedMeals(x).some(r=>!r.done);
 function doxRead(){S.doxFood=S.doxFood||{items:[],protein:""};const p=root.querySelector("#dox-prot");if(p)S.doxFood.protein=p.value}
 function doxMealDone(name,prot){const l=curCtx().log;if(!l.m3)edit("m3",nowHHMM());edit("m3_part","");S.doxFood=null;S.doxPick=false;S.doxErr="";S.eatState=null;toast(`${name} logged: ${prot}g protein`);render()}
 function doxClick(b){const a=b.dataset.dox,x=curCtx(),l=x.log;S.doxErr="";
@@ -4929,10 +4939,12 @@ function doxClick(b){const a=b.dataset.dox,x=curCtx(),l=x.log;S.doxErr="";
   if(a==="fav"){const f=favsOf().find(f=>f.id===b.dataset.id);if(f)S.doxFood={items:[...(f.items||[])],protein:f.protein??"",fav:f.id,name:f.name};return render()}
   if(a==="fown"){doxRead();const v=doxVal("#dox-own").trim();if(v&&!S.doxFood.items.includes(v))S.doxFood.items.push(v);return render()}
   if(a==="fdel"){doxRead();S.doxFood.items=S.doxFood.items.filter(i=>i!==b.dataset.v);return render()}
+  if(a==="tile"){doxRead();const F=S.doxFood,v=b.dataset.v,i=F.items.indexOf(v);if(i>=0)F.items.splice(i,1);else F.items.push(v);return render()}
+  if(a==="pq"){doxRead();S.doxFood.protein=b.dataset.v;return render()}
   if(a==="logplan"){const r=plannedMeals(x)[Number(b.dataset.i)];if(!r)return render();let pv=r.m.protein;if(pv==null||pv===""){pv=doxVal("#dox-pprot");if(pv===""){S.doxErr="Add the protein for this meal, in grams";return render()}}
     S.eatState=Number(l.am_state)||"";logPlanned({...r,m:{...r.m,protein:Number(pv)}});return doxMealDone(r.m.name||"Meal 1",Number(pv))}
   if(a==="logmeal"){doxRead();const F=S.doxFood,own=doxVal("#dox-own").trim();if(own&&!F.items.includes(own))F.items.push(own);
-    if(!F.items.length){S.doxErr="Add what you're eating: pick it from your list, or type it & tap Add";return render()}
+    if(!F.items.length){S.doxErr="Tap what's in your meal";return render()}
     if(F.protein===""||F.protein==null){S.doxErr="Add the protein for this meal, in grams";return render()}
     const list=[...(l.food_entries||[]),{id:uid(),name:F.name||"Meal 1",items:F.items,t:F.items.join(", "),at:nowHHMM(),protein:Number(F.protein)||0,state:Number(l.am_state)||"",...(F.fav?{fav:F.fav}:{})}];
     edit("food_entries",list);edit("protein",proteinOf(list));return doxMealDone(F.name||"Meal 1",Number(F.protein)||0)}
@@ -5020,7 +5032,7 @@ function mlxStart(){const l=curCtx().log;S.mlx={stage:"state",n:(l.food_entries|
 function mlxEntry(){const l=curCtx().log;return S.mlx&&S.mlx.eid?(l.food_entries||[]).find(f=>f.id===S.mlx.eid):null}
 function mlxView(){
   const x=curCtx(),l=x.log,M=S.mlx;if(!M){S.mlxOpen=false;return ""}
-  const nm="Meal "+M.n,v=Number(M.zone)||0,fresh=!M.rerate||M.rated,steps=["state","eat","log","water","move"],i=steps.indexOf(M.stage),anim=S.mlxLast!==M.stage;S.mlxLast=M.stage;
+  const pk=M.stage==="log"&&mlxPicking(x),nm="Meal "+M.n,v=Number(M.zone)||0,fresh=!M.rerate||M.rated,steps=["state","eat","log","water","move"],i=steps.indexOf(M.stage),anim=S.mlxLast!==M.stage;S.mlxLast=M.stage;
   let title="",sub="",body="",foot="",cue="🍽️",tint="down";
   if(M.stage==="state"){cue="🧘";title="Check your state.";sub="Rate your zone, 1 to 10. Under 6 and you're good to eat.";
     body=`${M.rerate?`<div class="rerate-note">${TICK} ${esc(M.rerate)}. Now rate where you are again.</div>`:""}${doxZone(fresh?v:0,"mlxzone").replace(/data-dox=/g,"data-mlx=")}`;
@@ -5028,7 +5040,7 @@ function mlxView(){
       foot=`<button class="dox-go" data-mlx="downstart">Start bringing it down</button><button class="link" data-mlx="anyway">Eat anyway</button>`}
     else if(fresh&&v){body+=`<div class="dox-ok">${TICK} You're good to eat.</div>`;foot=`<button class="dox-go" data-mlx="toeat">I'm ready to eat</button>`}}
   else if(M.stage==="eat"){title="Eat with attention.";sub="Notice the flavour, texture & aroma. Put your phone down while you eat.";body=`<p class="dox-note">Come back when you've finished.</p>`;foot=`<button class="dox-go" data-mlx="eaten">I've finished eating</button>`}
-  else if(M.stage==="log"){title="Log "+nm+".";sub="What did you eat?";body=mlxFoodHtml(x)}
+  else if(M.stage==="log"){title="Log "+nm+".";sub="What did you eat?";body=mlxFoodHtml(x);if(mlxPicking(x)){sub="Tap everything that was in it.";foot=`${foodSumHtml(M.items,M.protein,S.mlxErr)}<button class="dox-go" data-mlx="logmeal">Log ${nm}</button>`}}
   else if(M.stage==="water"){const w=Number(l.water)||0,t=Number(x.wk.water)||0,pc=t?Math.min(100,Math.round(w/t*100)):0;cue="💧";tint="centre";title="Water update.";sub="How much have you drunk since your last update?";
     body=`<div class="dox-card mlx-water"><span class="dox-lbl">Today so far</span><b class="mlx-wv">${w.toLocaleString("en-GB",{maximumFractionDigits:2})}L${t?` <span>of ${t}L</span>`:""}</b>${t?`<span class="pst-dcb"><i style="width:${pc}%;background:${PST_COL.water}"></i></span>`:""}</div>
       <div class="mlx-wadd">${[250,500,750,1000].map(ml=>`<button class="dox-opt" data-mlx="water" data-v="${ml}">+ ${ml<1000?ml+"ml":"1L"}</button>`).join("")}</div>
@@ -5039,23 +5051,21 @@ function mlxView(){
     body=`${e?doxCard(nm+" logged at "+esc(e.at),`${esc(e.t||"")} · ${Number(e.protein)||0}g protein`):""}`;
     foot=`<button class="dox-go" data-mlx="walkstart">Start my walk</button><button class="link" data-mlx="later">I'll walk later</button><button class="link" data-mlx="nowalk">No walk after this meal</button>`}
   const inC=S.mlxAnim?" in":"";S.mlxAnim=false;
-  return `<div class="dox st-${tint}${inC}" role="dialog" aria-modal="true" aria-label="${nm}">
+  return `<div class="dox st-${tint}${inC}" data-sk="mlx-${M.stage}${pk?"-pick":""}" role="dialog" aria-modal="true" aria-label="${nm}">
     <div class="dox-bg" aria-hidden="true"><span class="imm-blob b1"></span><span class="imm-blob b2"></span></div>
     <div class="dox-in"><div class="dox-top"><button class="imm-x" data-mlx="close" aria-label="Close & save my place">×</button><span class="dox-kick">${nm} · Step ${i+1} of 5</span><span style="width:42px"></span></div>
       <div class="dox-dash" aria-hidden="true">${steps.map((q,k)=>`<i class="${k<=i?"on":""}"></i>`).join("")}</div>
-      <div class="dox-body${anim?" anim":""}"><span class="dox-cue" aria-hidden="true">${cue}</span><h1 class="dox-title">${title}</h1>${sub?`<p class="dox-sub">${sub}</p>`:""}${body}${S.mlxErr?`<p class="dox-err" role="alert">${esc(S.mlxErr)}</p>`:""}</div>
-      <div class="dox-foot">${foot}</div></div></div>`}
+      <div class="dox-body${anim?" anim":""}"><span class="dox-cue" aria-hidden="true">${cue}</span><h1 class="dox-title">${title}</h1>${sub?`<p class="dox-sub">${sub}</p>`:""}${body}${S.mlxErr&&!pk?`<p class="dox-err" role="alert">${esc(S.mlxErr)}</p>`:""}</div>
+      <div class="dox-foot${pk?" mb-foot":""}">${foot}</div></div></div>`}
 // The next planned meal in one tap, or pick favourites or foods from the list
 function mlxFoodHtml(x){const M=S.mlx,rs=plannedMeals(x),pi=rs.findIndex(r=>!r.done),r=pi>=0?rs[pi]:null,cats=FOOD_CATS.filter(c=>c.items&&c.items.length),fv=favsOf();
   if(r&&!M.pick)return `<div class="dox-card"><span class="dox-lbl">Your planned meal</span><b>${esc(r.m.name||"Meal "+(r.slot+1))}</b><span>${esc((r.m.items||[]).join(", "))}${r.m.protein!=null&&r.m.protein!==""?` · ${Number(r.m.protein)}g protein`:""}</span>
       ${r.m.protein==null||r.m.protein===""?`<label class="dox-field">Protein (g)<input class="input" type="number" inputmode="numeric" min="0" max="400" id="mlx-pprot" placeholder="e.g. 40"></label>`:""}
       <button class="dox-go" data-mlx="logplan" data-i="${pi}">Log it</button></div><button class="link" data-mlx="pick">Eating something different?</button>`;
-  return `<div class="dox-card">${fv.length?`<span class="dox-lbl">Your favourites</span><div class="dox-opts">${fv.map(f=>`<button class="dox-opt" data-mlx="fav" data-id="${esc(f.id)}" aria-pressed="${M.fav===f.id}">⭐ ${esc(f.name)}</button>`).join("")}</div>`:""}
-    <div class="dox-items">${M.items.length?M.items.map(it=>`<span class="chip on">${esc(it)}<button class="dox-x" data-mlx="fdel" data-v="${esc(it)}" aria-label="Remove ${esc(it)}">×</button></span>`).join(""):`<span class="muted">Pick from your food list below.</span>`}</div>
-    <select class="input dox-sel" id="mlx-food" aria-label="Add a food from your list"><option value="">+ Add a food from your list</option>${cats.map(c=>`<optgroup label="${esc(c.name)}">${c.items.map(i=>`<option>${esc(i)}</option>`).join("")}</optgroup>`).join("")}</select>
-    <div class="dox-row"><input class="input" id="mlx-own" maxlength="40" placeholder="Something else? Type it"><button class="btn" data-mlx="fown">Add</button></div>
-    <label class="dox-field">Protein (g)<input class="input" type="number" inputmode="numeric" min="0" max="400" id="mlx-prot" value="${esc(M.protein??"")}" placeholder="e.g. 40"></label>
-    <button class="dox-go" data-mlx="logmeal">Log Meal ${M.n}</button>${r?`<button class="link" data-mlx="unpick">Back to my planned meal</button>`:""}</div>`}
+  return `${r?`<button class="link mb-back" data-mlx="unpick">‹ Back to my planned meal</button>`:""}${favTilesHtml(fv,'data-mlx="fav"',M.fav)}
+    ${fv.length?`<p class="dox-note mb-or">Or tap what's in it</p>`:""}${foodGridHtml(M.items,'data-mlx="tile"')}${foodOwnHtml(M.items,'data-mlx="tile"',"mlx-own",'data-mlx="fown"')}${protPickHtml(M.protein,'data-mlx="pq"',"mlx-prot")}`}
+// While picking, the summary & Log button sit in a bar that stays at the bottom
+const mlxPicking=x=>{const rs=plannedMeals(x);return S.mlx.pick||!rs.some(r=>!r.done)};
 function mlxRead(){const p=root.querySelector("#mlx-prot");if(p&&S.mlx)S.mlx.protein=p.value}
 function mlxLogged(eid,prot){const M=S.mlx;M.eid=eid;M.stage="water";S.mlxErr="";S.eatState=null;mlxSave();toast(`Meal ${M.n} logged: ${prot}g protein`);window.scrollTo(0,0);render()}
 // Note the walk on the meal it follows (or "later" / "none")
@@ -5078,10 +5088,12 @@ function mlxClick(b){const a=b.dataset.mlx,x=curCtx(),l=x.log,M=S.mlx;S.mlxErr="
   if(a==="fav"){const f=favsOf().find(f=>f.id===b.dataset.id);if(f){M.items=[...(f.items||[])];M.protein=f.protein??"";M.fav=f.id;M.name=f.name}mlxSave();return render()}
   if(a==="fown"){mlxRead();const v=doxVal("#mlx-own").trim();if(v&&!M.items.includes(v))M.items.push(v);mlxSave();return render()}
   if(a==="fdel"){mlxRead();M.items=M.items.filter(i=>i!==b.dataset.v);mlxSave();return render()}
+  if(a==="tile"){mlxRead();const v=b.dataset.v,i=M.items.indexOf(v);if(i>=0)M.items.splice(i,1);else M.items.push(v);mlxSave();return render()}
+  if(a==="pq"){M.protein=b.dataset.v;mlxSave();return render()}
   if(a==="logplan"){const r=plannedMeals(x)[Number(b.dataset.i)];if(!r)return render();let pv=r.m.protein;if(pv==null||pv===""){pv=doxVal("#mlx-pprot");if(pv===""){S.mlxErr="Add the protein for this meal, in grams";return render()}}
     S.eatState=Number(M.zone)||"";const before=new Set((l.food_entries||[]).map(f=>f.id));logPlanned({...r,m:{...r.m,protein:Number(pv)}});const e=(curCtx().log.food_entries||[]).find(f=>!before.has(f.id));return mlxLogged(e?e.id:"",Number(pv))}
   if(a==="logmeal"){mlxRead();const own=doxVal("#mlx-own").trim();if(own&&!M.items.includes(own))M.items.push(own);
-    if(!M.items.length){S.mlxErr="Add what you're eating: pick it from your list, or type it & tap Add";return render()}
+    if(!M.items.length){S.mlxErr="Tap what was in your meal";return render()}
     if(M.protein===""||M.protein==null){S.mlxErr="Add the protein for this meal, in grams";return render()}
     const id=uid(),list=[...(l.food_entries||[]),{id,name:M.name||"Meal "+M.n,items:M.items,t:M.items.join(", "),at:M.fin||nowHHMM(),...(M.fin?{fin:M.fin}:{}),protein:Number(M.protein)||0,state:Number(M.zone)||"",...(M.fav?{fav:M.fav}:{})}];
     edit("food_entries",list);edit("protein",proteinOf(list));return mlxLogged(id,Number(M.protein)||0)}
@@ -5508,7 +5520,8 @@ root.addEventListener("input",e=>{
   if(e.target.id==="mfav-name"){S.favName=e.target.value;return}
   if(e.target.id==="fav-name"&&S.favDraft){S.favDraft.name=e.target.value;return}
   if(e.target.id==="mb-name"&&S.mb){S.mb.name=e.target.value;return}
-  if(e.target.id==="mb-prot"&&S.mb){S.mb.protein=e.target.value;const sb=root.querySelector(".mb-sum b");if(sb)sb.textContent=mbSumTxt();root.querySelectorAll('[data-mb="pq"]').forEach(x=>x.setAttribute("aria-pressed",String(e.target.value!==""&&Number(x.dataset.v)===Number(e.target.value))));return}
+  if(e.target.classList.contains("mb-prot")){const v=e.target.value,o=e.target.id==="mb-prot"?S.mb:e.target.id==="mlx-prot"?S.mlx:e.target.id==="dox-prot"?(S.doxFood=S.doxFood||{items:[],protein:""}):null;if(!o)return;o.protein=v;if(o===S.mlx)mlxSave();
+    const sb=root.querySelector(".mb-sum b");if(sb)sb.textContent=foodSumTxt(o.items||[],v);root.querySelectorAll('.mb-pq [data-v]').forEach(x=>x.setAttribute("aria-pressed",String(v!==""&&Number(x.dataset.v)===Number(v))));return}
   if(e.target.id==="fav-protein"&&S.favDraft){S.favDraft.protein=e.target.value;return}
   if(e.target.id==="plan-name"&&S.planDraft){S.planDraft.name=e.target.value;return}
   if(e.target.id==="slot-protein"&&S.slotDraft){S.slotDraft.protein=e.target.value;return}
