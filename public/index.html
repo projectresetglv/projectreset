@@ -1268,6 +1268,12 @@ body.a11y-rm *,body.a11y-rm *::before,body.a11y-rm *::after{animation:none!impor
 .nf-sleep i:nth-child(2){animation-delay:.3s}.nf-sleep i:nth-child(3){animation-delay:.6s}.nf-sleep i:nth-child(4){animation-delay:.9s}.nf-sleep i:nth-child(5){animation-delay:1.2s}
 @keyframes nfWave{0%,100%{height:25%}50%{height:100%}}
 .xp .ask{margin:0}
+.fd{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:16px;background:#fff;padding:12px}
+.fd-av{flex:0 0 44px;height:44px;border-radius:50%;border:1.5px solid var(--fg);background:var(--lime);display:grid;place-items:center;font:italic 900 16px var(--display);overflow:hidden;cursor:pointer;padding:0}
+.fd-av img{width:100%;height:100%;object-fit:cover}
+.fd-m{display:flex;flex-direction:column;gap:2px;font-size:13px;min-width:0}
+.fd-l{font-size:15px;font-weight:700}
+.fd-m .link{align-self:flex-start;margin-top:2px}
 /* Immersive timer for a Subconscious task: takes the whole screen */
 body.imm-on{overflow:hidden}
 .imm{position:fixed;inset:0;z-index:200;background:#fff;color:var(--fg);display:flex;flex-direction:column;opacity:0;transform:scale(1.04);transition:opacity .45s ease,transform .55s cubic-bezier(.2,.8,.2,1);overflow:hidden}
@@ -2782,7 +2788,7 @@ const CLIENT_TABS=[["today","The Process"],["meals","Meals"],["tracker","Tracker
 const NAV_OF={community:"",member:"",days:"today",rules:"today",food:"meals",nutrition:"meals",workout:"training",oxygen:"subconscious",progress:"tracker"};
 const navOn=()=>{if(!S.session||S.session.role==="coach")return false;const m=me();return m.status==="active"&&introDone(m)&&!S.checkin&&!preLaunch(m)};
 // New flow: Explore | RESET | Community
-const NF_EXPLORE=new Set(["explore","nfproc","subconscious","meals","food","nutrition","training","workout","focus","progress","tracker","music","days","rules","oxygen","account","process-old"]);
+const NF_EXPLORE=new Set(["explore","shop","nfproc","subconscious","meals","food","nutrition","training","workout","focus","progress","tracker","music","days","rules","oxygen","account","process-old"]);
 function nfNav(){const t=S.tab,cur=k=>(k==="explore"?NF_EXPLORE.has(t):k==="reset"?(t==="reset"||t==="today"):(t==="community"||t==="member"))?' aria-current="page"':"";
   return `<nav class="bnav nfnav" aria-label="Sections"><div class="bnav-in"><button class="bn" data-tab="explore"${cur("explore")}>${NF_I.search}<span>Explore</span></button><button class="bn bn-main" data-tab="reset" aria-label="RESET"${cur("reset")}><span class="bn-fab nf-fab">RESET</span></button><button class="bn" data-tab="community"${cur("community")}>${I_PEOPLE}<span>Community</span></button></div></nav>`}
 function bottomNav(){
@@ -2863,7 +2869,8 @@ function leaderboardBody(){
   return `${joined&&others?sum:""}${join}${list}${empty}${show}`;
 }
 /* ---------- client: your profile (top right) ---------- */
-function accountView(){
+function accountView(){if(NF())return accountViewOld()+nfPrefsHtml();return accountViewOld()}
+function accountViewOld(){
   const m=DATA.me,c=me(),dn=c&&c.status==="active"?clientDayNum(c):null;
   return `<div class="stack"><div><button class="chip" data-tab="today">&lsaquo; Back</button></div>
     <div class="tab-head"><div><h1 class="display">Your profile</h1><p class="muted">How you show up on the leaderboard, if you join it. Stay anonymous if you'd rather.</p></div></div>
@@ -3478,7 +3485,7 @@ function clientView(){
   if(NF()){const t=S.tab;if(t==="exp")return expView();{const a=pxActive();if(a&&t!=="reset"&&t!=="explore"&&!(a.type==="sleep"&&a.dk!==curCtx().dk))return `<button class="rs-saved nf-place" data-nf="resume-id" data-id="${a.id}" data-dk="${a.dk}">Your place is saved · ${esc(pxStepTxt(a))} · <b>Resume</b></button>`+nfRoute(t)}return nfRoute(t)}
   return oldClientRoute();
 }
-function nfRoute(t){if(t==="reset"||t==="today")return resetView();if(t==="explore")return exploreView();if(t==="focus")return focusView();if(t==="music")return musicView();if(t==="nfproc")return nfProcView();if(t==="process-old")return todayView();return oldClientRoute()}
+function nfRoute(t){if((t==="reset"||t==="today")&&curCtx().today===0)return nfZeroView(curCtx());if(t==="reset"||t==="today")return resetView();if(t==="community")return nfFeedHtml()+communityView();if(t==="choicepv")return nfChoicePv();if(t==="shop")return nfShopView();if(t==="account")return accountView();if(t==="explore")return exploreView();if(t==="focus")return focusView();if(t==="music")return musicView();if(t==="nfproc")return nfProcView();if(t==="process-old")return todayView();return oldClientRoute()}
 function oldClientRoute(){
   if(S.tab==="community")return communityView();
   if(S.tab==="member")return memberView();
@@ -4755,6 +4762,7 @@ function settingsView(){
       <p class="muted" style="font-size:13px;margin:0">Day 1 for everyone who joins before it. Until the day before (their Day Zero setup night), clients see a countdown instead of the app. Clear it to let new clients start straight away. Test accounts always start straight away.</p>
       <label class="field" for="launch-date" style="max-width:240px">Day 1<input class="input" type="date" id="launch-date" value="${esc(launchYmd())}"></label>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" data-act="save-launch">Save start date</button>${launchYmd()?`<button class="btn" data-act="clear-launch">No start date</button>`:""}</div></section>
+    ${flowCard()}
     <p class="note">Protein targets are placeholders for Ellis to set. Week 2's theme and sticky note come from the Notion page.</p>
   </div>`;
 }
@@ -4811,7 +4819,7 @@ function pxFinish(p,status,msg){
   p.status=status||"done";if(p.status==="done"||p.status==="ended")p.t1=nfNow();pxPut(p);pxSetActive(null);S.nfAccess=false;
   if(p.par){const q=pxGet(p.par.id,p.par.dk);if(q&&!["done","ended"].includes(q.status)){if(PROC[q.type].onChild)PROC[q.type].onChild(q,p);if(p.status!=="ended")q.stage=p.par.ret||q.stage;q.status="active";if(PROC[q.type].resume)PROC[q.type].resume(q);pxPut(q);pxSetActive(q);if(msg)toast(msg);S.tab="exp";window.scrollTo(0,0);return render()}}
   S.tab=NF_BACK.has(p.from)?p.from:"reset";if(msg)toast(msg);window.scrollTo(0,0);render()}
-const NF_BACK=new Set(["reset","explore","focus","subconscious","meals","food","training","community","member","account","progress","tracker","nfproc","music"]);
+const NF_BACK=new Set(["reset","explore","focus","subconscious","meals","food","training","community","member","account","progress","tracker","nfproc","music","shop","choicepv"]);
 
 /* ---------- the 90-minute work reset: one continuous work block at a time ---------- */
 const WB_MAX=90*60000;
@@ -5069,6 +5077,35 @@ PROC.sleep={name:"Sleep",stages:["guide"],steps:0,music:"sleep",work:false,
   act(p,a){if(a==="cue"){p.d.ci=(p.d.ci||0)+1;p.d.c0=nfNow();return pxGo(p,"guide")}}};
 // Cues move on by themselves while the screen is on, with longer pauses each time
 setInterval(()=>{if(!DATA||!NF()||S.tab!=="exp")return;const p=pxActive();if(!p||p.type!=="sleep"||p.status!=="active")return;const i=p.d.ci||0,c=SLEEP_CUES[i];if(c&&c[2]&&nfNow()-p.d.c0>=c[2]*1000){p.d.ci=i+1;p.d.c0=nfNow();pxPut(p);render()}},5000);
+/* ---------- R11 community: a feed of shared experiences that invites you into your own ---------- */
+function nfFeedHtml(){
+  if(S.feed===undefined&&!S.feedLoading){S.feedLoading=true;api("/feed").then(d=>{S.feed=d.items||[];S.feedLoading=false;render()}).catch(()=>{S.feed=[];S.feedLoading=false;render()})}
+  const it=S.feed||[],lbl=i=>i.kind==="choice"?`${esc(i.item)}${i.secs?" · "+durTxt(i.secs):""}`:i.kind==="meal"?`Meal ${i.n} recorded${i.move==="next"?" · movement next":i.move==="done"?" · meal process complete":""}`:i.kind==="dayopen"?"Day Open complete":i.partial?"Workout ended early":"Workout completed";
+  return `<section class="stack" style="gap:10px"><div class="tab-head"><div><h1 class="display">Grow together.</h1><p class="muted">Small actions. Shared momentum.</p></div></div>
+    ${S.feed===undefined?`<p class="muted">Loading…</p>`:it.length?it.map(i=>`<div class="fd"><button class="fd-av" ${i.you?"":`data-member="${i.id}"`} aria-label="${esc(i.name)}">${i.avatar?`<img src="/api/avatar/${esc(i.avatar)}" alt="">`:esc(lbInit(i.name))}</button><div class="fd-m"><span><b>${esc(i.name)}${i.you?" (you)":""}</b> · ${esc(i.at)}</span><span class="fd-l">${lbl(i)}</span>${i.kind==="choice"?`<button class="link" data-nf="pv" data-item="${esc(i.item)}" data-g="${i.g}" data-who="${esc(i.name)}">View this choice ›</button>`:""}</div></div>`).join(""):`<p class="muted" style="font-size:13px">Nothing shared yet today. Members who join the leaderboard show here, & choices appear when someone shares one.</p>`}
+  </section>`}
+function nfChoicePv(){const v=S.pv||{},st=OX_STATES[v.g]||OX_STATES.centre,q=oxGuide(v.item,v.g);
+  return `<div class="stack"><button class="chip" data-tab="community" style="align-self:flex-start">‹ Community</button><div class="rs-saved">From ${esc(v.who||"a member")}'s shared choice</div>
+    <h1 class="display">${esc(v.item||"")}</h1><p class="muted">${esc(q.what||st.what)}</p>${nfVideo("choice")}<p class="xp-note">Prepare · Practise · Reflect</p>
+    <button class="xp-go" data-nf="pvstart">Start my experience</button><p class="xp-note">Follow the same guided process. Nothing is saved until you finish your own.</p></div>`}
+/* ---------- R09 shopping & preparation: preparing food records preparation, never intake ---------- */
+const PREP_TASKS=["Prepare tomorrow's vegetables","Batch cook protein","Portion & store"];
+function nfShopView(){const x=curCtx(),l=x.log,sh=shopHtml(l,false);
+  return `<div class="stack"><div class="tab-head"><div><h1 class="display">Shopping & preparation</h1><p class="muted">From tomorrow's planned meals.</p></div></div>
+    ${sh||`<section class="card"><p class="muted" style="margin:0">Plan tomorrow's meals first, in Day Close or My meal plans, & your list builds itself.</p><button class="btn" data-nf="nav" data-t="meals" style="margin-top:8px">My meal plans</button></section>`}
+    <section class="card stack" style="gap:8px"><h2 class="sec-title" style="font-size:20px;margin:0">Preparation</h2>${PREP_TASKS.map(t=>{const d=oxyOf(l).find(o=>o.from==="prep"&&o.item===t);return `<div class="nf-li"><span>${esc(t)}</span>${d?`<small>${TICK} ${esc(d.at)}</small>`:`<button class="btn" data-nf="prep" data-v="${esc(t)}">Start</button>`}</div>`}).join("")}</section></div>`}
+/* ---------- R15 Day Zero in the new flow: the start plan, then the existing set-up evening ---------- */
+function nfZeroView(x){const t=x.wk||{};
+  return `<div class="stack"><div class="tab-head"><div><span class="eyebrow">Day Zero</span><h1 class="display">Your agreed daily targets.</h1></div></div>
+    <div class="rs-meas">${[["Steps",(Number(t.steps)||0).toLocaleString("en-GB")],["Protein",(t.protein||0)+"g"],["Water",(t.water||0)+"L"]].map(([a,b])=>`<div class="rs-m"><span class="rs-ml">${a}</span><b>${b}</b></div>`).join("")}</div>
+    <section class="rs-next"><span class="eyebrow">Prepare tomorrow</span><b>Plan your food, your morning action, your intention & your first priority.</b><button class="xp-go" data-nf="nav" data-t="process-old">Set up tonight</button></section>
+    <p class="xp-note">Saving Day Zero prepares your start plan. It doesn't complete Day 1.</p></div>`}
+/* ---------- R17 make it work for you ---------- */
+function nfPrefsHtml(){const a=A11Y(),act=pxActive();
+  return `<section class="card stack" style="gap:6px"><h2 class="sec-title" style="font-size:20px;margin:0">Make it work for you</h2>
+    <button class="ac-link" data-nf="nav" data-t="music">Music preferences <span>›</span></button>
+    <div class="ac-row"><span>Larger text</span>${nfTg("big",!!a.big)}</div><div class="ac-row"><span>Reduced motion</span>${nfTg("rm",!!a.rm)}</div><div class="ac-row"><span>Captions on guide videos</span>${nfTg("cc",a.cc!==false)}</div>
+    ${act?`<button class="rs-saved" data-nf="resume-id" data-id="${act.id}" data-dk="${act.dk}">Paused experience · ${esc(pxStepTxt(act))} · <b>Resume</b></button>`:""}</section>`}
 const NF_BREAKS=()=>["Fresh air",...oxyItems("centre"),...oxyItems("down")].filter((v,i,a)=>a.indexOf(v)===i);
 const nfBreakG=it=>it==="Fresh air"?"centre":oxyItems("down").includes(it)?"down":oxyItems("up").includes(it)?"up":"centre";
 
@@ -5232,7 +5269,7 @@ function nfMeasEdit(k,l){
 // Explore: look around freely; nothing here starts or logs anything until you choose to
 function exploreView(){const act=pxActive(),row=(t,lbl,sub,ic)=>`<button class="ex-row" data-nf="nav" data-t="${t}"><span class="ex-ic" aria-hidden="true">${ic}</span><span><b>${lbl}</b>${sub?`<small>${sub}</small>`:""}</span>${NF_I.chev}</button>`;
   return `<div class="stack"><div class="tab-head"><div><h1 class="display">Explore</h1><p class="muted">Look around at your own pace.</p></div></div>
-    <div class="ex-list">${row("nfproc","The Process","Day Open, focus, meals, Day Close","↻")}${row("subconscious","Conscious Choices","High arousal · Centred · Low arousal","◎")}${row("meals","Food & Meals","Plans, favourites & today's meals","🍽")}${row("training","Workouts","","🏋")}${row("focus","To-Do List","","☑")}${row("progress","Progress & review","","📈")}${row("music","Music","","♫")}${row("community","Community","","👥")}${row("account","Your profile","","👤")}${row("days","Your 21 days","","📅")}${row("rules","Rules & FAQs","","?")}</div>
+    <div class="ex-list">${row("nfproc","The Process","Day Open, focus, meals, Day Close","↻")}${row("subconscious","Conscious Choices","High arousal · Centred · Low arousal","◎")}${row("meals","Food & Meals","Plans, favourites & today's meals","🍽")}${row("shop","Shopping & preparation","From tomorrow's plan","🛒")}${row("training","Workouts","","🏋")}${row("focus","To-Do List","","☑")}${row("progress","Progress & review","","📈")}${row("music","Music","","♫")}${row("community","Community","","👥")}${row("account","Your profile","","👤")}${row("days","Your 21 days","","📅")}${row("rules","Rules & FAQs","","?")}</div>
     ${act?`<button class="rs-saved" data-nf="resume-id" data-id="${act.id}" data-dk="${act.dk}">Your place is saved · ${esc(pxStepTxt(act))} · <b>Resume</b></button>`:""}</div>`}
 function nfProcView(){const x=curCtx(),l=x.log,it=(t,d,btn,data,done)=>`<div class="nf-card nf-pr"><b>${t}</b><span class="xp-note" style="text-align:left">${d}</span>${done?`<span class="nf-ok">${TICK} ${done}</span>`:`<button class="btn primary" ${data}>${btn}</button>`}</div>`;
   return `<div class="stack"><div class="tab-head"><div><h1 class="display">The Process</h1><p class="muted">Each part of your day, one step at a time.</p></div></div>
@@ -5271,6 +5308,9 @@ function nfClick(b){const a=b.dataset.nf,p=pxActive();
   if(a==="dayopen"){const q=Object.values(pxOf(curCtx().dk)).find(q=>q.type==="dayopen"&&["active","paused"].includes(q.status));return q?pxGo(q,q.stage):pxStart("dayopen")}
   if(a==="task"){const l=curCtx().log,t=b.dataset.id?todosOf(l,"todos").find(t=>t.id===b.dataset.id):nextTask(l);if(!t){S.tab="focus";toast("Add a task to your to-do list first");return render()}return pxStart("task",{d:{tid:t.id,t:t.t}})}
   if(a==="meal")return nfMealStart({});
+  if(a==="pv"){S.pv={item:b.dataset.item,g:b.dataset.g,who:b.dataset.who};navPush();S.tab="choicepv";window.scrollTo(0,0);return render()}
+  if(a==="pvstart"){const v=S.pv||{};return pxStart("choice",{d:{item:v.item,g:v.g,via:"From "+(v.who||"a member")+"'s shared choice"},from:"community"})}
+  if(a==="prep")return pxStart("choice",{d:{item:b.dataset.v,g:"centre",from:"prep"},from:"shop"});
   if(a==="dayclose"){const q=Object.values(pxOf(curCtx().dk)).find(q=>q.type==="dayclose"&&["active","paused"].includes(q.status));return q?pxGo(q,q.stage):pxStart("dayclose")}
   if(a==="sleep"){const all=Object.values(pxOf(curCtx().dk)),q=all.find(q=>(q.type==="sleep"||q.type==="bed")&&["active","paused"].includes(q.status));if(q)return pxGo(q,q.stage);const done=all.find(q=>q.type==="sleep");return done?pxStart("sleep"):pxStart("bed")}
   if(a==="workout"){const q=Object.values(pxOf(curCtx().dk)).find(q=>q.type==="workout"&&["active","paused"].includes(q.status));return q?pxGo(q,q.stage):pxStart("workout")}
@@ -5284,6 +5324,11 @@ function nfClick(b){const a=b.dataset.nf,p=pxActive();
 // Work reset due while working: save the task & bring the break forward
 setInterval(()=>{if(!DATA||!NF()||IMM)return;const p=pxActive();if(p&&p.type==="task"&&p.status==="active"&&p.stage==="focus"&&wbDue()){p.status="paused";pxPut(p);toast("Time to reset");pxStart("workreset",{par:{id:p.id,dk:p.dk,ret:"focus"}})}else if((S.tab==="reset"||S.tab==="exp"&&p&&p.type==="task")&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||""))render()},30000);
 
+// Ellis's switch for the new guided flow: test accounts first, then everyone when it's ready
+function flowCard(){const all=DATA.settings&&DATA.settings.flow==="all",arm=S.flowArm;
+  return `<section class="card stack" style="gap:10px"><div class="sec-head"><h2 class="sec-title" style="font-size:20px">New guided flow</h2><span class="badge${all?" ok":""}">${all?"Everyone":"Test accounts only"}</span></div>
+    <p class="muted" style="font-size:13px;margin:0">${all?"Every client sees the new flow: Explore, RESET & Community, with guided Day Open, meals, workouts, Day Close & sleep.":"Only test accounts see the new flow. Every other client keeps the current app until you switch it on."}</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">${all?`<button class="btn" data-act="flow-test">${arm==="test"?"Tap again to go back to test accounts only":"Back to test accounts only"}</button>`:`<button class="btn primary" data-act="flow-all">${arm==="all"?"Tap again to switch everyone over":"Switch everyone to the new flow"}</button>`}${arm?`<button class="btn" data-act="flow-cancel">Cancel</button>`:""}</div></section>`}
 /* ---------- handlers ---------- */
 function edit(k,v){const x=curCtx();saveEdit(x.c.id,x.dk,k,v)}
 function setMeals(fn){const x=curCtx();const meals=mealsOf(x.log).map(i=>({...i}));saveEdit(x.c.id,x.dk,"meals",fn(meals)||meals)}
@@ -5426,7 +5471,7 @@ root.addEventListener("click",e=>{
   if(b.dataset.guidepage){navPush();S.guideFrom={y:window.scrollY,tab:S.tab,rerate:b.dataset.rerate||""};S.tab=b.dataset.guidepage;if(b.dataset.gomseg){S.mseg=b.dataset.gomseg;S.favDraft=null;S.planDraft=null}render();window.scrollTo(0,0);if(b.dataset.scrollto){const el=document.getElementById(b.dataset.scrollto);if(el)window.scrollTo(0,el.getBoundingClientRect().top+window.scrollY-80)}return}
   if(b.dataset.logmeal1){navPush();S.guideFrom={y:window.scrollY,tab:"today",meal1:true};S.tab="meals";S.mseg="today";S.eatAsk=null;S.mealDraft=[];S.favDraft=null;S.planDraft=null;render();window.scrollTo(0,0);return}
   if(b.dataset.guideback){const y=S.guideFrom?S.guideFrom.y:0;S.tab=S.guideFrom&&S.guideFrom.tab||"today";S.guideFrom=null;render();window.scrollTo(0,y);return}
-  if(b.dataset.tab){S.guideFrom=null;S.rerateFlash=null;if(S.session.role==="coach"){S.coachTab=b.dataset.tab;S.detail=null}else{if(S.tab!==b.dataset.tab)navPush();S.tab=b.dataset.tab}render();window.scrollTo(0,0);return}
+  if(b.dataset.tab){S.guideFrom=null;S.rerateFlash=null;if(b.dataset.tab==="community")S.feed=undefined;if(S.session.role==="coach"){S.coachTab=b.dataset.tab;S.detail=null}else{if(S.tab!==b.dataset.tab)navPush();S.tab=b.dataset.tab}render();window.scrollTo(0,0);return}
   if(b.dataset.phase||b.dataset.jump){const id=b.dataset.phase||b.dataset.jump;S.scrollTo=id==="score"?"score":id;render();return}
   if(b.dataset.open){S.open[b.dataset.open]=true;S.scrollTo=b.dataset.open;return render()}
   if(b.dataset.collapse){S.open[b.dataset.collapse]=false;S.scrollTo=b.dataset.collapse;return render()}
@@ -5441,6 +5486,8 @@ root.addEventListener("click",e=>{
   if(b.dataset.hview){S.hview=b.dataset.hview;return render()}
   if(b.dataset.sort){const k=b.dataset.sort;S.sort=S.sort.k===k?{k,dir:-S.sort.dir}:{k,dir:k==="name"||k==="status"||k==="last"?1:-1};return render()}
   if(act==="send-note"){const v=root.querySelector("#coachNote").value.trim(),id=b.dataset.c;b.disabled=true;api("/clients/"+id+"/note",{method:"PUT",body:{text:v}}).then(()=>{DATA.notes=DATA.notes||{};DATA.notes[id]={text:v,at:Date.now()};toast(v?"Note sent":"Note cleared");render()}).catch(x=>{toast(x.message);b.disabled=false});return}
+  if(act==="flow-cancel"){S.flowArm=null;return render()}
+  if(act==="flow-all"||act==="flow-test"){const v=act==="flow-all"?"all":"test";if(S.flowArm!==v){S.flowArm=v;return render()}S.flowArm=null;api("/settings",{method:"PUT",body:{flow:v}}).then(()=>{DATA.settings=DATA.settings||{};DATA.settings.flow=v;toast(v==="all"?"Everyone now has the new flow":"Back to test accounts only");render()}).catch(x=>toast(x.message||"Couldn't save"));return}
   if(act==="save-launch"||act==="clear-launch"){const v=act==="clear-launch"?"":(root.querySelector("#launch-date").value||"");api("/settings",{method:"PUT",body:{launch:v}}).then(()=>{DATA.settings=DATA.settings||{};DATA.settings.launch=v;toast(v?"Start date saved":"No start date: New clients start straight away");render()}).catch(x=>toast(x.message||"Couldn't save"));return}
   if(act==="save-quote"){const q={text:root.querySelector("#q-text").value.trim(),by:root.querySelector("#q-by").value.trim()};api("/settings",{method:"PUT",body:{quote:q}}).then(()=>{DATA.settings=DATA.settings||{};DATA.settings.quote=q;toast(q.text?"Quote saved":"Quote removed")}).catch(x=>toast(x.message));return}
   if(act==="save-weeks"){
