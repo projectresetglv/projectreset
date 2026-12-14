@@ -297,7 +297,10 @@ async function startOnDay1(db, u) {
 async function getSettings(db) {
   const row = await db.prepare("SELECT value FROM settings WHERE key = 'weeks'").first();
   const q = await db.prepare("SELECT value FROM settings WHERE key = 'quote'").first();
-  return { weeks: row ? JSON.parse(row.value) : null, quote: q ? JSON.parse(q.value) : null, launch: await getLaunch(db) };
+  const dx = await db.prepare("SELECT value FROM settings WHERE key = 'dox'").first();
+  let dox = "test"; try { dox = dx && JSON.parse(dx.value).mode === "all" ? "all" : "test"; } catch (e) {}
+  // dox: who gets the full-screen Day Open ("test" = test accounts only, "all" = everyone)
+  return { weeks: row ? JSON.parse(row.value) : null, quote: q ? JSON.parse(q.value) : null, launch: await getLaunch(db), dox };
 }
 async function extrasFor(db, userId) {
   const q = userId ? " WHERE user_id = ?" : "";
@@ -1227,6 +1230,11 @@ export async function onRequest(context) {
 
     if (path === "/settings" && method === "PUT") {
       const b = await readBody(request);
+      if (b.dox !== undefined) {
+        const v = b.dox === "all" ? "all" : "test";
+        await db.prepare("INSERT INTO settings (key, value) VALUES ('dox', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").bind(JSON.stringify({ mode: v })).run();
+        return json({ ok: true, dox: v });
+      }
       if (b.launch !== undefined) {
         const v = String(b.launch || "");
         if (v && !/^\d{4}-\d{2}-\d{2}$/.test(v)) return err(400, "Pick a valid date");

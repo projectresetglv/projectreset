@@ -464,7 +464,7 @@ td.num,th.num{text-align:right}
 .weeks-tbl table{min-width:820px}
 .weeks-tbl td{vertical-align:top}
 .weeks-tbl .input{padding:8px 10px;font-size:13px}
-.toast{position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--lime);color:var(--ink);font-weight:700;padding:10px 16px;border-radius:999px;font-size:13px;z-index:20}
+.toast{position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--lime);color:var(--ink);font-weight:700;padding:10px 16px;border-radius:999px;font-size:13px;z-index:300}
 
 /* phases + steps + day list */
 .phases{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px;position:sticky;top:calc(env(safe-area-inset-top,0px) + 58px);z-index:4}
@@ -1139,6 +1139,45 @@ body.has-bnav .col{max-width:560px}
 .ox-resp-done{display:block;font-size:12px;color:var(--muted);padding:2px 0 6px}
 a.skey-row{text-decoration:none;color:inherit}
 
+/* Full-screen Day Open: white, grey & lime, black for outlines */
+body.dox-on{overflow:hidden}
+body.dox-on .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top,0px))}
+.dox{position:fixed;inset:0;z-index:60;background:#fff;color:var(--fg);overflow-y:auto;-webkit-overflow-scrolling:touch}
+.dox.st-up{--imm-tint:#f8e4d4;--imm-beat:3.2s}.dox.st-down{--imm-tint:#dfeaf3;--imm-beat:10s}.dox.st-centre{--imm-tint:#fbe6cc;--imm-beat:7s}
+.dox.in{animation:doxIn .5s cubic-bezier(.2,.8,.2,1) both}
+@keyframes doxIn{from{opacity:0;transform:scale(1.03)}to{opacity:1;transform:none}}
+.dox-bg{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.dox-in{position:relative;max-width:520px;min-height:100%;margin:0 auto;box-sizing:border-box;padding:calc(12px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+.dox-top{display:flex;justify-content:space-between;align-items:center}
+.dox-kick{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.dox-dash{display:flex;gap:6px;justify-content:center}
+.dox-dash i{width:46px;height:4px;border-radius:4px;background:var(--surface-2)}
+.dox-dash i.on{background:var(--lime)}
+.dox-body{flex:1;display:flex;flex-direction:column;gap:12px}
+.dox-body.anim .dox-title,.dox-body.anim .dox-sub,.dox-body.anim .dox-cue{animation:immRise .6s cubic-bezier(.2,.8,.2,1) both}
+.dox-body.anim .dox-sub{animation-delay:.08s}
+.dox-cue{font-size:44px;text-align:center;margin-top:12px}
+.dox-title{font-family:var(--display);font-style:italic;font-weight:900;text-transform:uppercase;font-size:clamp(42px,12vw,60px);line-height:.88;margin:0;text-align:center}
+.dox-sub{text-align:center;margin:0;color:var(--muted);font-weight:600;font-size:15px}
+.dox-note{text-align:center;margin:0;color:var(--muted);font-size:13px}
+.dox-foot{display:flex;flex-direction:column;align-items:center;gap:10px;padding-top:6px}
+.dox-go{width:100%;max-width:380px;min-height:54px;padding:13px 22px;border-radius:999px;border:1.5px solid var(--fg);background:var(--lime);color:var(--ink);font-family:var(--display);font-style:italic;font-weight:900;font-size:22px;text-transform:uppercase;cursor:pointer;align-self:center}
+.dox-card{border:1.5px solid var(--line);border-radius:16px;background:#fff;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.dox-card b{font-size:16px}
+.dox-lbl{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.dox-field{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:13px}
+.dox-sel{width:100%;box-sizing:border-box}
+.dox-row{display:flex;gap:8px}.dox-row .input{flex:1;min-width:0}
+.dox-opts{display:flex;flex-direction:column;gap:8px}
+.dox-opt{min-height:50px;padding:12px 16px;border-radius:14px;border:1.5px solid var(--line);background:#fff;font:700 16px var(--body);text-align:left;cursor:pointer;color:var(--fg)}
+.dox-opt[aria-pressed="true"]{border-color:var(--fg);background:var(--lime-dim)}
+.dox-ok{display:flex;gap:8px;align-items:center;padding:10px 14px;border-radius:12px;background:var(--lime-dim);font-weight:700}
+.dox-x{border:0;background:none;margin-left:6px;font-weight:800;font-size:16px;line-height:1;cursor:pointer;padding:0 2px}
+.dox-items{display:flex;flex-wrap:wrap;gap:6px}
+.dox-err{margin:0;padding:10px 12px;border-radius:12px;border:1.5px solid #b45309;color:#b45309;font-weight:700;font-size:14px;background:#fff}
+.dox .ask{margin:0}
+.dox-start{border:1.5px solid var(--fg);border-radius:18px;padding:16px;background:#fff;display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.dox-start b{font-size:17px}
 /* Immersive timer for a Subconscious task: takes the whole screen */
 body.imm-on{overflow:hidden}
 .imm{position:fixed;inset:0;z-index:200;background:#fff;color:var(--fg);display:flex;flex-direction:column;opacity:0;transform:scale(1.04);transition:opacity .45s ease,transform .55s cubic-bezier(.2,.8,.2,1);overflow:hidden}
@@ -2124,6 +2163,9 @@ function render(){
   S.session={role:DATA.me.role,clientId:DATA.me.id};
   document.body.classList.toggle("has-bnav",navOn());
   root.innerHTML=topBar()+`<main class="wrap"><div class="${S.session.role==="coach"?"wide":"col"}">${S.session.role==="coach"?coachView():clientView()}</div></main>`;
+  if(S.session.role==="client"&&DATA&&DOX()){if(!S.doxBooted){S.doxBooted=true;try{const k=localStorage.getItem(doxKey()),x=curCtx();if(k&&k===x.dk&&x.dn>0&&!x.log.m4)S.dox=true}catch(e){}}
+    if(S.dox&&S.tab==="today"&&!S.viewDay)root.insertAdjacentHTML("beforeend",doxView())}
+  document.body.classList.toggle("dox-on",!!root.querySelector(".dox"));
   if(!IMM&&S.session.role==="client")immResume();
   // Scroll so the next thing to do starts just below the sticky header
   if(S.scrollTo||S.scrollSel){const el=S.scrollSel?root.querySelector(S.scrollSel):document.getElementById("blk-"+S.scrollTo);S.scrollTo=null;S.scrollSel=null;
@@ -3082,14 +3124,14 @@ var IMM=null,immTick=null,immLock=null,immAudio=null,immEl=null;
 const immKey=()=>"pr_imm_"+(DATA&&DATA.me?DATA.me.id:"");
 const hhmmOf=ms=>{const d=new Date(ms);return pad(d.getHours())+":"+pad(d.getMinutes())};
 const clockTxt=s=>{s=Math.max(0,Math.floor(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),r=s%60;return (h?h+":"+pad(m):pad(m))+":"+pad(r)};
-function immSave(){try{if(IMM&&IMM.phase==="run")localStorage.setItem(immKey(),JSON.stringify({item:IMM.item,g:IMM.g,start:IMM.start,target:IMM.target}));else localStorage.removeItem(immKey())}catch(e){}}
+function immSave(){try{if(IMM&&IMM.phase==="run")localStorage.setItem(immKey(),JSON.stringify({item:IMM.item,g:IMM.g,start:IMM.start,target:IMM.target,from:IMM.from,dox:IMM.dox}));else localStorage.removeItem(immKey())}catch(e){}}
 async function immWake(on){try{if(on&&"wakeLock" in navigator&&!immLock){immLock=await navigator.wakeLock.request("screen");immLock.addEventListener("release",()=>{immLock=null})}else if(!on&&immLock){const l=immLock;immLock=null;await l.release()}}catch(e){}}
 function immChime(){try{navigator.vibrate&&navigator.vibrate([220,120,220])}catch(e){}
   try{const a=immAudio;if(!a)return;[0,.32].forEach((d,i)=>{const o=a.createOscillator(),g=a.createGain();o.type="sine";o.frequency.value=i?880:660;g.gain.setValueAtTime(0,a.currentTime+d);g.gain.linearRampToValueAtTime(.18,a.currentTime+d+.03);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+d+.9);o.connect(g).connect(a.destination);o.start(a.currentTime+d);o.stop(a.currentTime+d+1)})}catch(e){}}
-function immOpen(item,g){if(IMM)return;IMM={item,g,phase:"ready",target:0,start:0,arm:false};immMount()}
+function immOpen(item,g,o){if(IMM)return;o=o||{};IMM={item,g,phase:"ready",target:0,start:0,arm:false,from:o.from||"tab",dox:o.dox||""};immMount()}
 // A timer that was running when the app closed carries on when it opens again
 function immResume(){if(IMM||!DATA||DATA.me.role!=="client")return;let v=null;try{v=JSON.parse(localStorage.getItem(immKey())||"null")}catch(e){}
-  if(!v||!v.item||!v.start)return;S.tab="subconscious";IMM={item:v.item,g:v.g,phase:"run",target:Number(v.target)||0,start:v.start,arm:false,hit:false};
+  if(!v||!v.item||!v.start)return;S.tab=v.dox?"today":"subconscious";IMM={item:v.item,g:v.g,phase:"run",target:Number(v.target)||0,start:v.start,arm:false,hit:false,from:v.from||"tab",dox:v.dox||""};
   if((Date.now()-IMM.start)/1000>=IMM_MAX){immMount();immEnd(true);return}
   IMM.hit=IMM.target>0&&(Date.now()-IMM.start)/1000>=IMM.target*60;immMount();immRun()}
 function immMount(){
@@ -3112,7 +3154,7 @@ function immDraw(){if(!IMM||!immEl)return;const st=OX_STATES[IMM.g]||OX_STATES.d
     ${x.arm?`<p class="imm-note"><b>Stop without logging?</b> Tap × again to throw this one away.</p>`:`<p class="imm-note">Started ${esc(hhmmOf(x.start))}. Your screen stays on while the timer runs.</p>`}`;
   else box.innerHTML=`<div class="imm-done" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
     <div class="imm-sum"><span>${esc(x.item)}</span><b>${esc(durTxt(x.secs))}</b><span>${esc(x.at)} to ${esc(x.end)}${x.auto?" · stopped at 90 minutes":""}</span></div>
-    <p class="imm-note">Logged in your Subconscious for today.</p>
+    <p class="imm-note">Logged for today.</p>
     <button class="imm-go" data-imm="done">Close</button>`;
   if(x.phase==="run")immTickNow()}
 function immTickNow(){if(!IMM||IMM.phase!=="run"||!immEl)return;const secs=(Date.now()-IMM.start)/1000,tEl=immEl.querySelector("#imm-time"),sub=immEl.querySelector("#imm-sub"),prg=immEl.querySelector("#imm-prg"),C=2*Math.PI*46;
@@ -3125,7 +3167,7 @@ function immTickNow(){if(!IMM||IMM.phase!=="run"||!immEl)return;const secs=(Date
 function immRun(){clearInterval(immTick);immTick=setInterval(immTickNow,250);immWake(true)}
 function immEnd(auto){if(!IMM)return;const end=auto?IMM.start+IMM_MAX*1000:Date.now(),secs=Math.max(1,Math.round((end-IMM.start)/1000)),nid=uid(),at=hhmmOf(IMM.start),en=hhmmOf(end);
   clearInterval(immTick);immTick=null;immWake(false);
-  edit("oxygen",[...oxyOf(curCtx().log),{id:nid,item:IMM.item,g:IMM.g,from:"tab",at,end:en,secs}]);
+  edit("oxygen",[...oxyOf(curCtx().log),{id:nid,item:IMM.item,g:IMM.g,from:IMM.from||"tab",at,end:en,secs}]);
   Object.assign(IMM,{phase:"done",nid,secs,at,end:en,auto:!!auto});immSave();immDraw()}
 function immClick(e){const b=e.target.closest("[data-imm],[data-immt]");if(!b||!IMM)return;
   if(b.dataset.immt!=null){IMM.target=Number(b.dataset.immt)||0;return immDraw()}
@@ -3135,8 +3177,8 @@ function immClick(e){const b=e.target.closest("[data-imm],[data-immt]");if(!b||!
     Object.assign(IMM,{phase:"run",start:Date.now(),hit:false,arm:false});immSave();immDraw();immRun();return}
   if(a==="cancel"){if(!IMM.arm){IMM.arm=true;return immDraw()}const it=IMM.item;try{localStorage.removeItem(immKey())}catch(e){}immUnmount();toast(it+" not logged");return}
   if(a==="end")return immEnd(false);
-  if(a==="quick"){const it=IMM.item,g=IMM.g,t=nowHHMM(),nid=uid();edit("oxygen",[...oxyOf(curCtx().log),{id:nid,item:it,g,from:"tab",at:t}]);immUnmount();return oxyAfter(it,"tab",nid,t)}
-  if(a==="done"){const x=IMM;immUnmount();return oxyAfter(x.item,"tab",x.nid,x.at,durTxt(x.secs))}}
+  if(a==="quick"){const it=IMM.item,g=IMM.g,fr=IMM.from||"tab",dx=IMM.dox,t=nowHHMM(),nid=uid();edit("oxygen",[...oxyOf(curCtx().log),{id:nid,item:it,g,from:fr,at:t}]);immUnmount();if(dx)return doxImmDone(dx,{id:nid,item:it,at:t});return oxyAfter(it,"tab",nid,t)}
+  if(a==="done"){const x=IMM;immUnmount();if(x.dox)return doxImmDone(x.dox,{id:x.nid,item:x.item,at:x.at,secs:x.secs});return oxyAfter(x.item,"tab",x.nid,x.at,durTxt(x.secs))}}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&IMM&&IMM.phase==="run"){immWake(true);immTickNow()}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&IMM&&IMM.phase==="ready")immUnmount()});
 const backChip=()=>S.guideFrom&&S.guideFrom.tab==="today"?`<div style="margin-bottom:12px"><button class="chip" data-guideback="1">&lsaquo; Back to ${S.guideFrom.meal1?"Day Open":"Today"}</button></div>`:"";
@@ -3453,6 +3495,7 @@ function todayView(){
     ${note&&note.text?`<div class="coachnote"><span class="eyebrow" style="color:var(--green-ink)">From your coach · ${fmtShort(new Date(note.at))}</span><p>${esc(note.text)}</p></div>`:""}
     ${ck?checkinCard(c):""}
     ${dn===0&&!stepsDone(log,"evening")?`<div class="welcome"><span class="eyebrow">Welcome to Project Reset</span><h2 class="display" style="font-size:clamp(30px,8vw,40px)">Today is Day Zero</h2><p>Tonight you set up tomorrow: Plan your food, plan your morning, then bring it down for sleep and set your alarm. Day 1 starts tomorrow morning.</p></div>`:""}
+    ${DOX()&&dn>0&&dn===today&&st.morning!=="done"?`<section class="dox-start"><span class="eyebrow">Day Open</span><b>${stepsDone(log,"morning")?"Pick up where you left off, one step at a time.":"Your morning, one step at a time, full screen."}</b><button class="dox-go" data-dox="open">${stepsDone(log,"morning")?"Continue Day Open":"Start Day Open"}</button></section>`:""}
     ${pblock("morning",1,st.morning,stepsView("morning",x),log)}
     ${st.morning==="done"&&!S.open.morning&&dn>0&&!allDone?`<div class="signoff"><b>Your day is open.</b><span>Now go and live it. Use the tabs when you need to and keep the Tracker updated. Open Day Close when your day is done.</span></div>`:""}
     ${dn>0&&st.morning==="done"&&!allDone?quietDay(x):""}
@@ -4614,9 +4657,101 @@ function settingsView(){
       <p class="muted" style="font-size:13px;margin:0">Day 1 for everyone who joins before it. Until the day before (their Day Zero setup night), clients see a countdown instead of the app. Clear it to let new clients start straight away. Test accounts always start straight away.</p>
       <label class="field" for="launch-date" style="max-width:240px">Day 1<input class="input" type="date" id="launch-date" value="${esc(launchYmd())}"></label>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" data-act="save-launch">Save start date</button>${launchYmd()?`<button class="btn" data-act="clear-launch">No start date</button>`:""}</div></section>
+    ${doxCard2()}
     <p class="note">Protein targets are placeholders for Ellis to set. Week 2's theme and sticky note come from the Notion page.</p>
   </div>`;
 }
+
+/* ---------- Full-screen Day Open: the same four steps & questions, one at a time ----------
+   Saves into the same fields as the list (woke_at, m1 to m4, oxygen, am_state, food_entries, todos, am_state2),
+   so the list, the coach view & everything else stay in step. Test accounts first, until Ellis switches it on. */
+const DOX=()=>{const m=DATA&&DATA.me;return !!(m&&m.role==="client"&&(m.test||(DATA.settings&&DATA.settings.dox==="all")))};
+const doxKey=()=>"pr_dox_"+(DATA&&DATA.me?DATA.me.id:"");
+const doxVal=sel=>{const e=root.querySelector(sel);return e?e.value:""};
+const doxCard=(lbl,val)=>`<div class="dox-card"><span class="dox-lbl">${lbl}</span><b>${val}</b></div>`;
+const doxZone=(v,act)=>{const z=zoneOf(v);return `<div class="rating arousal dox-rate" role="group" aria-label="Rate your zone">${Array.from({length:10},(_,i)=>`<button class="z-${zoneOf(i+1)[0]}" data-dox="${act}" data-v="${i+1}" aria-pressed="${Number(v)===i+1}">${i+1}</button>`).join("")}</div>
+  <div class="zones">${ZONES.map(q=>`<div class="zone z-${q[0]}${z&&z[0]===q[0]?" on":""}" style="grid-column:span ${q[3]}"><b>${q[1]}</b><span>${q[2]}</span></div>`).join("")}</div>`};
+const doxPick=(id,g,sel)=>`<select class="input dox-sel" id="${id}" aria-label="Choose one">${(OXYGEN.find(G=>G.g===g)||{items:[]}).items.map(it=>`<option${it===sel?" selected":""}>${esc(it)}</option>`).join("")}</select>`;
+// The action planned last night (or the first one they pick)
+function doxActItem(x){const pl=Array.isArray(x.prev.tmr_up)?x.prev.tmr_up:[];return S.doxAct||pl[0]||doxVal("#dox-act")||(OXYGEN.find(G=>G.g==="up")||{items:[""]}).items[0]}
+function doxView(){
+  const x=curCtx(),l=x.log,pr=x.prev||{},i=MORNING.findIndex(s=>!l[s.id]);if(i<0){S.dox=false;return ""}
+  const s=MORNING[i],n=i+1,tint=["up","up","down","centre"][i],anim=S.doxLast!==s.id;S.doxLast=s.id;
+  let title="",sub="",body="",foot="";
+  if(s.id==="m1"){title="Wake up.";sub="Do something hard upon waking.";
+    body=`${pr.intentions?doxCard("Your intention for today",esc(pr.intentions)):""}${pr.tmr_wake?`<p class="dox-note">Alarm set for ${esc(pr.tmr_wake)}</p>`:""}
+      ${S.doxWake?`<label class="dox-field">What time did you get out of bed?<input class="input" type="time" id="dox-wake" value="${esc(l.woke_at||nowHHMM())}"></label>`:""}`;
+    foot=S.doxWake?`<button class="dox-go" data-dox="wakeset">Save my wake time</button><button class="link" data-dox="wakeedit">Cancel</button>`:`<button class="dox-go" data-dox="awake">I'm awake</button><button class="link" data-dox="wakeedit">Got up earlier? Add the time</button>`}
+  else if(s.id==="m2"){const pl=Array.isArray(pr.tmr_up)?pr.tmr_up:[],done=oxyOf(l).filter(o=>o.from==="am"),sel=doxActItem(x);title="Switch the system on.";sub="Get your heart rate up.";
+    body=done.length?`<div class="dox-ok">${TICK} ${esc(done.map(o=>o.item+(o.secs?" · "+durTxt(o.secs):"")+" at "+o.at).join(", "))}</div>`
+      :`${pl.length?`<span class="dox-lbl">Planned last night</span><div class="dox-opts">${pl.map(it=>`<button class="dox-opt" data-dox="act" data-v="${esc(it)}" aria-pressed="${it===sel}">${esc(it)}</button>`).join("")}</div>`:`<label class="dox-field">Your action${doxPick("dox-act","up",sel)}</label>`}
+        ${askHtml({k:"_music",type:"music",m:"up"},l,x.wk,false)}`;
+    foot=done.length?`<button class="dox-go" data-step="m2">Next</button>`:`<button class="dox-go" data-dox="actstart">Start my action</button><button class="link" data-dox="actdone">Already done it? Log it</button>`}
+  else if(s.id==="m3"){const v=Number(l.am_state)||0,fresh=!S.doxRerate||S.doxRated,f=(l.food_entries||[])[0];title="Meal 1.";sub="Before you eat, rate your zone. You want to be in rest & digest.";
+    body=`${S.doxRerate?`<div class="rerate-note">${TICK} ${esc(S.doxRerate)}. Now rate where you are again.</div>`:""}${doxZone(fresh?v:0,"zone")}`;
+    if(fresh&&v>=6){const M=EAT_LVL[Math.min(10,v)];body+=`<div class="golink eat-lvl lvl-${Math.min(v,9)}"><div><b>${M[0]}</b><span>You're at ${v}. ${esc(M[1])}</span></div></div><label class="dox-field">Bring it down with${doxPick("dox-down","down",S.doxDown)}</label>`;
+      foot=`<button class="dox-go" data-dox="downstart">Start bringing it down</button><button class="link" data-dox="eatanyway">Eat anyway</button>`}
+    if(fresh&&v&&(v<6||S.doxAnyway)){body+=v<6?`<div class="dox-ok">${TICK} You're good to eat.</div>`:"";
+      if(f){body+=doxCard("Meal 1 logged at "+esc(f.at),`${esc(f.t||f.name||"")} · ${Number(f.protein)||0}g protein`);foot=`<button class="dox-go" data-step="m3">Next</button>`}
+      else{body+=doxFoodHtml(x);foot=""}}}
+  else{title="Your subconscious.";sub="Review your to-do list, add anything new, then check where you are.";
+    body=MORNING[3].asks.map(a=>askHtml(a,l,x.wk,false)).join("");foot=`<button class="dox-go" data-dox="finish">Finish Day Open</button>`}
+  return `<div class="dox st-${tint}${S.doxAnim?" in":""}" role="dialog" aria-modal="true" aria-label="Day Open">
+    <div class="dox-bg" aria-hidden="true"><span class="imm-blob b1"></span><span class="imm-blob b2"></span></div>
+    <div class="dox-in"><div class="dox-top"><button class="imm-x" data-dox="close" aria-label="Close & save my place">×</button><span class="dox-kick">Day Open · Step ${n} of 4</span><span style="width:42px"></span></div>
+      <div class="dox-dash" aria-hidden="true">${MORNING.map((q,k)=>`<i class="${k<=i?"on":""}"></i>`).join("")}</div>
+      <div class="dox-body${anim?" anim":""}"><span class="dox-cue" aria-hidden="true">${STEP_CUE[s.id]||""}</span><h1 class="dox-title">${title}</h1>${sub?`<p class="dox-sub">${sub}</p>`:""}${body}${S.doxErr?`<p class="dox-err" role="alert">${esc(S.doxErr)}</p>`:""}</div>
+      <div class="dox-foot">${foot}</div></div></div>`}
+// Meal 1: last night's plan in one tap, or pick what you're eating
+function doxFoodHtml(x){const rs=plannedMeals(x),pi=rs.findIndex(r=>!r.done),r=pi>=0?rs[pi]:null,F=S.doxFood||{items:[],protein:""},cats=FOOD_CATS.filter(c=>c.items&&c.items.length),fv=favsOf();
+  const plan=r&&!S.doxPick?`<div class="dox-card"><span class="dox-lbl">Your planned Meal 1</span><b>${esc(r.m.name||"Meal "+(r.slot+1))}</b><span>${esc((r.m.items||[]).join(", "))}${r.m.protein!=null&&r.m.protein!==""?` · ${Number(r.m.protein)}g protein`:""}</span>
+      ${r.m.protein==null||r.m.protein===""?`<label class="dox-field">Protein (g)<input class="input" type="number" inputmode="numeric" min="0" max="400" id="dox-pprot" placeholder="e.g. 40"></label>`:""}
+      <button class="dox-go" data-dox="logplan" data-i="${pi}">Log it</button></div><button class="link" data-dox="pick">Eating something different?</button>`:"";
+  if(plan)return plan;
+  return `<div class="dox-card"><span class="dox-lbl">What are you eating?</span>
+    ${fv.length?`<div class="dox-opts">${fv.map(f=>`<button class="dox-opt" data-dox="fav" data-id="${esc(f.id)}" aria-pressed="${F.fav===f.id}">⭐ ${esc(f.name)}</button>`).join("")}</div>`:""}
+    <div class="nf-items dox-items">${F.items.length?F.items.map(it=>`<span class="chip on">${esc(it)}<button class="dox-x" data-dox="fdel" data-v="${esc(it)}" aria-label="Remove ${esc(it)}">×</button></span>`).join(""):`<span class="muted">Pick from your food list below.</span>`}</div>
+    <select class="input dox-sel" id="dox-food" aria-label="Add a food from your list"><option value="">+ Add a food from your list</option>${cats.map(c=>`<optgroup label="${esc(c.name)}">${c.items.map(i=>`<option>${esc(i)}</option>`).join("")}</optgroup>`).join("")}</select>
+    <div class="dox-row"><input class="input" id="dox-own" maxlength="40" placeholder="Something else? Type it"><button class="btn" data-dox="fown">Add</button></div>
+    <label class="dox-field">Protein (g)<input class="input" type="number" inputmode="numeric" min="0" max="400" id="dox-prot" value="${esc(F.protein??"")}" placeholder="e.g. 40"></label>
+    <button class="dox-go" data-dox="logmeal">Log Meal 1</button>${r?`<button class="link" data-dox="unpick">Back to my planned Meal 1</button>`:""}</div>`}
+function doxRead(){S.doxFood=S.doxFood||{items:[],protein:""};const p=root.querySelector("#dox-prot");if(p)S.doxFood.protein=p.value}
+function doxMealDone(name,prot){const l=curCtx().log;if(!l.m3)edit("m3",nowHHMM());edit("m3_part","");S.doxFood=null;S.doxPick=false;S.doxErr="";S.eatState=null;toast(`${name} logged: ${prot}g protein`);render()}
+function doxClick(b){const a=b.dataset.dox,x=curCtx(),l=x.log;S.doxErr="";
+  if(a==="open"){S.dox=true;S.doxAnim=true;S.doxLast=null;try{localStorage.setItem(doxKey(),x.dk)}catch(e){}render();setTimeout(()=>{S.doxAnim=false},700);return}
+  if(a==="close"){S.dox=false;try{localStorage.removeItem(doxKey())}catch(e){}toast("Your place is saved. Carry on any time");return render()}
+  if(a==="awake"){if(!l.woke_at)edit("woke_at",nowHHMM());edit("m1",nowHHMM());edit("m1_part","");toast("Morning. Up at "+curCtx().log.woke_at);return render()}
+  if(a==="wakeedit"){S.doxWake=!S.doxWake;return render()}
+  if(a==="wakeset"){const v=doxVal("#dox-wake");if(!v){S.doxErr="Add the time you got out of bed";return render()}edit("woke_at",v);edit("m1",nowHHMM());edit("m1_part","");S.doxWake=false;toast("Up at "+v);return render()}
+  if(a==="act"){S.doxAct=b.dataset.v;return render()}
+  if(a==="actstart"){const it=doxActItem(x);S.doxAct=it;return immOpen(it,"up",{from:"am",dox:"act"})}
+  if(a==="actdone"){const it=doxActItem(x);edit("oxygen",[...oxyOf(l),{id:uid(),item:it,g:"up",from:"am",at:nowHHMM()}]);edit("m2",nowHHMM());edit("m2_part","");toast(it+" logged");return render()}
+  if(a==="zone"){edit("am_state",Number(b.dataset.v));S.doxRated=true;S.doxAnyway=false;return render()}
+  if(a==="eatanyway"){S.doxAnyway=true;return render()}
+  if(a==="downstart"){const it=doxVal("#dox-down");S.doxDown=it;return immOpen(it,"down",{from:"tab",dox:"down"})}
+  if(a==="pick"){S.doxPick=true;S.doxFood=S.doxFood||{items:[],protein:""};return render()}
+  if(a==="unpick"){S.doxPick=false;return render()}
+  if(a==="fav"){const f=favsOf().find(f=>f.id===b.dataset.id);if(f)S.doxFood={items:[...(f.items||[])],protein:f.protein??"",fav:f.id,name:f.name};return render()}
+  if(a==="fown"){doxRead();const v=doxVal("#dox-own").trim();if(v&&!S.doxFood.items.includes(v))S.doxFood.items.push(v);return render()}
+  if(a==="fdel"){doxRead();S.doxFood.items=S.doxFood.items.filter(i=>i!==b.dataset.v);return render()}
+  if(a==="logplan"){const r=plannedMeals(x)[Number(b.dataset.i)];if(!r)return render();let pv=r.m.protein;if(pv==null||pv===""){pv=doxVal("#dox-pprot");if(pv===""){S.doxErr="Add the protein for this meal, in grams";return render()}}
+    S.eatState=Number(l.am_state)||"";logPlanned({...r,m:{...r.m,protein:Number(pv)}});return doxMealDone(r.m.name||"Meal 1",Number(pv))}
+  if(a==="logmeal"){doxRead();const F=S.doxFood,own=doxVal("#dox-own").trim();if(own&&!F.items.includes(own))F.items.push(own);
+    if(!F.items.length){S.doxErr="Add what you're eating: pick it from your list, or type it & tap Add";return render()}
+    if(F.protein===""||F.protein==null){S.doxErr="Add the protein for this meal, in grams";return render()}
+    const list=[...(l.food_entries||[]),{id:uid(),name:F.name||"Meal 1",items:F.items,t:F.items.join(", "),at:nowHHMM(),protein:Number(F.protein)||0,state:Number(l.am_state)||"",...(F.fav?{fav:F.fav}:{})}];
+    edit("food_entries",list);edit("protein",proteinOf(list));return doxMealDone(F.name||"Meal 1",Number(F.protein)||0)}
+  if(a==="finish"){edit("m4",nowHHMM());edit("m4_part",curCtx().log.am_state2?"":true);S.dox=false;try{localStorage.removeItem(doxKey())}catch(e){}toast("Day Open done. Go & live it");window.scrollTo(0,0);return render()}}
+// Back from the full-screen timer: the action is logged, or it's time to rate again
+function doxImmDone(kind,e){const l=curCtx().log;S.dox=true;S.tab="today";
+  if(kind==="act"){if(!l.m2)edit("m2",nowHHMM());edit("m2_part","");toast(e.item+" logged"+(e.secs?" · "+durTxt(e.secs):""))}
+  if(kind==="down"){S.doxRerate=e.item+" logged at "+e.at;S.doxRated=false;S.doxAnyway=false}
+  render()}
+// Ellis's switch: test accounts first, then everyone
+function doxCard2(){const all=DATA.settings&&DATA.settings.dox==="all",arm=S.doxArm;
+  return `<section class="card stack" style="gap:10px"><div class="sec-head"><h2 class="sec-title" style="font-size:20px">Full-screen Day Open</h2><span class="badge${all?" ok":""}">${all?"Everyone":"Test accounts only"}</span></div>
+    <p class="muted" style="font-size:13px;margin:0">${all?"Every client gets Start Day Open, which runs the morning steps full screen, one at a time.":"Only test accounts see Start Day Open. Everyone else keeps the list until you switch it on."}</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">${all?`<button class="btn" data-act="dox-test">${arm==="test"?"Tap again to go back to test accounts only":"Back to test accounts only"}</button>`:`<button class="btn primary" data-act="dox-all">${arm==="all"?"Tap again to switch everyone over":"Switch everyone to full-screen Day Open"}</button>`}${arm?`<button class="btn" data-act="dox-cancel">Cancel</button>`:""}</div></section>`}
 
 /* ---------- handlers ---------- */
 function edit(k,v){const x=curCtx();saveEdit(x.c.id,x.dk,k,v)}
@@ -4700,6 +4835,8 @@ root.addEventListener("click",e=>{
   const b=e.target.closest("button,[data-client],[data-member]");if(!b)return;
   for(const t in timers)clearTimeout(timers[t]); // a tap means typing is finished; its value was saved on change
   const act=b.dataset.act;
+  if(b.dataset.dox)return doxClick(b);
+  if(S.dox&&(b.dataset.tab||b.dataset.guidepage||b.dataset.logmeal1))S.dox=false;
   if(b.dataset.member){if(S.tab!=="member")navPush();S.member={id:b.dataset.member,date:""};S.mem=null;S.memErr="";S.tab="member";memLoad();window.scrollTo(0,0);return render()}
   if(b.dataset.memday!==undefined){if(!b.dataset.memday)return;S.member={...S.member,date:b.dataset.memday};memLoad();return}
   if(b.dataset.cmday!==undefined){if(!b.dataset.cmday)return;S.cmDate=b.dataset.cmday;lbLoad();return}
@@ -4774,6 +4911,8 @@ root.addEventListener("click",e=>{
   if(b.dataset.hview){S.hview=b.dataset.hview;return render()}
   if(b.dataset.sort){const k=b.dataset.sort;S.sort=S.sort.k===k?{k,dir:-S.sort.dir}:{k,dir:k==="name"||k==="status"||k==="last"?1:-1};return render()}
   if(act==="send-note"){const v=root.querySelector("#coachNote").value.trim(),id=b.dataset.c;b.disabled=true;api("/clients/"+id+"/note",{method:"PUT",body:{text:v}}).then(()=>{DATA.notes=DATA.notes||{};DATA.notes[id]={text:v,at:Date.now()};toast(v?"Note sent":"Note cleared");render()}).catch(x=>{toast(x.message);b.disabled=false});return}
+  if(act==="dox-cancel"){S.doxArm=null;return render()}
+  if(act==="dox-all"||act==="dox-test"){const v=act==="dox-all"?"all":"test";if(S.doxArm!==v){S.doxArm=v;return render()}S.doxArm=null;api("/settings",{method:"PUT",body:{dox:v}}).then(()=>{DATA.settings=DATA.settings||{};DATA.settings.dox=v;toast(v==="all"?"Everyone now has full-screen Day Open":"Back to test accounts only");render()}).catch(x=>toast(x.message||"Couldn't save"));return}
   if(act==="save-launch"||act==="clear-launch"){const v=act==="clear-launch"?"":(root.querySelector("#launch-date").value||"");api("/settings",{method:"PUT",body:{launch:v}}).then(()=>{DATA.settings=DATA.settings||{};DATA.settings.launch=v;toast(v?"Start date saved":"No start date: New clients start straight away");render()}).catch(x=>toast(x.message||"Couldn't save"));return}
   if(act==="save-quote"){const q={text:root.querySelector("#q-text").value.trim(),by:root.querySelector("#q-by").value.trim()};api("/settings",{method:"PUT",body:{quote:q}}).then(()=>{DATA.settings=DATA.settings||{};DATA.settings.quote=q;toast(q.text?"Quote saved":"Quote removed")}).catch(x=>toast(x.message));return}
   if(act==="save-weeks"){
@@ -5007,6 +5146,7 @@ root.addEventListener("input",e=>{
   clearTimeout(timers[k]);timers[k]=setTimeout(()=>edit(k,v),300);
 });
 root.addEventListener("change",e=>{
+  if(e.target.id==="dox-food"){const v=e.target.value;if(v){doxRead();if(!S.doxFood.items.includes(v))S.doxFood.items.push(v);S.doxErr="";render()}return}
   if(e.target.id==="lb-show"){savePrefs({...(DATA.me.prefs||{}),leaderboard:e.target.checked});toast(e.target.checked?"You've joined the leaderboard":"You've left the leaderboard");if(S.tab==="tracker")setTimeout(lbLoad,900);else{S.lb=null;render()}return}
   if(e.target.id==="pc-file"){promoFile(e.target);return}
   if(e.target.dataset&&e.target.dataset.promo){promoInput(e.target);return}
