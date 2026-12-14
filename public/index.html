@@ -464,7 +464,7 @@ td.num,th.num{text-align:right}
 .weeks-tbl table{min-width:820px}
 .weeks-tbl td{vertical-align:top}
 .weeks-tbl .input{padding:8px 10px;font-size:13px}
-.toast{position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--lime);color:var(--ink);font-weight:700;padding:10px 16px;border-radius:999px;font-size:13px;z-index:20}
+.toast{position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--lime);color:var(--ink);font-weight:700;padding:10px 16px;border-radius:999px;font-size:13px;z-index:300}
 
 /* phases + steps + day list */
 .phases{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px;position:sticky;top:calc(env(safe-area-inset-top,0px) + 58px);z-index:4}
@@ -1190,6 +1190,7 @@ body.xp-on header.top,body.xp-on .bnav{display:none}
 .nf-circ{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--fg)}
 .nf-vid{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--fg);background:#fff;font:italic 900 16px var(--display);text-transform:uppercase;cursor:pointer}
 .nf-rate{margin-top:2px}
+.nf-err{margin:0;padding:10px 12px;border-radius:12px;border:1.5px solid var(--warn,#b45309);color:var(--warn,#b45309);font-weight:700;font-size:14px;background:#fff}
 .nf-pr{gap:6px}
 .sheet-bg{position:fixed;inset:0;background:rgba(10,11,10,.35);z-index:150}
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:151;background:#fff;border-radius:22px 22px 0 0;border-top:1.5px solid var(--fg);padding:8px 20px calc(20px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:6px;max-height:88vh;overflow:auto;animation:sheetUp .3s cubic-bezier(.2,.8,.2,1)}
@@ -4885,7 +4886,7 @@ PROC.dayopen={name:"Day Open",stages:["wake","activate","settle","meal1","centre
     if(a==="act-done"){const it=nfVal("nf-act");edit("oxygen",[...oxyOf(l),{id:uid(),item:it,g:"up",from:"am",at:nowHHMM()}]);if(!l.m2)edit("m2",nowHHMM());toast(it+" logged");return pxGo(p,"settle")}
     if(a==="am_state"){edit("am_state",Number(b.dataset.v));p.d.rated=true;pxPut(p);return render()}
     if(a==="down-start"){p.d.down=nfVal("nf-down");p.d.rated=false;pxPut(p);return immOpen(p.d.down,"down",{from:"tab",link:{pid:p.id,dk:p.dk,role:"settle"}})}
-    if(a==="meal1"){return pxStart("meal",{d:{kind:"meal1",zone:Number(l.am_state)||"",settled:true},stage:"eat",par:{id:p.id,dk:p.dk,ret:"centre"}})}
+    if(a==="meal1"){return pxStart("meal",{d:{kind:"meal1",zone:Number(l.am_state)||"",settled:true},stage:"record",par:{id:p.id,dk:p.dk,ret:"centre"}})}
     if(a==="am_state2"){edit("am_state2",Number(b.dataset.v));return render()}
     if(a==="begin"){const np=nfVal("nf-pri").trim();if(np)edit("todos",[...todosOf(l,"todos"),{id:uid(),t:np,done:false,pri:"high"}]);if(!l.m3&&(l.food_entries||[]).length)edit("m3",nowHHMM());edit("m4",nowHHMM());
       p.status="done";p.t1=nfNow();pxPut(p);pxSetActive(null);S.tab="focus";S.nfOpened=true;window.scrollTo(0,0);toast("Your day is open");return render()}},
@@ -4980,7 +4981,7 @@ PROC.workout={name:"Workout",stages:["settle","rehearse","action","prep","main",
   screen(p,x){const d=p.d,l=x.log,pl=d.plan;
     if(p.stage==="settle"){const meal=Object.values(pxOf(x.dk)).find(q=>q.type==="meal"&&q.par&&q.par.id===p.id&&q.d.eid),recent=(l.food_entries||[]).filter(f=>f.at&&mins(nowHHMM())-mins(f.at)<=180&&mins(nowHHMM())>=mins(f.at)).slice(-1)[0];
       return{title:"Settle before you start.",sub:"Set down what you were doing.",
-        body:`<div class="nf-card"><span class="nf-lbl">Pre-training meal</span>${meal?`<b>Meal ${meal.d.n} · linked</b><span class="xp-note" style="text-align:left">Finished ${esc(hhmmOf(meal.d.fin))}${meal.status==="waiting"?` · move by ${esc(hhmmOf(meal.d.due))}. This workout's movement counts.`:""}</span>`:recent?`<b>${esc(recent.name||"Meal")} at ${esc(recent.at)}</b>`:`<span>Eating before you train?</span><button class="btn" data-nf="pa" data-a="meal">Open meal process</button>`}</div>
+        body:`<div class="nf-card"><span class="nf-lbl">Pre-training meal</span>${meal?`<b>Meal ${meal.d.n} · linked</b><span class="xp-note" style="text-align:left">Finished ${esc(hhmmOf(meal.d.fin))}${meal.status==="waiting"?` · move by ${esc(hhmmOf(meal.d.due))}. This workout's movement counts.`:""}</span>`:recent?`<b>${esc(recent.name||"Meal")} at ${esc(recent.at)}</b><button class="btn" data-nf="pa" data-a="meal">Eating again before you train?</button>`:`<span>Eating before you train?</span><button class="btn" data-nf="pa" data-a="meal">Open meal process</button>`}</div>
           ${nfCard("Clear & set your mind","Prep & eat your food in a relaxed place, with no thought of the workout yet.")}${nfVideo("workout")}`,
         foot:`<button class="xp-go" data-nf="pa" data-a="settled">Ready to plan</button>`}}
     if(p.stage==="rehearse")return{title:"Review your session.",sub:"Write it out. Picture the movements as you write.",
@@ -5111,24 +5112,24 @@ const nfBreakG=it=>it==="Fresh air"?"centre":oxyItems("down").includes(it)?"down
 
 // R08 the shared meal process: settle, eat, record once, then move within 30 minutes (not after Meal 1 or the final meal)
 const MOVE_MS=30*60000;
-PROC.meal={name:"Meal",stages:["settle","eat","record","move","past"],steps:p=>p&&(p.d.kind==="meal1"||p.d.kind==="final")?3:4,music:"centre",work:false,
+PROC.meal={name:"Meal",stages:["settle","record","eat","move","past"],steps:p=>p&&(p.d.kind==="meal1"||p.d.kind==="final")?3:4,music:"centre",work:false,
   init(p,x){const l=x.log,n=(l.food_entries||[]).length+1,d=p.d;d.n=d.n||n;if(d.kind==="pre"){d.pre=true;if(n===1)d.kind="meal1"}d.kind=d.kind||(n===1?"meal1":"ordinary");
     if(d.plan!=null){const r=plannedMeals(x)[d.plan];if(r){d.items=[...(r.m.items||[])];d.protein=r.m.protein??"";d.name=r.m.name||"";d.slot=r.slot;d.planRef={plan:r.plan,slot:r.slot}}}
     if(d.fav){const f=favsOf().find(f=>f.id===d.fav);if(f){d.items=[...(f.items||[])];d.protein=f.protein??"";d.name=f.name||""}}
     d.items=d.items||[]},
   screen(p,x){const d=p.d,nm=`Meal ${d.n}`,st=(lbl,i)=>`${nm} · ${lbl}${d.kind==="meal1"||d.kind==="final"?"":` · ${i} of 4`}`;
-    if(p.stage==="settle"){const v=Number(d.zone)||0;
-      return{kick:st("Before eating",1),title:"Settle before you eat.",sub:"Rate your zone, 1 to 10. Under 6 and you're good to eat. 6 or above, bring it down first.",
+    if(p.stage==="settle"){const v=Number(d.zone)||0,ok=!d.rerate||d.rated;
+      return{kick:st("Before eating",1),title:"Are you ready to eat?",sub:"Rate your zone, 1 to 10. Under 6 and you're ready. 6 or above, bring it down first.",
         body:`${d.rerate?`<div class="rerate-note">${TICK} ${esc(d.rerate)}. Now rate where you are again.</div>`:""}${nfVideo("premeal")}${nfZone("zone",d.rerate&&!d.rated?0:v)}
-          ${v>=6&&(!d.rerate||d.rated)?`${eatLvlCard(v)}<label class="nf-field">Bring it down with${nfPick("nf-down","down",d.down)}</label>`:""}
+          ${v>=6&&ok?`${eatLvlCard(v)}<label class="nf-field">Bring it down with${nfPick("nf-down","down",d.down)}</label>`:""}
           <button class="link" data-nf="go" data-st="past">Already eaten? Record what happened</button>`,
-        foot:v&&v<6&&(!d.rerate||d.rated)?`<button class="xp-go" data-nf="go" data-st="eat">I feel settled & ready</button>`:v>=6&&(!d.rerate||d.rated)?`<button class="xp-go" data-nf="pa" data-a="down-start">Continue settling</button><button class="link" data-nf="go" data-st="eat">Eat anyway</button>`:""}}
-    if(p.stage==="eat")return{kick:st("Eat",2),title:"Be with your food.",sub:"Notice the flavour, texture & aroma.",
-      body:`<p class="xp-note">Put your phone aside when you're ready.</p>${musicChip("centre")}`,
-      foot:`<button class="xp-go ghost" data-nf="pa" data-a="finished">I've finished eating</button>`};
-    if(p.stage==="record"||p.stage==="past")return{kick:p.stage==="past"?`${nm} · Already eaten`:st("Record",3),title:"What did you eat?",
-      sub:p.stage==="past"?"Record what actually happened.":"",body:nfFoodForm(p)+(p.stage==="past"?`<div class="nf-q">Did you settle before eating?</div><div class="opts">${[["yes","Yes"],["no","No"]].map(([k,t])=>`<button class="chip" data-nf="pa" data-a="ppre" data-v="${k}" aria-pressed="${d.pre===k}">${t}</button>`).join("")}</div>`:""),
-      foot:`<button class="xp-go" data-nf="pa" data-a="save">${d.kind==="meal1"||d.kind==="final"?"Save food":"Save food & continue"}</button>`};
+        foot:v&&v<6&&ok?`<button class="xp-go" data-nf="go" data-st="record">Yes, I'm ready</button>`:v>=6&&ok?`<button class="xp-go" data-nf="pa" data-a="down-start">Bring it down first</button><button class="link" data-nf="go" data-st="record">Eat anyway</button>`:""}}
+    if(p.stage==="record"||p.stage==="past")return{kick:p.stage==="past"?`${nm} · Already eaten`:st("What you're eating",2),title:p.stage==="past"?"What did you eat?":"What are you eating?",
+      sub:p.stage==="past"?"Record what actually happened.":"Log it now, then eat with your full attention.",body:nfFoodForm(p)+(p.stage==="past"?`<div class="nf-q">Did you settle before eating?</div><div class="opts">${[["yes","Yes"],["no","No"]].map(([k,t])=>`<button class="chip" data-nf="pa" data-a="ppre" data-v="${k}" aria-pressed="${d.pre===k}">${t}</button>`).join("")}</div>`:"")+(S.nfErr?`<p class="nf-err" role="alert">${esc(S.nfErr)}</p>`:""),
+      foot:`<button class="xp-go" data-nf="pa" data-a="save">${p.stage==="past"?"Save food":"Log it & eat"}</button>`};
+    if(p.stage==="eat")return{kick:st("Eat",3),title:"Be with your food.",sub:"Notice the flavour, texture & aroma.",
+      body:`${d.items.length?nfCard("Logged",`${esc(d.items.join(", "))} · ${Number(d.protein)||0}g protein`):""}<p class="xp-note">Put your phone aside when you're ready.</p>${musicChip("centre")}`,
+      foot:`<button class="xp-go ghost" data-nf="pa" data-a="finished">I've finished eating</button><button class="link" data-nf="go" data-st="record">Change what I logged</button>`};
     // move: the deadline comes from when they finished eating, not when they pressed save
     const late=nfNow()>d.due;
     return{kick:st("Movement",4),title:late?"Your movement window has passed.":"Move within 30 minutes.",
@@ -5136,14 +5137,14 @@ PROC.meal={name:"Meal",stages:["settle","eat","record","move","past"],steps:p=>p
         ${nfCard(`Finished eating ${esc(hhmmOf(d.fin))}`,late?`Window closed at ${esc(hhmmOf(d.due))}`:`Begin movement by ${esc(hhmmOf(d.due))}`)}
         <label class="nf-field">Your planned movement${nfPick("nf-move","centre",d.move||nfWalk())}</label>${nfLinkable(p)}`,
       foot:`<button class="xp-go" data-nf="pa" data-a="move-start">Start my movement</button><button class="link" data-nf="pa" data-a="later">${late?"Leave it for this meal":"Return to my day, move later"}</button>`}},
-  access:p=>p.stage==="settle"||p.stage==="eat"?`<button class="ac-link" data-nf="go" data-st="past">Already eaten? Record it <span>›</span></button>`:"",
+  access:p=>p.stage==="settle"||p.stage==="record"?`<button class="ac-link" data-nf="go" data-st="past">Already eaten? Record it <span>›</span></button>`:"",
   act(p,a,b){const d=p.d;
     if(a==="zone"){d.zone=Number(b.dataset.v);d.rated=true;pxPut(p);if(d.kind==="meal1")edit("am_state",d.zone);return render()}
     if(a==="down-start"){d.down=nfVal("nf-down");d.rated=false;pxPut(p);return immOpen(d.down,"down",{from:"tab",link:{pid:p.id,dk:p.dk,role:"settle"}})}
-    if(a==="finished"){d.fin=nfNow();return pxGo(p,"record")}
+    if(a==="finished")return nfMealFinished(p);
     if(a==="ppre"){d.pre=b.dataset.v;pxPut(p);return render()}
-    if(a==="fadd"){nfFoodRead(p);const v=nfVal("nf-food");if(v&&!d.items.includes(v))d.items.push(v);pxPut(p);return render()}
-    if(a==="fown"){nfFoodRead(p);const v=nfVal("nf-own").trim();if(v&&!d.items.includes(v))d.items.push(v);pxPut(p);return render()}
+    if(a==="fadd"){nfFoodRead(p);const v=nfVal("nf-food");if(v&&!d.items.includes(v))d.items.push(v);S.nfErr="";pxPut(p);return render()}
+    if(a==="fown"){nfFoodRead(p);const v=nfVal("nf-own").trim();if(v&&!d.items.includes(v))d.items.push(v);S.nfErr="";pxPut(p);return render()}
     if(a==="fdel"){nfFoodRead(p);d.items=d.items.filter(i=>i!==b.dataset.v);pxPut(p);return render()}
     if(a==="final"){nfFoodRead(p);d.kind=d.kind==="final"?"ordinary":"final";pxPut(p);return render()}
     if(a==="save")return nfMealSave(p);
@@ -5162,23 +5163,34 @@ function nfMoveDone(p,e){p.d.mid=e.id;p.d.mat=nfNow();p.d.move_status=nfNow()>p.
   return pxFinish(p,"done","Movement recorded."+both)}
 function nfFoodForm(p){const d=p.d,cats=FOOD_CATS.filter(c=>c.items&&c.items.length);
   return `<div class="nf-items">${d.items.length?d.items.map(i=>`<span class="chip on">${esc(i)}<button class="nf-x" data-nf="pa" data-a="fdel" data-v="${esc(i)}" aria-label="Remove ${esc(i)}">×</button></span>`).join(""):`<span class="muted">Add what you actually ate.</span>`}</div>
-    <div class="nf-row"><select class="input nf-sel" id="nf-food" aria-label="Add a food">${cats.map(c=>`<optgroup label="${esc(c.name)}">${c.items.map(i=>`<option>${esc(i)}</option>`).join("")}</optgroup>`).join("")}</select><button class="btn" data-nf="pa" data-a="fadd">Add</button></div>
+    <select class="input nf-sel" id="nf-food" aria-label="Add a food from your list"><option value="">+ Add a food from your list</option>${cats.map(c=>`<optgroup label="${esc(c.name)}">${c.items.map(i=>`<option>${esc(i)}</option>`).join("")}</optgroup>`).join("")}</select>
     <div class="nf-row"><input class="input" id="nf-own" maxlength="40" placeholder="Something else, or a swap"><button class="btn" data-nf="pa" data-a="fown">Add</button></div>
-    <div class="nf-row2"><label class="nf-field">Protein (g)<input class="input" type="number" inputmode="numeric" min="0" max="400" id="nf-prot" value="${esc(d.protein??"")}"></label>
-    <label class="nf-field">Finished eating<input class="input" type="time" id="nf-fin" value="${esc(d.fin?hhmmOf(d.fin):nowHHMM())}"></label></div>
+    <div class="nf-row2"><label class="nf-field">Protein (g)<input class="input" type="number" inputmode="numeric" min="0" max="400" id="nf-prot" value="${esc(d.protein??"")}" placeholder="e.g. 40"></label>
+    ${p.stage==="past"?`<label class="nf-field">Finished eating<input class="input" type="time" id="nf-fin" value="${esc(d.fin?hhmmOf(d.fin):nowHHMM())}"></label>`:""}</div>
     <label class="nf-field">What did you notice? <span class="muted">(private)</span><textarea class="input" id="nf-note" rows="2" maxlength="200">${esc(d.note||"")}</textarea></label>
     ${d.kind!=="meal1"?`<button class="chip" data-nf="pa" data-a="final" aria-pressed="${d.kind==="final"}">This is my final meal today</button>`:""}`}
 function nfFoodRead(p){const d=p.d,pr=nfVal("nf-prot"),fn=nfVal("nf-fin"),nt=root.querySelector("#nf-note");if(pr!=="")d.protein=pr;if(nt)d.note=nt.value;if(fn){const t=new Date();const [h,m]=fn.split(":").map(Number);t.setHours(h,m,0,0);if(t.getTime()>nfNow()+60000)t.setDate(t.getDate()-1);d.fin=t.getTime()}}
 // One record per real meal: saving again updates the same entry
-function nfMealSave(p){nfFoodRead(p);const d=p.d,l=curCtx().log;if(!d.items.length)return toast("Add what you ate");if(d.protein===""||d.protein==null)return toast("Add the protein for this meal");
-  if(!d.fin)d.fin=nfNow();const list=[...(l.food_entries||[])],e={name:d.name||`Meal ${d.n}`,items:d.items,t:d.items.join(", "),at:hhmmOf(d.fin),protein:Number(d.protein)||0,state:Number(d.zone)||"",fin:hhmmOf(d.fin),pid:p.id,...(d.note?{note:d.note}:{}),...(p.stage==="past"?{past:true,pre:d.pre||""}:{}),...(d.planRef||{})};
+function nfMealEntry(p){const d=p.d,l=curCtx().log,list=[...(l.food_entries||[])],at=d.fin?hhmmOf(d.fin):(d.at||nowHHMM());d.at=d.at||at;
+  const e={name:d.name||`Meal ${d.n}`,items:d.items,t:d.items.join(", "),at:d.fin&&p.stage==="past"?hhmmOf(d.fin):d.at,protein:Number(d.protein)||0,state:Number(d.zone)||"",...(d.fin?{fin:hhmmOf(d.fin)}:{}),pid:p.id,...(d.note?{note:d.note}:{}),...(p.stage==="past"||d.past?{past:true,pre:d.pre||""}:{}),...(d.planRef||{})};
   const i=d.eid?list.findIndex(f=>f.id===d.eid):-1;if(i>=0)list[i]={...list[i],...e};else{d.eid=uid();list.push({id:d.eid,...e})}
-  edit("food_entries",list);edit("protein",proteinOf(list));
+  edit("food_entries",list);edit("protein",proteinOf(list));return e}
+function nfMealSave(p){nfFoodRead(p);const d=p.d,own=nfVal("nf-own").trim();if(own&&!d.items.includes(own))d.items.push(own);
+  if(!d.items.length){S.nfErr="Add what you're eating: pick it from your list, or type it & tap Add.";pxPut(p);return render()}
+  if(d.protein===""||d.protein==null){S.nfErr="Add the protein for this meal, in grams.";pxPut(p);return render()}
+  S.nfErr="";
+  if(p.stage!=="past"){nfMealEntry(p);toast("Logged. Now eat with your full attention");return pxGo(p,"eat")}
+  if(!d.fin)d.fin=nfNow();d.past=true;const e=nfMealEntry(p);
   if(d.kind==="meal1"||d.kind==="final"){d.move_status="none";return pxFinish(p,"done",`${e.name} recorded: ${e.protein}g protein`)}
   d.due=d.fin+MOVE_MS;
-  if(d.kind==="pre"&&p.par&&nfNow()<=d.due)return pxFinish(p,"waiting",`${e.name} saved. Your workout's movement counts`);
   // Already eaten & the window has gone: keep it honest, no new deadline
-  if(p.stage==="past"&&nfNow()>d.due){d.move_status="missed";return pxFinish(p,"done",`${e.name} recorded`)}
+  if(nfNow()>d.due){d.move_status="missed";return pxFinish(p,"done",`${e.name} recorded`)}
+  return pxGo(p,"move")}
+// Finished eating: the time goes on the same record, then the movement (not after Meal 1 or the final meal)
+function nfMealFinished(p){const d=p.d;d.fin=nfNow();const e=nfMealEntry(p);
+  if(d.kind==="meal1"||d.kind==="final"){d.move_status="none";return pxFinish(p,"done",`${e.name} done: ${e.protein}g protein`)}
+  d.due=d.fin+MOVE_MS;
+  if(d.kind==="pre"&&p.par)return pxFinish(p,"waiting",`${e.name} done. Your workout's movement counts`);
   return pxGo(p,"move")}
 function nfMealStart(o){return pxStart("meal",{d:o||{}})}
 
@@ -5723,6 +5735,7 @@ root.addEventListener("input",e=>{
   clearTimeout(timers[k]);timers[k]=setTimeout(()=>edit(k,v),300);
 });
 root.addEventListener("change",e=>{
+  if(e.target.id==="nf-food"){const v=e.target.value,p=pxActive();if(v&&p&&p.type==="meal"){nfFoodRead(p);if(!p.d.items.includes(v))p.d.items.push(v);S.nfErr="";pxPut(p);render()}return}
   if(e.target.id==="lb-show"){savePrefs({...(DATA.me.prefs||{}),leaderboard:e.target.checked});toast(e.target.checked?"You've joined the leaderboard":"You've left the leaderboard");if(S.tab==="tracker")setTimeout(lbLoad,900);else{S.lb=null;render()}return}
   if(e.target.id==="pc-file"){promoFile(e.target);return}
   if(e.target.dataset&&e.target.dataset.promo){promoInput(e.target);return}
