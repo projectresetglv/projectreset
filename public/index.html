@@ -1218,6 +1218,11 @@ body.dox-on .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top,0px))}
 .mlx-tick{width:20px;height:20px;border-radius:50%;background:var(--lime);display:grid;place-items:center;flex:0 0 20px}
 .mlx-tick svg{width:12px;height:12px}
 .mlx-due{color:#b45309;font-weight:700}
+.mlx-wv{font-size:26px!important;font-weight:800}
+.mlx-wv span{font-size:14px;font-weight:600;color:var(--muted)}
+.mlx-wadd{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.mlx-wadd .dox-opt{text-align:center}
+.mlx-water .pst-dcb{display:block;flex:none;height:8px;margin-top:10px}
 /* Immersive timer for a Subconscious task: takes the whole screen */
 body.imm-on{overflow:hidden}
 .imm{position:fixed;inset:0;z-index:200;background:#fff;color:var(--fg);display:flex;flex-direction:column;opacity:0;transform:scale(1.04);transition:opacity .45s ease,transform .55s cubic-bezier(.2,.8,.2,1);overflow:hidden}
@@ -2196,7 +2201,7 @@ const TICK='<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><
 const MOON=`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>`;
 const DUMBBELL='<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 6v4M4 4.5v7M12 4.5v7M14.5 6v4M4 8h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 const LOCK='<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="5.5" width="8" height="5.5" rx="1.2" fill="currentColor"/><path d="M3.8 5.5V4a2.2 2.2 0 014.4 0v1.5" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>';
-function toast(msg){const t=document.createElement("div");t.className="toast";t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),1800)}
+function toast(msg){document.querySelectorAll(".toast").forEach(x=>x.remove());const t=document.createElement("div");t.className="toast";t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),1800)}
 function render(){
   if(S.booting){root.innerHTML=`<div class="login wrap"><img class="logo lg" src="/logo.webp" alt="Project Reset" width="800" height="580"></div>`;return}
   if(!DATA){S.session=null;root.innerHTML=S.needsSetup?setupView():S.onboard?onboardView():loginView();return}
@@ -2721,7 +2726,7 @@ function topBar(){
   return `<header class="top wrap"><div class="top-in ${coach?"wide":"col"}">
     <img class="logo sm" src="/logo.webp" alt="Project Reset" width="800" height="580">
     <nav class="tabs" aria-label="Sections">${tabs.map(([k,l])=>`<button class="tab" data-tab="${k}" ${cur===k?'aria-current="page"':""}>${l}</button>`).join("")}</nav>
-    <div class="who">${navOn()?`<button class="hd-btn hd-cm" data-tab="community" aria-label="Community"${S.tab==="community"||S.tab==="member"?' aria-current="page"':""}>${I_PEOPLE}Community</button><button class="hd-btn" data-tab="days" aria-label="Your 21 days">${S.tab==="days"?"<b>21 days</b>":"21 days"}</button><button class="hd-btn" data-tab="rules" aria-label="Rules and FAQs">${S.tab==="rules"?"<b>Rules & FAQs</b>":"Rules & FAQs"}</button>`:""}${coach?`<span class="avatar" title="${esc(name)}">${initials(name)}</span><button class="link" data-act="logout">Log out</button>`:`<button class="avatar av-btn" data-tab="account" aria-label="Your profile"${S.tab==="account"?' aria-current="page"':""} style="background:${DATA.me.avatar?"var(--surface-2)":lbCol(lbShownAs(DATA.me))}">${DATA.me.avatar?`<img src="/api/avatar/${esc(DATA.me.avatar)}" alt="">`:esc(lbInit(lbShownAs(DATA.me)))}</button>`}</div>
+    <div class="who">${navOn()&&!DOX()?`<button class="hd-btn hd-cm" data-tab="community" aria-label="Community"${S.tab==="community"||S.tab==="member"?' aria-current="page"':""}>${I_PEOPLE}Community</button><button class="hd-btn" data-tab="days" aria-label="Your 21 days">${S.tab==="days"?"<b>21 days</b>":"21 days"}</button><button class="hd-btn" data-tab="rules" aria-label="Rules and FAQs">${S.tab==="rules"?"<b>Rules & FAQs</b>":"Rules & FAQs"}</button>`:""}${coach?`<span class="avatar" title="${esc(name)}">${initials(name)}</span><button class="link" data-act="logout">Log out</button>`:`<button class="avatar av-btn" data-tab="account" aria-label="Your profile"${S.tab==="account"?' aria-current="page"':""} style="background:${DATA.me.avatar?"var(--surface-2)":lbCol(lbShownAs(DATA.me))}">${DATA.me.avatar?`<img src="/api/avatar/${esc(DATA.me.avatar)}" alt="">`:esc(lbInit(lbShownAs(DATA.me)))}</button>`}</div>
   </div></header>${navOn()?bottomNav():""}`;
 }
 
@@ -2737,8 +2742,8 @@ const CLIENT_TABS=[["today","The Reset"],["meals","Meals"],["tracker","Tracker"]
 const NAV_OF={community:"",member:"",days:"today",rules:"today",food:"meals",nutrition:"meals",workout:"training",oxygen:"subconscious",progress:"tracker"};
 const navOn=()=>{if(!S.session||S.session.role==="coach")return false;const m=me();return m.status==="active"&&introDone(m)&&!S.checkin&&!preLaunch(m)};
 function bottomNav(){
-  const tabs=DOX()?[["tracker","Tracker"],["meals","Meals"],["today","The Reset"],["training","Workout"],["subconscious","Subconscious"]]:CLIENT_TABS,main=DOX()?"today":"tracker";
-  return `<nav class="bnav" aria-label="Sections"><div class="bnav-in">${tabs.map(([k,l])=>`<button class="bn${k===main?" bn-main":""}" data-tab="${k}" ${(NAV_OF[S.tab]||S.tab)===k?'aria-current="page"':""}>${k===main?`<span class="bn-fab">${NAV_IC[k]}</span>`:NAV_IC[k]}<span>${l}</span></button>`).join("")}</div></nav>`;
+  const tabs=DOX()?[["community","Community"],["meals","Meals"],["today","The Reset"],["training","Workout"],["subconscious","Subconscious"]]:CLIENT_TABS,main=DOX()?"today":"tracker",cur=S.tab==="member"?"community":(NAV_OF[S.tab]||S.tab);
+  return `<nav class="bnav" aria-label="Sections"><div class="bnav-in">${tabs.map(([k,l])=>`<button class="bn${k===main?" bn-main":""}" data-tab="${k}" ${cur===k?'aria-current="page"':""}>${k===main?`<span class="bn-fab">${NAV_IC[k]}</span>`:k==="community"?I_PEOPLE:NAV_IC[k]}<span>${l}</span></button>`).join("")}</div></nav>`;
 }
 function tabHead(title,lead,x){
   return `${S.guideFrom?`<div><button class="chip" data-guideback="1">&lsaquo; Back</button></div>`:""}
@@ -4870,21 +4875,28 @@ function mlxStart(){const l=curCtx().log;S.mlx={stage:"state",n:(l.food_entries|
 function mlxEntry(){const l=curCtx().log;return S.mlx&&S.mlx.eid?(l.food_entries||[]).find(f=>f.id===S.mlx.eid):null}
 function mlxView(){
   const x=curCtx(),l=x.log,M=S.mlx;if(!M){S.mlxOpen=false;return ""}
-  const nm="Meal "+M.n,v=Number(M.zone)||0,fresh=!M.rerate||M.rated,steps=["state","log","move"],i=steps.indexOf(M.stage),anim=S.mlxLast!==M.stage;S.mlxLast=M.stage;
+  const nm="Meal "+M.n,v=Number(M.zone)||0,fresh=!M.rerate||M.rated,steps=["state","eat","log","water","move"],i=steps.indexOf(M.stage),anim=S.mlxLast!==M.stage;S.mlxLast=M.stage;
   let title="",sub="",body="",foot="",cue="🍽️",tint="down";
   if(M.stage==="state"){cue="🧘";title="Check your state.";sub="Rate your zone, 1 to 10. Under 6 and you're good to eat.";
     body=`${M.rerate?`<div class="rerate-note">${TICK} ${esc(M.rerate)}. Now rate where you are again.</div>`:""}${doxZone(fresh?v:0,"mlxzone").replace(/data-dox=/g,"data-mlx=")}`;
     if(fresh&&v>=6){const E=EAT_LVL[Math.min(10,v)];body+=`<div class="golink eat-lvl lvl-${Math.min(v,9)}"><div><b>${E[0]}</b><span>You're at ${v}. ${esc(E[1])}</span></div></div><label class="dox-field">Bring it down with${doxPick("mlx-down","down",M.down)}</label>`;
       foot=`<button class="dox-go" data-mlx="downstart">Start bringing it down</button><button class="link" data-mlx="anyway">Eat anyway</button>`}
-    else if(fresh&&v){body+=`<div class="dox-ok">${TICK} You're good to eat.</div>`;foot=`<button class="dox-go" data-mlx="tolog">Log my meal</button>`}}
-  else if(M.stage==="log"){title="Log "+nm+".";sub="What are you eating?";body=mlxFoodHtml(x)}
-  else{const e=mlxEntry();cue="🚶";tint="centre";title="Eat, then walk.";sub="Eat with your full attention. Then walk within 30 minutes of finishing.";
+    else if(fresh&&v){body+=`<div class="dox-ok">${TICK} You're good to eat.</div>`;foot=`<button class="dox-go" data-mlx="toeat">I'm ready to eat</button>`}}
+  else if(M.stage==="eat"){title="Eat with attention.";sub="Notice the flavour, texture & aroma. Put your phone down while you eat.";body=`<p class="dox-note">Come back when you've finished.</p>`;foot=`<button class="dox-go" data-mlx="eaten">I've finished eating</button>`}
+  else if(M.stage==="log"){title="Log "+nm+".";sub="What did you eat?";body=mlxFoodHtml(x)}
+  else if(M.stage==="water"){const w=Number(l.water)||0,t=Number(x.wk.water)||0,pc=t?Math.min(100,Math.round(w/t*100)):0;cue="💧";tint="centre";title="Water update.";sub="How much have you drunk since your last update?";
+    body=`<div class="dox-card mlx-water"><span class="dox-lbl">Today so far</span><b class="mlx-wv">${w.toLocaleString("en-GB",{maximumFractionDigits:2})}L${t?` <span>of ${t}L</span>`:""}</b>${t?`<span class="pst-dcb"><i style="width:${pc}%;background:${PST_COL.water}"></i></span>`:""}</div>
+      <div class="mlx-wadd">${[250,500,750,1000].map(ml=>`<button class="dox-opt" data-mlx="water" data-v="${ml}">+ ${ml<1000?ml+"ml":"1L"}</button>`).join("")}</div>
+      <div class="dox-row"><input class="input" type="number" inputmode="numeric" min="0" max="3000" id="mlx-wml" placeholder="Another amount, in ml"><button class="btn" data-mlx="waterown">Add</button></div>
+      ${M.wadd?`<p class="dox-note">${TICK} Added ${M.wadd>=1000?(M.wadd/1000).toLocaleString("en-GB",{maximumFractionDigits:2})+"L":M.wadd+"ml"} with this meal</p>`:""}`;
+    foot=`<button class="dox-go" data-mlx="towalk">${M.wadd?"Next: my walk":"Nothing to add · Next"}</button>`}
+  else{const e=mlxEntry();cue="🚶";tint="centre";title="Now walk.";sub="Walk within 30 minutes of finishing your meal.";
     body=`${e?doxCard(nm+" logged at "+esc(e.at),`${esc(e.t||"")} · ${Number(e.protein)||0}g protein`):""}`;
     foot=`<button class="dox-go" data-mlx="walkstart">Start my walk</button><button class="link" data-mlx="later">I'll walk later</button><button class="link" data-mlx="nowalk">No walk after this meal</button>`}
   const inC=S.mlxAnim?" in":"";S.mlxAnim=false;
   return `<div class="dox st-${tint}${inC}" role="dialog" aria-modal="true" aria-label="${nm}">
     <div class="dox-bg" aria-hidden="true"><span class="imm-blob b1"></span><span class="imm-blob b2"></span></div>
-    <div class="dox-in"><div class="dox-top"><button class="imm-x" data-mlx="close" aria-label="Close & save my place">×</button><span class="dox-kick">${nm} · Step ${i+1} of 3</span><span style="width:42px"></span></div>
+    <div class="dox-in"><div class="dox-top"><button class="imm-x" data-mlx="close" aria-label="Close & save my place">×</button><span class="dox-kick">${nm} · Step ${i+1} of 5</span><span style="width:42px"></span></div>
       <div class="dox-dash" aria-hidden="true">${steps.map((q,k)=>`<i class="${k<=i?"on":""}"></i>`).join("")}</div>
       <div class="dox-body${anim?" anim":""}"><span class="dox-cue" aria-hidden="true">${cue}</span><h1 class="dox-title">${title}</h1>${sub?`<p class="dox-sub">${sub}</p>`:""}${body}${S.mlxErr?`<p class="dox-err" role="alert">${esc(S.mlxErr)}</p>`:""}</div>
       <div class="dox-foot">${foot}</div></div></div>`}
@@ -4900,7 +4912,7 @@ function mlxFoodHtml(x){const M=S.mlx,rs=plannedMeals(x),pi=rs.findIndex(r=>!r.d
     <label class="dox-field">Protein (g)<input class="input" type="number" inputmode="numeric" min="0" max="400" id="mlx-prot" value="${esc(M.protein??"")}" placeholder="e.g. 40"></label>
     <button class="dox-go" data-mlx="logmeal">Log Meal ${M.n}</button>${r?`<button class="link" data-mlx="unpick">Back to my planned meal</button>`:""}</div>`}
 function mlxRead(){const p=root.querySelector("#mlx-prot");if(p&&S.mlx)S.mlx.protein=p.value}
-function mlxLogged(eid,prot){const M=S.mlx;M.eid=eid;M.stage="move";S.mlxErr="";S.eatState=null;mlxSave();toast(`Meal ${M.n} logged: ${prot}g protein`);window.scrollTo(0,0);render()}
+function mlxLogged(eid,prot){const M=S.mlx;M.eid=eid;M.stage="water";S.mlxErr="";S.eatState=null;mlxSave();toast(`Meal ${M.n} logged: ${prot}g protein`);window.scrollTo(0,0);render()}
 // Note the walk on the meal it follows (or "later" / "none")
 function mlxSetWalk(eid,w){const l=curCtx().log,list=(l.food_entries||[]).map(f=>f.id===eid?{...f,walk:w}:f);edit("food_entries",list)}
 function mlxClose(msg){S.mlx=null;S.mlxOpen=false;mlxSave();if(msg)toast(msg);window.scrollTo(0,0);render()}
@@ -4911,7 +4923,11 @@ function mlxClick(b){const a=b.dataset.mlx,x=curCtx(),l=x.log,M=S.mlx;S.mlxErr="
   if(a==="close"){S.mlxOpen=false;toast("Your place is saved. Carry on any time");return render()}
   if(a==="mlxzone"){M.zone=Number(b.dataset.v);M.rated=true;mlxSave();return render()}
   if(a==="downstart"){M.down=doxVal("#mlx-down");mlxSave();return immOpen(M.down,"down",{from:"tab",dox:"mlxdown"})}
-  if(a==="anyway"||a==="tolog"){M.stage="log";mlxSave();window.scrollTo(0,0);return render()}
+  if(a==="anyway"||a==="toeat"){M.stage="eat";mlxSave();window.scrollTo(0,0);return render()}
+  if(a==="eaten"){M.fin=nowHHMM();M.stage="log";mlxSave();window.scrollTo(0,0);return render()}
+  if(a==="water"||a==="waterown"){const ml=a==="water"?Number(b.dataset.v):Math.round(Number(doxVal("#mlx-wml"))||0);if(!ml||ml<0||ml>3000){S.mlxErr="Add an amount in ml, up to 3,000";return render()}
+    const nw=Math.round(((Number(l.water)||0)+ml/1000)*100)/100;edit("water",nw);M.wadd=(M.wadd||0)+ml;S.mlxErr="";mlxSave();return render()}
+  if(a==="towalk"){M.stage="move";mlxSave();window.scrollTo(0,0);return render()}
   if(a==="pick"){M.pick=true;mlxSave();return render()}
   if(a==="unpick"){M.pick=false;mlxSave();return render()}
   if(a==="fav"){const f=favsOf().find(f=>f.id===b.dataset.id);if(f){M.items=[...(f.items||[])];M.protein=f.protein??"";M.fav=f.id;M.name=f.name}mlxSave();return render()}
@@ -4922,7 +4938,7 @@ function mlxClick(b){const a=b.dataset.mlx,x=curCtx(),l=x.log,M=S.mlx;S.mlxErr="
   if(a==="logmeal"){mlxRead();const own=doxVal("#mlx-own").trim();if(own&&!M.items.includes(own))M.items.push(own);
     if(!M.items.length){S.mlxErr="Add what you're eating: pick it from your list, or type it & tap Add";return render()}
     if(M.protein===""||M.protein==null){S.mlxErr="Add the protein for this meal, in grams";return render()}
-    const id=uid(),list=[...(l.food_entries||[]),{id,name:M.name||"Meal "+M.n,items:M.items,t:M.items.join(", "),at:nowHHMM(),protein:Number(M.protein)||0,state:Number(M.zone)||"",...(M.fav?{fav:M.fav}:{})}];
+    const id=uid(),list=[...(l.food_entries||[]),{id,name:M.name||"Meal "+M.n,items:M.items,t:M.items.join(", "),at:M.fin||nowHHMM(),...(M.fin?{fin:M.fin}:{}),protein:Number(M.protein)||0,state:Number(M.zone)||"",...(M.fav?{fav:M.fav}:{})}];
     edit("food_entries",list);edit("protein",proteinOf(list));return mlxLogged(id,Number(M.protein)||0)}
   if(a==="walkstart"){mlxSave();return immOpen(MLX_WALK,"centre",{from:"meal",dox:"mlxwalk:"+(M.eid||"")})}
   if(a==="later"){if(M.eid)mlxSetWalk(M.eid,"later");return mlxClose(`Meal ${M.n} logged. Walk within 30 minutes of finishing`)}
@@ -4939,7 +4955,7 @@ function mlxCard(x,st){const l=x.log,fe=l.food_entries||[],M=S.mlx&&S.mlx.dk===x
     return `<div class="mlx-row"><span class="mlx-tick">${TICK}</span><span><b>${esc(f.name||"Meal "+(i+1))}</b> · ${esc(f.at||"")} · ${Number(f.protein)||0}g${wt?` · <span class="${w==="later"?"mlx-due":""}">${wt}</span>`:""}</span>${w==="later"?`<button class="btn" data-mlx="walk" data-id="${esc(f.id)}">Start walk</button>`:""}</div>`}).join("");
   return `<section class="dox-start hero mlx-card"><span class="eyebrow">Your day</span><h2 class="display dox-h">Your meals.</h2>
     ${rows||`<p class="muted" style="margin:0;font-size:13px">${st.morning==="done"?"Nothing logged yet today.":"Meal 1 is part of your Day Open."}</p>`}
-    <p class="muted" style="margin:0;font-size:13px">Each meal: check your state, bring it down if you need to, log it, then walk.</p>
+    <p class="muted" style="margin:0;font-size:13px">Each meal: check your state, eat, log it, update your water, then walk.</p>
     <button class="dox-go" data-mlx="open">${M?"Continue Meal "+M.n:"Track Meal "+n}</button>
     <button class="link" data-tab="tracker" style="align-self:flex-start">Steps, protein & water in the Tracker ›</button></section>`}
 
