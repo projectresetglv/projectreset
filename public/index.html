@@ -1149,7 +1149,7 @@ body.dox-on .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top,0px))}
 .dox-bg{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 .dox-in{position:relative;max-width:520px;min-height:100%;margin:0 auto;box-sizing:border-box;padding:calc(12px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
 .dox-top{display:flex;justify-content:space-between;align-items:center}
-.dox-kick{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.dox-kick{flex:1;text-align:center;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:0 6px}
 .dox-dash{display:flex;gap:6px;justify-content:center}
 .dox-dash i{width:46px;height:4px;border-radius:4px;background:var(--surface-2)}
 .dox-dash i.on{background:var(--lime)}
@@ -2164,7 +2164,9 @@ function render(){
   document.body.classList.toggle("has-bnav",navOn());
   root.innerHTML=topBar()+`<main class="wrap"><div class="${S.session.role==="coach"?"wide":"col"}">${S.session.role==="coach"?coachView():clientView()}</div></main>`;
   if(S.session.role==="client"&&DATA&&DOX()){if(!S.doxBooted){S.doxBooted=true;try{const k=localStorage.getItem(doxKey()),x=curCtx();if(k&&k===x.dk&&x.dn>0&&!x.log.m4)S.dox=true}catch(e){}}
-    if(S.dox&&S.tab==="today"&&!S.viewDay)root.insertAdjacentHTML("beforeend",doxView())}
+    if(!S.dcxBooted){S.dcxBooted=true;try{const v=JSON.parse(localStorage.getItem(dcxKey())||"null"),x=curCtx();if(v&&v.dk===x.dk&&x.dn>0&&!x.log.e5&&!S.dox){S.dcx=true;S.dcxSub=v.sub||0}}catch(e){}}
+    if(S.dox&&S.tab==="today"&&!S.viewDay)root.insertAdjacentHTML("beforeend",doxView());
+    else if(S.dcx&&S.tab==="today"&&!S.viewDay)root.insertAdjacentHTML("beforeend",dcxView())}
   document.body.classList.toggle("dox-on",!!root.querySelector(".dox"));
   if(!IMM&&S.session.role==="client")immResume();
   // Scroll so the next thing to do starts just below the sticky header
@@ -3500,6 +3502,7 @@ function todayView(){
     ${st.morning==="done"&&!S.open.morning&&dn>0&&!allDone?`<div class="signoff"><b>Your day is open.</b><span>Now go and live it. Use the tabs when you need to and keep the Tracker updated. Open Day Close when your day is done.</span></div>`:""}
     ${dn>0&&st.morning==="done"&&!allDone?quietDay(x):""}
     ${(()=>{const nx=AS_SLOTS.find(([sl,lb,d])=>d===dn+1&&d>0);return dn===today&&nx&&!assessOf(c.id)[nx[0]]&&st.evening!=="done"?`<div class="ck-heads"><span class="eyebrow">Heads up</span><b>Tomorrow is check-in day</b><span>It's your Week ${nx[2]/7} check-in: Your steps and screen time, 20 quick questions and three in your own words. About 5 minutes, any time tomorrow. Have your step count and screen time handy.</span></div>`:""})()}
+    ${DOX()&&dn>0&&dn===today&&st.evening!=="done"&&(st.morning==="done"||new Date().getHours()>=17)?`<section class="dox-start"><span class="eyebrow">Day Close</span><b>${stepsDone(log,"evening")?"Pick up where you left off, one step at a time.":"Close your day, one step at a time, full screen."}</b><button class="dox-go" data-dcx="open">${stepsDone(log,"evening")?"Continue Day Close":"Start Day Close"}</button></section>`:""}
     ${pblock("evening",dn===0?0:2,st.evening,stepsView("evening",x),log,dn===0?{name:"Setup day",goal:"Get ready for Day 1",intro:"Plan your food for tomorrow, plan your morning, then bring it down tonight. Three steps."}:null)}
     ${dn===0?(allDone?readyCard(x):`<section class="pblock upcoming"><div class="pb-sum"><span class="pb-num">${LOCK}</span><span class="pb-text"><b>Day 1</b><small>Starts tomorrow morning.</small></span></div></section>`)
       :allDone?`<section class="scorecard" id="blk-score"><span class="eyebrow">${dayLabel(dn)} closed</span><h2 class="display" style="font-size:clamp(36px,10vw,54px);color:var(--lime)">See you in the morning</h2>${log.tmr_hard?`<p>Tomorrow's hard thing: <b>${esc(log.tmr_hard)}</b></p>`:""}${log.tmr_wake?`<p>Alarm set for <b class="num">${esc(log.tmr_wake)}</b></p>`:""}<p class="sytm">Today is complete. Tomorrow is set.<br><b>Release. Recover. Reset.</b></p></section>`:""}
@@ -4727,6 +4730,7 @@ function doxClick(b){const a=b.dataset.dox,x=curCtx(),l=x.log;S.doxErr="";
   if(a==="actstart"){const it=doxActItem(x);S.doxAct=it;return immOpen(it,"up",{from:"am",dox:"act"})}
   if(a==="actdone"){const it=doxActItem(x);edit("oxygen",[...oxyOf(l),{id:uid(),item:it,g:"up",from:"am",at:nowHHMM()}]);edit("m2",nowHHMM());edit("m2_part","");toast(it+" logged");return render()}
   if(a==="zone"){edit("am_state",Number(b.dataset.v));S.doxRated=true;S.doxAnyway=false;return render()}
+  if(a==="pmzone"){edit("pm_state",Number(b.dataset.v));return render()}
   if(a==="eatanyway"){S.doxAnyway=true;return render()}
   if(a==="downstart"){const it=doxVal("#dox-down");S.doxDown=it;return immOpen(it,"down",{from:"tab",dox:"down"})}
   if(a==="pick"){S.doxPick=true;S.doxFood=S.doxFood||{items:[],protein:""};return render()}
@@ -4743,15 +4747,60 @@ function doxClick(b){const a=b.dataset.dox,x=curCtx(),l=x.log;S.doxErr="";
     edit("food_entries",list);edit("protein",proteinOf(list));return doxMealDone(F.name||"Meal 1",Number(F.protein)||0)}
   if(a==="finish"){edit("m4",nowHHMM());edit("m4_part",curCtx().log.am_state2?"":true);S.dox=false;try{localStorage.removeItem(doxKey())}catch(e){}toast("Day Open done. Go & live it");window.scrollTo(0,0);return render()}}
 // Back from the full-screen timer: the action is logged, or it's time to rate again
-function doxImmDone(kind,e){const l=curCtx().log;S.dox=true;S.tab="today";
+function doxImmDone(kind,e){const l=curCtx().log;S.tab="today";
+  if(kind==="eve"){S.dcx=true;S.dox=false;toast(e.item+" logged"+(e.secs?" · "+durTxt(e.secs):""));return render()}
+  S.dox=true;
   if(kind==="act"){if(!l.m2)edit("m2",nowHHMM());edit("m2_part","");toast(e.item+" logged"+(e.secs?" · "+durTxt(e.secs):""))}
   if(kind==="down"){S.doxRerate=e.item+" logged at "+e.at;S.doxRated=false;S.doxAnyway=false}
   render()}
 // Ellis's switch: test accounts first, then everyone
 function doxCard2(){const all=DATA.settings&&DATA.settings.dox==="all",arm=S.doxArm;
-  return `<section class="card stack" style="gap:10px"><div class="sec-head"><h2 class="sec-title" style="font-size:20px">Full-screen Day Open</h2><span class="badge${all?" ok":""}">${all?"Everyone":"Test accounts only"}</span></div>
-    <p class="muted" style="font-size:13px;margin:0">${all?"Every client gets Start Day Open, which runs the morning steps full screen, one at a time.":"Only test accounts see Start Day Open. Everyone else keeps the list until you switch it on."}</p>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">${all?`<button class="btn" data-act="dox-test">${arm==="test"?"Tap again to go back to test accounts only":"Back to test accounts only"}</button>`:`<button class="btn primary" data-act="dox-all">${arm==="all"?"Tap again to switch everyone over":"Switch everyone to full-screen Day Open"}</button>`}${arm?`<button class="btn" data-act="dox-cancel">Cancel</button>`:""}</div></section>`}
+  return `<section class="card stack" style="gap:10px"><div class="sec-head"><h2 class="sec-title" style="font-size:20px">Full-screen Day Open & Day Close</h2><span class="badge${all?" ok":""}">${all?"Everyone":"Test accounts only"}</span></div>
+    <p class="muted" style="font-size:13px;margin:0">${all?"Every client gets Start Day Open & Start Day Close, which run those steps full screen, one at a time.":"Only test accounts see Start Day Open & Start Day Close. Everyone else keeps the lists until you switch it on."}</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">${all?`<button class="btn" data-act="dox-test">${arm==="test"?"Tap again to go back to test accounts only":"Back to test accounts only"}</button>`:`<button class="btn primary" data-act="dox-all">${arm==="all"?"Tap again to switch everyone over":"Switch everyone to full screen"}</button>`}${arm?`<button class="btn" data-act="dox-cancel">Cancel</button>`:""}</div></section>`}
+
+/* ---------- Full-screen Day Close: the same steps & questions as the list, one at a time ----------
+   Uses the same switch as full-screen Day Open. Tomorrow's questions are split into short screens. */
+const dcxKey=()=>"pr_dcx_"+(DATA&&DATA.me?DATA.me.id:"");
+const DCX_TMR=[
+  {t:"Your first move.",s:"How you'll get your heart rate up when you wake.",ks:["tmr_up"]},
+  {t:"Your intention.",s:"One line to carry into tomorrow.",ks:["intentions"]},
+  {t:"Tomorrow's food.",s:"Choose what you'll eat, or log as you go.",ks:["_tmrmeals"]},
+  {t:"Training & to-dos.",s:"Plan tomorrow's workout & what needs doing.",ks:["_tmrwk","tmr_todos","_copytodos"]},
+  {t:"Set your alarm.",s:"Then see what time to be in bed by.",ks:["tmr_wake"]}];
+function dcxSave(){try{localStorage.setItem(dcxKey(),JSON.stringify({dk:curCtx().dk,sub:S.dcxSub||0}))}catch(e){}}
+function dcxView(){
+  const x=curCtx(),l=x.log,i=EVENING.findIndex(s=>!l[s.id]);if(i<0){S.dcx=false;return ""}
+  const s=EVENING[i],n=i+1,sub=Math.min(S.dcxSub||0,DCX_TMR.length-1),key=s.id+(s.id==="e3"?sub:""),anim=S.dcxLast!==key;S.dcxLast=key;
+  let title="",sb="",body="",foot="",kick=`Day Close · Step ${n} of 4`;
+  if(s.id==="e1"){title="Close the day.";sb="Update your numbers, then look back over your day.";body=EVENING[0].asks.map(a=>askHtml(a,l,x.wk,false)).join("");foot=`<button class="dox-go" data-step="e1">Next</button>`}
+  else if(s.id==="e2"){title="Put the day down.";sb="Review your to-do list, then summarise your day, or mark it done if you journal elsewhere.";body=EVENING[1].asks.map(a=>askHtml(a,l,x.wk,false)).join("");foot=`<button class="dox-go" data-step="e2">Next</button>`}
+  else if(s.id==="e3"){const q=DCX_TMR[sub];title=q.t;sb=q.s;kick=`Day Close · 3 of 4 · Tomorrow ${sub+1} of ${DCX_TMR.length}`;if(S.dcxErr&&!TMR_ASKS.some(t=>q.ks.includes(t.k)&&t.req&&!t.req(l)))S.dcxErr="";
+    body=TMR_ASKS.filter(a=>q.ks.includes(a.k)).map(a=>askHtml(a,l,x.wk,false)).join("");
+    foot=`<button class="dox-go" data-dcx="tnext">${sub<DCX_TMR.length-1?"Next":"Tomorrow is set"}</button>${sub?`<button class="link" data-dcx="tback">Back</button>`:""}`}
+  else{const done=oxyOf(l).filter(o=>o.from==="pm"),v=Number(l.pm_state)||0;title="Be present.";sb="Phone away 📵 Bring it down for the rest of your evening.";
+    body=`${askHtml({k:"_music",type:"music",m:"down"},l,x.wk,false)}
+      ${done.length?`<div class="dox-ok">${TICK} ${esc(done.map(o=>o.item+(o.secs?" · "+durTxt(o.secs):"")+" at "+o.at).join(", "))}</div>`:`<label class="dox-field">What will you do to bring it down?${doxPick("dcx-eve","down",S.dcxEve||PREFS().eveChoice)}</label>
+        <div class="dox-foot" style="padding:0"><button class="dox-go" data-dcx="evestart">Start</button><button class="link" data-dcx="evedone">Already done it? Log it</button></div>`}
+      ${done.length?`<span class="dox-lbl">Rate your zone before bed, 1 to 10</span>${doxZone(v,"pmzone")}`:""}`;
+    foot=done.length?`<button class="dox-go" data-dcx="finish">Finish Day Close</button>`:""}
+  return `<div class="dox st-${s.id==="e5"?"down":"centre"}${S.dcxAnim?" in":""}" role="dialog" aria-modal="true" aria-label="Day Close">
+    <div class="dox-bg" aria-hidden="true"><span class="imm-blob b1"></span><span class="imm-blob b2"></span></div>
+    <div class="dox-in"><div class="dox-top"><button class="imm-x" data-dcx="close" aria-label="Close & save my place">×</button><span class="dox-kick">${kick}</span><span style="width:42px"></span></div>
+      <div class="dox-dash" aria-hidden="true">${EVENING.map((q,k)=>`<i class="${k<=i?"on":""}"></i>`).join("")}</div>
+      <div class="dox-body${anim?" anim":""}"><span class="dox-cue" aria-hidden="true">${STEP_CUE[s.id]||""}</span><h1 class="dox-title">${title}</h1>${sb?`<p class="dox-sub">${sb}</p>`:""}${body}${S.dcxErr?`<p class="dox-err" role="alert">${esc(S.dcxErr)}</p>`:""}</div>
+      <div class="dox-foot">${foot}</div></div></div>`}
+function dcxClick(b){const a=b.dataset.dcx,x=curCtx(),l=x.log;S.dcxErr="";
+  if(a==="open"){S.dcx=true;S.dox=false;S.dcxAnim=true;S.dcxLast=null;try{const v=JSON.parse(localStorage.getItem(dcxKey())||"null");S.dcxSub=v&&v.dk===x.dk?v.sub||0:0}catch(e){S.dcxSub=0}dcxSave();render();setTimeout(()=>{S.dcxAnim=false},700);return}
+  if(a==="close"){S.dcx=false;toast("Your place is saved. Carry on any time");return render()}
+  if(a==="tback"){S.dcxSub=Math.max(0,(S.dcxSub||0)-1);dcxSave();return render()}
+  if(a==="tnext"){const q=DCX_TMR[S.dcxSub||0],miss=TMR_ASKS.filter(t=>q.ks.includes(t.k)&&t.req&&!t.req(l));if(miss.length){S.dcxErr=miss[0].reqMsg;return render()}
+    if((S.dcxSub||0)<DCX_TMR.length-1){S.dcxSub=(S.dcxSub||0)+1;dcxSave();window.scrollTo(0,0);return render()}
+    edit("e3",nowHHMM());edit("e3_part","");S.dcxSub=0;dcxSave();toast("Tomorrow is set");return render()}
+  if(a==="evestart"){const it=doxVal("#dcx-eve");S.dcxEve=it;savePrefs({...PREFS(),eveChoice:it});return immOpen(it,"down",{from:"pm",dox:"eve"})}
+  if(a==="evedone"){const it=doxVal("#dcx-eve");S.dcxEve=it;edit("oxygen",[...oxyOf(l),{id:uid(),item:it,g:"down",from:"pm",at:nowHHMM()}]);toast(it+" logged");return render()}
+  if(a==="pmzone"){edit("pm_state",Number(b.dataset.v));return render()}
+  if(a==="finish"){const miss=!l.pm_state;edit("e5",nowHHMM());edit("e5_part",miss?true:"");S.dcx=false;try{localStorage.removeItem(dcxKey())}catch(e){}toast("Day closed. See you in the morning");window.scrollTo(0,0);return render()}}
 
 /* ---------- handlers ---------- */
 function edit(k,v){const x=curCtx();saveEdit(x.c.id,x.dk,k,v)}
@@ -4836,7 +4885,8 @@ root.addEventListener("click",e=>{
   for(const t in timers)clearTimeout(timers[t]); // a tap means typing is finished; its value was saved on change
   const act=b.dataset.act;
   if(b.dataset.dox)return doxClick(b);
-  if(S.dox&&(b.dataset.tab||b.dataset.guidepage||b.dataset.logmeal1))S.dox=false;
+  if(b.dataset.dcx)return dcxClick(b);
+  if((S.dox||S.dcx)&&(b.dataset.tab||b.dataset.guidepage||b.dataset.logmeal1||b.dataset.go)){S.dox=false;S.dcx=false}
   if(b.dataset.member){if(S.tab!=="member")navPush();S.member={id:b.dataset.member,date:""};S.mem=null;S.memErr="";S.tab="member";memLoad();window.scrollTo(0,0);return render()}
   if(b.dataset.memday!==undefined){if(!b.dataset.memday)return;S.member={...S.member,date:b.dataset.memday};memLoad();return}
   if(b.dataset.cmday!==undefined){if(!b.dataset.cmday)return;S.cmDate=b.dataset.cmday;lbLoad();return}
@@ -4912,7 +4962,7 @@ root.addEventListener("click",e=>{
   if(b.dataset.sort){const k=b.dataset.sort;S.sort=S.sort.k===k?{k,dir:-S.sort.dir}:{k,dir:k==="name"||k==="status"||k==="last"?1:-1};return render()}
   if(act==="send-note"){const v=root.querySelector("#coachNote").value.trim(),id=b.dataset.c;b.disabled=true;api("/clients/"+id+"/note",{method:"PUT",body:{text:v}}).then(()=>{DATA.notes=DATA.notes||{};DATA.notes[id]={text:v,at:Date.now()};toast(v?"Note sent":"Note cleared");render()}).catch(x=>{toast(x.message);b.disabled=false});return}
   if(act==="dox-cancel"){S.doxArm=null;return render()}
-  if(act==="dox-all"||act==="dox-test"){const v=act==="dox-all"?"all":"test";if(S.doxArm!==v){S.doxArm=v;return render()}S.doxArm=null;api("/settings",{method:"PUT",body:{dox:v}}).then(()=>{DATA.settings=DATA.settings||{};DATA.settings.dox=v;toast(v==="all"?"Everyone now has full-screen Day Open":"Back to test accounts only");render()}).catch(x=>toast(x.message||"Couldn't save"));return}
+  if(act==="dox-all"||act==="dox-test"){const v=act==="dox-all"?"all":"test";if(S.doxArm!==v){S.doxArm=v;return render()}S.doxArm=null;api("/settings",{method:"PUT",body:{dox:v}}).then(()=>{DATA.settings=DATA.settings||{};DATA.settings.dox=v;toast(v==="all"?"Everyone now has full-screen Day Open & Day Close":"Back to test accounts only");render()}).catch(x=>toast(x.message||"Couldn't save"));return}
   if(act==="save-launch"||act==="clear-launch"){const v=act==="clear-launch"?"":(root.querySelector("#launch-date").value||"");api("/settings",{method:"PUT",body:{launch:v}}).then(()=>{DATA.settings=DATA.settings||{};DATA.settings.launch=v;toast(v?"Start date saved":"No start date: New clients start straight away");render()}).catch(x=>toast(x.message||"Couldn't save"));return}
   if(act==="save-quote"){const q={text:root.querySelector("#q-text").value.trim(),by:root.querySelector("#q-by").value.trim()};api("/settings",{method:"PUT",body:{quote:q}}).then(()=>{DATA.settings=DATA.settings||{};DATA.settings.quote=q;toast(q.text?"Quote saved":"Quote removed")}).catch(x=>toast(x.message));return}
   if(act==="save-weeks"){
