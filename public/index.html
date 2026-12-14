@@ -911,6 +911,7 @@ body.has-bnav .col{max-width:560px}
 .bn-main[aria-current="page"] .bn-fab{background:var(--night);color:var(--lime)}
 .bn-main span:last-child{font-weight:800;color:var(--fg)}
 .bn span:last-child{font-size:10.5px;white-space:nowrap}
+.bnav .bn span.bn-l2{white-space:normal;text-align:center;line-height:1.05}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px}
 .seg button{border:0;background:none;border-radius:999px;padding:10px;font-weight:700;color:var(--muted)}
 .seg button[aria-selected="true"]{background:var(--night);color:var(--lime)}
@@ -1258,6 +1259,31 @@ body.dox-on .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top,0px))}
 .mb-or{font-weight:700;color:var(--fg);margin:2px 0 -2px}
 .mb-back{align-self:flex-start;font-weight:700}
 .dox.stx{z-index:65}
+.oxc-head{display:flex;justify-content:space-between;align-items:baseline;margin:6px 0 -2px}
+.oxc-head b{font-size:13px}.oxc-head span{font-size:12px;font-weight:700;color:var(--muted)}
+.oxc-row{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 18px;margin:0 -18px;padding:4px 18px 14px;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior-x:contain}
+.oxc-row::-webkit-scrollbar{display:none}
+.oxc{--oxc-a:#e8a47a;--oxc-bg:#f8e4d4;--oxc-ink:#8a3d12;flex:0 0 min(74%,270px);height:310px;scroll-snap-align:start;display:flex;flex-direction:column;border-radius:20px;overflow:hidden;background:#fff;border:1.5px solid var(--line);box-shadow:0 10px 24px -18px rgba(0,0,0,.35);transition:transform .15s ease}
+.oxc.st-centre{--oxc-a:#e9a24d;--oxc-bg:#fbe6cc;--oxc-ink:#8a4b0a}
+.oxc.st-down{--oxc-a:#7fa8c6;--oxc-bg:#dfeaf3;--oxc-ink:#244e6b}
+.oxc.done{border-color:var(--ink)}
+.oxc-art{position:relative;flex:1;min-height:0;display:grid;place-items:center;background:radial-gradient(120% 90% at 30% 20%,#fff 0%,var(--oxc-bg) 55%,var(--oxc-a) 140%)}
+.oxc-em{font-size:72px;line-height:1;filter:drop-shadow(0 8px 10px rgba(0,0,0,.12))}
+.oxc.face .oxc-art{place-items:stretch;background:var(--oxc-bg)}
+.oxc-txt{overflow-y:auto;padding:14px 16px;color:var(--oxc-ink);font-size:13px;line-height:1.45}
+.oxc-txt b{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;margin-top:6px}.oxc-txt b:first-child{margin-top:0}
+.oxc-txt p{margin:2px 0 4px}.oxc-txt ul{margin:2px 0 4px;padding-left:18px}
+.oxc-done{position:absolute;left:10px;top:10px;display:inline-flex;align-items:center;gap:4px;background:var(--ink);color:var(--lime);font-size:11.5px;font-weight:800;padding:4px 10px 4px 7px;border-radius:999px}
+.oxc-done svg{width:12px;height:12px}.oxc-done path{stroke:var(--lime)}
+.oxc-b{padding:12px 12px 12px;display:flex;flex-direction:column;gap:10px;border-top:1.5px solid var(--line)}
+.oxc-t{font-family:var(--display);font-style:italic;font-weight:900;text-transform:uppercase;font-size:21px;line-height:.98;min-height:41px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.oxc-act{display:flex;gap:6px;align-items:center}
+.oxc-tab{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 10px;font-weight:700;font-size:12.5px;color:var(--fg);cursor:pointer;white-space:nowrap}
+.oxc-tab[aria-pressed="true"]{background:var(--night);border-color:var(--night);color:var(--lime)}
+.oxc-go{margin-left:auto;border:1.5px solid var(--ink);background:var(--lime);color:var(--ink);border-radius:999px;padding:6px 13px;font-family:var(--display);font-style:italic;font-weight:900;text-transform:uppercase;font-size:16px;line-height:1.1;cursor:pointer;white-space:nowrap}
+.oxc-go::after{content:" ▸"}
+.oxc-resp{margin-top:-4px}
+@media (min-width:700px){.oxc{flex-basis:260px}}
 .stx-or{text-align:center;margin-top:4px}
 .dox-foot.mb-foot{position:sticky;bottom:0;z-index:2;margin:4px -20px calc(-24px - env(safe-area-inset-bottom));padding:12px 20px calc(14px + env(safe-area-inset-bottom));background:#fff;border-top:1.5px solid var(--line);box-shadow:0 -12px 24px -18px rgba(0,0,0,.25)}
 @media (prefers-reduced-motion:reduce){.mb-tk{animation:none}.mb-t{transition:none}}
@@ -1853,6 +1879,9 @@ const OX_DEFAULT_GUIDE={
 };
 const OX_GUIDE={};
 const oxGuide=(it,g)=>OX_GUIDE[it]||OX_DEFAULT_GUIDE[g]||{what:OX_STATES[g].what,how:[OX_STATES[g].how],why:OX_STATES[g].why};
+const OX_EMOJI={"Cardio (outdoor based)":"🏃","Gym workout":"🏋️","Bodyweight workout":"🤸","Fitness class":"🎽","Hyrox":"🏁","CrossFit":"💪","Cold therapy":"🧊","Interval training":"⏱️","Inspirational video content":"🎬",
+  "Soup, broth, a warm drink or a fruit snack":"🍵","Relaxing reading":"📖","Subconscious clearing walk":"🚶","Calming breath work":"🌬️","Sensory grounding":"🌿","Sleep, or eyes shut lying down":"😴","Screen free time out":"📵","Yoga":"🧘","Therapeutic relaxation and bodywork":"💆","Social bonding and physical connection":"🤗","Meditation and mindfulness":"🕯️","Nature and sound immersion":"🌳","Therapy":"💬","Single sense immersion":"👂","Outdoor panoramic vision or closed eye relaxation":"🌄","Physiological sigh":"💨","Non sleep deep rest (NSDR)":"🛌","Heat therapy (sauna)":"🧖","Slow walking and visual flow":"👣","Cooking and food prep":"🍳","Moonlight and night sky immersion":"🌙",
+  "Proprioception work and coordination":"🤹","Educational reading or study":"📚","Logic and problem solving":"🧩","Balance and body awareness drill":"🦩","To-do list review":"📝","Walking brainstorm":"💡","Journalling":"✍️","Sunlight and outdoor daylight":"☀️","Focus breath work":"🎯"};
 const OX_RESP=[["up","Switched up"],["centre","Centred"],["down","Settled"]];
 // Anything the client types in themselves, not on Ellis's lists
 const ALL_OXY=()=>OXYGEN.flatMap(G=>G.items);
@@ -2287,7 +2316,7 @@ function render(){
   if(!DATA){S.session=null;root.innerHTML=S.needsSetup?setupView():S.onboard?onboardView():loginView();return}
   S.session={role:DATA.me.role,clientId:DATA.me.id};
   document.body.classList.toggle("has-bnav",navOn());
-  const ovKeep={};root.querySelectorAll(".dox[data-sk]").forEach(o=>{if(o.scrollTop)ovKeep[o.dataset.sk]=o.scrollTop});
+  const ovKeep={},xKeep={};root.querySelectorAll(".dox[data-sk]").forEach(o=>{if(o.scrollTop)ovKeep[o.dataset.sk]=o.scrollTop});root.querySelectorAll("[data-keepx]").forEach(o=>{if(o.scrollLeft)xKeep[o.dataset.keepx]=o.scrollLeft});
   root.innerHTML=topBar()+`<main class="wrap"><div class="${S.session.role==="coach"?"wide":"col"}">${S.session.role==="coach"?coachView():clientView()}</div></main>`;
   if(S.session.role==="client"&&DATA&&DOX()){if(!S.doxBooted){S.doxBooted=true;try{const k=localStorage.getItem(doxKey()),x=curCtx();if(k&&k===x.dk&&x.dn>0&&!x.log.m4)S.dox=true}catch(e){}}
     if(!S.dcxBooted){S.dcxBooted=true;try{const v=JSON.parse(localStorage.getItem(dcxKey())||"null"),x=curCtx();if(v&&v.dk===x.dk&&x.dn>0&&!x.log.e5&&!S.dox){S.dcx=true;S.dcxSub=v.sub||0}}catch(e){}}
@@ -2298,6 +2327,7 @@ function render(){
   if(S.mb&&S.tab==="meals"&&S.session.role==="client")root.insertAdjacentHTML("beforeend",mbView());
   if(S.stx&&S.session.role==="client"&&DOX())root.insertAdjacentHTML("beforeend",stxView());
   root.querySelectorAll(".dox[data-sk]").forEach(o=>{const y=ovKeep[o.dataset.sk];if(y)o.scrollTop=y});
+  root.querySelectorAll("[data-keepx]").forEach(o=>{const v=xKeep[o.dataset.keepx];if(v)o.scrollLeft=v});
   document.body.classList.toggle("dox-on",!!root.querySelector(".dox"));
   if(!IMM&&S.session.role==="client")immResume();
   // Scroll so the next thing to do starts just below the sticky header
@@ -2821,13 +2851,16 @@ function topBar(){
 const SPINE_VIDEOS={numbers:"",tomorrow:""};
 const ICO={moon:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11z"/></svg>',dumbbell:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.4 14.4 9.6 9.6"/><path d="M18.66 21.49a2 2 0 1 1-2.83-2.83l-1.77 1.77a2 2 0 1 1-2.83-2.83l6.37-6.36a2 2 0 1 1 2.82 2.83l-1.76 1.76a2 2 0 1 1 2.83 2.83z"/><path d="m21.5 21.5-1.4-1.4M3.9 3.9 2.5 2.5"/><path d="M6.4 12.77a2 2 0 1 1-2.83-2.83l1.77-1.77a2 2 0 1 1-2.83-2.83l2.83-2.83a2 2 0 1 1 2.83 2.83l1.77-1.77a2 2 0 1 1 2.83 2.83z"/></svg>',brain:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5a3 3 0 1 0-6 .13 4 4 0 0 0-2.52 5.77 4 4 0 0 0 .55 6.59A4 4 0 1 0 12 18z"/><path d="M12 5a3 3 0 1 1 6 .13 4 4 0 0 1 2.52 5.77 4 4 0 0 1-.55 6.59A4 4 0 1 1 12 18z"/><path d="M12 5v13M15 13a4.5 4.5 0 0 1-3-4M9 13a4.5 4.5 0 0 0 3-4"/></svg>',today:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="17" rx="2.5"/><path d="M16 2.5v4M8 2.5v4M3 10h18M9 15.5l2 2 4-4"/></svg>',tracker:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>',food:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7c-1.6-1-4.2-1.2-5.8.4C4.4 9.2 4.6 12.6 5.9 15.6 7 18.3 8.8 21 10.4 21c.8 0 1-.5 1.6-.5s.8.5 1.6.5c1.6 0 3.4-2.7 4.5-5.4 1.3-3 1.5-6.4-.3-8.2C16.2 5.8 13.6 6 12 7z"/><path d="M12 7c0-2 1-3.6 3-4.5"/></svg>',meals:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 2v7a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2V2M6 2v20M21 15V2a5 5 0 0 0-5 5v6a2 2 0 0 0 2 2h3zm0 0v7"/></svg>',progress:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 7l-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/></svg>',steps:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16v-2.4C4 11.5 3 10.5 3 8c0-2.7 1.5-6 4.5-6C9.4 2 10 3.8 10 5.5c0 3.1-2 5.7-2 8.7V16a2 2 0 1 1-4 0z"/><path d="M20 20v-2.4c0-2.1 1-3.1 1-5.6 0-2.7-1.5-6-4.5-6C14.6 6 14 7.8 14 9.5c0 3.1 2 5.7 2 8.7V20a2 2 0 1 0 4 0zM16 17h4M4 13h4"/></svg>',protein:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12.5" cy="8.5" r="2.5"/><path d="M12.5 2a6.5 6.5 0 0 0-6.2 4.6c-1.1 3.1-.8 3.9-3.2 6.1A3 3 0 0 0 5 18c4 0 8.4-1.8 11.4-4.3A6.5 6.5 0 0 0 12.5 2z"/><path d="M18.5 6l2.2 4.5a6.5 6.5 0 0 1-2.3 7.2C15.4 20.2 11 22 7 22a3 3 0 0 1-2.7-1.7L2.4 16.5"/></svg>',water:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5S5 13 5 15a7 7 0 0 0 7 7z"/></svg>',fruit:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7c-1.6-1-4.2-1.2-5.8.4C4.4 9.2 4.6 12.6 5.9 15.6 7 18.3 8.8 21 10.4 21c.8 0 1-.5 1.6-.5s.8.5 1.6.5c1.6 0 3.4-2.7 4.5-5.4 1.3-3 1.5-6.4-.3-8.2C16.2 5.8 13.6 6 12 7z"/><path d="M12 7c0-2 1-3.6 3-4.5"/></svg>',veg:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.3 21.7s9.9-3.5 12.7-6.4a4.5 4.5 0 0 0-6.4-6.4C5.8 11.8 2.3 21.7 2.3 21.7zM8.6 14l-2-2M15.3 15l-2.4-2.4"/><path d="M22 9s-1.3-2-3.5-2C16.9 7 15 9 15 9s1.3 2 3.5 2S22 9 22 9zM15 2s-2 1.3-2 3.5S15 9 15 9s2-1.8 2-3.5C17 3.3 15 2 15 2z"/></svg>',fat:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.7c3 3.3 6 6.6 6 10.3a6 6 0 0 1-12 0c0-3.7 3-7 6-10.3z"/><path d="M12 18a3 3 0 0 1-3-3"/></svg>',ecarbs:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 22 16 8M3.5 12.5 5 11l1.5 1.5a3.5 3.5 0 0 1 0 5L5 19l-1.5-1.5a3.5 3.5 0 0 1 0-5zM7.5 8.5 9 7l1.5 1.5a3.5 3.5 0 0 1 0 5L9 15l-1.5-1.5a3.5 3.5 0 0 1 0-5zM11.5 4.5 13 3l1.5 1.5a3.5 3.5 0 0 1 0 5L13 11l-1.5-1.5a3.5 3.5 0 0 1 0-5z"/></svg>',pcarbs:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>'};
 const NAV_IC={today:ICO.today,tracker:ICO.tracker,food:ICO.food,meals:ICO.meals,progress:ICO.progress,training:ICO.dumbbell,workout:ICO.dumbbell,oxygen:ICO.water,subconscious:ICO.brain};
+// On the full-screen layout the Subconscious tab is called Conscious Choices
+const SUB_NAME=()=>DATA&&DOX()?"Conscious Choices":"Subconscious";
+const subTxt=t=>String(t).replace(/\bSubconscious\b(?! clearing)/g,SUB_NAME());
 const CLIENT_TABS=[["today","The Reset"],["meals","Meals"],["tracker","Tracker"],["training","Workout"],["subconscious","Subconscious"]];
 // which bottom tab lights up for pages that sit under another one
 const NAV_OF={community:"",member:"",days:"today",rules:"today",food:"meals",nutrition:"meals",workout:"training",oxygen:"subconscious",progress:"tracker"};
 const navOn=()=>{if(!S.session||S.session.role==="coach")return false;const m=me();return m.status==="active"&&introDone(m)&&!S.checkin&&!preLaunch(m)};
 function bottomNav(){
-  const tabs=DOX()?[["community","Community"],["meals","Meals"],["today","The Reset"],["training","Workout"],["subconscious","Subconscious"]]:CLIENT_TABS,main=DOX()?"today":"tracker",cur=S.tab==="member"?"community":(NAV_OF[S.tab]||S.tab);
-  return `<nav class="bnav" aria-label="Sections"><div class="bnav-in">${tabs.map(([k,l])=>`<button class="bn${k===main?" bn-main":""}" data-tab="${k}" ${cur===k?'aria-current="page"':""}>${k===main?`<span class="bn-fab">${NAV_IC[k]}</span>`:k==="community"?I_PEOPLE:NAV_IC[k]}<span>${l}</span></button>`).join("")}</div></nav>`;
+  const tabs=DOX()?[["community","Community"],["meals","Meals"],["today","The Reset"],["training","Workout"],["subconscious","Conscious Choices"]]:CLIENT_TABS,main=DOX()?"today":"tracker",cur=S.tab==="member"?"community":(NAV_OF[S.tab]||S.tab);
+  return `<nav class="bnav" aria-label="Sections"><div class="bnav-in">${tabs.map(([k,l])=>`<button class="bn${k===main?" bn-main":""}" data-tab="${k}" ${cur===k?'aria-current="page"':""}>${k===main?`<span class="bn-fab">${NAV_IC[k]}</span>`:k==="community"?I_PEOPLE:NAV_IC[k]}<span${l.includes(" ")&&l.length>12?' class="bn-l2"':""}>${l}</span></button>`).join("")}</div></nav>`;
 }
 function tabHead(title,lead,x){
   return `${S.guideFrom?`<div><button class="chip" data-guideback="1">&lsaquo; Back</button></div>`:""}
@@ -3049,11 +3082,11 @@ function trackerView(){
     ${[["Fruit",isFruit,ICO.fruit,"Have fruit at least 3 times a day."],["Veg",isVeg,ICO.veg,"Have veg at least 3 times a day."]].map(([nm,fn,ic,tip])=>{const ek="extra_"+nm.toLowerCase(),ex=Number(log[ek])||0,n=Math.min(3,(log.food_entries||[]).filter(f=>(f.items||[]).some(fn)).length+(log.snacks||[]).filter(f=>(f.items||[]).some(fn)).length+ex),hit=n>=3;return `<section class="trk${hit?" hit":""}"><div class="trk-h"><span class="trk-ic" aria-hidden="true">${ic}</span><b>${nm}</b><span class="trk-v num">${n}<small> / 3</small></span></div>
       <div class="fruit-dots">${[0,1,2].map(k=>`<span class="${k<n?"on":""}"></span>`).join("")}</div><small class="muted" style="font-weight:600">${hit?`${TICK} ${nm} 3 times today`:`${tip} In a meal or as a snack.`}</small>
       <div class="extra-row"><span class="muted">Had some on its own?</span><button class="chip" data-gosnack="1">+ Log a snack</button>${ex?`<button class="link" data-extraminus="${ek}">Undo an extra</button>`:""}</div></section>`}).join("")}
-    ${(()=>{const ox=oxyOf(log),pl=(x.prev.tmr_up||[]).filter(it=>!ox.some(o=>o.item===it&&o.g==="up")),src={am:"Day Open",am2:"Day Open",pm:"Day Close",tab:"Subconscious",meal:"Meals"};
-      return `<section class="card"><div class="sec-head"><h2 class="sec-title" style="font-size:20px">Subconscious</h2><span class="muted num">${ox.length} logged</span></div>
+    ${(()=>{const ox=oxyOf(log),pl=(x.prev.tmr_up||[]).filter(it=>!ox.some(o=>o.item===it&&o.g==="up")),src={am:"Day Open",am2:"Day Open",pm:"Day Close",tab:SUB_NAME(),meal:"Meals"};
+      return `<section class="card"><div class="sec-head"><h2 class="sec-title" style="font-size:20px">${SUB_NAME()}</h2><span class="muted num">${ox.length} logged</span></div>
       <p class="muted" style="font-size:13px;margin:-2px 0 8px">Your sensory experiences today: When, which state you chose, and how your body responded.</p>
       ${ox.length||pl.length?`<div class="meal-log">${pl.map(it=>`<div class="ml-row"><div class="ml-top"><b>↑ ${esc(it)}</b><span class="ml-pro">Planned, not done yet</span></div></div>`).join("")}${ox.map(o=>`<div class="ml-row"><div class="ml-top"><b>${oxyArrow(o.g)} ${esc(o.item)}</b><span class="ml-pro ok">${TICK} Done ${esc(o.at)}</span></div><small class="muted">${o.g==="up"?"High arousal":o.g==="centre"?"Centred":"Low arousal"}${o.resp?" · Response: "+oxyArrow(o.resp)+" "+(OX_RESP.find(r=>r[0]===o.resp)||[,""])[1]:""}${src[o.from]?" · Logged in "+src[o.from]:""}</small></div>`).join("")}</div>`:`<p class="muted" style="font-size:13px;margin:0">Nothing yet.</p>`}
-      <button class="btn" data-tab="subconscious" style="align-self:flex-start;margin-top:8px">Open Subconscious</button></section>`})()}
+      <button class="btn" data-tab="subconscious" style="align-self:flex-start;margin-top:8px">Open ${SUB_NAME()}</button></section>`})()}
     ${(()=>{const rows=wkSummaryRows(log);return `<section class="card"><div class="sec-head"><h2 class="sec-title" style="font-size:20px">Workout</h2>${log.train_done?`<span class="badge ok">Trained ${esc(log.train_done)}</span>`:""}</div>
       ${rows.length?`<div class="review">${rows.map(r=>`<div class="rv"><span>${r.n===r.of?TICK+" ":""}${esc(r.name)} <span class="muted num">${r.n}/${r.of}</span></span><span class="num muted">${esc(r.at)}</span></div>`).join("")}</div>`:`<p class="muted" style="font-size:13px;margin:0">No workout logged today.</p>`}
       <button class="btn" data-tab="training" style="align-self:flex-start;margin-top:8px">${rows.length?"Open Workout":"Start your workout"}</button></section>`})()}
@@ -3226,12 +3259,22 @@ function subconsciousView(){
   const list=G=>`<div class="oxy-list">${G.items.map(it=>{const open=S.oxyOpen===G.g+it,n=ox.filter(o=>o.item===it&&o.g===G.g),last=n[n.length-1];return `<div class="oxy-row${n.length?" on":""}"><button class="oxy-name" data-oxyopen="${esc(G.g+it)}" aria-expanded="${open}"><b>${esc(it)}</b>${n.length?`<small>${TICK} Logged ${n.length>1?n.length+" times, last at "+esc(last.at):"at "+esc(last.at)}${last.secs?" · "+durTxt(last.secs):""}</small>`:`<small>${open?"Hide":"What, how and why"}</small>`}</button>${on?`<button class="btn${n.length?"":" primary"}" data-oxystart="${esc(it)}" data-oxyg="${G.g}">${n.length?"Again":"Start"}</button>`:""}
     ${open?guide(it,G.g):""}
     ${last&&S.oxyResp===last.id?`<div class="ox-resp"><b>How did your body respond?</b><div class="opts">${OX_RESP.map(([k,l])=>`<button class="chip" data-oxyresp="${last.id}|${k}" aria-pressed="${last.resp===k}">${oxyArrow(k)} ${l}</button>`).join("")}</div></div>`:last&&last.resp?`<small class="ox-resp-done">Response: ${oxyArrow(last.resp)} ${esc((OX_RESP.find(r=>r[0]===last.resp)||[,""])[1])}</small>`:""}</div>`}).join("")}</div>`;
-  const order=["up","centre","down"].map(g=>OXYGEN.find(G=>G.g===g));
+  const order=["up","centre","down"].map(g=>OXYGEN.find(G=>G.g===g)),dx=DOX();
+  // Full-screen layout: each task on its own card, swiped sideways, with Start, What & Why
+  const cards=G=>{const resp=ox.find(o=>o.id===S.oxyResp&&o.g===G.g&&G.items.includes(o.item));
+    return `<div class="oxc-head"><b>${G.items.length} to choose from</b><span aria-hidden="true">Swipe ⟶</span></div>
+    <div class="oxc-row" data-keepx="oxc-${G.g}" role="list">${G.items.map(it=>{const key=G.g+"|"+it,face=S.oxyFace&&S.oxyFace.k===key?S.oxyFace.f:"",n=ox.filter(o=>o.item===it&&o.g===G.g),last=n[n.length-1],q=oxGuide(it,G.g);
+      const txt=face==="what"?`<div class="oxc-txt"><b>What</b><p>${esc(q.what)}</p><b>How</b>${q.how.length>1?`<ul>${q.how.map(h=>`<li>${esc(h)}</li>`).join("")}</ul>`:`<p>${esc(q.how[0])}</p>`}</div>`:face==="why"?`<div class="oxc-txt"><b>Why</b><p>${esc(q.why)}</p></div>`:"";
+      return `<article class="oxc st-${G.g}${n.length?" done":""}${face?" face":""}" role="listitem">
+        <div class="oxc-art">${txt||`<span class="oxc-em" aria-hidden="true">${OX_EMOJI[it]||"✨"}</span>`}${n.length&&!face?`<span class="oxc-done">${TICK} ${n.length>1?n.length+" times · ":""}${esc(last.at)}${last.secs?" · "+durTxt(last.secs):""}</span>`:""}</div>
+        <div class="oxc-b"><b class="oxc-t">${esc(it)}</b>
+          <div class="oxc-act"><button class="oxc-tab" data-oxyface="${esc(key)}|what" aria-pressed="${face==="what"}">What</button><button class="oxc-tab" data-oxyface="${esc(key)}|why" aria-pressed="${face==="why"}">Why</button>${on?`<button class="oxc-go" data-oxystart="${esc(it)}" data-oxyg="${G.g}">${n.length?"Again":"Start"}</button>`:""}</div></div></article>`}).join("")}</div>
+    ${resp?`<div class="ox-resp oxc-resp"><b>How did your body respond to ${esc(resp.item.toLowerCase())}?</b><div class="opts">${OX_RESP.map(([k,l])=>`<button class="chip" data-oxyresp="${resp.id}|${k}" aria-pressed="${resp.resp===k}">${oxyArrow(k)} ${l}</button>`).join("")}</div></div>`:""}`};
   return `<div class="stack">
     ${S.guideFrom&&S.guideFrom.rerate?`<div class="rerate-bar"><span><b>Pick something &amp; start it.</b> When you end it, you'll go straight back to ${S.guideFrom.rerate==="meal"?"Meals":"The Reset"} to rate again.</span><button class="chip" data-guideback="1">&lsaquo; Back</button></div>`:""}
-    <div class="tab-head"><div><h1 class="display">Subconscious</h1><p class="ox-lead">Be in this moment.</p><p class="muted">Choose your sensory experience. Direct your response. This is your library of real-world sensory experiences.</p></div></div>
+    <div class="tab-head"><div><h1 class="display">${SUB_NAME()}</h1><p class="ox-lead">Be in this moment.</p><p class="muted">Choose your sensory experience. Direct your response. This is your library of real-world sensory experiences.</p></div></div>
     ${on?`<section class="card"><div class="sec-head"><h2 class="sec-title" style="font-size:20px">Your to-do list</h2><span class="muted num">${todosOf(log,"todos").filter(t=>t.done).length} / ${todosOf(log,"todos").length} done</span></div><small class="muted" style="margin:-4px 0 8px;display:block">Tap ★ to mark a task Important or your Hard thing. Hard things go to the top.</small>${todoHtml("todos",log,true,false)}</section>
-    <section class="card"><div class="sec-head"><h2 class="sec-title" style="font-size:20px">Plan ahead</h2></div><p class="muted" style="font-size:13px;margin:-2px 0 8px">Add tasks and workouts for the days coming up.</p>${planAheadHtml(x)}</section>`:""}
+    ${dx?"":`<section class="card"><div class="sec-head"><h2 class="sec-title" style="font-size:20px">Plan ahead</h2></div><p class="muted" style="font-size:13px;margin:-2px 0 8px">Add tasks and workouts for the days coming up.</p>${planAheadHtml(x)}</section>`}`:""}
     <section class="card skey"><h2 class="sec-title" style="font-size:20px;margin:0 0 4px">Your senses bring you into the moment</h2>
       <p class="muted" style="font-size:13px;margin:0 0 10px">Choose the state you want. Choose an activity. Immerse yourself through the sights, sounds, physical feelings and body awareness together, and notice how your body responds. Only single sense immersion deliberately isolates one sense.</p>
       ${order.map(G=>{const st=OX_STATES[G.g];return `<a class="skey-row ${G.g}" href="#oxy-${G.g}" onclick="var e=document.getElementById('oxy-${G.g}');if(e)e.scrollIntoView({behavior:'smooth',block:'start'});return false"><span class="skey-ic">${oxyArrow(G.g)}</span><div><b>${esc(st.band)}</b><span>${esc(st.sub)} ${esc(st.tag)}</span></div></a>`}).join("")}</section>
@@ -3240,7 +3283,7 @@ function subconsciousView(){
       <p class="ox-att">${esc(st.att)} <span class="muted">Examples: ${esc(st.ex)}</span></p>
       <button class="link" data-oxywhy="${G.g}" aria-expanded="${wo}" style="align-self:flex-start">${wo?"Hide":"What, how and why"}</button>
       ${wo?`<div class="oxy-info ox-g"><p><b>What</b> ${esc(st.what)}</p><p><b>How</b> ${esc(st.how)}</p><p><b>Why</b> ${esc(st.why)}</p></div>`:""}
-      ${musicCue(G.g)}${list(G)}</section>`}).join("")}
+      ${musicCue(G.g)}${dx?cards(G):list(G)}</section>`}).join("")}
     ${on?`<section class="card"><div class="sec-head"><h2 class="sec-title" style="font-size:20px">Tomorrow's to-do list</h2></div>${todoHtml("tmr_todos",log,false,false)}</section>`:""}
   </div>`;
 }
@@ -3397,7 +3440,7 @@ const EAT_LVL={6:["Nearly there","Take a few minutes to bring it down before you
   8:["You need to bring it down first","You're too switched on to digest. Don't eat yet: Do something from Low arousal in Subconscious, then rate again."],
   9:["Stop. You can't eat yet","You're in fight or flight. Your body can't digest like this. Bring it down first, then rate again before you eat."],
   10:["Stop. You can't eat yet","You're in full fight or flight. Your body can't digest like this. Bring it down first, then rate again before you eat."]};
-function eatLvlHtml(v,rerate,dis){const M=EAT_LVL[Math.min(10,Math.max(6,v))];
+function eatLvlHtml(v,rerate,dis){const M=EAT_LVL[Math.min(10,Math.max(6,v))].map(subTxt);
   return `<div class="golink eat-lvl lvl-${Math.min(v,9)}"><div><b>${M[0]}</b><span>You're at ${v}. ${M[1]}</span></div><button class="btn primary" data-guidepage="subconscious" data-scrollto="oxy-down" data-rerate="${rerate}" ${dis||""}>Bring it down</button></div>`}
 // The Meals tab asks before every meal, unless they've just rated in The Process for Meal 1 or are filling in an earlier day
 const eatAskNeeded=()=>!(S.guideFrom&&S.guideFrom.meal1)&&curCtx().dn===curCtx().today;
@@ -3795,7 +3838,7 @@ function askHtml(a,log,wk,locked){
     case"oxypick":{const pl=a.plan?(curCtx().prev[a.plan]||[]):[],mine=oxyOf(log).filter(o=>o.from===a.from),planOnly=pl.length&&!(S.oxyAll||{})[a.k],groups=(a.only?OXYGEN.filter(G=>G.g===a.only):a.first==="down"?[...OXYGEN].reverse():OXYGEN).map(G=>{const own=[...pl.filter(x=>!ALL_OXY().includes(x)&&(a.only?G.g===a.only:G.g==="up")),...mine.filter(o=>o.g===G.g&&!G.items.includes(o.item)).map(o=>o.item)];return planOnly?{...G,items:[...new Set([...pl.filter(x=>G.items.includes(x)||own.includes(x)),...mine.filter(o=>o.g===G.g).map(o=>o.item)])]}:{...G,items:[...new Set([...G.items,...own])]}});
       return `<div class="ask"><span class="ask-h">${a.label}</span><small class="muted" style="font-weight:500">${pl.length?(planOnly?"What you planned last night. Tap it once you've done it.":"Tap what you did instead."):"Tap it once you've done it."}</small>
         ${groups.map(G=>`<div class="oxy-g ${G.g}">${a.only?"":`<b>${oxyArrow(G.g)} ${G.name}</b>`}<div class="opts${planOnly?" planned":""}">${G.items.map(it=>{const on=mine.find(o=>o.item===it&&o.g===G.g);return `<button class="chip" data-oxy="${esc(it)}" data-oxyg="${G.g}" data-oxyfrom="${a.from}" aria-pressed="${!!on}" ${dis}>${on?TICK+" "+esc(it)+" · Done "+esc(on.at):esc(it)}</button>`}).join("")}</div></div>`).join("")}${pl.length&&planOnly?`<button class="link" data-oxyall="${a.k}" style="align-self:flex-start">Did something else? Change it</button>`:`${dis?"":`<small class="muted" style="font-weight:600">Did something else? Type it in</small>${ownForm("pick",a.k,a.only||"up",a.from,(a.only||"up")==="down"?"e.g. Listening to music, a bath, reading":(a.only==="centre"?"e.g. Tidying, admin":"e.g. Swim, skipping, bike ride"))}`}${pl.length?`<button class="link" data-oxyall="${a.k}" style="align-self:flex-start">Back to what you planned</button>`:""}`}</div>`}
-    case"oxyday":{const all=oxyOf(log);return `<div class="ask"><span class="ask-h">What you used from Subconscious today <span class="muted num">${all.length}</span></span>${all.length?`<div class="review">${all.map(o=>`<div class="rv"><span>${oxyArrow(o.g)} ${esc(o.item)}</span><span class="num muted">${esc(o.at)}</span></div>`).join("")}</div>`:`<small class="muted" style="font-weight:500">Nothing logged yet.</small>`}<button class="link" data-guidepage="oxygen" style="align-self:flex-start">Log something you did in Subconscious</button></div>`}
+    case"oxyday":{const all=oxyOf(log);return `<div class="ask"><span class="ask-h">What you used from ${SUB_NAME()} today <span class="muted num">${all.length}</span></span>${all.length?`<div class="review">${all.map(o=>`<div class="rv"><span>${oxyArrow(o.g)} ${esc(o.item)}</span><span class="num muted">${esc(o.at)}</span></div>`).join("")}</div>`:`<small class="muted" style="font-weight:500">Nothing logged yet.</small>`}<button class="link" data-guidepage="oxygen" style="align-self:flex-start">Log something you did in Subconscious</button></div>`}
     case"music":return musicCue(a.m);
     case"golink":{const t=typeof a.text==="function"?a.text(log):a.text;return `<div class="golink"><div><b>${esc(a.title)}</b><span>${esc(t)}</span></div><button class="btn" data-guidepage="${a.go}" ${dis}>${esc(a.btn)}</button></div>`}
     case"prevnums":{const x=curCtx();if(x.dn<=1)return `<div class="numhead"><b>Nothing to update today</b><span>Day Zero was your setup day. From tomorrow, this is where you put in yesterday's final numbers.</span></div>`;
@@ -3838,7 +3881,7 @@ function askHtml(a,log,wk,locked){
       ${w.on==="yes"?`<div class="nums"><label class="ask" for="tw-what"><span>What are you training?</span><input class="input" id="tw-what" data-tmrw="what" value="${esc(w.what||"")}" placeholder="e.g. Legs" ${dis}></label><label class="ask" for="tw-time"><span>What time?</span><input class="input" type="time" id="tw-time" data-tmrw="time" value="${esc(w.time||"")}" ${dis}></label></div>`:""}</div>`}
     case"startstate":{const v=Number(log.am_state2);if(!v)return "";
       if(v>=4&&v<=6)return `<div class="train-place ok"><span>${TICK} You're centred: Right where you want to be. Complete your Day Open and start your day.</span></div>`;
-      const [cls,h,t,go,btn]=v>=7?["lvl-8","Bring it back to centre","You're in a sympathetic state. Do something from Low arousal in Subconscious to get back to centre, then start your day.","oxy-down","Bring it down"]:v>=4?["ok","Hold it there","You're centred: Right where you want to be. Do something from Centred in Subconscious to keep it there.","oxy-centre","Centred options"]:["lvl-6","Bring yourself up to centre","You're in rest and digest: Great for eating, but you want to be centred to start your day. Do something from Centred in Subconscious.","oxy-centre","Get centred"];
+      const [cls,h,t,go,btn]=v>=7?["lvl-8","Bring it back to centre",subTxt("You're in a sympathetic state. Do something from Low arousal in Subconscious to get back to centre, then start your day."),"oxy-down","Bring it down"]:v>=4?["ok","Hold it there","You're centred: Right where you want to be. Do something from Centred in Subconscious to keep it there.","oxy-centre","Centred options"]:["lvl-6","Bring yourself up to centre","You're in rest and digest: Great for eating, but you want to be centred to start your day. Do something from Centred in Subconscious.","oxy-centre","Get centred"];
       return `<div class="golink eat-lvl ${cls}"><div><b>${h}</b><span>You're at ${v}. ${t}</span></div><button class="btn primary" data-guidepage="subconscious" data-scrollto="${go}" data-rerate="am_state2" ${dis}>${btn}</button></div>`}
     case"eatready":{const v=Number(log.am_state);if(!v)return "";
       if(v<6)return `<div class="train-place ok"><span>${TICK} You're good to eat.</span></div>`;
@@ -3846,7 +3889,7 @@ function askHtml(a,log,wk,locked){
     case"dayoverview":{const ox=oxyOf(log),food=log.food_entries||[],wks=wkSummaryRows(log);
       const row=(t,at,sub)=>`<div class="rv"><span>${t}${sub?`<small class="muted" style="display:block;font-weight:500">${sub}</small>`:""}</span><span class="num muted">${esc(at||"")}</span></div>`;
       return `<div class="overview">
-        <div class="ov-sec"><b>Subconscious</b>${ox.length?`<div class="review">${ox.map(o=>row(`${oxyArrow(o.g)} ${esc(o.item)}`,o.at+(o.secs?" · "+durTxt(o.secs):""))).join("")}</div>`:`<small class="muted">Nothing logged today.</small>`}</div>
+        <div class="ov-sec"><b>${SUB_NAME()}</b>${ox.length?`<div class="review">${ox.map(o=>row(`${oxyArrow(o.g)} ${esc(o.item)}`,o.at+(o.secs?" · "+durTxt(o.secs):""))).join("")}</div>`:`<small class="muted">Nothing logged today.</small>`}</div>
         <div class="ov-sec"><b>Meals <span class="muted num" style="font-weight:600">${proteinOf(food)}g protein</span></b>${food.length?`<div class="review">${food.map((f,i)=>row(esc(f.name||"Meal "+(i+1)),f.at,`${esc(f.t)}${f.protein!=null?" · "+Number(f.protein)+"g protein":""}`)).join("")}</div>`:`<small class="muted">No meals logged today.</small>`}</div>
         <div class="ov-sec"><b>Workout</b>${wks.length?`${log.workout_name?`<small class="muted">${esc(log.workout_name)}</small>`:""}<div class="review">${wks.map(r=>row(`${r.n===r.of?TICK+" ":""}${esc(r.name)} <span class="muted num">${r.n}/${r.of}</span>`,r.at)).join("")}</div>`:`<small class="muted">No workout logged today.</small>`}</div>
       </div>`}
@@ -3930,7 +3973,7 @@ function stepSummary(s,log){
   if(log.zero&&s.id==="e1"){const pl=mplansOf().find(p=>p.id===log.tmr_mplan);return "You know how to eat: Anything from your list, protein in every meal. "+(pl?`Tomorrow: ${esc(pl.name)}.`:(log.tmr_favs||[]).length?`Tomorrow: ${log.tmr_favs.length} meals planned.`:"Tomorrow: Logging as you go.")}
   if(log.zero&&s.id==="e2")return zeroPlanSummary(log);
   const asks=s.asks.filter(a=>!a.when||a.when(log)),bits=[];
-  if(!log.zero&&s.id==="e1"){const f=log.food_entries||[],o=oxyOf(log);return [`${f.length} ${f.length===1?"meal":"meals"}, ${proteinOf(f)}g protein`,o.length?`${o.length} from Subconscious`:"",log.train_done?"Workout done":""].filter(Boolean).join(" · ")}
+  if(!log.zero&&s.id==="e1"){const f=log.food_entries||[],o=oxyOf(log);return [`${f.length} ${f.length===1?"meal":"meals"}, ${proteinOf(f)}g protein`,o.length?`${o.length} from ${SUB_NAME()}`:"",log.train_done?"Workout done":""].filter(Boolean).join(" · ")}
   if(!log.zero&&s.id==="e3")return zeroPlanSummary(log,"Tomorrow is set.");
   if(s.id==="e4"&&!log.zero)return ["steps","protein","water"].filter(k=>Number(log[k])>=Number(curCtx().wk[k])).length+" of 3 targets hit";
   asks.forEach(a=>{const v=log[a.k];
@@ -4898,7 +4941,7 @@ function doxView(){
     foot=done.length?`<button class="dox-go" data-step="m2">Next</button>`:`<button class="dox-go" data-dox="actstart">Start my action</button><button class="link" data-dox="actdone">Already done it? Log it</button>`}
   else if(s.id==="m3"){const v=Number(l.am_state)||0,fresh=!S.doxRerate||S.doxRated,f=(l.food_entries||[])[0];title="Meal 1.";sub="Before you eat, rate your zone. You want to be in rest & digest.";
     body=`${S.doxRerate?`<div class="rerate-note">${TICK} ${esc(S.doxRerate)}. Now rate where you are again.</div>`:""}${doxZone(fresh?v:0,"zone")}`;
-    if(fresh&&v>=6){const M=EAT_LVL[Math.min(10,v)];body+=`<div class="golink eat-lvl lvl-${Math.min(v,9)}"><div><b>${M[0]}</b><span>You're at ${v}. ${esc(M[1])}</span></div></div><label class="dox-field">Bring it down with${doxPick("dox-down","down",S.doxDown)}</label>`;
+    if(fresh&&v>=6){const M=EAT_LVL[Math.min(10,v)].map(subTxt);body+=`<div class="golink eat-lvl lvl-${Math.min(v,9)}"><div><b>${M[0]}</b><span>You're at ${v}. ${esc(M[1])}</span></div></div><label class="dox-field">Bring it down with${doxPick("dox-down","down",S.doxDown)}</label>`;
       foot=`<button class="dox-go" data-dox="downstart">Start bringing it down</button><button class="link" data-dox="eatanyway">Eat anyway</button>`}
     if(fresh&&v&&(v<6||S.doxAnyway)){body+=v<6?`<div class="dox-ok">${TICK} You're good to eat.</div>`:"";
       if(f){body+=doxCard("Meal 1 logged at "+esc(f.at),`${esc(f.t||f.name||"")} · ${Number(f.protein)||0}g protein`);foot=`<button class="dox-go" data-step="m3">Next</button>`}
@@ -5039,7 +5082,7 @@ function mlxView(){
   let title="",sub="",body="",foot="",cue="🍽️",tint="down";
   if(M.stage==="state"){cue="🧘";title="Check your state.";sub="Rate your zone, 1 to 10. Under 6 and you're good to eat.";
     body=`${M.rerate?`<div class="rerate-note">${TICK} ${esc(M.rerate)}. Now rate where you are again.</div>`:""}${doxZone(fresh?v:0,"mlxzone").replace(/data-dox=/g,"data-mlx=")}`;
-    if(fresh&&v>=6){const E=EAT_LVL[Math.min(10,v)];body+=`<div class="golink eat-lvl lvl-${Math.min(v,9)}"><div><b>${E[0]}</b><span>You're at ${v}. ${esc(E[1])}</span></div></div><label class="dox-field">Bring it down with${doxPick("mlx-down","down",M.down)}</label>`;
+    if(fresh&&v>=6){const E=EAT_LVL[Math.min(10,v)].map(subTxt);body+=`<div class="golink eat-lvl lvl-${Math.min(v,9)}"><div><b>${E[0]}</b><span>You're at ${v}. ${esc(E[1])}</span></div></div><label class="dox-field">Bring it down with${doxPick("mlx-down","down",M.down)}</label>`;
       foot=`<button class="dox-go" data-mlx="downstart">Start bringing it down</button><button class="link" data-mlx="anyway">Eat anyway</button>`}
     else if(fresh&&v){body+=`<div class="dox-ok">${TICK} You're good to eat.</div>`;foot=`<button class="dox-go" data-mlx="toeat">I'm ready to eat</button>`}}
   else if(M.stage==="eat"){title="Eat with attention.";sub="Notice the flavour, texture & aroma. Put your phone down while you eat.";body=`<p class="dox-note">Come back when you've finished.</p>`;foot=`<button class="dox-go" data-mlx="eaten">I've finished eating</button>`}
@@ -5401,6 +5444,7 @@ root.addEventListener("click",e=>{
   if(b.dataset.oxy){const it=b.dataset.oxy,g=b.dataset.oxyg,from=b.dataset.oxyfrom||"",l=oxyOf(curCtx().log),on=!b.dataset.oxyadd&&l.find(o=>o.item===it&&o.g===g&&o.from===from);const t=nowHHMM(),nid=uid();edit("oxygen",on?l.filter(o=>o.id!==on.id):[...l,{id:nid,item:it,g,from,at:t}]);if(!on)return oxyAfter(it,from,nid,t);return render()}
   if(b.dataset.oxystart){immOpen(b.dataset.oxystart,b.dataset.oxyg);return}
   if(b.dataset.oxydel){edit("oxygen",oxyOf(curCtx().log).filter(o=>o.id!==b.dataset.oxydel));return render()}
+  if(b.dataset.oxyface){const v=b.dataset.oxyface,i=v.lastIndexOf("|"),k=v.slice(0,i),f=v.slice(i+1);S.oxyFace=S.oxyFace&&S.oxyFace.k===k&&S.oxyFace.f===f?null:{k,f};return render()}
   if(b.dataset.oxyopen){S.oxyOpen=S.oxyOpen===b.dataset.oxyopen?null:b.dataset.oxyopen;return render()}
   if(b.dataset.vid){S.vid=S.vid===b.dataset.vid?null:b.dataset.vid;return render()}
   if(b.dataset.qadd){const k=b.dataset.qadd,cur=Number(curCtx().log[k])||0,v=Math.round((cur+Number(b.dataset.amt))*100)/100;edit(k,v);toast(`${k==="water"?"Water":k==="protein"?"Protein":"Steps"}: ${k==="water"?v+"L":k==="protein"?v+"g":v.toLocaleString("en-GB")}`);return render()}
