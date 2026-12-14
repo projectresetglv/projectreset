@@ -1251,6 +1251,23 @@ body.a11y-big .xp-sub,body.a11y-big .xp-note,body.a11y-big .rs-m small,body.a11y
 body.a11y-big .nf-field{font-size:15px}
 body.a11y-rm *,body.a11y-rm *::before,body.a11y-rm *::after{animation:none!important;transition:none!important}
 @media (max-width:360px){.rs-m b{font-size:14px}.rs-meas{gap:6px}.rs-m{padding:8px}}
+.nf-cue{position:relative;min-height:280px;display:grid;place-items:center;margin:10px 0}
+.nf-cue .imm-pulse{inset:2%;background:var(--lime-dim);border:2px solid var(--lime)}
+.nf-cue p{position:relative;margin:0;padding:0 40px;text-align:center;font-family:var(--display);font-style:italic;font-weight:900;font-size:clamp(26px,8vw,36px);line-height:1;text-transform:uppercase}
+.nf-chk{cursor:pointer;font:inherit;color:var(--fg);text-align:left}
+.nf-chk[aria-pressed="true"]{border-color:var(--fg)}
+.nf-chk[aria-pressed="true"] .nf-circ{background:var(--lime);display:grid;place-items:center}
+.nf-chk .nf-circ svg{width:12px;height:12px}
+.nf-srate{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.nf-srate button{min-height:44px;border-radius:50%;border:1.5px solid var(--line);background:#fff;font:800 16px var(--body);cursor:pointer;aspect-ratio:1}
+.nf-srate button[aria-pressed="true"]{background:var(--lime);border-color:var(--fg)}
+.nf-scale{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);font-weight:700}
+.nf-place{display:block;width:100%;margin:0 0 12px;text-align:center}
+.nf-sleep{display:flex;gap:6px;justify-content:center;align-items:center;height:40px;margin:20px 0}
+.nf-sleep i{width:5px;border-radius:5px;background:var(--lime);height:30%;animation:nfWave 2.4s ease-in-out infinite}
+.nf-sleep i:nth-child(2){animation-delay:.3s}.nf-sleep i:nth-child(3){animation-delay:.6s}.nf-sleep i:nth-child(4){animation-delay:.9s}.nf-sleep i:nth-child(5){animation-delay:1.2s}
+@keyframes nfWave{0%,100%{height:25%}50%{height:100%}}
+.xp .ask{margin:0}
 /* Immersive timer for a Subconscious task: takes the whole screen */
 body.imm-on{overflow:hidden}
 .imm{position:fixed;inset:0;z-index:200;background:#fff;color:var(--fg);display:flex;flex-direction:column;opacity:0;transform:scale(1.04);transition:opacity .45s ease,transform .55s cubic-bezier(.2,.8,.2,1);overflow:hidden}
@@ -2235,7 +2252,7 @@ function render(){
   if(!DATA){S.session=null;root.innerHTML=S.needsSetup?setupView():S.onboard?onboardView():loginView();return}
   S.session={role:DATA.me.role,clientId:DATA.me.id};
   document.body.classList.toggle("has-bnav",navOn());
-  if(NF()){if(!S.nfBooted){S.nfBooted=true;const p=pxActive();if(p&&p.status==="active"&&navOn())S.tab="exp"}if(S.tab==="today")S.tab="reset"}
+  if(NF()){if(!S.nfBooted){S.nfBooted=true;const p=pxActive();if(p&&p.status==="active"&&navOn()&&(p.dk===curCtx().dk||p.type!=="sleep"))S.tab="exp";else if(p&&p.type==="sleep"&&p.dk!==curCtx().dk){p.status="closed";pxPut(p);pxSetActive(null)}}if(S.tab==="today")S.tab="reset"}
   {const a=A11Y();document.body.classList.toggle("a11y-big",!!a.big);document.body.classList.toggle("a11y-rm",!!a.rm);document.body.classList.toggle("xp-on",NF()&&S.tab==="exp"&&navOn())}
   root.innerHTML=topBar()+`<main class="wrap"><div class="${S.session.role==="coach"?"wide":"col"}">${S.session.role==="coach"?coachView():clientView()}</div></main>`;
   if(!IMM&&S.session.role==="client")immResume();
@@ -3090,7 +3107,8 @@ function workoutCard(x){
         <div class="wk-steps2">${ph.steps.map(s=>{const on=log[s.k];return `<button class="wk-step tone-${s.tone}${on?" on":""}" data-wtick="${s.k}" aria-pressed="${!!on}"><span class="wk-box">${on?TICK:""}</span><span class="wk-st"><b>${esc(s.t)}</b><span>${esc(s.d)}</span><small class="wk-tone">${TONE[s.tone][0]}${on?` · Done ${esc(on)}`:""}</small></span></button>`}).join("")}</div>`:""}
       </section>`}).join("")}`;
 }
-function trainingView(){
+function trainingView(){if(NF()&&curCtx().dn>0){const l=curCtx().log;return `<section class="card stack" style="gap:8px"><h2 class="sec-title" style="font-size:20px;margin:0">Your guided workout</h2><p class="muted" style="font-size:13px;margin:0">Settle, rehearse, change into action, prep, main compound, blood flow, close & reflect.</p><button class="xp-go" data-nf="workout">${l.train_done&&!l.wk_partial?"Trained at "+esc(l.train_done)+" · Start again":"Start workout"}</button></section>`+trainingViewOld()}return trainingViewOld()}
+function trainingViewOld(){
   const v=INTRO_VIDEOS.find(x=>x.k==="workout"),x=curCtx();
   return `<div class="stack">
     <div class="tab-head"><div><h1 class="display">Workout</h1><p class="muted">Every bit of effort driven by glycogen-fuelled muscle, with no energy wasted on your nervous system. Tick each step as you go.</p></div></div>
@@ -3457,7 +3475,11 @@ function clientView(){
   if(S.tab==="account")return accountView();
   {const m=me();if(preLaunch(m))return countdownView(m);if(m.status!=="active")return waitingView(m);if(!introDone(m))return `<div class="stack">${introView(m)}</div>`}
   if(S.checkin&&S.tab==="today")return weeklyView(S.checkin);
-  if(NF()){const t=S.tab;if(t==="exp")return expView();if(t==="reset"||t==="today")return resetView();if(t==="explore")return exploreView();if(t==="focus")return focusView();if(t==="music")return musicView();if(t==="nfproc")return nfProcView();if(t==="process-old")return todayView()}
+  if(NF()){const t=S.tab;if(t==="exp")return expView();{const a=pxActive();if(a&&t!=="reset"&&t!=="explore"&&!(a.type==="sleep"&&a.dk!==curCtx().dk))return `<button class="rs-saved nf-place" data-nf="resume-id" data-id="${a.id}" data-dk="${a.dk}">Your place is saved · ${esc(pxStepTxt(a))} · <b>Resume</b></button>`+nfRoute(t)}return nfRoute(t)}
+  return oldClientRoute();
+}
+function nfRoute(t){if(t==="reset"||t==="today")return resetView();if(t==="explore")return exploreView();if(t==="focus")return focusView();if(t==="music")return musicView();if(t==="nfproc")return nfProcView();if(t==="process-old")return todayView();return oldClientRoute()}
+function oldClientRoute(){
   if(S.tab==="community")return communityView();
   if(S.tab==="member")return memberView();
   if(S.tab==="tracker")return backChip()+trackerView();
@@ -4850,7 +4872,7 @@ PROC.dayopen={name:"Day Open",stages:["wake","activate","settle","meal1","centre
         ${musicChip("centre")}<div class="nf-q">Now, where are you? (optional)</div>${nfZone("am_state2",l.am_state2)}`,
       foot:`<button class="xp-go" data-nf="pa" data-a="begin">Begin my day</button>`}},
   act(p,a,b){const x=curCtx(),l=x.log;
-    if(a==="wake"){const w=nfVal("nf-wake"),it=nfVal("nf-int").trim();if(!w)return toast("Add the time you woke up");edit("woke_at",w);if(!l.m1)edit("m1",nowHHMM());if(it)edit("intention",it);return pxGo(p,"activate")}
+    if(a==="wake"){const pk=curCtx().prev&&ymd(addDays(curCtx().date,-1));Object.values(pxOf(pk)).filter(q=>(q.type==="sleep"||q.type==="bed")&&["active","paused"].includes(q.status)).forEach(q=>{q.status="closed";pxPut(q)});const w=nfVal("nf-wake"),it=nfVal("nf-int").trim();if(!w)return toast("Add the time you woke up");edit("woke_at",w);if(!l.m1)edit("m1",nowHHMM());if(it)edit("intention",it);return pxGo(p,"activate")}
     if(a==="act-start"){p.d.act=nfVal("nf-act");pxPut(p);return immOpen(p.d.act,"up",{from:"am",link:{pid:p.id,dk:p.dk,role:"act"}})}
     if(a==="act-done"){const it=nfVal("nf-act");edit("oxygen",[...oxyOf(l),{id:uid(),item:it,g:"up",from:"am",at:nowHHMM()}]);if(!l.m2)edit("m2",nowHHMM());toast(it+" logged");return pxGo(p,"settle")}
     if(a==="am_state"){edit("am_state",Number(b.dataset.v));p.d.rated=true;pxPut(p);return render()}
@@ -4908,13 +4930,152 @@ PROC.workreset={name:"Work reset",stages:["due","brk","back"],steps:3,music:"cen
     if(a==="taken"){const t0=p.d.b0||nfNow(),id=uid(),secs=Math.max(1,Math.round((nfNow()-t0)/1000));edit("oxygen",[...oxyOf(curCtx().log),{id,item:p.d.choice,g:nfBreakG(p.d.choice),from:"reset",at:hhmmOf(t0),end:nowHHMM(),secs}]);p.d.oxy=id;wbBreak(id);return pxGo(p,"back")}
     if(a==="resume-task"){return pxFinish(p,"done")}
     if(a==="choose"){const tp=p.par&&pxGet(p.par.id,p.par.dk);if(tp){tp.status="ended";tp.t1=nfNow();pxPut(tp)}p.par=null;p.from="focus";return pxFinish(p,"done")}}};
+// R05 Conscious Choices: understand, experience (one cue at a time), reflect, save, return
+const choiceMusic=g=>g==="up"?"open":g==="down"?"close":"centre";
+PROC.choice={name:"Conscious Choices",stages:["understand","do","reflect"],steps:3,music:p=>choiceMusic(p.d.g),
+  screen(p,x){const d=p.d,st=OX_STATES[d.g]||OX_STATES.centre,q=oxGuide(d.item,d.g),cues=(q.how&&q.how.length?q.how:[st.how]).filter(Boolean);
+    if(p.stage==="understand")return{kick:"Conscious Choices",title:esc(d.item),sub:esc(st.tag||""),
+      body:`<div class="nf-ok" style="align-self:center">Goal: ${esc(st.band)}</div>${d.via?`<p class="xp-note">${esc(d.via)}</p>`:""}
+        <div class="nf-card"><span class="nf-lbl">What</span><span>${esc(q.what||st.what)}</span><span class="nf-lbl" style="margin-top:6px">Why</span><span>${esc(q.why||st.why)}</span></div>
+        ${nfVideo("choice")}<p class="xp-note">Prepare · Practise · Reflect</p>${musicChip(choiceMusic(d.g))}`,
+      foot:`<button class="xp-go" data-nf="pa" data-a="start">Start experience</button>`};
+    if(p.stage==="do"){const i=Math.min(d.ci||0,cues.length-1);
+      return{kick:`${d.item} · Cue ${i+1} of ${cues.length}`,dash:false,title:"",
+        body:`<div class="nf-cue"><span class="imm-pulse"></span><p>${esc(cues[i])}</p></div><p class="xp-note">In it for <b id="nf-el" data-t0="${d.s0}">${clockTxt((nfNow()-d.s0)/1000)}</b> · Put the screen aside when you're ready.</p>`,
+        foot:`${i<cues.length-1?`<button class="xp-go ghost" data-nf="pa" data-a="cue">Next cue</button>`:""}<button class="${i<cues.length-1?"link":"xp-go ghost"}" data-nf="pa" data-a="finished">I've finished</button>`}}
+    return{kick:"Reflect & save",title:"What did you notice?",
+      body:`<label class="nf-field">In your own words <span class="muted">(private)</span><textarea class="input" id="nf-note" rows="3" maxlength="300">${esc(d.note||"")}</textarea></label>
+        <div class="nf-q">How did your body respond?</div><div class="opts">${OX_RESP.map(([k,t])=>`<button class="chip" data-nf="pa" data-a="resp" data-v="${k}" aria-pressed="${d.resp===k}">${oxyArrow(k)} ${t}</button>`).join("")}</div>
+        <div class="ac-row"><span>Share with community<small>Only the activity & how long. Your words stay private.</small></span>${`<button class="tgl" data-nf="pa" data-a="share" aria-pressed="${!!d.share}"><span>${d.share?"On":"Off"}</span></button>`}</div>`,
+      foot:`<button class="xp-go" data-nf="pa" data-a="save">Finish & save</button><p class="xp-note">Back to where you started.</p>`}},
+  act(p,a,b){const d=p.d,keep=()=>{const n=root.querySelector("#nf-note");if(n)d.note=n.value};
+    if(a==="start"){d.s0=nfNow();d.ci=0;return pxGo(p,"do")}
+    if(a==="cue"){d.ci=(d.ci||0)+1;return pxGo(p,"do")}
+    if(a==="finished"){d.s1=nfNow();return pxGo(p,"reflect")}
+    if(a==="resp"){keep();d.resp=d.resp===b.dataset.v?"":b.dataset.v;pxPut(p);return render()}
+    if(a==="share"){keep();d.share=!d.share;pxPut(p);return render()}
+    if(a==="save"){keep();const s0=d.s0||p.t0,s1=d.s1||nfNow(),id=d.oid||uid(),e={id,item:d.item,g:d.g,from:d.from||"choice",at:hhmmOf(s0),end:hhmmOf(s1),secs:Math.max(1,Math.round((s1-s0)/1000)),...(d.resp?{resp:d.resp}:{}),...(d.share?{share:true}:{})};
+      const l=curCtx().log,list=oxyOf(l),i=list.findIndex(o=>o.id===id);edit("oxygen",i>=0?list.map(o=>o.id===id?e:o):[...list,e]);d.oid=id;
+      return pxFinish(p,"done",`${d.item} saved · ${durTxt(e.secs)}`)}}};
+setInterval(()=>{const e=document.getElementById("nf-el");if(e&&e.dataset.t0)e.textContent=clockTxt((Date.now()-Number(e.dataset.t0))/1000)},1000);
+
+// R06–R07 the workout: eight stages, built on Ellis's workout steps (w_pre1 to w_close4)
+const WK_OUT=[["warm","Warmth, heart rate & breath",["w_prep1","w_prep5"]],["rib","Rib cage & core",["w_prep2"]],["target","Target muscle connection",["w_prep_t"]],["prop","Proprioception & coordination",["w_prep3"]],["vary","Variation & repetition pattern",["w_prep4"]]];
+const WK_ACTION=[["Clothes","Change into your training clothes."],["Music","Switch to your training music."],["Environment","Move into your training space, away from comfort & work."],["Movement","Take a short walk into your session."]];
+const WK_CLOSE=[["w_close1","Release","Release any held muscle tension with calm decompression movement."],["w_close2","Walk & breathe","Steady, relaxed walking, breathing slow & deep into your stomach."],["w_close3","Cool","Lower your body temperature as soon as you can."],["w_close4","Change back","Clothes, music & environment back. A short walk before returning to your day."]];
+const wkTick=k=>{if(!curCtx().log[k])edit(k,nowHHMM())};
+// A pre-workout meal still waiting on its movement: the workout's own movement can count, once
+function wkFeedMeal(p){const l=curCtx().log;Object.values(pxOf(p.dk)).filter(q=>q.type==="meal"&&q.status==="waiting"&&q.d.kind==="pre"&&q.par&&q.par.id===p.id&&nfNow()<=q.d.due).forEach(q=>{q.d.mid="workout:"+p.id;q.d.mat=nfNow();q.d.move_status="done";q.status="done";q.t1=nfNow();pxPut(q)})}
+PROC.workout={name:"Workout",stages:["settle","rehearse","action","prep","main","flow","close","reflect"],steps:8,work:false,
+  music:p=>["action","prep","main","flow"].includes(p.stage)?"train":"centre",
+  init(p,x){const l=x.log,tp=l.train_plan||{};p.d.plan={what:l.workout_name||tp.what||"",prep:"",main:"",flow:""};p.d.out={};p.d.ci=0;p.d.cc=0},
+  screen(p,x){const d=p.d,l=x.log,pl=d.plan;
+    if(p.stage==="settle"){const meal=Object.values(pxOf(x.dk)).find(q=>q.type==="meal"&&q.par&&q.par.id===p.id&&q.d.eid),recent=(l.food_entries||[]).filter(f=>f.at&&mins(nowHHMM())-mins(f.at)<=180&&mins(nowHHMM())>=mins(f.at)).slice(-1)[0];
+      return{title:"Settle before you start.",sub:"Set down what you were doing.",
+        body:`<div class="nf-card"><span class="nf-lbl">Pre-training meal</span>${meal?`<b>Meal ${meal.d.n} · linked</b><span class="xp-note" style="text-align:left">Finished ${esc(hhmmOf(meal.d.fin))}${meal.status==="waiting"?` · move by ${esc(hhmmOf(meal.d.due))}. This workout's movement counts.`:""}</span>`:recent?`<b>${esc(recent.name||"Meal")} at ${esc(recent.at)}</b>`:`<span>Eating before you train?</span><button class="btn" data-nf="pa" data-a="meal">Open meal process</button>`}</div>
+          ${nfCard("Clear & set your mind","Prep & eat your food in a relaxed place, with no thought of the workout yet.")}${nfVideo("workout")}`,
+        foot:`<button class="xp-go" data-nf="pa" data-a="settled">Ready to plan</button>`}}
+    if(p.stage==="rehearse")return{title:"Review your session.",sub:"Write it out. Picture the movements as you write.",
+      body:`<label class="nf-field">What are you training?<input class="input" id="wk-what" maxlength="60" value="${esc(pl.what)}" placeholder="e.g. Legs"></label>
+        <label class="nf-field">Prep · your movements<input class="input" id="wk-prep" maxlength="80" value="${esc(pl.prep)}"></label>
+        <label class="nf-field">Main · your compound<input class="input" id="wk-main" maxlength="80" value="${esc(pl.main)}"></label>
+        <label class="nf-field">Blood flow · your later movements<input class="input" id="wk-flow" maxlength="80" value="${esc(pl.flow)}"></label>`,
+      foot:`<button class="xp-go" data-nf="pa" data-a="planned">Ready to transition</button>`};
+    if(p.stage==="action"){const i=Math.min(d.ci,WK_ACTION.length-1),c=WK_ACTION[i];
+      return{kick:`Workout · Step 3 of 8 · Change into action`,title:esc(c[0])+".",sub:esc(c[1]),body:`${i===1?musicChip("train"):""}<p class="xp-note">Cue ${i+1} of ${WK_ACTION.length}</p>`,
+        foot:`<button class="xp-go" data-nf="pa" data-a="cue">${i<WK_ACTION.length-1?"Next":"Continue"}</button>`}}
+    if(p.stage==="prep"){const left=WK_OUT.filter(o=>!d.out[o[0]]).length;
+      return{title:"Check your preparation.",sub:"What have you achieved? One movement can cover several.",
+        body:`<div class="nf-list">${WK_OUT.map(([k,t])=>`<button class="nf-li nf-chk" data-nf="pa" data-a="out" data-v="${k}" aria-pressed="${!!d.out[k]}"><span>${t}</span><span class="nf-circ">${d.out[k]?TICK:""}</span></button>`).join("")}</div><p class="nf-due">${left?`${left} outcome${left>1?"s":""} remaining`:`${TICK} All five covered`}</p>`,
+        foot:`<button class="xp-go" data-nf="pa" data-a="prepped" ${left?"disabled":""}>Continue prep</button>`}}
+    if(p.stage==="main")return{title:"Connect. Then commit.",sub:"Deep belly breaths into the working muscle, then a powerful first effort.",
+      body:`${nfCard("Your chosen compound",esc(pl.main||"Your main movement"))}${musicChip("train")}<label class="nf-field">Quick note<input class="input" id="wk-n1" maxlength="120" value="${esc((d.notes||{}).main||"")}" placeholder="Weight, reps, how it felt"></label>`,
+      foot:`<button class="xp-go" data-nf="pa" data-a="mained">Ready for next stage</button>`};
+    if(p.stage==="flow")return{title:"Stay with the muscle.",sub:"Tension. Breath. Connection.",
+      body:`${nfCard("Your chosen movement",esc(pl.flow||"Your later movements"))}<p class="xp-note">Constant tension, power your breath, picture the muscle filling with blood.</p><label class="nf-field">Quick note<input class="input" id="wk-n2" maxlength="120" value="${esc((d.notes||{}).flow||"")}"></label>`,
+      foot:`<button class="xp-go" data-nf="pa" data-a="flowed">Ready to close</button>`};
+    if(p.stage==="close"){const i=Math.min(d.cc,WK_CLOSE.length-1),c=WK_CLOSE[i];
+      return{title:i===3?"Change back. Return to your day.":esc(c[1])+".",sub:esc(c[2]),body:`<p class="nf-due">Closing cue ${i+1} of 4</p>${i===3?musicChip("centre"):""}`,
+        foot:`<button class="xp-go" data-nf="pa" data-a="ccue">Continue close</button>`}}
+    return{title:"How was your session?",
+      body:`<div class="nf-ok">${TICK} Closing steps complete</div><div class="nf-q">Session rating</div><div class="rating nf-srate">${Array.from({length:10},(_,i)=>`<button data-nf="pa" data-a="rate" data-v="${i+1}" aria-pressed="${d.rate===i+1}">${i+1}</button>`).join("")}</div><div class="nf-scale"><span>1 · Tough going</span><span>10 · Best yet</span></div>
+        <label class="nf-field">What did you notice? <span class="muted">(private)</span><textarea class="input" id="nf-note" rows="2" maxlength="200">${esc(d.note||"")}</textarea></label>`,
+      foot:`<button class="xp-go" data-nf="pa" data-a="finish">Finish & save</button>`}},
+  act(p,a,b){const d=p.d,pl=d.plan;
+    if(a==="meal")return pxStart("meal",{d:{kind:"pre"},par:{id:p.id,dk:p.dk,ret:"settle"}});
+    if(a==="settled"){wkTick("w_pre1");return pxGo(p,"rehearse")}
+    if(a==="planned"){pl.what=nfVal("wk-what").trim();pl.prep=nfVal("wk-prep").trim();pl.main=nfVal("wk-main").trim();pl.flow=nfVal("wk-flow").trim();if(pl.what)edit("workout_name",pl.what);wkTick("w_pre2");return pxGo(p,"action")}
+    if(a==="cue"){if(d.ci<WK_ACTION.length-1){d.ci++;return pxGo(p,"action")}wkTick("w_pre3");wkFeedMeal(p);return pxGo(p,"prep")}
+    if(a==="out"){d.out[b.dataset.v]=!d.out[b.dataset.v];pxPut(p);return render()}
+    if(a==="prepped"){WK_OUT.forEach(o=>o[2].forEach(wkTick));wkFeedMeal(p);return pxGo(p,"main")}
+    if(a==="mained"){d.notes={...(d.notes||{}),main:nfVal("wk-n1")};wkTick("w_first1");wkTick("w_first2");return pxGo(p,"flow")}
+    if(a==="flowed"){d.notes={...(d.notes||{}),flow:nfVal("wk-n2")};["w_mid1","w_mid2","w_mid3"].forEach(wkTick);if(!curCtx().log.train_done)edit("train_done",nowHHMM());if(curCtx().log.train!=="yes")edit("train","yes");return pxGo(p,"close")}
+    if(a==="ccue"){wkTick(WK_CLOSE[Math.min(d.cc,3)][0]);if(d.cc<3){d.cc++;return pxGo(p,"close")}return pxGo(p,"reflect")}
+    if(a==="rate"){const n=root.querySelector("#nf-note");if(n)d.note=n.value;d.rate=Number(b.dataset.v);pxPut(p);return render()}
+    if(a==="finish"){const n=root.querySelector("#nf-note");if(n)d.note=n.value;d.full=true;if(d.rate)edit("wk_rate",d.rate);if(curCtx().log.wk_partial)edit("wk_partial",false);return pxFinish(p,"done","Workout saved")}},
+  // Ending early keeps what was done & marks the session as ended early
+  end(p){p.d.full=false;if(["main","flow","close","reflect"].indexOf(p.stage)>=0)edit("wk_partial",true)}};
+// R12 Day Close: review, clear thoughts, set tomorrow, be present, final self check. Reuses The Process's own fields.
+const nfAsks=(asks,x)=>asks.map(a=>askHtml(a,x.log,x.wk,false)).join("");
+const nfMissing=(asks,l)=>asks.filter(a=>a.req&&!a.req(l)).map(a=>a.reqMsg);
+PROC.dayclose={name:"Day Close",stages:["review","clear","tomorrow","present","check","closed"],steps:5,work:false,
+  music:p=>p.stage==="tomorrow"||p.stage==="review"?"centre":"close",
+  init(){wbPause()},
+  screen(p,x){const l=x.log,d=p.d,px=pxOf(x.dk);
+    if(p.stage==="review"){const meals=(l.food_entries||[]).map((f,i)=>{const q=f.pid&&px[f.pid],w=q&&q.status==="waiting",st=q&&q.type==="meal"?(q.d.move_status==="done"||q.d.move_status==="late"?"movement done":q.d.move_status==="missed"||(w&&nfNow()>q.d.due)?"no movement after":w?"movement pending":""):"";return `<div class="nf-li"><span>${esc(f.name||"Meal "+(i+1))} · ${Number(f.protein)||0}g</span><small class="muted">Recorded${st?" · "+st:""}</small></div>`}).join("");
+      const wk=Object.values(px).filter(q=>q.type==="workout").sort((a,b)=>b.t0-a.t0)[0];
+      return{title:"See your day.",body:`${nfMeasRow(x)}<div class="nf-list">${meals||`<div class="nf-li"><span>Meals</span><small class="muted">None recorded</small></div>`}
+        ${wk||l.train_done?`<div class="nf-li"><span>Workout${l.workout_name?" · "+esc(l.workout_name):""}</span><small class="muted">${wk?(wk.status==="done"&&wk.d.full?"Completed":wk.status==="ended"?"Ended early":"In progress"):"Ticked"}</small></div>`:""}
+        <div class="nf-li"><span>Conscious choices</span><small class="muted">${oxyOf(l).length} logged</small></div></div>
+        <button class="link" data-nf="nav" data-t="progress">Review your records</button>`,foot:`<button class="xp-go" data-nf="pa" data-a="next" data-v="clear">Continue</button>`}}
+    if(p.stage==="clear")return{title:"Put the day down.",sub:"What is still on your mind?",body:nfAsks(EVENING[1].asks,x)+nfAsks([{k:"_copytodos",type:"copytodos"}],x)+musicChip("close"),foot:`<button class="xp-go" data-nf="pa" data-a="next" data-v="tomorrow">Save & continue</button>`};
+    if(p.stage==="tomorrow")return{title:"Set tomorrow tonight.",sub:"Wake, intention, morning action, food, first priority & training.",body:nfAsks(TMR_ASKS,x)+`<button class="nf-li nf-chk" data-nf="nav" data-t="music"><span>Music · Day Close preference</span><span>${esc(musicFor("close").label)} ›</span></button>`,
+      foot:`<button class="xp-go" data-nf="pa" data-a="set">Set tomorrow</button>`};
+    if(p.stage==="present"){const done=oxyOf(l).filter(o=>o.from==="pm");
+      return{title:"Be here.",sub:"Let this be the only thing you are doing.",body:`${done.length?nfCard("Done tonight",esc(done.map(o=>o.item+" at "+o.at).join(", "))):""}<label class="nf-field">Your evening experience${nfPick("nf-eve","down",d.eve||PREFS().eveChoice)}</label><p class="xp-note">Put the screen aside when you're ready.</p>${musicChip("close")}`,
+        foot:done.length?`<button class="xp-go" data-nf="pa" data-a="next" data-v="check">I've finished</button>`:`<button class="xp-go" data-nf="pa" data-a="eve-start">Start</button><button class="link" data-nf="pa" data-a="eve-done">I've already done it</button>`}}
+    if(p.stage==="check")return{kick:"Day Close · Final self check",title:"Where are you now?",sub:"Your own response. Rate your zone, 1 to 10.",body:nfZone("pm_state",l.pm_state)+(l.pm_state?`<div class="nf-ok">${TICK} Your response will be saved for today.</div>`:""),
+      foot:`<button class="xp-go" data-nf="pa" data-a="finish" ${l.pm_state?"":"disabled"}>Finish Day Close</button>`};
+    return{kick:"Day closed",dash:false,title:"Day closed. Tomorrow is set.",body:`${l.tmr_wake?nfCard("Wake time",esc(l.tmr_wake)+" · saved for tomorrow"):""}${nfVideo("sleep")}`,
+      foot:`<button class="xp-go" data-nf="pa" data-a="bed">Begin sleep experience</button><button class="link" data-nf="pa" data-a="stay">Stay with my evening</button>`}},
+  act(p,a,b){const l=curCtx().log;
+    if(a==="next"){const st=b.dataset.v;if(st==="clear"&&!l.e1)edit("e1",nowHHMM());if(st==="tomorrow"&&!l.e2)edit("e2",nowHHMM());return pxGo(p,st)}
+    if(a==="set"){const miss=nfMissing(TMR_ASKS,curCtx().log);if(miss.length)return toast(miss[0]);if(!l.e3)edit("e3",nowHHMM());return pxGo(p,"present")}
+    if(a==="eve-start"){p.d.eve=nfVal("nf-eve");savePrefs({...PREFS(),eveChoice:p.d.eve});pxPut(p);return pxStart("choice",{d:{item:p.d.eve,g:"down",from:"pm",s0:nfNow(),ci:0},stage:"do",par:{id:p.id,dk:p.dk,ret:"check"}})}
+    if(a==="eve-done"){const it=nfVal("nf-eve");edit("oxygen",[...oxyOf(l),{id:uid(),item:it,g:"down",from:"pm",at:nowHHMM()}]);return pxGo(p,"check")}
+    if(a==="pm_state"){edit("pm_state",Number(b.dataset.v));return render()}
+    if(a==="finish"){if(!l.e5)edit("e5",nowHHMM());edit("dc_done",nowHHMM());p.d.closed=true;return pxGo(p,"closed")}
+    if(a==="bed"){p.status="done";p.t1=nfNow();pxPut(p);pxSetActive(null);return pxStart("bed",{from:"reset"})}
+    if(a==="stay"){p.from="reset";return pxFinish(p,"done","Day Close saved. Begin sleep from RESET when you're ready")}}};
+const nfMeasRow=x=>{const l=x.log,wk=x.wk||{},prot=Math.max(proteinOf(l.food_entries),Number(l.protein)||0),M=[["Steps",Number(l.steps)||0,Number(wk.steps)||0,v=>Math.round(v).toLocaleString("en-GB")],["Protein",prot,Number(wk.protein)||0,v=>Math.round(v)+"g"],["Water",Number(l.water)||0,Number(wk.water)||0,v=>v+"L"]];
+  return `<div class="rs-meas">${M.map(([lbl,v,t,f])=>`<div class="rs-m"><span class="rs-ml">${lbl}</span><b>${f(v)}${t?` <span>/ ${f(t)}</span>`:""}</b><small>${t?(v>=t?"Target hit":Math.max(0,100-Math.round(v/t*100))+"% left"):"No target"}</small></div>`).join("")}</div>`};
+
+// R13 Bedtime: Day Close can be finished first; this starts only when they're ready
+const BED_CUES=[["Lower the lights.","Let the room settle around you."],["Wash & change.","Your bedtime routine, one cue at a time."],["Make yourself comfortable.","Settle into bed. Let the guidance lead you."]];
+PROC.bed={name:"Sleep",stages:["prepare","comfort"],steps:0,music:"sleep",work:false,
+  screen(p){const i=Math.min(p.d.ci||0,BED_CUES.length-2);
+    if(p.stage==="prepare")return{kick:"Sleep · Prepare",title:BED_CUES[i][0],sub:BED_CUES[i][1],body:musicChip("sleep"),foot:`<button class="xp-go ghost" data-nf="pa" data-a="cue">Continue</button>`};
+    return{kick:"Sleep · Get comfortable",title:BED_CUES[2][0],sub:BED_CUES[2][1],body:`${musicChip("sleep")}<p class="xp-note">You can come back to sleep guidance without repeating your evening.</p>`,
+      foot:`<button class="xp-go" data-nf="pa" data-a="sleep">Start sleep guidance</button>`}},
+  act(p,a){if(a==="cue"){p.d.ci=(p.d.ci||0)+1;return pxGo(p,p.d.ci>=BED_CUES.length-1?"comfort":"prepare")}
+    if(a==="sleep"){p.status="done";p.t1=nfNow();pxPut(p);pxSetActive(null);return pxStart("sleep",{from:"reset"})}}};
+// R14 Sleep: fewer cues, longer quiet. No completion button; it never claims they fell asleep.
+const SLEEP_CUES=[["Let your face soften.","Unclench your jaw. Let your shoulders settle.",40],["Feel the body's support.","Notice your body resting on the bed.",60],["Let the breath find its own comfortable pace.","Nothing to force. Nothing to count.",90],["Nothing else to do tonight.","The screen away.",0]];
+PROC.sleep={name:"Sleep",stages:["guide"],steps:0,music:"sleep",work:false,
+  init(p){p.d.ci=0;p.d.c0=nfNow()},
+  screen(p){const i=Math.min(p.d.ci||0,SLEEP_CUES.length-1),c=SLEEP_CUES[i];
+    return{kick:i<3?"Sleep · Guided release":"Sleep",dash:false,title:c[0],sub:c[1],body:`<div class="nf-sleep" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>${musicChip("sleep")}`,
+      foot:i<3?`<button class="link" data-nf="pa" data-a="cue">Next</button>`:""}},
+  act(p,a){if(a==="cue"){p.d.ci=(p.d.ci||0)+1;p.d.c0=nfNow();return pxGo(p,"guide")}}};
+// Cues move on by themselves while the screen is on, with longer pauses each time
+setInterval(()=>{if(!DATA||!NF()||S.tab!=="exp")return;const p=pxActive();if(!p||p.type!=="sleep"||p.status!=="active")return;const i=p.d.ci||0,c=SLEEP_CUES[i];if(c&&c[2]&&nfNow()-p.d.c0>=c[2]*1000){p.d.ci=i+1;p.d.c0=nfNow();pxPut(p);render()}},5000);
 const NF_BREAKS=()=>["Fresh air",...oxyItems("centre"),...oxyItems("down")].filter((v,i,a)=>a.indexOf(v)===i);
 const nfBreakG=it=>it==="Fresh air"?"centre":oxyItems("down").includes(it)?"down":oxyItems("up").includes(it)?"up":"centre";
 
 // R08 the shared meal process: settle, eat, record once, then move within 30 minutes (not after Meal 1 or the final meal)
 const MOVE_MS=30*60000;
 PROC.meal={name:"Meal",stages:["settle","eat","record","move","past"],steps:p=>p&&(p.d.kind==="meal1"||p.d.kind==="final")?3:4,music:"centre",work:false,
-  init(p,x){const l=x.log,n=(l.food_entries||[]).length+1,d=p.d;d.n=d.n||n;d.kind=d.kind||(n===1?"meal1":"ordinary");
+  init(p,x){const l=x.log,n=(l.food_entries||[]).length+1,d=p.d;d.n=d.n||n;if(d.kind==="pre"){d.pre=true;if(n===1)d.kind="meal1"}d.kind=d.kind||(n===1?"meal1":"ordinary");
     if(d.plan!=null){const r=plannedMeals(x)[d.plan];if(r){d.items=[...(r.m.items||[])];d.protein=r.m.protein??"";d.name=r.m.name||"";d.slot=r.slot;d.planRef={plan:r.plan,slot:r.slot}}}
     if(d.fav){const f=favsOf().find(f=>f.id===d.fav);if(f){d.items=[...(f.items||[])];d.protein=f.protein??"";d.name=f.name||""}}
     d.items=d.items||[]},
@@ -4978,6 +5139,7 @@ function nfMealSave(p){nfFoodRead(p);const d=p.d,l=curCtx().log;if(!d.items.leng
   edit("food_entries",list);edit("protein",proteinOf(list));
   if(d.kind==="meal1"||d.kind==="final"){d.move_status="none";return pxFinish(p,"done",`${e.name} recorded: ${e.protein}g protein`)}
   d.due=d.fin+MOVE_MS;
+  if(d.kind==="pre"&&p.par&&nfNow()<=d.due)return pxFinish(p,"waiting",`${e.name} saved. Your workout's movement counts`);
   // Already eaten & the window has gone: keep it honest, no new deadline
   if(p.stage==="past"&&nfNow()>d.due){d.move_status="missed";return pxFinish(p,"done",`${e.name} recorded`)}
   return pxGo(p,"move")}
@@ -5034,9 +5196,10 @@ function resetView(){S.viewDay=null;
       ${w?`<button class="rs-link" data-nf="nav" data-t="focus">⏱ <span>${w.run&&due?`Work reset by ${esc(hhmmOf(due))}`:`Work block paused · ${Math.round(wbMs(w)/60000)} of 90 min`}</span>${NF_I.chev}</button>`:""}
       <button class="rs-link" data-nf="nav" data-t="subconscious">◎ <span>Conscious Choices</span>${NF_I.chev}</button>
       <button class="rs-link" data-nf="meal">🍽 <span>Log meal</span>${NF_I.chev}</button>
+      ${l.train==="yes"&&!l.train_done?`<button class="rs-link" data-nf="workout">🏋 <span>Workout${l.train_time?" · "+esc(l.train_time):""}</span>${NF_I.chev}</button>`:""}
       <button class="rs-link" data-nf="nav" data-t="focus">☑ <span>To-Do List</span>${NF_I.chev}</button>
     </div>
-    ${l.e5||l.dc_done?`<p class="rs-close">${TICK} Day Close complete</p>`:`<button class="rs-close" data-nf="nav" data-t="process-old">Day Close · When you're ready</button>`}
+    ${l.e5||l.dc_done?`<p class="rs-close">${TICK} Day Close complete</p>`:`<button class="rs-close" data-nf="dayclose">Day Close · When you're ready</button>`}
   </div>`;
 }
 // Process completion for the day (separate from steps, protein & water)
@@ -5047,7 +5210,7 @@ function nfTimeline(x){const l=x.log,R=[],px=pxOf(x.dk);
   (l.food_entries||[]).forEach((f,i)=>{const p=f.pid&&px[f.pid],w=p&&p.status==="waiting",pend=w&&nfNow()<=p.d.due;R.push({t:f.at||"",l:`${f.name||"Meal "+(i+1)} · ${Number(f.protein)||0}g protein${pend?" · movement next":w?" · movement window passed":""}`,p:pend})});
   if(l.m4)R.push({t:l.m4,l:"Day Open complete"});
   todosOf(l,"todos").filter(t=>t.done&&/^\d\d:\d\d$/.test(t.done)).forEach(t=>R.push({t:t.done,l:"Task done: "+t.t}));
-  if(l.train_done)R.push({t:l.train_done,l:"Workout"+(l.workout_name?": "+l.workout_name:"")});
+  if(l.train_done)R.push({t:l.train_done,l:"Workout"+(l.workout_name?": "+l.workout_name:"")+(l.wk_partial?" · ended early":"")});
   return R.filter(r=>r.t).sort((a,b)=>a.t.localeCompare(b.t))}
 // The one thing that comes next
 function nfNext(x,open){const l=x.log,act=pxActive(),card=(eb,t,btn,data)=>`<section class="rs-next"><span class="eyebrow">${eb}</span><b>${t}</b><button class="xp-go" ${data}>${btn}</button></section>`;
@@ -5055,6 +5218,10 @@ function nfNext(x,open){const l=x.log,act=pxActive(),card=(eb,t,btn,data)=>`<sec
   if(wbDue())return card("Work reset · due now","Time to reset. Your place is saved.","Reset",`data-nf="reset-due"`);
   const mv=open.find(p=>p.type==="meal"&&p.status==="waiting");if(mv&&nfNow()<=mv.d.due)return card("Movement next",`Meal ${mv.d.n} recorded · move by ${esc(hhmmOf(mv.d.due))}`,"Start my movement",`data-nf="resume-id" data-id="${mv.id}" data-dk="${mv.dk}"`);
   const other=open.find(p=>p.status!=="waiting");if(other)return card("Paused experience",esc(pxStepTxt(other)),"Resume",`data-nf="resume-id" data-id="${other.id}" data-dk="${other.dk}"`);
+  // Evening: closing the day comes first, even if Day Open was missed
+  const ev=new Date().getHours()>=18;
+  if(ev&&!l.dc_done&&!l.e5)return card("Day Close","Review, clear your thoughts, set tomorrow & be present.","Start Day Close",`data-nf="dayclose"`);
+  if(l.dc_done&&ev){const sl=Object.values(pxOf(x.dk)).find(q=>q.type==="sleep");return card("Bedtime",sl?"Come back to sleep guidance whenever you need it.":"Begin when you're ready.",sl?"Resume sleep guidance":"Begin sleep experience",`data-nf="sleep"`)}
   if(!l.m4)return card("Day Open",l.woke_at?"Carry on where you left off.":"Wake, activate, settle, Meal 1, centre.",l.woke_at?"Continue Day Open":"Start Day Open",`data-nf="dayopen"`);
   const nt=nextTask(l);if(nt)return card("Start my priority task",esc(nt.t),"Start my priority task",`data-nf="task" data-id="${nt.id}"`);
   return card("Your day","Nothing waiting. Choose what comes next.","Open Conscious Choices",`data-nf="nav" data-t="subconscious"`)}
@@ -5072,7 +5239,9 @@ function nfProcView(){const x=curCtx(),l=x.log,it=(t,d,btn,data,done)=>`<div cla
     ${it("Day Open","Wake, activate, settle, Meal 1, then centre before you begin.",l.woke_at&&!l.m4?"Continue":"Start",`data-nf="dayopen"`,l.m4?"Done at "+l.m4:"")}
     ${it("Your priority task","One task, full attention. Reset within every 90 minutes of work.","Start my priority task",`data-nf="task"`,"")}
     ${it("A meal","Settle, eat with attention, record it, then move within 30 minutes.","Start a meal",`data-nf="meal"`,"")}
-    ${it("Day Close","Review today, clear your thoughts, set tomorrow & be present. (The current Day Close for now.)","Open Day Close",`data-nf="nav" data-t="process-old"`,"")}
+    ${it("Workout","Eight guided stages, from settling to closing & reflecting.","Start workout",`data-nf="workout"`,l.train_done&&!l.wk_partial?"Trained at "+l.train_done:"")}
+    ${it("Day Close","Review today, clear your thoughts, set tomorrow & be present.",l.e1&&!l.dc_done?"Continue":"Start Day Close",`data-nf="dayclose"`,l.dc_done?"Closed at "+l.dc_done:"")}
+    ${it("Bedtime & sleep","Prepare the room, get comfortable, then quiet guidance.","Begin",`data-nf="sleep"`,"")}
   </div>`}
 function focusView(){const x=curCtx(),l=x.log,nt=nextTask(l),w=wbOf();
   return `<div class="stack">${l.m4?`<section class="rs-open"><span class="nf-ok">${TICK} Day Open complete · ${esc(l.m4)}</span><h1 class="display">Your day is open.</h1></section>`:`<div class="tab-head"><div><h1 class="display">To-Do List</h1></div></div>`}
@@ -5095,13 +5264,16 @@ function nfClick(b){const a=b.dataset.nf,p=pxActive();
   if(a==="resume-id"){const q=pxGet(b.dataset.id,b.dataset.dk);if(!q)return render();const D=PROC[q.type];if(D.resume)D.resume(q);return pxGo(q,q.stage)}
   if(a==="browse"){S.nfAccess=false;S.tab="explore";return render()}
   if(a==="leave"&&p){p.status="paused";pxPut(p);const D=PROC[p.type];if(D.pause)D.pause(p);S.nfAccess=false;S.tab="reset";toast("Saved. Resume from RESET");return render()}
-  if(a==="end"&&p){if(!S.nfEndArm){S.nfEndArm=true;return render()}S.nfEndArm=false;const D=PROC[p.type];if(D.pause)D.pause(p);return pxFinish(p,"ended","Ended. What you did is saved")}
+  if(a==="end"&&p){if(!S.nfEndArm){S.nfEndArm=true;return render()}S.nfEndArm=false;const D=PROC[p.type];if(D.pause)D.pause(p);if(D.end)D.end(p);return pxFinish(p,"ended","Ended. What you did is saved")}
   if(a==="go"&&p){return pxGo(p,b.dataset.st)}
   if(a==="pa"&&p){const D=PROC[p.type];return D.act&&D.act(p,b.dataset.a,b)}
   if(a==="nav"){S.nfAccess=false;if(S.tab!==b.dataset.t)navPush();S.tab=b.dataset.t;window.scrollTo(0,0);return render()}
   if(a==="dayopen"){const q=Object.values(pxOf(curCtx().dk)).find(q=>q.type==="dayopen"&&["active","paused"].includes(q.status));return q?pxGo(q,q.stage):pxStart("dayopen")}
   if(a==="task"){const l=curCtx().log,t=b.dataset.id?todosOf(l,"todos").find(t=>t.id===b.dataset.id):nextTask(l);if(!t){S.tab="focus";toast("Add a task to your to-do list first");return render()}return pxStart("task",{d:{tid:t.id,t:t.t}})}
   if(a==="meal")return nfMealStart({});
+  if(a==="dayclose"){const q=Object.values(pxOf(curCtx().dk)).find(q=>q.type==="dayclose"&&["active","paused"].includes(q.status));return q?pxGo(q,q.stage):pxStart("dayclose")}
+  if(a==="sleep"){const all=Object.values(pxOf(curCtx().dk)),q=all.find(q=>(q.type==="sleep"||q.type==="bed")&&["active","paused"].includes(q.status));if(q)return pxGo(q,q.stage);const done=all.find(q=>q.type==="sleep");return done?pxStart("sleep"):pxStart("bed")}
+  if(a==="workout"){const q=Object.values(pxOf(curCtx().dk)).find(q=>q.type==="workout"&&["active","paused"].includes(q.status));return q?pxGo(q,q.stage):pxStart("workout")}
   if(a==="reset-due"){const tp=Object.values(pxOf(curCtx().dk)).find(q=>q.type==="task"&&["active","paused"].includes(q.status));return pxStart("workreset",{par:tp?{id:tp.id,dk:tp.dk,ret:"focus"}:null})}
   if(a==="meas"){S.nfMeas=S.nfMeas===b.dataset.k?null:b.dataset.k;return render()}
   if(a==="msave"){const v=Math.max(0,Math.round(Number(nfVal("nf-steps"))||0));edit("steps",v);S.nfMeas=null;toast("Steps saved");return render()}
@@ -5339,7 +5511,7 @@ root.addEventListener("click",e=>{
   if(b.dataset.oxywhy){S.oxyWhy=S.oxyWhy===b.dataset.oxywhy?null:b.dataset.oxywhy;return render()}
   if(b.dataset.oxyresp){const [id,k]=b.dataset.oxyresp.split("|"),l=oxyOf(curCtx().log);edit("oxygen",l.map(o=>o.id===id?{...o,resp:o.resp===k?"":k}:o));S.oxyResp=null;toast("Response logged");return render()}
   if(b.dataset.oxy){const it=b.dataset.oxy,g=b.dataset.oxyg,from=b.dataset.oxyfrom||"",l=oxyOf(curCtx().log),on=!b.dataset.oxyadd&&l.find(o=>o.item===it&&o.g===g&&o.from===from);const t=nowHHMM(),nid=uid();edit("oxygen",on?l.filter(o=>o.id!==on.id):[...l,{id:nid,item:it,g,from,at:t}]);if(!on)return oxyAfter(it,from,nid,t);return render()}
-  if(b.dataset.oxystart){immOpen(b.dataset.oxystart,b.dataset.oxyg);return}
+  if(b.dataset.oxystart){if(NF())return pxStart("choice",{d:{item:b.dataset.oxystart,g:b.dataset.oxyg}});immOpen(b.dataset.oxystart,b.dataset.oxyg);return}
   if(b.dataset.oxydel){edit("oxygen",oxyOf(curCtx().log).filter(o=>o.id!==b.dataset.oxydel));return render()}
   if(b.dataset.oxyopen){S.oxyOpen=S.oxyOpen===b.dataset.oxyopen?null:b.dataset.oxyopen;return render()}
   if(b.dataset.vid){S.vid=S.vid===b.dataset.vid?null:b.dataset.vid;return render()}
