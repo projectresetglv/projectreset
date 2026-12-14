@@ -1139,6 +1139,54 @@ body.has-bnav .col{max-width:560px}
 .ox-resp-done{display:block;font-size:12px;color:var(--muted);padding:2px 0 6px}
 a.skey-row{text-decoration:none;color:inherit}
 
+/* Immersive timer for a Subconscious task: takes the whole screen */
+body.imm-on{overflow:hidden}
+.imm{position:fixed;inset:0;z-index:200;background:#fff;color:var(--fg);display:flex;flex-direction:column;opacity:0;transform:scale(1.04);transition:opacity .45s ease,transform .55s cubic-bezier(.2,.8,.2,1);overflow:hidden}
+.imm.in{opacity:1;transform:none}
+.imm.out{opacity:0;transform:scale(.97);transition-duration:.3s}
+.imm-bg{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.imm-blob{position:absolute;border-radius:50%;filter:blur(40px);opacity:.75;animation:immDrift 18s ease-in-out infinite alternate}
+.imm-blob.b1{width:120vw;height:120vw;max-width:680px;max-height:680px;left:-35%;top:-20%;background:var(--imm-tint)}
+.imm-blob.b2{width:90vw;height:90vw;max-width:520px;max-height:520px;right:-30%;bottom:-15%;background:var(--lime-dim);animation-duration:24s;animation-direction:alternate-reverse}
+.imm.st-down{--imm-tint:#dfeaf3;--imm-beat:10s}
+.imm.st-centre{--imm-tint:#fbe6cc;--imm-beat:7s}
+.imm.st-up{--imm-tint:#f8e4d4;--imm-beat:3.2s}
+@keyframes immDrift{from{transform:translate(0,0) scale(1)}to{transform:translate(8%,6%) scale(1.12)}}
+.imm-in{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;gap:14px;padding:calc(14px + env(safe-area-inset-top)) 22px calc(22px + env(safe-area-inset-bottom));max-width:520px;width:100%;margin:0 auto;box-sizing:border-box;overflow-y:auto}
+.imm-top{align-self:stretch;display:flex;justify-content:space-between;align-items:center}
+.imm-x{width:42px;height:42px;border-radius:999px;border:1.5px solid var(--fg);background:#fff;font-size:22px;font-weight:700;line-height:1;display:grid;place-items:center;cursor:pointer}
+.imm-pill{padding:6px 12px;border-radius:999px;background:#fff;border:1.5px solid var(--fg);font-size:12px;font-weight:800}
+.imm-head{text-align:center;display:flex;flex-direction:column;gap:6px;margin-top:4px}
+.imm-title{font-family:var(--display);font-style:italic;font-weight:900;text-transform:uppercase;font-size:clamp(38px,11vw,58px);line-height:.88;margin:0;animation:immRise .7s .1s cubic-bezier(.2,.8,.2,1) both}
+.imm-tag{margin:0;font-size:14px;color:var(--muted);font-weight:600;animation:immRise .7s .2s cubic-bezier(.2,.8,.2,1) both}
+@keyframes immRise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.imm-ring{position:relative;width:min(72vw,300px);aspect-ratio:1;margin:6px 0;display:grid;place-items:center;animation:immRise .8s .25s cubic-bezier(.2,.8,.2,1) both}
+.imm-ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.imm-ring .trk{fill:none;stroke:var(--surface-2);stroke-width:10}
+.imm-ring .prg{fill:none;stroke:var(--lime);stroke-width:10;stroke-linecap:round;transition:stroke-dashoffset .3s linear}
+.imm-ring.hit .prg{stroke:var(--green-ink)}
+.imm-pulse{position:absolute;inset:16%;border-radius:50%;background:var(--imm-tint);border:1.5px solid color-mix(in srgb,var(--fg) 12%,transparent);animation:immBeat var(--imm-beat) ease-in-out infinite}
+.imm.run .imm-pulse{background:color-mix(in srgb,var(--lime) 30%,var(--imm-tint))}
+@keyframes immBeat{0%,100%{transform:scale(.86)}50%{transform:scale(1.04)}}
+.imm-read{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
+.imm-read b{font-family:var(--display);font-style:italic;font-weight:900;font-size:clamp(52px,16vw,76px);line-height:.9;font-variant-numeric:tabular-nums}
+.imm-read span{font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);max-width:160px}
+.imm-set{display:flex;flex-direction:column;align-items:center;gap:8px}
+.imm-set small{font-weight:700;color:var(--muted)}
+.imm-set .opts{justify-content:center}
+.imm-set .chip{background:#fff}
+.imm-go{min-width:220px;padding:16px 28px;border-radius:999px;border:1.5px solid var(--fg);background:var(--lime);color:var(--ink);font:800 18px var(--body);cursor:pointer}
+.imm-go.end{background:#fff}
+.imm-note{margin:0;text-align:center;font-size:13px;color:var(--muted);max-width:330px}
+.imm-note b{color:var(--fg)}
+.imm.fin .imm-in{justify-content:center}
+.imm-done{width:110px;height:110px;border-radius:50%;background:var(--lime);border:1.5px solid var(--fg);display:grid;place-items:center;animation:immPop .6s cubic-bezier(.2,1.4,.4,1) both}
+.imm-done svg{width:54px;height:54px}
+@keyframes immPop{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
+.imm-sum{text-align:center;display:flex;flex-direction:column;gap:4px;animation:immRise .6s .15s both}
+.imm-sum b{font-family:var(--display);font-style:italic;font-weight:900;font-size:44px;line-height:.9;text-transform:uppercase}
+.imm-sum span{color:var(--muted);font-weight:600;font-size:14px}
+@media (prefers-reduced-motion:reduce){.imm,.imm-title,.imm-tag,.imm-ring,.imm-done,.imm-sum{animation:none!important;transition:none!important}.imm-pulse,.imm-blob{animation:none}}
 .rerate-bar{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--lime-dim);border:1px solid var(--lime);border-radius:12px;padding:10px 12px;font-size:13px}
 .ask.rerate{outline:2px solid var(--lime);outline-offset:6px;border-radius:12px}
 .rerate-note{background:var(--lime-dim);border-radius:8px;padding:6px 10px;font-size:13px;font-weight:700;margin-bottom:4px}
@@ -2076,6 +2124,7 @@ function render(){
   S.session={role:DATA.me.role,clientId:DATA.me.id};
   document.body.classList.toggle("has-bnav",navOn());
   root.innerHTML=topBar()+`<main class="wrap"><div class="${S.session.role==="coach"?"wide":"col"}">${S.session.role==="coach"?coachView():clientView()}</div></main>`;
+  if(!IMM&&S.session.role==="client")immResume();
   // Scroll so the next thing to do starts just below the sticky header
   if(S.scrollTo||S.scrollSel){const el=S.scrollSel?root.querySelector(S.scrollSel):document.getElementById("blk-"+S.scrollTo);S.scrollTo=null;S.scrollSel=null;
     if(el){const rm=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -2998,12 +3047,12 @@ function planAheadHtml(x){
 function subconsciousView(){
   const x=curCtx(),log=x?x.log:{},ox=oxyOf(log),on=x&&x.dn>0;
   const guide=(it,g)=>{const q=oxGuide(it,g);return `<div class="oxy-info ox-g"><p><b>What</b> ${esc(q.what)}</p><div><b>How</b>${q.how.length>1?`<ul>${q.how.map(h=>`<li>${esc(h)}</li>`).join("")}</ul>`:` ${esc(q.how[0])}`}</div><p><b>Why</b> ${esc(q.why)}</p></div>`};
-  const list=G=>`<div class="oxy-list">${G.items.map(it=>{const open=S.oxyOpen===G.g+it,n=ox.filter(o=>o.item===it&&o.g===G.g),last=n[n.length-1];return `<div class="oxy-row${n.length?" on":""}"><button class="oxy-name" data-oxyopen="${esc(G.g+it)}" aria-expanded="${open}"><b>${esc(it)}</b>${n.length?`<small>${TICK} Logged ${n.length>1?n.length+" times, last at "+esc(last.at):"at "+esc(last.at)}</small>`:`<small>${open?"Hide":"What, how and why"}</small>`}</button>${on?`<button class="btn${n.length?"":" primary"}" data-oxy="${esc(it)}" data-oxyg="${G.g}" data-oxyfrom="tab" data-oxyadd="1">Log</button>`:""}
+  const list=G=>`<div class="oxy-list">${G.items.map(it=>{const open=S.oxyOpen===G.g+it,n=ox.filter(o=>o.item===it&&o.g===G.g),last=n[n.length-1];return `<div class="oxy-row${n.length?" on":""}"><button class="oxy-name" data-oxyopen="${esc(G.g+it)}" aria-expanded="${open}"><b>${esc(it)}</b>${n.length?`<small>${TICK} Logged ${n.length>1?n.length+" times, last at "+esc(last.at):"at "+esc(last.at)}${last.secs?" · "+durTxt(last.secs):""}</small>`:`<small>${open?"Hide":"What, how and why"}</small>`}</button>${on?`<button class="btn${n.length?"":" primary"}" data-oxystart="${esc(it)}" data-oxyg="${G.g}">${n.length?"Again":"Start"}</button>`:""}
     ${open?guide(it,G.g):""}
     ${last&&S.oxyResp===last.id?`<div class="ox-resp"><b>How did your body respond?</b><div class="opts">${OX_RESP.map(([k,l])=>`<button class="chip" data-oxyresp="${last.id}|${k}" aria-pressed="${last.resp===k}">${oxyArrow(k)} ${l}</button>`).join("")}</div></div>`:last&&last.resp?`<small class="ox-resp-done">Response: ${oxyArrow(last.resp)} ${esc((OX_RESP.find(r=>r[0]===last.resp)||[,""])[1])}</small>`:""}</div>`}).join("")}</div>`;
   const order=["up","centre","down"].map(g=>OXYGEN.find(G=>G.g===g));
   return `<div class="stack">
-    ${S.guideFrom&&S.guideFrom.rerate?`<div class="rerate-bar"><span><b>Pick something and do it.</b> When you tap Log, you'll go straight back to ${S.guideFrom.rerate==="meal"?"Meals":"The Process"} to rate again.</span><button class="chip" data-guideback="1">&lsaquo; Back</button></div>`:""}
+    ${S.guideFrom&&S.guideFrom.rerate?`<div class="rerate-bar"><span><b>Pick something &amp; start it.</b> When you end it, you'll go straight back to ${S.guideFrom.rerate==="meal"?"Meals":"The Process"} to rate again.</span><button class="chip" data-guideback="1">&lsaquo; Back</button></div>`:""}
     <div class="tab-head"><div><h1 class="display">Subconscious</h1><p class="ox-lead">Be in this moment.</p><p class="muted">Choose your sensory experience. Direct your response. This is your library of real-world sensory experiences.</p></div></div>
     ${on?`<section class="card"><div class="sec-head"><h2 class="sec-title" style="font-size:20px">Your to-do list</h2><span class="muted num">${todosOf(log,"todos").filter(t=>t.done).length} / ${todosOf(log,"todos").length} done</span></div><small class="muted" style="margin:-4px 0 8px;display:block">Tap ★ to mark a task Important or your Hard thing. Hard things go to the top.</small>${todoHtml("todos",log,true,false)}</section>
     <section class="card"><div class="sec-head"><h2 class="sec-title" style="font-size:20px">Plan ahead</h2></div><p class="muted" style="font-size:13px;margin:-2px 0 8px">Add tasks and workouts for the days coming up.</p>${planAheadHtml(x)}</section>`:""}
@@ -3019,6 +3068,77 @@ function subconsciousView(){
     ${on?`<section class="card"><div class="sec-head"><h2 class="sec-title" style="font-size:20px">Tomorrow's to-do list</h2></div>${todoHtml("tmr_todos",log,false,false)}</section>`:""}
   </div>`;
 }
+// After a new Subconscious entry: back to rate again if they came from The Process or Meals, otherwise ask how their body responded
+function oxyAfter(it,from,nid,t,dur){
+  if(from==="tab"&&S.guideFrom&&S.guideFrom.rerate){const k=S.guideFrom.rerate,what=it+" logged at "+t+(dur?" ("+dur+")":"");S.guideFrom=null;S.oxyResp=null;
+    if(k==="meal"){S.tab="meals";S.mseg="today";S.eatRate=null;S.eatRerate=what;S.scrollSel="#eat-ask"}else{S.tab="today";S.rerateFlash=k;S.rerateItem=what;S.scrollSel="#ask-"+k}
+    toast(it+" logged. Now rate again");render();return}
+  toast(it+" logged "+(dur||t));if(from==="tab")S.oxyResp=nid;render()}
+const durTxt=s=>{s=Math.round(Number(s)||0);if(s<60)return s+" sec";const h=Math.floor(s/3600),m=Math.floor(s%3600/60),r=s%60;return h?`${h} hr${m?" "+m+" min":""}`:`${m} min${r&&m<10?" "+r+" sec":""}`};
+/* ---------- Immersive timer: a Subconscious task opens full screen, times it & logs how long it lasted ---------- */
+const IMM_MAX=90*60; // a session stops itself at 90 minutes
+const IMM_TARGETS=[0,2,5,10,20];
+var IMM=null,immTick=null,immLock=null,immAudio=null,immEl=null;
+const immKey=()=>"pr_imm_"+(DATA&&DATA.me?DATA.me.id:"");
+const hhmmOf=ms=>{const d=new Date(ms);return pad(d.getHours())+":"+pad(d.getMinutes())};
+const clockTxt=s=>{s=Math.max(0,Math.floor(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),r=s%60;return (h?h+":"+pad(m):pad(m))+":"+pad(r)};
+function immSave(){try{if(IMM&&IMM.phase==="run")localStorage.setItem(immKey(),JSON.stringify({item:IMM.item,g:IMM.g,start:IMM.start,target:IMM.target}));else localStorage.removeItem(immKey())}catch(e){}}
+async function immWake(on){try{if(on&&"wakeLock" in navigator&&!immLock){immLock=await navigator.wakeLock.request("screen");immLock.addEventListener("release",()=>{immLock=null})}else if(!on&&immLock){const l=immLock;immLock=null;await l.release()}}catch(e){}}
+function immChime(){try{navigator.vibrate&&navigator.vibrate([220,120,220])}catch(e){}
+  try{const a=immAudio;if(!a)return;[0,.32].forEach((d,i)=>{const o=a.createOscillator(),g=a.createGain();o.type="sine";o.frequency.value=i?880:660;g.gain.setValueAtTime(0,a.currentTime+d);g.gain.linearRampToValueAtTime(.18,a.currentTime+d+.03);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+d+.9);o.connect(g).connect(a.destination);o.start(a.currentTime+d);o.stop(a.currentTime+d+1)})}catch(e){}}
+function immOpen(item,g){if(IMM)return;IMM={item,g,phase:"ready",target:0,start:0,arm:false};immMount()}
+// A timer that was running when the app closed carries on when it opens again
+function immResume(){if(IMM||!DATA||DATA.me.role!=="client")return;let v=null;try{v=JSON.parse(localStorage.getItem(immKey())||"null")}catch(e){}
+  if(!v||!v.item||!v.start)return;S.tab="subconscious";IMM={item:v.item,g:v.g,phase:"run",target:Number(v.target)||0,start:v.start,arm:false,hit:false};
+  if((Date.now()-IMM.start)/1000>=IMM_MAX){immMount();immEnd(true);return}
+  IMM.hit=IMM.target>0&&(Date.now()-IMM.start)/1000>=IMM.target*60;immMount();immRun()}
+function immMount(){
+  if(!immEl){immEl=document.createElement("div");immEl.id="imm";immEl.setAttribute("role","dialog");immEl.setAttribute("aria-modal","true");document.body.appendChild(immEl);immEl.addEventListener("click",immClick)}
+  immEl.className="imm st-"+(IMM.g||"down");immEl.setAttribute("aria-label",IMM.item);
+  immEl.innerHTML=`<div class="imm-bg"><span class="imm-blob b1"></span><span class="imm-blob b2"></span></div><div class="imm-in" id="imm-in"></div>`;
+  document.body.classList.add("imm-on");immDraw();requestAnimationFrame(()=>requestAnimationFrame(()=>immEl&&immEl.classList.add("in")))}
+function immUnmount(){clearInterval(immTick);immTick=null;immWake(false);const el=immEl;immEl=null;IMM=null;document.body.classList.remove("imm-on");if(!el)return;el.classList.add("out");el.classList.remove("in");setTimeout(()=>el.remove(),320)}
+function immDraw(){if(!IMM||!immEl)return;const st=OX_STATES[IMM.g]||OX_STATES.down,x=IMM,box=immEl.querySelector("#imm-in");immEl.classList.toggle("run",x.phase==="run");immEl.classList.toggle("fin",x.phase==="done");
+  const top=`<div class="imm-top"><button class="imm-x" data-imm="${x.phase==="run"?"cancel":"close"}" aria-label="${x.phase==="run"?"Stop without logging":"Close"}">×</button><span class="imm-pill">${oxyArrow(x.g)} ${esc(st.band)}</span></div>`;
+  const head=`<div class="imm-head"><span class="eyebrow">Be in this moment</span><h1 class="imm-title">${esc(x.item)}</h1><p class="imm-tag">${esc(st.tag)}</p></div>`;
+  const C=2*Math.PI*46,ring=(sub)=>`<div class="imm-ring${x.hit?" hit":""}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="trk" cx="50" cy="50" r="46"/><circle class="prg" id="imm-prg" cx="50" cy="50" r="46" stroke-dasharray="${C}" stroke-dashoffset="${C}"/></svg><span class="imm-pulse"></span><div class="imm-read"><b id="imm-time">${x.phase==="ready"?(x.target?clockTxt(x.target*60):"00:00"):clockTxt((Date.now()-x.start)/1000)}</b><span id="imm-sub">${sub}</span></div></div>`;
+  if(x.phase==="ready")box.innerHTML=`${top}${head}${ring(x.target?"Your timer":"Ready when you are")}
+    <div class="imm-set"><small>Set a timer</small><div class="opts">${IMM_TARGETS.map(m=>`<button class="chip" data-immt="${m}" aria-pressed="${x.target===m}">${m?m+" min":"No limit"}</button>`).join("")}</div></div>
+    <button class="imm-go" data-imm="start">Start</button>
+    <p class="imm-note"><b>One thing at a time,</b> with full focused attention. Up to 90 minutes.</p>
+    <button class="link" data-imm="quick">Already done it? Log it without the timer</button>`;
+  else if(x.phase==="run")box.innerHTML=`${top}${head}${ring("")}
+    <button class="imm-go end" data-imm="end">End &amp; log it</button>
+    ${x.arm?`<p class="imm-note"><b>Stop without logging?</b> Tap × again to throw this one away.</p>`:`<p class="imm-note">Started ${esc(hhmmOf(x.start))}. Your screen stays on while the timer runs.</p>`}`;
+  else box.innerHTML=`<div class="imm-done" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    <div class="imm-sum"><span>${esc(x.item)}</span><b>${esc(durTxt(x.secs))}</b><span>${esc(x.at)} to ${esc(x.end)}${x.auto?" · stopped at 90 minutes":""}</span></div>
+    <p class="imm-note">Logged in your Subconscious for today.</p>
+    <button class="imm-go" data-imm="done">Close</button>`;
+  if(x.phase==="run")immTickNow()}
+function immTickNow(){if(!IMM||IMM.phase!=="run"||!immEl)return;const secs=(Date.now()-IMM.start)/1000,tEl=immEl.querySelector("#imm-time"),sub=immEl.querySelector("#imm-sub"),prg=immEl.querySelector("#imm-prg"),C=2*Math.PI*46;
+  if(secs>=IMM_MAX)return immEnd(true);
+  const tgt=IMM.target*60;
+  if(tgt&&!IMM.hit&&secs>=tgt){IMM.hit=true;immChime();const r=immEl.querySelector(".imm-ring");if(r)r.classList.add("hit")}
+  if(tEl)tEl.textContent=clockTxt(tgt&&!IMM.hit?tgt-secs+.999:secs);
+  if(sub)sub.textContent=!tgt?"In it now":IMM.hit?"Time's up. End it when you're ready":"to go";
+  if(prg)prg.style.strokeDashoffset=String(C*(1-(tgt?Math.min(1,secs/tgt):(secs%60)/60)))}
+function immRun(){clearInterval(immTick);immTick=setInterval(immTickNow,250);immWake(true)}
+function immEnd(auto){if(!IMM)return;const end=auto?IMM.start+IMM_MAX*1000:Date.now(),secs=Math.max(1,Math.round((end-IMM.start)/1000)),nid=uid(),at=hhmmOf(IMM.start),en=hhmmOf(end);
+  clearInterval(immTick);immTick=null;immWake(false);
+  edit("oxygen",[...oxyOf(curCtx().log),{id:nid,item:IMM.item,g:IMM.g,from:"tab",at,end:en,secs}]);
+  Object.assign(IMM,{phase:"done",nid,secs,at,end:en,auto:!!auto});immSave();immDraw()}
+function immClick(e){const b=e.target.closest("[data-imm],[data-immt]");if(!b||!IMM)return;
+  if(b.dataset.immt!=null){IMM.target=Number(b.dataset.immt)||0;return immDraw()}
+  const a=b.dataset.imm;
+  if(a==="close")return immUnmount();
+  if(a==="start"){try{const AC=window.AudioContext||window.webkitAudioContext;if(AC&&!immAudio)immAudio=new AC();if(immAudio&&immAudio.state==="suspended")immAudio.resume()}catch(e){}
+    Object.assign(IMM,{phase:"run",start:Date.now(),hit:false,arm:false});immSave();immDraw();immRun();return}
+  if(a==="cancel"){if(!IMM.arm){IMM.arm=true;return immDraw()}const it=IMM.item;try{localStorage.removeItem(immKey())}catch(e){}immUnmount();toast(it+" not logged");return}
+  if(a==="end")return immEnd(false);
+  if(a==="quick"){const it=IMM.item,g=IMM.g,t=nowHHMM(),nid=uid();edit("oxygen",[...oxyOf(curCtx().log),{id:nid,item:it,g,from:"tab",at:t}]);immUnmount();return oxyAfter(it,"tab",nid,t)}
+  if(a==="done"){const x=IMM;immUnmount();return oxyAfter(x.item,"tab",x.nid,x.at,durTxt(x.secs))}}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&IMM&&IMM.phase==="run"){immWake(true);immTickNow()}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&IMM&&IMM.phase==="ready")immUnmount()});
 const backChip=()=>S.guideFrom&&S.guideFrom.tab==="today"?`<div style="margin-bottom:12px"><button class="chip" data-guideback="1">&lsaquo; Back to ${S.guideFrom.meal1?"Day Open":"Today"}</button></div>`:"";
 const mealsSeg=()=>`<div class="seg" role="tablist"><button role="tab" data-tab="food" aria-selected="${S.tab==="food"}">Food list</button><button role="tab" data-tab="meals" aria-selected="${S.tab==="meals"}">My meal plans</button></div>`;
 /* ---------- Meals: today's meals, favourites and meal plans ---------- */
@@ -3474,7 +3594,7 @@ function askHtml(a,log,wk,locked){
     case"dayoverview":{const ox=oxyOf(log),food=log.food_entries||[],wks=wkSummaryRows(log);
       const row=(t,at,sub)=>`<div class="rv"><span>${t}${sub?`<small class="muted" style="display:block;font-weight:500">${sub}</small>`:""}</span><span class="num muted">${esc(at||"")}</span></div>`;
       return `<div class="overview">
-        <div class="ov-sec"><b>Subconscious</b>${ox.length?`<div class="review">${ox.map(o=>row(`${oxyArrow(o.g)} ${esc(o.item)}`,o.at)).join("")}</div>`:`<small class="muted">Nothing logged today.</small>`}</div>
+        <div class="ov-sec"><b>Subconscious</b>${ox.length?`<div class="review">${ox.map(o=>row(`${oxyArrow(o.g)} ${esc(o.item)}`,o.at+(o.secs?" · "+durTxt(o.secs):""))).join("")}</div>`:`<small class="muted">Nothing logged today.</small>`}</div>
         <div class="ov-sec"><b>Meals <span class="muted num" style="font-weight:600">${proteinOf(food)}g protein</span></b>${food.length?`<div class="review">${food.map((f,i)=>row(esc(f.name||"Meal "+(i+1)),f.at,`${esc(f.t)}${f.protein!=null?" · "+Number(f.protein)+"g protein":""}`)).join("")}</div>`:`<small class="muted">No meals logged today.</small>`}</div>
         <div class="ov-sec"><b>Workout</b>${wks.length?`${log.workout_name?`<small class="muted">${esc(log.workout_name)}</small>`:""}<div class="review">${wks.map(r=>row(`${r.n===r.of?TICK+" ":""}${esc(r.name)} <span class="muted num">${r.n}/${r.of}</span>`,r.at)).join("")}</div>`:`<small class="muted">No workout logged today.</small>`}</div>
       </div>`}
@@ -4419,7 +4539,7 @@ function coachDayLog(s,sel){
     <div class="cd-sec"><h4>Meals (${fe.length})</h4>${fe.length?fe.map(m=>`<div class="rv"><span><b>${esc(m.name||"Meal")}</b> <small class="muted">${esc(m.at||"")}</small><small class="muted" style="display:block">${esc((m.items||[]).join(", "))}</small></span><span class="num">${Number(m.protein)||0}g</span></div>`).join(""):`<p class="muted" style="font-size:13px">None logged.</p>`}
       ${(l.snacks||[]).length?`<div class="rv"><span>Snacks</span><span>${esc(l.snacks.map(q=>q.items.join(", ")).join(" · "))}</span></div>`:""}</div>
     <div class="cd-sec"><h4>Workout</h4>${x.trained?`<div class="rv"><span>Trained</span><span class="pill ok">${esc(l.train_done||"Done")}</span></div>`:`<p class="muted" style="font-size:13px">No workout logged.</p>`}</div>
-    <div class="cd-sec"><h4>Subconscious (${ox.length})</h4>${ox.length?ox.map(o=>`<div class="rv"><span>${oxyArrow(o.g)} ${esc(o.item)}${o.resp?` <small class="muted">Response: ${esc((OX_RESP.find(r=>r[0]===o.resp)||[,""])[1])}</small>`:""}</span><span class="num">${esc(o.at||"")}</span></div>`).join(""):`<p class="muted" style="font-size:13px">Nothing logged.</p>`}
+    <div class="cd-sec"><h4>Subconscious (${ox.length})</h4>${ox.length?ox.map(o=>`<div class="rv"><span>${oxyArrow(o.g)} ${esc(o.item)}${o.resp?` <small class="muted">Response: ${esc((OX_RESP.find(r=>r[0]===o.resp)||[,""])[1])}</small>`:""}</span><span class="num">${esc(o.at||"")}${o.secs?" · "+durTxt(o.secs):""}</span></div>`).join(""):`<p class="muted" style="font-size:13px">Nothing logged.</p>`}
       <div class="rv"><span>To-do list</span><span class="num">${td.filter(t=>t.done).length} / ${td.length} done</span></div></div>
     ${l.day_summary?`<div class="cd-sec"><h4>Their summary of the day</h4><p style="font-size:13.5px;margin:0">“${esc(l.day_summary)}”</p></div>`:""}
   </div>`;
@@ -4723,8 +4843,8 @@ root.addEventListener("click",e=>{
   if(b.dataset.gauges){S.gopen=!S.gopen;return render()}
   if(b.dataset.oxywhy){S.oxyWhy=S.oxyWhy===b.dataset.oxywhy?null:b.dataset.oxywhy;return render()}
   if(b.dataset.oxyresp){const [id,k]=b.dataset.oxyresp.split("|"),l=oxyOf(curCtx().log);edit("oxygen",l.map(o=>o.id===id?{...o,resp:o.resp===k?"":k}:o));S.oxyResp=null;toast("Response logged");return render()}
-  if(b.dataset.oxy){const it=b.dataset.oxy,g=b.dataset.oxyg,from=b.dataset.oxyfrom||"",l=oxyOf(curCtx().log),on=!b.dataset.oxyadd&&l.find(o=>o.item===it&&o.g===g&&o.from===from);const t=nowHHMM(),nid=uid();edit("oxygen",on?l.filter(o=>o.id!==on.id):[...l,{id:nid,item:it,g,from,at:t}]);if(!on&&from==="tab"&&S.guideFrom&&S.guideFrom.rerate){const k=S.guideFrom.rerate;S.guideFrom=null;S.oxyResp=null;if(k==="meal"){S.tab="meals";S.mseg="today";S.eatRate=null;S.eatRerate=it+" logged at "+t;S.scrollSel="#eat-ask"}else{S.tab="today";S.rerateFlash=k;S.rerateItem=it+" logged at "+t;S.scrollSel="#ask-"+k}toast(it+" logged. Now rate again");render();return}
-    if(!on){toast(it+" logged "+t);if(from==="tab")S.oxyResp=nid}return render()}
+  if(b.dataset.oxy){const it=b.dataset.oxy,g=b.dataset.oxyg,from=b.dataset.oxyfrom||"",l=oxyOf(curCtx().log),on=!b.dataset.oxyadd&&l.find(o=>o.item===it&&o.g===g&&o.from===from);const t=nowHHMM(),nid=uid();edit("oxygen",on?l.filter(o=>o.id!==on.id):[...l,{id:nid,item:it,g,from,at:t}]);if(!on)return oxyAfter(it,from,nid,t);return render()}
+  if(b.dataset.oxystart){immOpen(b.dataset.oxystart,b.dataset.oxyg);return}
   if(b.dataset.oxydel){edit("oxygen",oxyOf(curCtx().log).filter(o=>o.id!==b.dataset.oxydel));return render()}
   if(b.dataset.oxyopen){S.oxyOpen=S.oxyOpen===b.dataset.oxyopen?null:b.dataset.oxyopen;return render()}
   if(b.dataset.vid){S.vid=S.vid===b.dataset.vid?null:b.dataset.vid;return render()}
