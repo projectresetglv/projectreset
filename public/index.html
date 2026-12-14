@@ -464,7 +464,7 @@ td.num,th.num{text-align:right}
 .weeks-tbl table{min-width:820px}
 .weeks-tbl td{vertical-align:top}
 .weeks-tbl .input{padding:8px 10px;font-size:13px}
-.toast{position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--lime);color:var(--ink);font-weight:700;padding:10px 16px;border-radius:999px;font-size:13px;z-index:300}
+.toast{position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--lime);color:var(--ink);font-weight:700;padding:10px 16px;border-radius:999px;font-size:13px;z-index:20}
 
 /* phases + steps + day list */
 .phases{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px;position:sticky;top:calc(env(safe-area-inset-top,0px) + 58px);z-index:4}
@@ -1139,142 +1139,6 @@ body.has-bnav .col{max-width:560px}
 .ox-resp-done{display:block;font-size:12px;color:var(--muted);padding:2px 0 6px}
 a.skey-row{text-decoration:none;color:inherit}
 
-/* ---------- New flow (test accounts): white, grey & lime, black for outlines ---------- */
-.nf-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-.nfnav .bn-main .nf-fab{width:64px;height:64px;margin-top:-34px;font-family:var(--display);font-style:italic;font-weight:900;font-size:17px;letter-spacing:.01em;color:var(--ink);border:1.5px solid var(--fg)}
-.nfnav .bn-main[aria-current="page"] .nf-fab{background:var(--lime);color:var(--ink);box-shadow:0 0 0 4px var(--lime-dim)}
-.nfnav .bn svg{width:22px;height:22px}
-body.xp-on{overflow:hidden}
-body.xp-on header.top,body.xp-on .bnav{display:none}
-.xp{position:fixed;inset:0;z-index:120;background:#fff;color:var(--fg);overflow-y:auto;--imm-tint:#eef3ea;-webkit-overflow-scrolling:touch}
-.xp-bg{position:fixed;inset:0;pointer-events:none;overflow:hidden}
-.xp-in{position:relative;max-width:520px;min-height:100%;margin:0 auto;box-sizing:border-box;padding:calc(12px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
-.xp-top{display:flex;justify-content:space-between;align-items:center}
-.xp-pill{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--fg);background:#fff;color:var(--fg);font:700 13px var(--body);cursor:pointer}
-.xp-kick{text-align:center;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin-top:4px}
-.xp-dash{display:flex;gap:6px;justify-content:center}
-.xp-dash i{width:30px;height:4px;border-radius:4px;background:var(--surface-2)}
-.xp-dash i.on{background:var(--lime)}
-.xp-body{flex:1;display:flex;flex-direction:column;gap:12px}
-.xp-title{font-family:var(--display);font-style:italic;font-weight:900;text-transform:uppercase;font-size:clamp(40px,12vw,58px);line-height:.88;margin:10px 0 0;text-align:center;overflow-wrap:anywhere;animation:immRise .6s cubic-bezier(.2,.8,.2,1) both}
-.xp-sub{text-align:center;margin:0;color:var(--muted);font-weight:600;font-size:15px}
-.xp-note{text-align:center;margin:0;color:var(--muted);font-size:13px}
-.xp-foot{display:flex;flex-direction:column;align-items:center;gap:10px;padding-top:6px}
-.xp-go{width:100%;max-width:380px;min-height:52px;padding:13px 22px;border-radius:999px;border:1.5px solid var(--fg);background:var(--lime);color:var(--ink);font-family:var(--display);font-style:italic;font-weight:900;font-size:21px;text-transform:uppercase;letter-spacing:.02em;cursor:pointer}
-.xp-go.ghost{background:#fff}
-.xp-go:disabled{opacity:.5}
-.xp-round{width:124px;height:124px;border-radius:50%;border:1.5px solid var(--fg);background:var(--lime);color:var(--ink);font-family:var(--display);font-style:italic;font-weight:900;font-size:28px;cursor:pointer;animation:immBeat 7s ease-in-out infinite}
-.xp-paused{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
-.xp-pcirc{width:170px;height:170px;border-radius:50%;border:2px solid var(--lime);box-shadow:0 0 0 8px var(--lime-dim);display:grid;place-items:center;text-align:center;font-family:var(--display);font-style:italic;font-weight:900;font-size:26px;text-transform:uppercase;line-height:.95;padding:20px;box-sizing:border-box}
-.xp-h2{font-family:var(--display);font-style:italic;font-weight:900;font-size:28px;text-transform:uppercase;margin:4px 0}
-.nf-card{border:1.5px solid var(--line);border-radius:16px;background:#fff;padding:12px 14px;display:flex;flex-direction:column;gap:3px}
-.nf-card b{font-size:16px}
-.nf-card .btn,.nf-card .link{align-self:flex-start;margin-top:6px}
-.nf-lbl{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
-.nf-field{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:13px}
-.nf-field .input,.nf-sel{width:100%;box-sizing:border-box}
-.nf-music{display:inline-flex;gap:8px;align-items:center;font-size:13px;border:1px solid var(--line);border-radius:999px;padding:8px 14px;background:#fff;align-self:center;max-width:100%}
-.nf-q{font-weight:800;font-size:14px;margin-top:4px}
-.nf-row{display:flex;gap:8px}.nf-row .input,.nf-row select{flex:1;min-width:0}
-.nf-row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.nf-items{display:flex;flex-wrap:wrap;gap:6px}
-.nf-items .chip{display:inline-flex;align-items:center}
-.nf-x{border:0;background:none;margin-left:6px;font-weight:800;font-size:16px;line-height:1;cursor:pointer;padding:0 2px}
-.nf-ok{display:inline-flex;gap:6px;align-items:center;padding:8px 12px;border-radius:12px;background:var(--lime-dim);font-weight:700;align-self:flex-start}
-.nf-due{background:var(--lime-dim);border-radius:12px;padding:10px;text-align:center;font-size:14px}
-.nf-done-tick{width:80px;height:80px;border-radius:50%;background:var(--lime);border:1.5px solid var(--fg);display:grid;place-items:center;align-self:center;animation:immPop .6s cubic-bezier(.2,1.4,.4,1) both}
-.nf-done-tick svg{width:38px;height:38px}
-.nf-list{display:flex;flex-direction:column;gap:6px}
-.nf-li{display:flex;justify-content:space-between;align-items:center;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;font-weight:700}
-.nf-li.ok svg{background:var(--lime);border-radius:50%;padding:2px}
-.nf-circ{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--fg)}
-.nf-vid{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--fg);background:#fff;font:italic 900 16px var(--display);text-transform:uppercase;cursor:pointer}
-.nf-rate{margin-top:2px}
-.nf-err{margin:0;padding:10px 12px;border-radius:12px;border:1.5px solid var(--warn,#b45309);color:var(--warn,#b45309);font-weight:700;font-size:14px;background:#fff}
-.nf-pr{gap:6px}
-.sheet-bg{position:fixed;inset:0;background:rgba(10,11,10,.35);z-index:150}
-.sheet{position:fixed;left:0;right:0;bottom:0;z-index:151;background:#fff;border-radius:22px 22px 0 0;border-top:1.5px solid var(--fg);padding:8px 20px calc(20px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:6px;max-height:88vh;overflow:auto;animation:sheetUp .3s cubic-bezier(.2,.8,.2,1)}
-@keyframes sheetUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
-.sheet-grab{width:44px;height:5px;border-radius:5px;background:var(--line);align-self:center;margin-bottom:4px}
-.ac-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);gap:10px;font-weight:700}
-.ac-row small{display:block;color:var(--muted);font-weight:600;font-size:12px}
-.tgl{min-width:58px;min-height:34px;padding:4px 12px;border-radius:999px;border:1.5px solid var(--fg);background:#fff;font:800 13px var(--body);cursor:pointer}
-.tgl[aria-pressed="true"]{background:var(--lime)}
-.seg2{display:flex;border:1.5px solid var(--fg);border-radius:999px;overflow:hidden}
-.seg2 button{min-width:44px;min-height:34px;border:0;background:#fff;font-weight:800;cursor:pointer}
-.seg2 button[aria-pressed="true"]{background:var(--lime)}
-.ac-link{display:flex;justify-content:space-between;align-items:center;min-height:46px;padding:10px 2px;border:0;border-bottom:1px solid var(--line);background:none;font:600 15px var(--body);color:var(--fg);text-align:left;cursor:pointer}
-.sheet .xp-go{margin:8px auto 2px}
-.rs-head .rs-day{font-size:clamp(44px,13vw,64px);margin:0}
-.rs-meas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.rs-m{text-align:left;border:1px solid var(--line);border-radius:14px;background:#fff;padding:10px;display:flex;flex-direction:column;gap:4px;cursor:pointer;color:var(--fg);font:inherit;min-width:0}
-.rs-m[aria-expanded="true"]{border-color:var(--fg)}
-.rs-ml{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em}
-.rs-m b{font-size:16px;line-height:1.15}
-.rs-m b span{font-weight:600;color:var(--muted);font-size:12px;white-space:nowrap}
-.rs-bar{height:6px;border-radius:6px;background:var(--surface-2);overflow:hidden}
-.rs-bar i{display:block;height:100%;background:var(--lime)}
-.rs-m small{font-size:11px;color:var(--muted);font-weight:700}
-.rs-edit{flex-direction:column;gap:8px}
-.rs-mid{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:14px;padding:10px 14px;background:#fff;font-weight:700}
-.rs-ring{position:relative;width:64px;height:64px;flex:0 0 64px}
-.rs-ring b{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--display);font-style:italic;font-weight:900;font-size:19px}
-.rs-wake{margin-left:auto;text-align:right;border-left:1px solid var(--line);padding-left:14px}
-.rs-wake small{display:block;color:var(--muted);font-weight:700}
-.rs-wake b{display:block;font-family:var(--display);font-style:italic;font-weight:900;font-size:26px;line-height:1}
-.rs-int{background:var(--lime-dim);border-radius:14px;padding:10px 14px}
-.rs-int b{display:block;font-family:var(--display);font-style:italic;font-weight:900;font-size:26px;text-transform:uppercase;line-height:.95}
-.rs-next{border:1.5px solid var(--fg);border-radius:18px;padding:14px;background:#fff;display:flex;flex-direction:column;gap:8px}
-.rs-next b{font-size:17px}
-.rs-next .xp-go{max-width:none}
-.rs-tl{display:flex;flex-direction:column;gap:2px}
-.rs-tl .sec-title{font-family:var(--display);font-style:italic;font-weight:900;font-size:22px;margin:0 0 4px}
-.tl-r{display:grid;grid-template-columns:22px 46px 1fr;gap:8px;align-items:center;padding:4px 0;font-size:14px}
-.tl-dot{width:18px;height:18px;border-radius:50%;background:var(--lime);display:grid;place-items:center}
-.tl-dot svg{width:12px;height:12px}
-.tl-r.pend .tl-dot{background:#fff;border:1.5px solid var(--fg)}
-.rs-links{display:flex;flex-direction:column;gap:6px}
-.rs-link{display:flex;align-items:center;gap:10px;min-height:46px;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:#fff;font:700 14px var(--body);color:var(--fg);text-align:left;cursor:pointer}
-.rs-link span{flex:1}
-.rs-close{display:block;width:100%;text-align:center;font:600 13px var(--body);color:var(--fg);background:var(--surface-2);border:0;border-radius:999px;padding:10px;margin:0;cursor:pointer}
-.rs-saved{border:0;background:var(--surface-2);border-radius:999px;padding:11px;font:italic 600 13px var(--body);color:var(--fg);cursor:pointer}
-.rs-open{background:var(--surface-2);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:8px}
-.ex-list{display:flex;flex-direction:column}
-.ex-row{display:flex;align-items:center;gap:12px;min-height:52px;padding:10px 4px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;font:inherit;color:var(--fg);cursor:pointer}
-.ex-row>span:nth-child(2){flex:1}
-.ex-row b{font-size:15px}
-.ex-row small{display:block;color:var(--muted);font-size:11px;font-weight:600}
-.ex-ic{width:28px;text-align:center;font-size:18px}
-.nf-chev{font-size:22px;color:var(--muted);line-height:1}
-body.a11y-big{font-size:17px}
-body.a11y-big .xp-title{font-size:clamp(46px,13vw,66px)}
-body.a11y-big .xp-sub,body.a11y-big .xp-note,body.a11y-big .rs-m small,body.a11y-big .ex-row small{font-size:16px}
-body.a11y-big .nf-field{font-size:15px}
-body.a11y-rm *,body.a11y-rm *::before,body.a11y-rm *::after{animation:none!important;transition:none!important}
-@media (max-width:360px){.rs-m b{font-size:14px}.rs-meas{gap:6px}.rs-m{padding:8px}}
-.nf-cue{position:relative;min-height:280px;display:grid;place-items:center;margin:10px 0}
-.nf-cue .imm-pulse{inset:2%;background:var(--lime-dim);border:2px solid var(--lime)}
-.nf-cue p{position:relative;margin:0;padding:0 40px;text-align:center;font-family:var(--display);font-style:italic;font-weight:900;font-size:clamp(26px,8vw,36px);line-height:1;text-transform:uppercase}
-.nf-chk{cursor:pointer;font:inherit;color:var(--fg);text-align:left}
-.nf-chk[aria-pressed="true"]{border-color:var(--fg)}
-.nf-chk[aria-pressed="true"] .nf-circ{background:var(--lime);display:grid;place-items:center}
-.nf-chk .nf-circ svg{width:12px;height:12px}
-.nf-srate{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
-.nf-srate button{min-height:44px;border-radius:50%;border:1.5px solid var(--line);background:#fff;font:800 16px var(--body);cursor:pointer;aspect-ratio:1}
-.nf-srate button[aria-pressed="true"]{background:var(--lime);border-color:var(--fg)}
-.nf-scale{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);font-weight:700}
-.nf-place{display:block;width:100%;margin:0 0 12px;text-align:center}
-.nf-sleep{display:flex;gap:6px;justify-content:center;align-items:center;height:40px;margin:20px 0}
-.nf-sleep i{width:5px;border-radius:5px;background:var(--lime);height:30%;animation:nfWave 2.4s ease-in-out infinite}
-.nf-sleep i:nth-child(2){animation-delay:.3s}.nf-sleep i:nth-child(3){animation-delay:.6s}.nf-sleep i:nth-child(4){animation-delay:.9s}.nf-sleep i:nth-child(5){animation-delay:1.2s}
-@keyframes nfWave{0%,100%{height:25%}50%{height:100%}}
-.xp .ask{margin:0}
-.fd{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:16px;background:#fff;padding:12px}
-.fd-av{flex:0 0 44px;height:44px;border-radius:50%;border:1.5px solid var(--fg);background:var(--lime);display:grid;place-items:center;font:italic 900 16px var(--display);overflow:hidden;cursor:pointer;padding:0}
-.fd-av img{width:100%;height:100%;object-fit:cover}
-.fd-m{display:flex;flex-direction:column;gap:2px;font-size:13px;min-width:0}
-.fd-l{font-size:15px;font-weight:700}
-.fd-m .link{align-self:flex-start;margin-top:2px}
 /* Immersive timer for a Subconscious task: takes the whole screen */
 body.imm-on{overflow:hidden}
 .imm{position:fixed;inset:0;z-index:200;background:#fff;color:var(--fg);display:flex;flex-direction:column;opacity:0;transform:scale(1.04);transition:opacity .45s ease,transform .55s cubic-bezier(.2,.8,.2,1);overflow:hidden}
@@ -2259,8 +2123,6 @@ function render(){
   if(!DATA){S.session=null;root.innerHTML=S.needsSetup?setupView():S.onboard?onboardView():loginView();return}
   S.session={role:DATA.me.role,clientId:DATA.me.id};
   document.body.classList.toggle("has-bnav",navOn());
-  if(NF()){if(!S.nfBooted){S.nfBooted=true;const p=pxActive();if(p&&p.status==="active"&&navOn()&&(p.dk===curCtx().dk||p.type!=="sleep"))S.tab="exp";else if(p&&p.type==="sleep"&&p.dk!==curCtx().dk){p.status="closed";pxPut(p);pxSetActive(null)}}if(S.tab==="today")S.tab="reset"}
-  {const a=A11Y();document.body.classList.toggle("a11y-big",!!a.big);document.body.classList.toggle("a11y-rm",!!a.rm);document.body.classList.toggle("xp-on",NF()&&S.tab==="exp"&&navOn())}
   root.innerHTML=topBar()+`<main class="wrap"><div class="${S.session.role==="coach"?"wide":"col"}">${S.session.role==="coach"?coachView():clientView()}</div></main>`;
   if(!IMM&&S.session.role==="client")immResume();
   // Scroll so the next thing to do starts just below the sticky header
@@ -2773,8 +2635,8 @@ function topBar(){
   return `<header class="top wrap"><div class="top-in ${coach?"wide":"col"}">
     <img class="logo sm" src="/logo.webp" alt="Project Reset" width="800" height="580">
     <nav class="tabs" aria-label="Sections">${tabs.map(([k,l])=>`<button class="tab" data-tab="${k}" ${cur===k?'aria-current="page"':""}>${l}</button>`).join("")}</nav>
-    <div class="who">${navOn()&&!NF()?`<button class="hd-btn hd-cm" data-tab="community" aria-label="Community"${S.tab==="community"||S.tab==="member"?' aria-current="page"':""}>${I_PEOPLE}Community</button><button class="hd-btn" data-tab="days" aria-label="Your 21 days">${S.tab==="days"?"<b>21 days</b>":"21 days"}</button><button class="hd-btn" data-tab="rules" aria-label="Rules and FAQs">${S.tab==="rules"?"<b>Rules & FAQs</b>":"Rules & FAQs"}</button>`:""}${coach?`<span class="avatar" title="${esc(name)}">${initials(name)}</span><button class="link" data-act="logout">Log out</button>`:`<button class="avatar av-btn" data-tab="account" aria-label="Your profile"${S.tab==="account"?' aria-current="page"':""} style="background:${DATA.me.avatar?"var(--surface-2)":lbCol(lbShownAs(DATA.me))}">${DATA.me.avatar?`<img src="/api/avatar/${esc(DATA.me.avatar)}" alt="">`:esc(lbInit(lbShownAs(DATA.me)))}</button>`}</div>
-  </div></header>${navOn()?(NF()?nfNav():bottomNav()):""}`;
+    <div class="who">${navOn()?`<button class="hd-btn hd-cm" data-tab="community" aria-label="Community"${S.tab==="community"||S.tab==="member"?' aria-current="page"':""}>${I_PEOPLE}Community</button><button class="hd-btn" data-tab="days" aria-label="Your 21 days">${S.tab==="days"?"<b>21 days</b>":"21 days"}</button><button class="hd-btn" data-tab="rules" aria-label="Rules and FAQs">${S.tab==="rules"?"<b>Rules & FAQs</b>":"Rules & FAQs"}</button>`:""}${coach?`<span class="avatar" title="${esc(name)}">${initials(name)}</span><button class="link" data-act="logout">Log out</button>`:`<button class="avatar av-btn" data-tab="account" aria-label="Your profile"${S.tab==="account"?' aria-current="page"':""} style="background:${DATA.me.avatar?"var(--surface-2)":lbCol(lbShownAs(DATA.me))}">${DATA.me.avatar?`<img src="/api/avatar/${esc(DATA.me.avatar)}" alt="">`:esc(lbInit(lbShownAs(DATA.me)))}</button>`}</div>
+  </div></header>${navOn()?bottomNav():""}`;
 }
 
 
@@ -2788,10 +2650,6 @@ const CLIENT_TABS=[["today","The Process"],["meals","Meals"],["tracker","Tracker
 // which bottom tab lights up for pages that sit under another one
 const NAV_OF={community:"",member:"",days:"today",rules:"today",food:"meals",nutrition:"meals",workout:"training",oxygen:"subconscious",progress:"tracker"};
 const navOn=()=>{if(!S.session||S.session.role==="coach")return false;const m=me();return m.status==="active"&&introDone(m)&&!S.checkin&&!preLaunch(m)};
-// New flow: Explore | RESET | Community
-const NF_EXPLORE=new Set(["explore","shop","nfproc","subconscious","meals","food","nutrition","training","workout","focus","progress","tracker","music","days","rules","oxygen","account","process-old"]);
-function nfNav(){const t=S.tab,cur=k=>(k==="explore"?NF_EXPLORE.has(t):k==="reset"?(t==="reset"||t==="today"):(t==="community"||t==="member"))?' aria-current="page"':"";
-  return `<nav class="bnav nfnav" aria-label="Sections"><div class="bnav-in"><button class="bn" data-tab="explore"${cur("explore")}>${NF_I.search}<span>Explore</span></button><button class="bn bn-main" data-tab="reset" aria-label="RESET"${cur("reset")}><span class="bn-fab nf-fab">RESET</span></button><button class="bn" data-tab="community"${cur("community")}>${I_PEOPLE}<span>Community</span></button></div></nav>`}
 function bottomNav(){
   return `<nav class="bnav" aria-label="Sections"><div class="bnav-in">${CLIENT_TABS.map(([k,l])=>`<button class="bn${k==="tracker"?" bn-main":""}" data-tab="${k}" ${(NAV_OF[S.tab]||S.tab)===k?'aria-current="page"':""}>${k==="tracker"?`<span class="bn-fab">${NAV_IC[k]}</span>`:NAV_IC[k]}<span>${l}</span></button>`).join("")}</div></nav>`;
 }
@@ -2870,8 +2728,7 @@ function leaderboardBody(){
   return `${joined&&others?sum:""}${join}${list}${empty}${show}`;
 }
 /* ---------- client: your profile (top right) ---------- */
-function accountView(){if(NF())return accountViewOld()+nfPrefsHtml();return accountViewOld()}
-function accountViewOld(){
+function accountView(){
   const m=DATA.me,c=me(),dn=c&&c.status==="active"?clientDayNum(c):null;
   return `<div class="stack"><div><button class="chip" data-tab="today">&lsaquo; Back</button></div>
     <div class="tab-head"><div><h1 class="display">Your profile</h1><p class="muted">How you show up on the leaderboard, if you join it. Stay anonymous if you'd rather.</p></div></div>
@@ -3115,8 +2972,7 @@ function workoutCard(x){
         <div class="wk-steps2">${ph.steps.map(s=>{const on=log[s.k];return `<button class="wk-step tone-${s.tone}${on?" on":""}" data-wtick="${s.k}" aria-pressed="${!!on}"><span class="wk-box">${on?TICK:""}</span><span class="wk-st"><b>${esc(s.t)}</b><span>${esc(s.d)}</span><small class="wk-tone">${TONE[s.tone][0]}${on?` · Done ${esc(on)}`:""}</small></span></button>`}).join("")}</div>`:""}
       </section>`}).join("")}`;
 }
-function trainingView(){if(NF()&&curCtx().dn>0){const l=curCtx().log;return `<section class="card stack" style="gap:8px"><h2 class="sec-title" style="font-size:20px;margin:0">Your guided workout</h2><p class="muted" style="font-size:13px;margin:0">Settle, rehearse, change into action, prep, main compound, blood flow, close & reflect.</p><button class="xp-go" data-nf="workout">${l.train_done&&!l.wk_partial?"Trained at "+esc(l.train_done)+" · Start again":"Start workout"}</button></section>`+trainingViewOld()}return trainingViewOld()}
-function trainingViewOld(){
+function trainingView(){
   const v=INTRO_VIDEOS.find(x=>x.k==="workout"),x=curCtx();
   return `<div class="stack">
     <div class="tab-head"><div><h1 class="display">Workout</h1><p class="muted">Every bit of effort driven by glycogen-fuelled muscle, with no energy wasted on your nervous system. Tick each step as you go.</p></div></div>
@@ -3197,7 +3053,7 @@ function subconsciousView(){
   const order=["up","centre","down"].map(g=>OXYGEN.find(G=>G.g===g));
   return `<div class="stack">
     ${S.guideFrom&&S.guideFrom.rerate?`<div class="rerate-bar"><span><b>Pick something &amp; start it.</b> When you end it, you'll go straight back to ${S.guideFrom.rerate==="meal"?"Meals":"The Process"} to rate again.</span><button class="chip" data-guideback="1">&lsaquo; Back</button></div>`:""}
-    <div class="tab-head"><div><h1 class="display">${NF()?"Conscious Choices":"Subconscious"}</h1><p class="ox-lead">Be in this moment.</p><p class="muted">Choose your sensory experience. Direct your response. This is your library of real-world sensory experiences.</p></div></div>
+    <div class="tab-head"><div><h1 class="display">Subconscious</h1><p class="ox-lead">Be in this moment.</p><p class="muted">Choose your sensory experience. Direct your response. This is your library of real-world sensory experiences.</p></div></div>
     ${on?`<section class="card"><div class="sec-head"><h2 class="sec-title" style="font-size:20px">Your to-do list</h2><span class="muted num">${todosOf(log,"todos").filter(t=>t.done).length} / ${todosOf(log,"todos").length} done</span></div><small class="muted" style="margin:-4px 0 8px;display:block">Tap ★ to mark a task Important or your Hard thing. Hard things go to the top.</small>${todoHtml("todos",log,true,false)}</section>
     <section class="card"><div class="sec-head"><h2 class="sec-title" style="font-size:20px">Plan ahead</h2></div><p class="muted" style="font-size:13px;margin:-2px 0 8px">Add tasks and workouts for the days coming up.</p>${planAheadHtml(x)}</section>`:""}
     <section class="card skey"><h2 class="sec-title" style="font-size:20px;margin:0 0 4px">Your senses bring you into the moment</h2>
@@ -3226,14 +3082,14 @@ var IMM=null,immTick=null,immLock=null,immAudio=null,immEl=null;
 const immKey=()=>"pr_imm_"+(DATA&&DATA.me?DATA.me.id:"");
 const hhmmOf=ms=>{const d=new Date(ms);return pad(d.getHours())+":"+pad(d.getMinutes())};
 const clockTxt=s=>{s=Math.max(0,Math.floor(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),r=s%60;return (h?h+":"+pad(m):pad(m))+":"+pad(r)};
-function immSave(){try{if(IMM&&IMM.phase==="run")localStorage.setItem(immKey(),JSON.stringify({item:IMM.item,g:IMM.g,start:IMM.start,target:IMM.target,from:IMM.from,link:IMM.link}));else localStorage.removeItem(immKey())}catch(e){}}
+function immSave(){try{if(IMM&&IMM.phase==="run")localStorage.setItem(immKey(),JSON.stringify({item:IMM.item,g:IMM.g,start:IMM.start,target:IMM.target}));else localStorage.removeItem(immKey())}catch(e){}}
 async function immWake(on){try{if(on&&"wakeLock" in navigator&&!immLock){immLock=await navigator.wakeLock.request("screen");immLock.addEventListener("release",()=>{immLock=null})}else if(!on&&immLock){const l=immLock;immLock=null;await l.release()}}catch(e){}}
 function immChime(){try{navigator.vibrate&&navigator.vibrate([220,120,220])}catch(e){}
   try{const a=immAudio;if(!a)return;[0,.32].forEach((d,i)=>{const o=a.createOscillator(),g=a.createGain();o.type="sine";o.frequency.value=i?880:660;g.gain.setValueAtTime(0,a.currentTime+d);g.gain.linearRampToValueAtTime(.18,a.currentTime+d+.03);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+d+.9);o.connect(g).connect(a.destination);o.start(a.currentTime+d);o.stop(a.currentTime+d+1)})}catch(e){}}
-function immOpen(item,g,o){if(IMM)return;o=o||{};IMM={item,g,phase:"ready",target:0,start:0,arm:false,from:o.from||"tab",link:o.link||null};immMount()}
+function immOpen(item,g){if(IMM)return;IMM={item,g,phase:"ready",target:0,start:0,arm:false};immMount()}
 // A timer that was running when the app closed carries on when it opens again
 function immResume(){if(IMM||!DATA||DATA.me.role!=="client")return;let v=null;try{v=JSON.parse(localStorage.getItem(immKey())||"null")}catch(e){}
-  if(!v||!v.item||!v.start)return;S.tab=v.link?"exp":"subconscious";IMM={item:v.item,g:v.g,phase:"run",target:Number(v.target)||0,start:v.start,arm:false,hit:false,from:v.from||"tab",link:v.link||null};
+  if(!v||!v.item||!v.start)return;S.tab="subconscious";IMM={item:v.item,g:v.g,phase:"run",target:Number(v.target)||0,start:v.start,arm:false,hit:false};
   if((Date.now()-IMM.start)/1000>=IMM_MAX){immMount();immEnd(true);return}
   IMM.hit=IMM.target>0&&(Date.now()-IMM.start)/1000>=IMM.target*60;immMount();immRun()}
 function immMount(){
@@ -3256,7 +3112,7 @@ function immDraw(){if(!IMM||!immEl)return;const st=OX_STATES[IMM.g]||OX_STATES.d
     ${x.arm?`<p class="imm-note"><b>Stop without logging?</b> Tap × again to throw this one away.</p>`:`<p class="imm-note">Started ${esc(hhmmOf(x.start))}. Your screen stays on while the timer runs.</p>`}`;
   else box.innerHTML=`<div class="imm-done" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
     <div class="imm-sum"><span>${esc(x.item)}</span><b>${esc(durTxt(x.secs))}</b><span>${esc(x.at)} to ${esc(x.end)}${x.auto?" · stopped at 90 minutes":""}</span></div>
-    <p class="imm-note">Logged for today.</p>
+    <p class="imm-note">Logged in your Subconscious for today.</p>
     <button class="imm-go" data-imm="done">Close</button>`;
   if(x.phase==="run")immTickNow()}
 function immTickNow(){if(!IMM||IMM.phase!=="run"||!immEl)return;const secs=(Date.now()-IMM.start)/1000,tEl=immEl.querySelector("#imm-time"),sub=immEl.querySelector("#imm-sub"),prg=immEl.querySelector("#imm-prg"),C=2*Math.PI*46;
@@ -3269,7 +3125,7 @@ function immTickNow(){if(!IMM||IMM.phase!=="run"||!immEl)return;const secs=(Date
 function immRun(){clearInterval(immTick);immTick=setInterval(immTickNow,250);immWake(true)}
 function immEnd(auto){if(!IMM)return;const end=auto?IMM.start+IMM_MAX*1000:Date.now(),secs=Math.max(1,Math.round((end-IMM.start)/1000)),nid=uid(),at=hhmmOf(IMM.start),en=hhmmOf(end);
   clearInterval(immTick);immTick=null;immWake(false);
-  edit("oxygen",[...oxyOf(curCtx().log),{id:nid,item:IMM.item,g:IMM.g,from:IMM.from||"tab",at,end:en,secs}]);
+  edit("oxygen",[...oxyOf(curCtx().log),{id:nid,item:IMM.item,g:IMM.g,from:"tab",at,end:en,secs}]);
   Object.assign(IMM,{phase:"done",nid,secs,at,end:en,auto:!!auto});immSave();immDraw()}
 function immClick(e){const b=e.target.closest("[data-imm],[data-immt]");if(!b||!IMM)return;
   if(b.dataset.immt!=null){IMM.target=Number(b.dataset.immt)||0;return immDraw()}
@@ -3279,8 +3135,8 @@ function immClick(e){const b=e.target.closest("[data-imm],[data-immt]");if(!b||!
     Object.assign(IMM,{phase:"run",start:Date.now(),hit:false,arm:false});immSave();immDraw();immRun();return}
   if(a==="cancel"){if(!IMM.arm){IMM.arm=true;return immDraw()}const it=IMM.item;try{localStorage.removeItem(immKey())}catch(e){}immUnmount();toast(it+" not logged");return}
   if(a==="end")return immEnd(false);
-  if(a==="quick"){const it=IMM.item,g=IMM.g,fr=IMM.from||"tab",lk=IMM.link,t=nowHHMM(),nid=uid();edit("oxygen",[...oxyOf(curCtx().log),{id:nid,item:it,g,from:fr,at:t}]);immUnmount();if(lk)return nfImmDone(lk,{id:nid,item:it,g,at:t});return oxyAfter(it,"tab",nid,t)}
-  if(a==="done"){const x=IMM;immUnmount();if(x.link)return nfImmDone(x.link,{id:x.nid,item:x.item,g:x.g,at:x.at,secs:x.secs});return oxyAfter(x.item,"tab",x.nid,x.at,durTxt(x.secs))}}
+  if(a==="quick"){const it=IMM.item,g=IMM.g,t=nowHHMM(),nid=uid();edit("oxygen",[...oxyOf(curCtx().log),{id:nid,item:it,g,from:"tab",at:t}]);immUnmount();return oxyAfter(it,"tab",nid,t)}
+  if(a==="done"){const x=IMM;immUnmount();return oxyAfter(x.item,"tab",x.nid,x.at,durTxt(x.secs))}}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&IMM&&IMM.phase==="run"){immWake(true);immTickNow()}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&IMM&&IMM.phase==="ready")immUnmount()});
 const backChip=()=>S.guideFrom&&S.guideFrom.tab==="today"?`<div style="margin-bottom:12px"><button class="chip" data-guideback="1">&lsaquo; Back to ${S.guideFrom.meal1?"Day Open":"Today"}</button></div>`:"";
@@ -3483,11 +3339,6 @@ function clientView(){
   if(S.tab==="account")return accountView();
   {const m=me();if(preLaunch(m))return countdownView(m);if(m.status!=="active")return waitingView(m);if(!introDone(m))return `<div class="stack">${introView(m)}</div>`}
   if(S.checkin&&S.tab==="today")return weeklyView(S.checkin);
-  if(NF()){const t=S.tab;if(t==="exp")return expView();{const a=pxActive();if(a&&t!=="reset"&&t!=="explore"&&!(a.type==="sleep"&&a.dk!==curCtx().dk))return `<button class="rs-saved nf-place" data-nf="resume-id" data-id="${a.id}" data-dk="${a.dk}">Your place is saved · ${esc(pxStepTxt(a))} · <b>Resume</b></button>`+nfRoute(t)}return nfRoute(t)}
-  return oldClientRoute();
-}
-function nfRoute(t){if((t==="reset"||t==="today")&&curCtx().today===0)return nfZeroView(curCtx());if(t==="reset"||t==="today")return resetView();if(t==="community")return nfFeedHtml()+communityView();if(t==="choicepv")return nfChoicePv();if(t==="shop")return nfShopView();if(t==="account")return accountView();if(t==="explore")return exploreView();if(t==="focus")return focusView();if(t==="music")return musicView();if(t==="nfproc")return nfProcView();if(t==="process-old")return todayView();return oldClientRoute()}
-function oldClientRoute(){
   if(S.tab==="community")return communityView();
   if(S.tab==="member")return memberView();
   if(S.tab==="tracker")return backChip()+trackerView();
@@ -4763,586 +4614,10 @@ function settingsView(){
       <p class="muted" style="font-size:13px;margin:0">Day 1 for everyone who joins before it. Until the day before (their Day Zero setup night), clients see a countdown instead of the app. Clear it to let new clients start straight away. Test accounts always start straight away.</p>
       <label class="field" for="launch-date" style="max-width:240px">Day 1<input class="input" type="date" id="launch-date" value="${esc(launchYmd())}"></label>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" data-act="save-launch">Save start date</button>${launchYmd()?`<button class="btn" data-act="clear-launch">No start date</button>`:""}</div></section>
-    ${flowCard()}
     <p class="note">Protein targets are placeholders for Ellis to set. Week 2's theme and sticky note come from the Notion page.</p>
   </div>`;
 }
 
-/* =====================================================================
-   NEW FLOW: test accounts only, until Ellis switches it on for everyone.
-   Explore | RESET | Community. Guided processes with Access & Pause,
-   saved in the day log (px) so they survive reloads & resume exactly.
-   Writes the same day-log fields as The Process (woke_at, m1 to m4,
-   am_state, oxygen, food_entries, todos...) so the coach view, community
-   & records keep working.
-   ===================================================================== */
-const NF=()=>{const m=DATA&&DATA.me;return !!(m&&m.role==="client"&&(m.test||(DATA.settings&&DATA.settings.flow==="all")))};
-const A11Y=()=>PREFS().a11y||{};
-const nfNow=()=>Date.now();
-const NF_I={
-  layers:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 8l10 5 10-5-10-5z"/><path d="m2 13 10 5 10-5"/></svg>',
-  search:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
-  chev:'<span class="nf-chev" aria-hidden="true">›</span>',
-  play:'<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>'
-};
-
-/* ---------- music: a saved choice per part of the day (links open the member's own app) ---------- */
-// Ellis's Project Reset playlists: paste each link here when it's ready. Until then that option isn't offered.
-const PR_PLAYLISTS={open:"",centre:"",close:"",sleep:"",train:""};
-const MUSIC_CTX=[["open","Day Open","up"],["centre","Day Centred","centre"],["close","Day Close","down"],["sleep","Sleep","down"],["train","Training","train"]];
-function musicFor(ctx){const c=MUSIC_CTX.find(m=>m[0]===ctx)||MUSIC_CTX[1],m=(PREFS().music||{})[ctx]||{};
-  if(m.mode==="pr"&&PR_PLAYLISTS[ctx])return{ctx:c[1],label:"Project Reset playlist",url:PR_PLAYLISTS[ctx]};
-  if(m.mode==="mine"&&m.url)return{ctx:c[1],label:m.name||"My playlist",url:m.url};
-  if(m.mode==="none")return{ctx:c[1],label:"No music",url:""};
-  return{ctx:c[1],label:(MUSIC[c[2]]||["Your choice"])[0],url:"",tip:(MUSIC[c[2]]||[,""])[1]}}
-const musicChip=ctx=>{const m=musicFor(ctx);return `<div class="nf-music">♫ <span><b>${esc(m.ctx)}</b> · ${esc(m.label)}</span>${m.url?`<a class="link" href="${esc(m.url)}" target="_blank" rel="noopener">Open</a>`:""}</div>`};
-
-/* ---------- processes ---------- */
-const PX_KEY=()=>"pr_px_"+(DATA&&DATA.me?DATA.me.id:"");
-const pxOf=dk=>(logsFor(me())[dk]||{}).px||{};
-function pxGet(id,dk){if(!id||!dk)return null;const p=pxOf(dk)[id];return p?JSON.parse(JSON.stringify(p)):null}
-function pxPut(p){saveEdit(me().id,p.dk,"px",{...pxOf(p.dk),[p.id]:p});return p}
-function pxActive(){let a=null;try{a=JSON.parse(localStorage.getItem(PX_KEY())||"null")}catch(e){}if(!a)return null;const p=pxGet(a.id,a.dk);return p&&(p.status==="active"||p.status==="paused")?p:null}
-function pxSetActive(p){try{p?localStorage.setItem(PX_KEY(),JSON.stringify({id:p.id,dk:p.dk})):localStorage.removeItem(PX_KEY())}catch(e){}}
-// Open today: active, paused, or waiting on a follow-up (a meal's movement), newest first
-const pxOpen=dk=>Object.values(pxOf(dk)).filter(p=>["active","paused","waiting"].includes(p.status)).sort((a,b)=>b.t0-a.t0);
-const pxSteps=p=>{const D=PROC[p.type];return typeof D.steps==="function"?D.steps(p):D.steps};
-const pxStepTxt=p=>{const D=PROC[p.type],i=D.stages.indexOf(p.stage),n=pxSteps(p);return `${D.name}${i>=0&&i<n?` · Step ${i+1} of ${n}`:""}`};
-function pxStart(type,o={}){
-  const x=curCtx(),D=PROC[type];if(D.work===false)wbPause();
-  const p={id:uid(),type,dk:o.dk||x.dk,stage:o.stage||D.stages[0],status:"active",d:o.d||{},t0:nfNow(),from:o.from||(S.tab==="exp"?"reset":S.tab),par:o.par||null};
-  if(D.init)D.init(p,x);
-  const cur=pxActive();if(cur&&cur.id!==p.id&&!o.par){cur.status="paused";pxPut(cur)}
-  pxPut(p);pxSetActive(p);S.nfAccess=false;S.nfEndArm=false;if(S.tab!=="exp")navPush();S.tab="exp";window.scrollTo(0,0);render();return p}
-function pxGo(p,stage){p.stage=stage;p.status="active";pxPut(p);pxSetActive(p);S.nfAccess=false;S.tab="exp";window.scrollTo(0,0);render()}
-// Hand back to the parent process at its return stage, or wherever this one started
-function pxFinish(p,status,msg){
-  p.status=status||"done";if(p.status==="done"||p.status==="ended")p.t1=nfNow();pxPut(p);pxSetActive(null);S.nfAccess=false;
-  if(p.par){const q=pxGet(p.par.id,p.par.dk);if(q&&!["done","ended"].includes(q.status)){if(PROC[q.type].onChild)PROC[q.type].onChild(q,p);if(p.status!=="ended")q.stage=p.par.ret||q.stage;q.status="active";if(PROC[q.type].resume)PROC[q.type].resume(q);pxPut(q);pxSetActive(q);if(msg)toast(msg);S.tab="exp";window.scrollTo(0,0);return render()}}
-  S.tab=NF_BACK.has(p.from)?p.from:"reset";if(msg)toast(msg);window.scrollTo(0,0);render()}
-const NF_BACK=new Set(["reset","explore","focus","subconscious","meals","food","training","community","member","account","progress","tracker","nfproc","music","shop","choicepv"]);
-
-/* ---------- the 90-minute work reset: one continuous work block at a time ---------- */
-const WB_MAX=90*60000;
-const wbOf=()=>curCtx().log.wb||null;
-const wbMs=w=>{w=w||wbOf();return w?(w.acc||0)+(w.run?nfNow()-w.t0:0):0};
-const wbDueAt=w=>{w=w||wbOf();return w&&w.run?w.t0+(WB_MAX-(w.acc||0)):null};
-const wbDue=()=>{const w=wbOf();return !!(w&&wbMs(w)>=WB_MAX)};
-function wbStart(){const w=wbOf();if(w&&w.run)return;edit("wb",{t0:nfNow(),acc:w?w.acc||0:0,run:true})}
-function wbPause(){const w=wbOf();if(!w||!w.run)return;edit("wb",{t0:null,acc:wbMs(w),run:false})}
-// A break that's been taken & acknowledged ends the block; the next one starts when work resumes
-function wbBreak(entryId){const l=curCtx().log;edit("wb",null);edit("wr",[...(Array.isArray(l.wr)?l.wr:[]),{at:nowHHMM(),oxy:entryId||""}])}
-
-/* ---------- to-do: priority order is the same as the to-do list ---------- */
-const PRI_ORD={hard:0,high:1};
-const todoSorted=l=>[...todosOf(l,"todos")].sort((a,b)=>((PRI_ORD[a.pri]??2)-(PRI_ORD[b.pri]??2))||(a.time||"99").localeCompare(b.time||"99"));
-const nextTask=(l,skip)=>todoSorted(l).find(t=>!t.done&&t.id!==skip)||null;
-function taskDone(id){const l=curCtx().log;edit("todos",todosOf(l,"todos").map(t=>t.id===id?{...t,done:nowHHMM()}:t))}
-
-/* ---------- shared pieces ---------- */
-const nfZone=(k,v)=>{const z=zoneOf(v);return `<div class="rating arousal nf-rate" role="group" aria-label="Rate your zone">${Array.from({length:10},(_,i)=>`<button class="z-${zoneOf(i+1)[0]}" data-nf="pa" data-a="${k}" data-v="${i+1}" aria-pressed="${Number(v)===i+1}">${i+1}</button>`).join("")}</div>
-  <div class="zones">${ZONES.map(q=>`<div class="zone z-${q[0]}${z&&z[0]===q[0]?" on":""}" style="grid-column:span ${q[3]}"><b>${q[1]}</b><span>${q[2]}</span></div>`).join("")}</div>`};
-const oxyItems=g=>(OXYGEN.find(G=>G.g===g)||{items:[]}).items;
-const nfPick=(id,g,sel)=>`<select class="input nf-sel" id="${id}" aria-label="Choose one">${oxyItems(g).map(it=>`<option${it===sel?" selected":""}>${esc(it)}</option>`).join("")}</select>`;
-const nfVal=id=>{const e=root.querySelector("#"+id);return e?e.value:""};
-const nfCard=(lbl,val,extra)=>`<div class="nf-card"><span class="nf-lbl">${lbl}</span><b>${val}</b>${extra||""}</div>`;
-// A guide video only shows once Ellis has added its link
-const NF_VIDEOS={premeal:"",reset:"",dayopen:"",sleep:""};
-const nfVideo=k=>NF_VIDEOS[k]?`<button class="nf-vid" data-video="${esc(NF_VIDEOS[k])}">${NF_I.play}<span>Ellis / guide video</span></button>`:"";
-
-/* ---------- the process definitions ---------- */
-const PROC={};
-
-// R02 Day Open: Wake, Activate, Settle, Meal 1, Centre
-PROC.dayopen={name:"Day Open",stages:["wake","activate","settle","meal1","centre"],steps:5,music:p=>p.stage==="activate"?"open":"centre",work:false,
-  screen(p,x){const l=x.log,pr=x.prev||{},plan=Array.isArray(pr.tmr_up)?pr.tmr_up:[],intent=l.intention||pr.intentions||"";
-    if(p.stage==="wake")return{title:intent?"Your intention is already set.":"Good morning.",
-      body:`${intent?nfCard("Today's intention",esc(intent)):`<label class="nf-field">Set today's intention<textarea class="input" id="nf-int" rows="2" maxlength="160" placeholder="One line for today"></textarea></label>`}
-        ${plan.length?nfCard("Chosen last night",esc(plan.join(", "))):""}
-        <label class="nf-field">Woke at<input class="input" type="time" id="nf-wake" value="${esc(l.woke_at||nowHHMM())}"></label>`,
-      foot:`<button class="xp-go" data-nf="pa" data-a="wake">Continue</button>`};
-    if(p.stage==="activate"){const done=oxyOf(l).filter(o=>o.from==="am"),sel=p.d.act||plan[0]||oxyItems("up")[0];
-      return{title:"Switch your system on.",sub:"Move with purpose. Stay with the movement.",
-        body:`${musicChip("open")}${done.length?nfCard("Done",esc(done.map(o=>o.item+" at "+o.at).join(", "))):""}
-          <label class="nf-field">Your chosen movement${nfPick("nf-act","up",sel)}</label>`,
-        foot:done.length?`<button class="xp-go" data-nf="go" data-st="settle">Continue</button>`:`<button class="xp-go" data-nf="pa" data-a="act-start">Start</button><button class="link" data-nf="pa" data-a="act-done">I've already done it</button>`}}
-    if(p.stage==="settle"){const v=Number(l.am_state)||0,fresh=!p.d.rerate||p.d.rated;
-      return{title:"Has your body settled?",sub:"Pre-meal parasympathetic preparation. Rate where you are, 1 to 10.",
-        body:`${p.d.rerate?`<div class="rerate-note">${TICK} ${esc(p.d.rerate)}. Now rate where you are again.</div>`:""}${nfVideo("premeal")}${nfZone("am_state",fresh?v:0)}
-          ${fresh&&v>=6?`${eatLvlCard(v)}<label class="nf-field">Bring it down with${nfPick("nf-down","down",p.d.down)}</label>`:""}`,
-        foot:fresh&&v&&v<6?`<button class="xp-go" data-nf="go" data-st="meal1">Ready to eat</button>`:fresh&&v>=6?`<button class="xp-go" data-nf="pa" data-a="down-start">Continue settling</button>`:""}}
-    if(p.stage==="meal1"){const m1=(l.food_entries||[])[0];
-      return{title:"Be with your food.",sub:"Prepare. Eat. Record.",
-        body:m1?nfCard("Meal 1 recorded",`${esc(m1.t||m1.name||"")} · ${Number(m1.protein)||0}g protein`):`<p class="xp-note">Opens your meal record, then comes back here.</p>`,
-        foot:m1?`<button class="xp-go" data-nf="go" data-st="centre">Continue</button>`:`<button class="xp-go" data-nf="pa" data-a="meal1">Record Meal 1</button>`}}
-    const nt=nextTask(l);
-    return{title:"Centre your attention.",sub:"Connect with your surroundings.",
-      body:`${nt?nfCard("First priority",esc(nt.t)):`<label class="nf-field">Your first priority task<input class="input" id="nf-pri" maxlength="80" placeholder="The one task to start with"></label>`}
-        ${musicChip("centre")}<div class="nf-q">Now, where are you? (optional)</div>${nfZone("am_state2",l.am_state2)}`,
-      foot:`<button class="xp-go" data-nf="pa" data-a="begin">Begin my day</button>`}},
-  act(p,a,b){const x=curCtx(),l=x.log;
-    if(a==="wake"){const pk=curCtx().prev&&ymd(addDays(curCtx().date,-1));Object.values(pxOf(pk)).filter(q=>(q.type==="sleep"||q.type==="bed")&&["active","paused"].includes(q.status)).forEach(q=>{q.status="closed";pxPut(q)});const w=nfVal("nf-wake"),it=nfVal("nf-int").trim();if(!w)return toast("Add the time you woke up");edit("woke_at",w);if(!l.m1)edit("m1",nowHHMM());if(it)edit("intention",it);return pxGo(p,"activate")}
-    if(a==="act-start"){p.d.act=nfVal("nf-act");pxPut(p);return immOpen(p.d.act,"up",{from:"am",link:{pid:p.id,dk:p.dk,role:"act"}})}
-    if(a==="act-done"){const it=nfVal("nf-act");edit("oxygen",[...oxyOf(l),{id:uid(),item:it,g:"up",from:"am",at:nowHHMM()}]);if(!l.m2)edit("m2",nowHHMM());toast(it+" logged");return pxGo(p,"settle")}
-    if(a==="am_state"){edit("am_state",Number(b.dataset.v));p.d.rated=true;pxPut(p);return render()}
-    if(a==="down-start"){p.d.down=nfVal("nf-down");p.d.rated=false;pxPut(p);return immOpen(p.d.down,"down",{from:"tab",link:{pid:p.id,dk:p.dk,role:"settle"}})}
-    if(a==="meal1"){return pxStart("meal",{d:{kind:"meal1",zone:Number(l.am_state)||"",settled:true},stage:"record",par:{id:p.id,dk:p.dk,ret:"centre"}})}
-    if(a==="am_state2"){edit("am_state2",Number(b.dataset.v));return render()}
-    if(a==="begin"){const np=nfVal("nf-pri").trim();if(np)edit("todos",[...todosOf(l,"todos"),{id:uid(),t:np,done:false,pri:"high"}]);if(!l.m3&&(l.food_entries||[]).length)edit("m3",nowHHMM());edit("m4",nowHHMM());
-      p.status="done";p.t1=nfNow();pxPut(p);pxSetActive(null);S.tab="focus";S.nfOpened=true;window.scrollTo(0,0);toast("Your day is open");return render()}},
-  onChild(p,c){if(c.type==="meal"&&c.d.eid&&!curCtx().log.m3)edit("m3",nowHHMM())},
-  imm(p,role,e){const l=curCtx().log;if(role==="act"){if(!l.m2)edit("m2",nowHHMM());return pxGo(p,"settle")}
-    if(role==="settle"){p.d.rerate=e.item+" logged at "+e.at;p.d.rated=false;return pxGo(p,"settle")}}};
-const eatLvlCard=v=>{const M=EAT_LVL[Math.min(10,Math.max(6,v))];return `<div class="golink eat-lvl lvl-${Math.min(v,9)}"><div><b>${M[0]}</b><span>You're at ${v}. ${M[1].replace("Subconscious","Conscious Choices")}</span></div></div>`};
-
-// R03 a priority task, given full attention. Completing or switching tasks keeps the same work block.
-PROC.task={name:"Focus",stages:["focus","saved"],steps:0,music:"centre",
-  init(p){wbStart()},
-  screen(p,x){const l=x.log,t=todosOf(l,"todos").find(t=>t.id===p.d.tid)||{t:p.d.t||"Your task"},w=wbOf();
-    if(p.stage==="saved"){const nt=nextTask(l,p.d.tid),due=wbDueAt(w);
-      return{kick:"Experience saved",dash:false,title:"Experience saved.",
-        body:`<div class="nf-done-tick">${TICK}</div>${nfCard(esc(t.t),`Completed · ${esc(t.done||nowHHMM())}`)}<p class="xp-note">Added to your day. Your day continues.</p>
-          ${due?`<div class="nf-due">Work reset still due <b>${esc(hhmmOf(due))}</b></div><p class="xp-note">Finishing a task doesn't restart your work block.</p>`:""}`,
-        foot:`${nt?`<button class="xp-go" data-nf="pa" data-a="next">Next task</button>`:""}<button class="${nt?"link":"xp-go"}" data-nf="pa" data-a="home">Back to RESET</button>`}}
-    const due=wbDueAt(w);
-    return{kick:"Your current task",dash:false,title:esc(t.t)+".",sub:"Give this one task your attention.",
-      body:`<p class="xp-note">Started ${esc(hhmmOf(p.t0))}${due?` · Work reset by ${esc(hhmmOf(due))}`:""}</p>${musicChip("centre")}`,
-      foot:`<button class="xp-go ghost" data-nf="pa" data-a="complete">Task complete</button>`}},
-  access:p=>p.stage==="focus"?`<button class="ac-link" data-nf="pa" data-a="reset-now">Reset now <span>›</span></button><button class="ac-link" data-nf="pa" data-a="switch">Switch task <span>›</span></button>`:"",
-  act(p,a){const l=curCtx().log;
-    if(a==="complete"){taskDone(p.d.tid);return pxGo(p,"saved")}
-    if(a==="next"){const nt=nextTask(curCtx().log,p.d.tid);p.status="done";p.t1=nfNow();pxPut(p);pxSetActive(null);return nt?pxStart("task",{d:{tid:nt.id,t:nt.t},from:p.from}):render()}
-    if(a==="home"){p.from="reset";return pxFinish(p,"done")}
-    if(a==="reset-now"){p.status="paused";pxPut(p);return pxStart("workreset",{d:{early:true},par:{id:p.id,dk:p.dk,ret:"focus"}})}
-    if(a==="switch"){p.status="ended";p.t1=nfNow();pxPut(p);pxSetActive(null);S.nfAccess=false;S.tab="focus";return render()}},
-  pause(){wbPause()},resume(){wbStart()},leave(){}};
-
-// R04 the work reset: save the place, take the chosen break, acknowledge it, return
-PROC.workreset={name:"Work reset",stages:["due","brk","back"],steps:3,music:"centre",work:false,
-  init(p){p.d.choice=PREFS().breakChoice||"Fresh air";wbPause()},
-  screen(p,x){const g=nfBreakG(p.d.choice);
-    if(p.stage==="due")return{kick:p.d.early?"Work reset · early":"Work reset · due now",title:"Time to reset.",sub:"Your place is saved.",
-      body:`<div class="nf-card"><span class="nf-lbl">Your reset</span><b>${esc(p.d.choice)}</b>${S.nfBrkPick?`<select class="input nf-sel" id="nf-brk">${NF_BREAKS().map(it=>`<option${it===p.d.choice?" selected":""}>${esc(it)}</option>`).join("")}</select><button class="btn" data-nf="pa" data-a="brk-set">Use this</button>`:`<button class="link" data-nf="pa" data-a="brk-pick">Change break</button>`}</div>
-        <p class="xp-note">${esc((oxGuide(p.d.choice,g).how||[""])[0])}</p>${nfVideo("reset")}`,
-      foot:`<button class="xp-round" data-nf="pa" data-a="take">RESET</button><p class="xp-note">Step away. Get fresh air or take a break.</p>`};
-    if(p.stage==="brk")return{kick:"Reset · "+p.d.choice,title:"Look up. Be here.",sub:"Notice the air, the sights & the sounds.",
-      body:`<p class="xp-note">Put the screen aside when you're ready.</p>${musicChip("centre")}`,
-      foot:`<button class="xp-go ghost" data-nf="pa" data-a="taken">I've taken my break</button>`};
-    const tp=p.par&&pxGet(p.par.id,p.par.dk),t=tp&&todosOf(x.log,"todos").find(t=>t.id===tp.d.tid);
-    return{kick:"Work reset",title:"Return with intention.",
-      body:`<div class="nf-ok">${TICK} Reset break recorded</div>${t&&!t.done?nfCard(esc(t.t),"In progress · your place is saved"):""}<p class="xp-note">Your next work block starts when you resume.</p>`,
-      foot:t&&!t.done?`<button class="xp-go" data-nf="pa" data-a="resume-task">Resume my task</button><button class="link" data-nf="pa" data-a="choose">Choose my next task</button>`:`<button class="xp-go" data-nf="pa" data-a="choose">Choose my next task</button>`}},
-  act(p,a){
-    if(a==="brk-pick"){S.nfBrkPick=true;return render()}
-    if(a==="brk-set"){p.d.choice=nfVal("nf-brk");S.nfBrkPick=false;savePrefs({...PREFS(),breakChoice:p.d.choice});pxPut(p);return render()}
-    if(a==="take"){p.d.b0=nfNow();return pxGo(p,"brk")}
-    if(a==="taken"){const t0=p.d.b0||nfNow(),id=uid(),secs=Math.max(1,Math.round((nfNow()-t0)/1000));edit("oxygen",[...oxyOf(curCtx().log),{id,item:p.d.choice,g:nfBreakG(p.d.choice),from:"reset",at:hhmmOf(t0),end:nowHHMM(),secs}]);p.d.oxy=id;wbBreak(id);return pxGo(p,"back")}
-    if(a==="resume-task"){return pxFinish(p,"done")}
-    if(a==="choose"){const tp=p.par&&pxGet(p.par.id,p.par.dk);if(tp){tp.status="ended";tp.t1=nfNow();pxPut(tp)}p.par=null;p.from="focus";return pxFinish(p,"done")}}};
-// R05 Conscious Choices: understand, experience (one cue at a time), reflect, save, return
-const choiceMusic=g=>g==="up"?"open":g==="down"?"close":"centre";
-PROC.choice={name:"Conscious Choices",stages:["understand","do","reflect"],steps:3,music:p=>choiceMusic(p.d.g),
-  screen(p,x){const d=p.d,st=OX_STATES[d.g]||OX_STATES.centre,q=oxGuide(d.item,d.g),cues=(q.how&&q.how.length?q.how:[st.how]).filter(Boolean);
-    if(p.stage==="understand")return{kick:"Conscious Choices",title:esc(d.item),sub:esc(st.tag||""),
-      body:`<div class="nf-ok" style="align-self:center">Goal: ${esc(st.band)}</div>${d.via?`<p class="xp-note">${esc(d.via)}</p>`:""}
-        <div class="nf-card"><span class="nf-lbl">What</span><span>${esc(q.what||st.what)}</span><span class="nf-lbl" style="margin-top:6px">Why</span><span>${esc(q.why||st.why)}</span></div>
-        ${nfVideo("choice")}<p class="xp-note">Prepare · Practise · Reflect</p>${musicChip(choiceMusic(d.g))}`,
-      foot:`<button class="xp-go" data-nf="pa" data-a="start">Start experience</button>`};
-    if(p.stage==="do"){const i=Math.min(d.ci||0,cues.length-1);
-      return{kick:`${d.item} · Cue ${i+1} of ${cues.length}`,dash:false,title:"",
-        body:`<div class="nf-cue"><span class="imm-pulse"></span><p>${esc(cues[i])}</p></div><p class="xp-note">In it for <b id="nf-el" data-t0="${d.s0}">${clockTxt((nfNow()-d.s0)/1000)}</b> · Put the screen aside when you're ready.</p>`,
-        foot:`${i<cues.length-1?`<button class="xp-go ghost" data-nf="pa" data-a="cue">Next cue</button>`:""}<button class="${i<cues.length-1?"link":"xp-go ghost"}" data-nf="pa" data-a="finished">I've finished</button>`}}
-    return{kick:"Reflect & save",title:"What did you notice?",
-      body:`<label class="nf-field">In your own words <span class="muted">(private)</span><textarea class="input" id="nf-note" rows="3" maxlength="300">${esc(d.note||"")}</textarea></label>
-        <div class="nf-q">How did your body respond?</div><div class="opts">${OX_RESP.map(([k,t])=>`<button class="chip" data-nf="pa" data-a="resp" data-v="${k}" aria-pressed="${d.resp===k}">${oxyArrow(k)} ${t}</button>`).join("")}</div>
-        <div class="ac-row"><span>Share with community<small>Only the activity & how long. Your words stay private.</small></span>${`<button class="tgl" data-nf="pa" data-a="share" aria-pressed="${!!d.share}"><span>${d.share?"On":"Off"}</span></button>`}</div>`,
-      foot:`<button class="xp-go" data-nf="pa" data-a="save">Finish & save</button><p class="xp-note">Back to where you started.</p>`}},
-  act(p,a,b){const d=p.d,keep=()=>{const n=root.querySelector("#nf-note");if(n)d.note=n.value};
-    if(a==="start"){d.s0=nfNow();d.ci=0;return pxGo(p,"do")}
-    if(a==="cue"){d.ci=(d.ci||0)+1;return pxGo(p,"do")}
-    if(a==="finished"){d.s1=nfNow();return pxGo(p,"reflect")}
-    if(a==="resp"){keep();d.resp=d.resp===b.dataset.v?"":b.dataset.v;pxPut(p);return render()}
-    if(a==="share"){keep();d.share=!d.share;pxPut(p);return render()}
-    if(a==="save"){keep();const s0=d.s0||p.t0,s1=d.s1||nfNow(),id=d.oid||uid(),e={id,item:d.item,g:d.g,from:d.from||"choice",at:hhmmOf(s0),end:hhmmOf(s1),secs:Math.max(1,Math.round((s1-s0)/1000)),...(d.resp?{resp:d.resp}:{}),...(d.share?{share:true}:{})};
-      const l=curCtx().log,list=oxyOf(l),i=list.findIndex(o=>o.id===id);edit("oxygen",i>=0?list.map(o=>o.id===id?e:o):[...list,e]);d.oid=id;
-      return pxFinish(p,"done",`${d.item} saved · ${durTxt(e.secs)}`)}}};
-setInterval(()=>{const e=document.getElementById("nf-el");if(e&&e.dataset.t0)e.textContent=clockTxt((Date.now()-Number(e.dataset.t0))/1000)},1000);
-
-// R06–R07 the workout: eight stages, built on Ellis's workout steps (w_pre1 to w_close4)
-const WK_OUT=[["warm","Warmth, heart rate & breath",["w_prep1","w_prep5"]],["rib","Rib cage & core",["w_prep2"]],["target","Target muscle connection",["w_prep_t"]],["prop","Proprioception & coordination",["w_prep3"]],["vary","Variation & repetition pattern",["w_prep4"]]];
-const WK_ACTION=[["Clothes","Change into your training clothes."],["Music","Switch to your training music."],["Environment","Move into your training space, away from comfort & work."],["Movement","Take a short walk into your session."]];
-const WK_CLOSE=[["w_close1","Release","Release any held muscle tension with calm decompression movement."],["w_close2","Walk & breathe","Steady, relaxed walking, breathing slow & deep into your stomach."],["w_close3","Cool","Lower your body temperature as soon as you can."],["w_close4","Change back","Clothes, music & environment back. A short walk before returning to your day."]];
-const wkTick=k=>{if(!curCtx().log[k])edit(k,nowHHMM())};
-// A pre-workout meal still waiting on its movement: the workout's own movement can count, once
-function wkFeedMeal(p){const l=curCtx().log;Object.values(pxOf(p.dk)).filter(q=>q.type==="meal"&&q.status==="waiting"&&q.d.kind==="pre"&&q.par&&q.par.id===p.id&&nfNow()<=q.d.due).forEach(q=>{q.d.mid="workout:"+p.id;q.d.mat=nfNow();q.d.move_status="done";q.status="done";q.t1=nfNow();pxPut(q)})}
-PROC.workout={name:"Workout",stages:["settle","rehearse","action","prep","main","flow","close","reflect"],steps:8,work:false,
-  music:p=>["action","prep","main","flow"].includes(p.stage)?"train":"centre",
-  init(p,x){const l=x.log,tp=l.train_plan||{};p.d.plan={what:l.workout_name||tp.what||"",prep:"",main:"",flow:""};p.d.out={};p.d.ci=0;p.d.cc=0},
-  screen(p,x){const d=p.d,l=x.log,pl=d.plan;
-    if(p.stage==="settle"){const meal=Object.values(pxOf(x.dk)).find(q=>q.type==="meal"&&q.par&&q.par.id===p.id&&q.d.eid),recent=(l.food_entries||[]).filter(f=>f.at&&mins(nowHHMM())-mins(f.at)<=180&&mins(nowHHMM())>=mins(f.at)).slice(-1)[0];
-      return{title:"Settle before you start.",sub:"Set down what you were doing.",
-        body:`<div class="nf-card"><span class="nf-lbl">Pre-training meal</span>${meal?`<b>Meal ${meal.d.n} · linked</b><span class="xp-note" style="text-align:left">Finished ${esc(hhmmOf(meal.d.fin))}${meal.status==="waiting"?` · move by ${esc(hhmmOf(meal.d.due))}. This workout's movement counts.`:""}</span>`:recent?`<b>${esc(recent.name||"Meal")} at ${esc(recent.at)}</b><button class="btn" data-nf="pa" data-a="meal">Eating again before you train?</button>`:`<span>Eating before you train?</span><button class="btn" data-nf="pa" data-a="meal">Open meal process</button>`}</div>
-          ${nfCard("Clear & set your mind","Prep & eat your food in a relaxed place, with no thought of the workout yet.")}${nfVideo("workout")}`,
-        foot:`<button class="xp-go" data-nf="pa" data-a="settled">Ready to plan</button>`}}
-    if(p.stage==="rehearse")return{title:"Review your session.",sub:"Write it out. Picture the movements as you write.",
-      body:`<label class="nf-field">What are you training?<input class="input" id="wk-what" maxlength="60" value="${esc(pl.what)}" placeholder="e.g. Legs"></label>
-        <label class="nf-field">Prep · your movements<input class="input" id="wk-prep" maxlength="80" value="${esc(pl.prep)}"></label>
-        <label class="nf-field">Main · your compound<input class="input" id="wk-main" maxlength="80" value="${esc(pl.main)}"></label>
-        <label class="nf-field">Blood flow · your later movements<input class="input" id="wk-flow" maxlength="80" value="${esc(pl.flow)}"></label>`,
-      foot:`<button class="xp-go" data-nf="pa" data-a="planned">Ready to transition</button>`};
-    if(p.stage==="action"){const i=Math.min(d.ci,WK_ACTION.length-1),c=WK_ACTION[i];
-      return{kick:`Workout · Step 3 of 8 · Change into action`,title:esc(c[0])+".",sub:esc(c[1]),body:`${i===1?musicChip("train"):""}<p class="xp-note">Cue ${i+1} of ${WK_ACTION.length}</p>`,
-        foot:`<button class="xp-go" data-nf="pa" data-a="cue">${i<WK_ACTION.length-1?"Next":"Continue"}</button>`}}
-    if(p.stage==="prep"){const left=WK_OUT.filter(o=>!d.out[o[0]]).length;
-      return{title:"Check your preparation.",sub:"What have you achieved? One movement can cover several.",
-        body:`<div class="nf-list">${WK_OUT.map(([k,t])=>`<button class="nf-li nf-chk" data-nf="pa" data-a="out" data-v="${k}" aria-pressed="${!!d.out[k]}"><span>${t}</span><span class="nf-circ">${d.out[k]?TICK:""}</span></button>`).join("")}</div><p class="nf-due">${left?`${left} outcome${left>1?"s":""} remaining`:`${TICK} All five covered`}</p>`,
-        foot:`<button class="xp-go" data-nf="pa" data-a="prepped" ${left?"disabled":""}>Continue prep</button>`}}
-    if(p.stage==="main")return{title:"Connect. Then commit.",sub:"Deep belly breaths into the working muscle, then a powerful first effort.",
-      body:`${nfCard("Your chosen compound",esc(pl.main||"Your main movement"))}${musicChip("train")}<label class="nf-field">Quick note<input class="input" id="wk-n1" maxlength="120" value="${esc((d.notes||{}).main||"")}" placeholder="Weight, reps, how it felt"></label>`,
-      foot:`<button class="xp-go" data-nf="pa" data-a="mained">Ready for next stage</button>`};
-    if(p.stage==="flow")return{title:"Stay with the muscle.",sub:"Tension. Breath. Connection.",
-      body:`${nfCard("Your chosen movement",esc(pl.flow||"Your later movements"))}<p class="xp-note">Constant tension, power your breath, picture the muscle filling with blood.</p><label class="nf-field">Quick note<input class="input" id="wk-n2" maxlength="120" value="${esc((d.notes||{}).flow||"")}"></label>`,
-      foot:`<button class="xp-go" data-nf="pa" data-a="flowed">Ready to close</button>`};
-    if(p.stage==="close"){const i=Math.min(d.cc,WK_CLOSE.length-1),c=WK_CLOSE[i];
-      return{title:i===3?"Change back. Return to your day.":esc(c[1])+".",sub:esc(c[2]),body:`<p class="nf-due">Closing cue ${i+1} of 4</p>${i===3?musicChip("centre"):""}`,
-        foot:`<button class="xp-go" data-nf="pa" data-a="ccue">Continue close</button>`}}
-    return{title:"How was your session?",
-      body:`<div class="nf-ok">${TICK} Closing steps complete</div><div class="nf-q">Session rating</div><div class="rating nf-srate">${Array.from({length:10},(_,i)=>`<button data-nf="pa" data-a="rate" data-v="${i+1}" aria-pressed="${d.rate===i+1}">${i+1}</button>`).join("")}</div><div class="nf-scale"><span>1 · Tough going</span><span>10 · Best yet</span></div>
-        <label class="nf-field">What did you notice? <span class="muted">(private)</span><textarea class="input" id="nf-note" rows="2" maxlength="200">${esc(d.note||"")}</textarea></label>`,
-      foot:`<button class="xp-go" data-nf="pa" data-a="finish">Finish & save</button>`}},
-  act(p,a,b){const d=p.d,pl=d.plan;
-    if(a==="meal")return pxStart("meal",{d:{kind:"pre"},par:{id:p.id,dk:p.dk,ret:"settle"}});
-    if(a==="settled"){wkTick("w_pre1");return pxGo(p,"rehearse")}
-    if(a==="planned"){pl.what=nfVal("wk-what").trim();pl.prep=nfVal("wk-prep").trim();pl.main=nfVal("wk-main").trim();pl.flow=nfVal("wk-flow").trim();if(pl.what)edit("workout_name",pl.what);wkTick("w_pre2");return pxGo(p,"action")}
-    if(a==="cue"){if(d.ci<WK_ACTION.length-1){d.ci++;return pxGo(p,"action")}wkTick("w_pre3");wkFeedMeal(p);return pxGo(p,"prep")}
-    if(a==="out"){d.out[b.dataset.v]=!d.out[b.dataset.v];pxPut(p);return render()}
-    if(a==="prepped"){WK_OUT.forEach(o=>o[2].forEach(wkTick));wkFeedMeal(p);return pxGo(p,"main")}
-    if(a==="mained"){d.notes={...(d.notes||{}),main:nfVal("wk-n1")};wkTick("w_first1");wkTick("w_first2");return pxGo(p,"flow")}
-    if(a==="flowed"){d.notes={...(d.notes||{}),flow:nfVal("wk-n2")};["w_mid1","w_mid2","w_mid3"].forEach(wkTick);if(!curCtx().log.train_done)edit("train_done",nowHHMM());if(curCtx().log.train!=="yes")edit("train","yes");return pxGo(p,"close")}
-    if(a==="ccue"){wkTick(WK_CLOSE[Math.min(d.cc,3)][0]);if(d.cc<3){d.cc++;return pxGo(p,"close")}return pxGo(p,"reflect")}
-    if(a==="rate"){const n=root.querySelector("#nf-note");if(n)d.note=n.value;d.rate=Number(b.dataset.v);pxPut(p);return render()}
-    if(a==="finish"){const n=root.querySelector("#nf-note");if(n)d.note=n.value;d.full=true;if(d.rate)edit("wk_rate",d.rate);if(curCtx().log.wk_partial)edit("wk_partial",false);return pxFinish(p,"done","Workout saved")}},
-  // Ending early keeps what was done & marks the session as ended early
-  end(p){p.d.full=false;if(["main","flow","close","reflect"].indexOf(p.stage)>=0)edit("wk_partial",true)}};
-// R12 Day Close: review, clear thoughts, set tomorrow, be present, final self check. Reuses The Process's own fields.
-const nfAsks=(asks,x)=>asks.map(a=>askHtml(a,x.log,x.wk,false)).join("");
-const nfMissing=(asks,l)=>asks.filter(a=>a.req&&!a.req(l)).map(a=>a.reqMsg);
-PROC.dayclose={name:"Day Close",stages:["review","clear","tomorrow","present","check","closed"],steps:5,work:false,
-  music:p=>p.stage==="tomorrow"||p.stage==="review"?"centre":"close",
-  init(){wbPause()},
-  screen(p,x){const l=x.log,d=p.d,px=pxOf(x.dk);
-    if(p.stage==="review"){const meals=(l.food_entries||[]).map((f,i)=>{const q=f.pid&&px[f.pid],w=q&&q.status==="waiting",st=q&&q.type==="meal"?(q.d.move_status==="done"||q.d.move_status==="late"?"movement done":q.d.move_status==="missed"||(w&&nfNow()>q.d.due)?"no movement after":w?"movement pending":""):"";return `<div class="nf-li"><span>${esc(f.name||"Meal "+(i+1))} · ${Number(f.protein)||0}g</span><small class="muted">Recorded${st?" · "+st:""}</small></div>`}).join("");
-      const wk=Object.values(px).filter(q=>q.type==="workout").sort((a,b)=>b.t0-a.t0)[0];
-      return{title:"See your day.",body:`${nfMeasRow(x)}<div class="nf-list">${meals||`<div class="nf-li"><span>Meals</span><small class="muted">None recorded</small></div>`}
-        ${wk||l.train_done?`<div class="nf-li"><span>Workout${l.workout_name?" · "+esc(l.workout_name):""}</span><small class="muted">${wk?(wk.status==="done"&&wk.d.full?"Completed":wk.status==="ended"?"Ended early":"In progress"):"Ticked"}</small></div>`:""}
-        <div class="nf-li"><span>Conscious choices</span><small class="muted">${oxyOf(l).length} logged</small></div></div>
-        <button class="link" data-nf="nav" data-t="progress">Review your records</button>`,foot:`<button class="xp-go" data-nf="pa" data-a="next" data-v="clear">Continue</button>`}}
-    if(p.stage==="clear")return{title:"Put the day down.",sub:"What is still on your mind?",body:nfAsks(EVENING[1].asks,x)+nfAsks([{k:"_copytodos",type:"copytodos"}],x)+musicChip("close"),foot:`<button class="xp-go" data-nf="pa" data-a="next" data-v="tomorrow">Save & continue</button>`};
-    if(p.stage==="tomorrow")return{title:"Set tomorrow tonight.",sub:"Wake, intention, morning action, food, first priority & training.",body:nfAsks(TMR_ASKS,x)+`<button class="nf-li nf-chk" data-nf="nav" data-t="music"><span>Music · Day Close preference</span><span>${esc(musicFor("close").label)} ›</span></button>`,
-      foot:`<button class="xp-go" data-nf="pa" data-a="set">Set tomorrow</button>`};
-    if(p.stage==="present"){const done=oxyOf(l).filter(o=>o.from==="pm");
-      return{title:"Be here.",sub:"Let this be the only thing you are doing.",body:`${done.length?nfCard("Done tonight",esc(done.map(o=>o.item+" at "+o.at).join(", "))):""}<label class="nf-field">Your evening experience${nfPick("nf-eve","down",d.eve||PREFS().eveChoice)}</label><p class="xp-note">Put the screen aside when you're ready.</p>${musicChip("close")}`,
-        foot:done.length?`<button class="xp-go" data-nf="pa" data-a="next" data-v="check">I've finished</button>`:`<button class="xp-go" data-nf="pa" data-a="eve-start">Start</button><button class="link" data-nf="pa" data-a="eve-done">I've already done it</button>`}}
-    if(p.stage==="check")return{kick:"Day Close · Final self check",title:"Where are you now?",sub:"Your own response. Rate your zone, 1 to 10.",body:nfZone("pm_state",l.pm_state)+(l.pm_state?`<div class="nf-ok">${TICK} Your response will be saved for today.</div>`:""),
-      foot:`<button class="xp-go" data-nf="pa" data-a="finish" ${l.pm_state?"":"disabled"}>Finish Day Close</button>`};
-    return{kick:"Day closed",dash:false,title:"Day closed. Tomorrow is set.",body:`${l.tmr_wake?nfCard("Wake time",esc(l.tmr_wake)+" · saved for tomorrow"):""}${nfVideo("sleep")}`,
-      foot:`<button class="xp-go" data-nf="pa" data-a="bed">Begin sleep experience</button><button class="link" data-nf="pa" data-a="stay">Stay with my evening</button>`}},
-  act(p,a,b){const l=curCtx().log;
-    if(a==="next"){const st=b.dataset.v;if(st==="clear"&&!l.e1)edit("e1",nowHHMM());if(st==="tomorrow"&&!l.e2)edit("e2",nowHHMM());return pxGo(p,st)}
-    if(a==="set"){const miss=nfMissing(TMR_ASKS,curCtx().log);if(miss.length)return toast(miss[0]);if(!l.e3)edit("e3",nowHHMM());return pxGo(p,"present")}
-    if(a==="eve-start"){p.d.eve=nfVal("nf-eve");savePrefs({...PREFS(),eveChoice:p.d.eve});pxPut(p);return pxStart("choice",{d:{item:p.d.eve,g:"down",from:"pm",s0:nfNow(),ci:0},stage:"do",par:{id:p.id,dk:p.dk,ret:"check"}})}
-    if(a==="eve-done"){const it=nfVal("nf-eve");edit("oxygen",[...oxyOf(l),{id:uid(),item:it,g:"down",from:"pm",at:nowHHMM()}]);return pxGo(p,"check")}
-    if(a==="pm_state"){edit("pm_state",Number(b.dataset.v));return render()}
-    if(a==="finish"){if(!l.e5)edit("e5",nowHHMM());edit("dc_done",nowHHMM());p.d.closed=true;return pxGo(p,"closed")}
-    if(a==="bed"){p.status="done";p.t1=nfNow();pxPut(p);pxSetActive(null);return pxStart("bed",{from:"reset"})}
-    if(a==="stay"){p.from="reset";return pxFinish(p,"done","Day Close saved. Begin sleep from RESET when you're ready")}}};
-const nfMeasRow=x=>{const l=x.log,wk=x.wk||{},prot=Math.max(proteinOf(l.food_entries),Number(l.protein)||0),M=[["Steps",Number(l.steps)||0,Number(wk.steps)||0,v=>Math.round(v).toLocaleString("en-GB")],["Protein",prot,Number(wk.protein)||0,v=>Math.round(v)+"g"],["Water",Number(l.water)||0,Number(wk.water)||0,v=>v+"L"]];
-  return `<div class="rs-meas">${M.map(([lbl,v,t,f])=>`<div class="rs-m"><span class="rs-ml">${lbl}</span><b>${f(v)}${t?` <span>/ ${f(t)}</span>`:""}</b><small>${t?(v>=t?"Target hit":Math.max(0,100-Math.round(v/t*100))+"% left"):"No target"}</small></div>`).join("")}</div>`};
-
-// R13 Bedtime: Day Close can be finished first; this starts only when they're ready
-const BED_CUES=[["Lower the lights.","Let the room settle around you."],["Wash & change.","Your bedtime routine, one cue at a time."],["Make yourself comfortable.","Settle into bed. Let the guidance lead you."]];
-PROC.bed={name:"Sleep",stages:["prepare","comfort"],steps:0,music:"sleep",work:false,
-  screen(p){const i=Math.min(p.d.ci||0,BED_CUES.length-2);
-    if(p.stage==="prepare")return{kick:"Sleep · Prepare",title:BED_CUES[i][0],sub:BED_CUES[i][1],body:musicChip("sleep"),foot:`<button class="xp-go ghost" data-nf="pa" data-a="cue">Continue</button>`};
-    return{kick:"Sleep · Get comfortable",title:BED_CUES[2][0],sub:BED_CUES[2][1],body:`${musicChip("sleep")}<p class="xp-note">You can come back to sleep guidance without repeating your evening.</p>`,
-      foot:`<button class="xp-go" data-nf="pa" data-a="sleep">Start sleep guidance</button>`}},
-  act(p,a){if(a==="cue"){p.d.ci=(p.d.ci||0)+1;return pxGo(p,p.d.ci>=BED_CUES.length-1?"comfort":"prepare")}
-    if(a==="sleep"){p.status="done";p.t1=nfNow();pxPut(p);pxSetActive(null);return pxStart("sleep",{from:"reset"})}}};
-// R14 Sleep: fewer cues, longer quiet. No completion button; it never claims they fell asleep.
-const SLEEP_CUES=[["Let your face soften.","Unclench your jaw. Let your shoulders settle.",40],["Feel the body's support.","Notice your body resting on the bed.",60],["Let the breath find its own comfortable pace.","Nothing to force. Nothing to count.",90],["Nothing else to do tonight.","The screen away.",0]];
-PROC.sleep={name:"Sleep",stages:["guide"],steps:0,music:"sleep",work:false,
-  init(p){p.d.ci=0;p.d.c0=nfNow()},
-  screen(p){const i=Math.min(p.d.ci||0,SLEEP_CUES.length-1),c=SLEEP_CUES[i];
-    return{kick:i<3?"Sleep · Guided release":"Sleep",dash:false,title:c[0],sub:c[1],body:`<div class="nf-sleep" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>${musicChip("sleep")}`,
-      foot:i<3?`<button class="link" data-nf="pa" data-a="cue">Next</button>`:""}},
-  act(p,a){if(a==="cue"){p.d.ci=(p.d.ci||0)+1;p.d.c0=nfNow();return pxGo(p,"guide")}}};
-// Cues move on by themselves while the screen is on, with longer pauses each time
-setInterval(()=>{if(!DATA||!NF()||S.tab!=="exp")return;const p=pxActive();if(!p||p.type!=="sleep"||p.status!=="active")return;const i=p.d.ci||0,c=SLEEP_CUES[i];if(c&&c[2]&&nfNow()-p.d.c0>=c[2]*1000){p.d.ci=i+1;p.d.c0=nfNow();pxPut(p);render()}},5000);
-/* ---------- R11 community: a feed of shared experiences that invites you into your own ---------- */
-function nfFeedHtml(){
-  if(S.feed===undefined&&!S.feedLoading){S.feedLoading=true;api("/feed").then(d=>{S.feed=d.items||[];S.feedLoading=false;render()}).catch(()=>{S.feed=[];S.feedLoading=false;render()})}
-  const it=S.feed||[],lbl=i=>i.kind==="choice"?`${esc(i.item)}${i.secs?" · "+durTxt(i.secs):""}`:i.kind==="meal"?`Meal ${i.n} recorded${i.move==="next"?" · movement next":i.move==="done"?" · meal process complete":""}`:i.kind==="dayopen"?"Day Open complete":i.partial?"Workout ended early":"Workout completed";
-  return `<section class="stack" style="gap:10px"><div class="tab-head"><div><h1 class="display">Grow together.</h1><p class="muted">Small actions. Shared momentum.</p></div></div>
-    ${S.feed===undefined?`<p class="muted">Loading…</p>`:it.length?it.map(i=>`<div class="fd"><button class="fd-av" ${i.you?"":`data-member="${i.id}"`} aria-label="${esc(i.name)}">${i.avatar?`<img src="/api/avatar/${esc(i.avatar)}" alt="">`:esc(lbInit(i.name))}</button><div class="fd-m"><span><b>${esc(i.name)}${i.you?" (you)":""}</b> · ${esc(i.at)}</span><span class="fd-l">${lbl(i)}</span>${i.kind==="choice"?`<button class="link" data-nf="pv" data-item="${esc(i.item)}" data-g="${i.g}" data-who="${esc(i.name)}">View this choice ›</button>`:""}</div></div>`).join(""):`<p class="muted" style="font-size:13px">Nothing shared yet today. Members who join the leaderboard show here, & choices appear when someone shares one.</p>`}
-  </section>`}
-function nfChoicePv(){const v=S.pv||{},st=OX_STATES[v.g]||OX_STATES.centre,q=oxGuide(v.item,v.g);
-  return `<div class="stack"><button class="chip" data-tab="community" style="align-self:flex-start">‹ Community</button><div class="rs-saved">From ${esc(v.who||"a member")}'s shared choice</div>
-    <h1 class="display">${esc(v.item||"")}</h1><p class="muted">${esc(q.what||st.what)}</p>${nfVideo("choice")}<p class="xp-note">Prepare · Practise · Reflect</p>
-    <button class="xp-go" data-nf="pvstart">Start my experience</button><p class="xp-note">Follow the same guided process. Nothing is saved until you finish your own.</p></div>`}
-/* ---------- R09 shopping & preparation: preparing food records preparation, never intake ---------- */
-const PREP_TASKS=["Prepare tomorrow's vegetables","Batch cook protein","Portion & store"];
-function nfShopView(){const x=curCtx(),l=x.log,sh=shopHtml(l,false);
-  return `<div class="stack"><div class="tab-head"><div><h1 class="display">Shopping & preparation</h1><p class="muted">From tomorrow's planned meals.</p></div></div>
-    ${sh||`<section class="card"><p class="muted" style="margin:0">Plan tomorrow's meals first, in Day Close or My meal plans, & your list builds itself.</p><button class="btn" data-nf="nav" data-t="meals" style="margin-top:8px">My meal plans</button></section>`}
-    <section class="card stack" style="gap:8px"><h2 class="sec-title" style="font-size:20px;margin:0">Preparation</h2>${PREP_TASKS.map(t=>{const d=oxyOf(l).find(o=>o.from==="prep"&&o.item===t);return `<div class="nf-li"><span>${esc(t)}</span>${d?`<small>${TICK} ${esc(d.at)}</small>`:`<button class="btn" data-nf="prep" data-v="${esc(t)}">Start</button>`}</div>`}).join("")}</section></div>`}
-/* ---------- R15 Day Zero in the new flow: the start plan, then the existing set-up evening ---------- */
-function nfZeroView(x){const t=x.wk||{};
-  return `<div class="stack">${x.c.test?`<div class="demo-bar"><span><b>Test account</b> · Day Zero</span><span><button class="chip" data-act="test-next">Next day &rsaquo;</button></span></div>`:""}<div class="tab-head"><div><span class="eyebrow">Day Zero</span><h1 class="display">Your agreed daily targets.</h1></div></div>
-    <div class="rs-meas">${[["Steps",(Number(t.steps)||0).toLocaleString("en-GB")],["Protein",(t.protein||0)+"g"],["Water",(t.water||0)+"L"]].map(([a,b])=>`<div class="rs-m"><span class="rs-ml">${a}</span><b>${b}</b></div>`).join("")}</div>
-    <section class="rs-next"><span class="eyebrow">Prepare tomorrow</span><b>Plan your food, your morning action, your intention & your first priority.</b><button class="xp-go" data-nf="nav" data-t="process-old">Set up tonight</button></section>
-    <p class="xp-note">Saving Day Zero prepares your start plan. It doesn't complete Day 1.</p></div>`}
-/* ---------- R17 make it work for you ---------- */
-function nfPrefsHtml(){const a=A11Y(),act=pxActive();
-  return `<section class="card stack" style="gap:6px"><h2 class="sec-title" style="font-size:20px;margin:0">Make it work for you</h2>
-    <button class="ac-link" data-nf="nav" data-t="music">Music preferences <span>›</span></button>
-    <div class="ac-row"><span>Larger text</span>${nfTg("big",!!a.big)}</div><div class="ac-row"><span>Reduced motion</span>${nfTg("rm",!!a.rm)}</div><div class="ac-row"><span>Captions on guide videos</span>${nfTg("cc",a.cc!==false)}</div>
-    ${act?`<button class="rs-saved" data-nf="resume-id" data-id="${act.id}" data-dk="${act.dk}">Paused experience · ${esc(pxStepTxt(act))} · <b>Resume</b></button>`:""}</section>`}
-const NF_BREAKS=()=>["Fresh air",...oxyItems("centre"),...oxyItems("down")].filter((v,i,a)=>a.indexOf(v)===i);
-const nfBreakG=it=>it==="Fresh air"?"centre":oxyItems("down").includes(it)?"down":oxyItems("up").includes(it)?"up":"centre";
-
-// R08 the shared meal process: settle, eat, record once, then move within 30 minutes (not after Meal 1 or the final meal)
-const MOVE_MS=30*60000;
-PROC.meal={name:"Meal",stages:["settle","record","eat","move","past"],steps:p=>p&&(p.d.kind==="meal1"||p.d.kind==="final")?3:4,music:"centre",work:false,
-  init(p,x){const l=x.log,n=(l.food_entries||[]).length+1,d=p.d;d.n=d.n||n;if(d.kind==="pre"){d.pre=true;if(n===1)d.kind="meal1"}d.kind=d.kind||(n===1?"meal1":"ordinary");
-    if(d.plan!=null){const r=plannedMeals(x)[d.plan];if(r){d.items=[...(r.m.items||[])];d.protein=r.m.protein??"";d.name=r.m.name||"";d.slot=r.slot;d.planRef={plan:r.plan,slot:r.slot}}}
-    if(d.fav){const f=favsOf().find(f=>f.id===d.fav);if(f){d.items=[...(f.items||[])];d.protein=f.protein??"";d.name=f.name||""}}
-    d.items=d.items||[]},
-  screen(p,x){const d=p.d,nm=`Meal ${d.n}`,st=(lbl,i)=>`${nm} · ${lbl}${d.kind==="meal1"||d.kind==="final"?"":` · ${i} of 4`}`;
-    if(p.stage==="settle"){const v=Number(d.zone)||0,ok=!d.rerate||d.rated;
-      return{kick:st("Before eating",1),title:"Are you ready to eat?",sub:"Rate your zone, 1 to 10. Under 6 and you're ready. 6 or above, bring it down first.",
-        body:`${d.rerate?`<div class="rerate-note">${TICK} ${esc(d.rerate)}. Now rate where you are again.</div>`:""}${nfVideo("premeal")}${nfZone("zone",d.rerate&&!d.rated?0:v)}
-          ${v>=6&&ok?`${eatLvlCard(v)}<label class="nf-field">Bring it down with${nfPick("nf-down","down",d.down)}</label>`:""}
-          <button class="link" data-nf="go" data-st="past">Already eaten? Record what happened</button>`,
-        foot:v&&v<6&&ok?`<button class="xp-go" data-nf="go" data-st="record">Yes, I'm ready</button>`:v>=6&&ok?`<button class="xp-go" data-nf="pa" data-a="down-start">Bring it down first</button><button class="link" data-nf="go" data-st="record">Eat anyway</button>`:""}}
-    if(p.stage==="record"||p.stage==="past")return{kick:p.stage==="past"?`${nm} · Already eaten`:st("What you're eating",2),title:p.stage==="past"?"What did you eat?":"What are you eating?",
-      sub:p.stage==="past"?"Record what actually happened.":"Log it now, then eat with your full attention.",body:nfFoodForm(p)+(p.stage==="past"?`<div class="nf-q">Did you settle before eating?</div><div class="opts">${[["yes","Yes"],["no","No"]].map(([k,t])=>`<button class="chip" data-nf="pa" data-a="ppre" data-v="${k}" aria-pressed="${d.pre===k}">${t}</button>`).join("")}</div>`:"")+(S.nfErr?`<p class="nf-err" role="alert">${esc(S.nfErr)}</p>`:""),
-      foot:`<button class="xp-go" data-nf="pa" data-a="save">${p.stage==="past"?"Save food":"Log it & eat"}</button>`};
-    if(p.stage==="eat")return{kick:st("Eat",3),title:"Be with your food.",sub:"Notice the flavour, texture & aroma.",
-      body:`${d.items.length?nfCard("Logged",`${esc(d.items.join(", "))} · ${Number(d.protein)||0}g protein`):""}<p class="xp-note">Put your phone aside when you're ready.</p>${musicChip("centre")}`,
-      foot:`<button class="xp-go ghost" data-nf="pa" data-a="finished">I've finished eating</button><button class="link" data-nf="go" data-st="record">Change what I logged</button>`};
-    // move: the deadline comes from when they finished eating, not when they pressed save
-    const late=nfNow()>d.due;
-    return{kick:st("Movement",4),title:late?"Your movement window has passed.":"Move within 30 minutes.",
-      body:`<div class="nf-list"><div class="nf-li ok">Meal recorded ${TICK}</div><div class="nf-li">Movement next <span class="nf-circ"></span></div></div>
-        ${nfCard(`Finished eating ${esc(hhmmOf(d.fin))}`,late?`Window closed at ${esc(hhmmOf(d.due))}`:`Begin movement by ${esc(hhmmOf(d.due))}`)}
-        <label class="nf-field">Your planned movement${nfPick("nf-move","centre",d.move||nfWalk())}</label>${nfLinkable(p)}`,
-      foot:`<button class="xp-go" data-nf="pa" data-a="move-start">Start my movement</button><button class="link" data-nf="pa" data-a="later">${late?"Leave it for this meal":"Return to my day, move later"}</button>`}},
-  access:p=>p.stage==="settle"||p.stage==="record"?`<button class="ac-link" data-nf="go" data-st="past">Already eaten? Record it <span>›</span></button>`:"",
-  act(p,a,b){const d=p.d;
-    if(a==="zone"){d.zone=Number(b.dataset.v);d.rated=true;pxPut(p);if(d.kind==="meal1")edit("am_state",d.zone);return render()}
-    if(a==="down-start"){d.down=nfVal("nf-down");d.rated=false;pxPut(p);return immOpen(d.down,"down",{from:"tab",link:{pid:p.id,dk:p.dk,role:"settle"}})}
-    if(a==="finished")return nfMealFinished(p);
-    if(a==="ppre"){d.pre=b.dataset.v;pxPut(p);return render()}
-    if(a==="fadd"){nfFoodRead(p);const v=nfVal("nf-food");if(v&&!d.items.includes(v))d.items.push(v);S.nfErr="";pxPut(p);return render()}
-    if(a==="fown"){nfFoodRead(p);const v=nfVal("nf-own").trim();if(v&&!d.items.includes(v))d.items.push(v);S.nfErr="";pxPut(p);return render()}
-    if(a==="fdel"){nfFoodRead(p);d.items=d.items.filter(i=>i!==b.dataset.v);pxPut(p);return render()}
-    if(a==="final"){nfFoodRead(p);d.kind=d.kind==="final"?"ordinary":"final";pxPut(p);return render()}
-    if(a==="save")return nfMealSave(p);
-    if(a==="move-start"){d.move=nfVal("nf-move");pxPut(p);return immOpen(d.move,nfBreakG(d.move),{from:"move",link:{pid:p.id,dk:p.dk,role:"move"}})}
-    if(a==="link"){const e=oxyOf(curCtx().log).find(o=>o.id===b.dataset.v);if(!e)return;return nfMoveDone(p,e)}
-    if(a==="later"){if(nfNow()>d.due){d.move_status="missed";return pxFinish(p,"done","Meal saved")}return pxFinish(p,"waiting","Meal saved. Movement by "+hhmmOf(d.due))}},
-  imm(p,role,e){if(role==="settle"){p.d.rerate=e.item+" logged at "+e.at;p.d.rated=false;return pxGo(p,"settle")}if(role==="move")return nfMoveDone(p,e)}};
-const nfWalk=()=>oxyItems("centre").find(i=>/walk/i.test(i))||oxyItems("centre")[0];
-// A movement already logged after they finished eating can count, once
-function nfLinkable(p){const fin=hhmmOf(p.d.fin),es=oxyOf(curCtx().log).filter(o=>o.at>=fin&&o.from!=="am"&&!nfUsedFor(o.id,"meal"));
-  return es.length?`<div class="nf-q">Already moved since you ate?</div><div class="opts">${es.map(o=>`<button class="chip" data-nf="pa" data-a="link" data-v="${o.id}">${esc(o.item)} · ${esc(o.at)}</button>`).join("")}</div>`:""}
-const nfUsedFor=(oid,type)=>Object.values(pxOf(curCtx().dk)).some(q=>q.type===type&&q.d&&q.d.mid===oid);
-function nfMoveDone(p,e){p.d.mid=e.id;p.d.mat=nfNow();p.d.move_status=nfNow()>p.d.due?"late":"done";
-  // The same movement can also be the work reset if one's due soon: stored once, linked to both
-  let both="";if(wbOf()&&wbMs()>=WB_MAX-15*60000){wbBreak(e.id);both=" Also counted as your work reset."}
-  return pxFinish(p,"done","Movement recorded."+both)}
-function nfFoodForm(p){const d=p.d,cats=FOOD_CATS.filter(c=>c.items&&c.items.length);
-  return `<div class="nf-items">${d.items.length?d.items.map(i=>`<span class="chip on">${esc(i)}<button class="nf-x" data-nf="pa" data-a="fdel" data-v="${esc(i)}" aria-label="Remove ${esc(i)}">×</button></span>`).join(""):`<span class="muted">Add what you actually ate.</span>`}</div>
-    <select class="input nf-sel" id="nf-food" aria-label="Add a food from your list"><option value="">+ Add a food from your list</option>${cats.map(c=>`<optgroup label="${esc(c.name)}">${c.items.map(i=>`<option>${esc(i)}</option>`).join("")}</optgroup>`).join("")}</select>
-    <div class="nf-row"><input class="input" id="nf-own" maxlength="40" placeholder="Something else, or a swap"><button class="btn" data-nf="pa" data-a="fown">Add</button></div>
-    <div class="nf-row2"><label class="nf-field">Protein (g)<input class="input" type="number" inputmode="numeric" min="0" max="400" id="nf-prot" value="${esc(d.protein??"")}" placeholder="e.g. 40"></label>
-    ${p.stage==="past"?`<label class="nf-field">Finished eating<input class="input" type="time" id="nf-fin" value="${esc(d.fin?hhmmOf(d.fin):nowHHMM())}"></label>`:""}</div>
-    <label class="nf-field">What did you notice? <span class="muted">(private)</span><textarea class="input" id="nf-note" rows="2" maxlength="200">${esc(d.note||"")}</textarea></label>
-    ${d.kind!=="meal1"?`<button class="chip" data-nf="pa" data-a="final" aria-pressed="${d.kind==="final"}">This is my final meal today</button>`:""}`}
-function nfFoodRead(p){const d=p.d,pr=nfVal("nf-prot"),fn=nfVal("nf-fin"),nt=root.querySelector("#nf-note");if(pr!=="")d.protein=pr;if(nt)d.note=nt.value;if(fn){const t=new Date();const [h,m]=fn.split(":").map(Number);t.setHours(h,m,0,0);if(t.getTime()>nfNow()+60000)t.setDate(t.getDate()-1);d.fin=t.getTime()}}
-// One record per real meal: saving again updates the same entry
-function nfMealEntry(p){const d=p.d,l=curCtx().log,list=[...(l.food_entries||[])],at=d.fin?hhmmOf(d.fin):(d.at||nowHHMM());d.at=d.at||at;
-  const e={name:d.name||`Meal ${d.n}`,items:d.items,t:d.items.join(", "),at:d.fin&&p.stage==="past"?hhmmOf(d.fin):d.at,protein:Number(d.protein)||0,state:Number(d.zone)||"",...(d.fin?{fin:hhmmOf(d.fin)}:{}),pid:p.id,...(d.note?{note:d.note}:{}),...(p.stage==="past"||d.past?{past:true,pre:d.pre||""}:{}),...(d.planRef||{})};
-  const i=d.eid?list.findIndex(f=>f.id===d.eid):-1;if(i>=0)list[i]={...list[i],...e};else{d.eid=uid();list.push({id:d.eid,...e})}
-  edit("food_entries",list);edit("protein",proteinOf(list));return e}
-function nfMealSave(p){nfFoodRead(p);const d=p.d,own=nfVal("nf-own").trim();if(own&&!d.items.includes(own))d.items.push(own);
-  if(!d.items.length){S.nfErr="Add what you're eating: pick it from your list, or type it & tap Add.";pxPut(p);return render()}
-  if(d.protein===""||d.protein==null){S.nfErr="Add the protein for this meal, in grams.";pxPut(p);return render()}
-  S.nfErr="";
-  if(p.stage!=="past"){nfMealEntry(p);toast("Logged. Now eat with your full attention");return pxGo(p,"eat")}
-  if(!d.fin)d.fin=nfNow();d.past=true;const e=nfMealEntry(p);
-  if(d.kind==="meal1"||d.kind==="final"){d.move_status="none";return pxFinish(p,"done",`${e.name} recorded: ${e.protein}g protein`)}
-  d.due=d.fin+MOVE_MS;
-  // Already eaten & the window has gone: keep it honest, no new deadline
-  if(nfNow()>d.due){d.move_status="missed";return pxFinish(p,"done",`${e.name} recorded`)}
-  return pxGo(p,"move")}
-// Finished eating: the time goes on the same record, then the movement (not after Meal 1 or the final meal)
-function nfMealFinished(p){const d=p.d;d.fin=nfNow();const e=nfMealEntry(p);
-  if(d.kind==="meal1"||d.kind==="final"){d.move_status="none";return pxFinish(p,"done",`${e.name} done: ${e.protein}g protein`)}
-  d.due=d.fin+MOVE_MS;
-  if(d.kind==="pre"&&p.par)return pxFinish(p,"waiting",`${e.name} done. Your workout's movement counts`);
-  return pxGo(p,"move")}
-function nfMealStart(o){return pxStart("meal",{d:o||{}})}
-
-/* ---------- the bridge from the full-screen timer back into a process ---------- */
-function nfImmDone(link,e){const p=pxGet(link.pid,link.dk);if(!p){render();return}const D=PROC[p.type];if(D&&D.imm)return D.imm(p,link.role,e);pxGo(p,p.stage)}
-
-/* ---------- screens ---------- */
-function expView(){
-  const p=pxActive();if(!p){S.tab="reset";return resetView()}
-  const D=PROC[p.type],x=curCtx(),i=D.stages.indexOf(p.stage),n=pxSteps(p),sc=D.screen(p,x),paused=p.status==="paused";
-  const kick=sc.kick||`${D.name} · Step ${i+1} of ${n}`;
-  return `<div class="xp">
-    <div class="xp-bg"><span class="imm-blob b1"></span><span class="imm-blob b2"></span></div>
-    <div class="xp-in">
-    <div class="xp-top"><button class="xp-pill" data-nf="access" aria-haspopup="dialog">${NF_I.layers}Access</button><button class="xp-pill" data-nf="${paused?"resume":"pause"}">${paused?"▶ Resume":"❚❚ Pause"}</button></div>
-    <div class="xp-kick">${esc(kick)}</div>${n&&sc.dash!==false?`<div class="xp-dash" aria-hidden="true">${Array.from({length:n},(_,k)=>`<i class="${k<=Math.min(i,n-1)?"on":""}"></i>`).join("")}</div>`:""}
-    ${paused?`<div class="xp-paused"><div class="xp-pcirc">Session paused</div><p class="xp-note">Your place is saved.</p><button class="xp-go" data-nf="resume">Resume</button></div>`:`
-    <div class="xp-body">${sc.title?`<h1 class="xp-title">${sc.title}</h1>`:""}${sc.sub?`<p class="xp-sub">${sc.sub}</p>`:""}${sc.body||""}</div>
-    <div class="xp-foot">${sc.foot||""}</div>`}</div>
-    ${S.nfAccess?accessSheet(p):""}</div>`;
-}
-const nfTg=(k,on)=>`<button class="tgl" data-nf="a11y" data-k="${k}" data-v="${on?0:1}" aria-pressed="${on}"><span>${on?"On":"Off"}</span></button>`;
-function accessSheet(p){const a=A11Y(),D=p&&PROC[p.type],mc=D&&D.music?(typeof D.music==="function"?D.music(p):D.music):"centre",mu=musicFor(mc);
-  return `<div class="sheet-bg" data-nf="access-x" aria-hidden="true"></div><section class="sheet" role="dialog" aria-modal="true" aria-label="Access & controls"><span class="sheet-grab" aria-hidden="true"></span>
-    <h2 class="xp-h2">Access & controls</h2>
-    <div class="ac-row"><span>Captions</span>${nfTg("cc",a.cc!==false)}</div>
-    <div class="ac-row"><span>Text size</span><div class="seg2"><button data-nf="a11y" data-k="big" data-v="0" aria-pressed="${!a.big}" aria-label="Standard text">A</button><button data-nf="a11y" data-k="big" data-v="1" aria-pressed="${!!a.big}" aria-label="Larger text" style="font-size:19px">A</button></div></div>
-    <div class="ac-row"><span>Reduced motion</span>${nfTg("rm",!!a.rm)}</div>
-    <div class="ac-row"><span>Music · ${esc(mu.ctx)}<small>${esc(mu.label)}</small></span><span>${mu.url?`<a class="btn" href="${esc(mu.url)}" target="_blank" rel="noopener">Open</a> `:""}<button class="btn" data-nf="nav" data-t="music">Change</button></span></div>
-    ${p?`<button class="xp-go" data-nf="resume">Resume</button>${D.access?D.access(p):""}
-    <button class="ac-link" data-nf="browse">Browse Explore <span>›</span></button>
-    <button class="ac-link" data-nf="leave">Save & leave <span>›</span></button>
-    <button class="ac-link" data-nf="end">${S.nfEndArm?"Tap again to end this experience":"End experience"} <span>›</span></button>`:""}
-  </section>`}
-
-// R01 RESET: the day so far & what comes next. It only ever reads; it never clears anything.
-function resetView(){S.viewDay=null;
-  const x=curCtx(),l=x.log,wk=x.wk||{},pr=x.prev||{},prot=Math.max(proteinOf(l.food_entries),Number(l.protein)||0);
-  const M=[["steps","Steps",Number(l.steps)||0,Number(wk.steps)||0,v=>Math.round(v).toLocaleString("en-GB")],["protein","Protein",prot,Number(wk.protein)||0,v=>Math.round(v)+"g"],["water","Water",Number(l.water)||0,Number(wk.water)||0,v=>Number(v).toLocaleString("en-GB",{maximumFractionDigits:2})+"L"]];
-  const meas=M.map(([k,lbl,v,t,f])=>{const pc=t>0?Math.min(100,Math.round(v/t*100)):0,left=t>0?Math.max(0,100-Math.round(v/t*100)):null;
-    return `<button class="rs-m" data-nf="meas" data-k="${k}" aria-expanded="${S.nfMeas===k}"><span class="rs-ml">${lbl}</span><b>${f(v)}${t>0?` <span>/ ${f(t)}</span>`:""}</b><span class="rs-bar"><i style="width:${pc}%"></i></span><small>${t>0?(v>=t?(v>t?"Target hit · over":"Target hit"):left+"% left"):"No target set"}</small></button>`}).join("");
-  const intent=l.intention||pr.intentions||"",open=pxOpen(x.dk),act=pxActive(),w=wbOf(),due=wbDueAt(w);
-  const pct=nfDayPct(x),tl=nfTimeline(x),nx=nfNext(x,open);
-  const c=x.c,dn=x.dn,today=x.today;
-  return `<div class="stack rs">
-    ${c.test&&dn===today?`<div class="demo-bar"><span><b>Test account</b> · ${dayLabel(dn)}</span><span style="display:flex;gap:6px;flex-wrap:wrap"><button class="chip" data-act="test-next" ${dn>=PROGRAMME_DAYS?"disabled":""}>Next day &rsaquo;</button><button class="chip" data-act="test-restart">${S.restartArm?"Tap again to wipe & restart":"Restart at Day Zero"}</button></span></div>`:""}
-    <div class="rs-head"><div><span class="eyebrow">${esc(fmtLong(x.date))}</span><h1 class="display rs-day">${dayLabel(x.today)}</h1></div></div>
-    <div class="rs-meas">${meas}</div>${S.nfMeas?nfMeasEdit(S.nfMeas,l):""}
-    <div class="rs-mid"><div class="rs-ring">${ring(pct,64)}<b>${pct}%</b></div><span>Day complete</span><div class="rs-wake"><small>Wake</small><b>${l.woke_at?esc(l.woke_at):"—"}</b></div></div>
-    ${intent?`<div class="rs-int"><span class="eyebrow">Intention</span><b>${esc(intent)}</b></div>`:""}
-    ${nx}
-    ${tl.length?`<section class="rs-tl"><h2 class="sec-title">Your day so far</h2>${tl.map(r=>`<div class="tl-r${r.p?" pend":""}"><span class="tl-dot">${r.p?"":TICK}</span><span class="num">${esc(r.t)}</span><span>${esc(r.l)}</span></div>`).join("")}</section>`:""}
-    <div class="rs-links">
-      ${w?`<button class="rs-link" data-nf="nav" data-t="focus">⏱ <span>${w.run&&due?`Work reset by ${esc(hhmmOf(due))}`:`Work block paused · ${Math.round(wbMs(w)/60000)} of 90 min`}</span>${NF_I.chev}</button>`:""}
-      <button class="rs-link" data-nf="nav" data-t="subconscious">◎ <span>Conscious Choices</span>${NF_I.chev}</button>
-      <button class="rs-link" data-nf="meal">🍽 <span>Log meal</span>${NF_I.chev}</button>
-      ${l.train==="yes"&&!l.train_done?`<button class="rs-link" data-nf="workout">🏋 <span>Workout${l.train_time?" · "+esc(l.train_time):""}</span>${NF_I.chev}</button>`:""}
-      <button class="rs-link" data-nf="nav" data-t="focus">☑ <span>To-Do List</span>${NF_I.chev}</button>
-    </div>
-    ${l.e5||l.dc_done?`<p class="rs-close">${TICK} Day Close complete</p>`:`<button class="rs-close" data-nf="dayclose">Day Close · When you're ready</button>`}
-  </div>`;
-}
-// Process completion for the day (separate from steps, protein & water)
-function nfDayPct(x){const l=x.log,planned=plannedMeals(x).length||4,meals=Math.min(planned,(l.food_entries||[]).length),tot=2+planned;return Math.round(((l.m4?1:0)+meals+(l.e5||l.dc_done?1:0))/tot*100)}
-function nfTimeline(x){const l=x.log,R=[],px=pxOf(x.dk);
-  if(l.woke_at)R.push({t:l.woke_at,l:"Woke up"});
-  oxyOf(l).forEach(o=>R.push({t:o.at,l:(o.from==="am"?"Morning choice: ":o.from==="reset"?"Work reset: ":o.from==="move"?"Movement: ":"Choice: ")+o.item+(o.secs?" ("+durTxt(o.secs)+")":"")}));
-  (l.food_entries||[]).forEach((f,i)=>{const p=f.pid&&px[f.pid],w=p&&p.status==="waiting",pend=w&&nfNow()<=p.d.due;R.push({t:f.at||"",l:`${f.name||"Meal "+(i+1)} · ${Number(f.protein)||0}g protein${pend?" · movement next":w?" · movement window passed":""}`,p:pend})});
-  if(l.m4)R.push({t:l.m4,l:"Day Open complete"});
-  todosOf(l,"todos").filter(t=>t.done&&/^\d\d:\d\d$/.test(t.done)).forEach(t=>R.push({t:t.done,l:"Task done: "+t.t}));
-  if(l.train_done)R.push({t:l.train_done,l:"Workout"+(l.workout_name?": "+l.workout_name:"")+(l.wk_partial?" · ended early":"")});
-  return R.filter(r=>r.t).sort((a,b)=>a.t.localeCompare(b.t))}
-// The one thing that comes next
-function nfNext(x,open){const l=x.log,act=pxActive(),card=(eb,t,btn,data)=>`<section class="rs-next"><span class="eyebrow">${eb}</span><b>${t}</b><button class="xp-go" ${data}>${btn}</button></section>`;
-  if(act)return card(act.status==="paused"?"Paused experience":"In progress",esc(pxStepTxt(act)),"Resume",`data-nf="resume-id" data-id="${act.id}" data-dk="${act.dk}"`);
-  if(wbDue())return card("Work reset · due now","Time to reset. Your place is saved.","Reset",`data-nf="reset-due"`);
-  const mv=open.find(p=>p.type==="meal"&&p.status==="waiting");if(mv&&nfNow()<=mv.d.due)return card("Movement next",`Meal ${mv.d.n} recorded · move by ${esc(hhmmOf(mv.d.due))}`,"Start my movement",`data-nf="resume-id" data-id="${mv.id}" data-dk="${mv.dk}"`);
-  const other=open.find(p=>p.status!=="waiting");if(other)return card("Paused experience",esc(pxStepTxt(other)),"Resume",`data-nf="resume-id" data-id="${other.id}" data-dk="${other.dk}"`);
-  // Evening: closing the day comes first, even if Day Open was missed
-  const ev=new Date().getHours()>=18;
-  if(ev&&!l.dc_done&&!l.e5)return card("Day Close","Review, clear your thoughts, set tomorrow & be present.","Start Day Close",`data-nf="dayclose"`);
-  if(l.dc_done&&ev){const sl=Object.values(pxOf(x.dk)).find(q=>q.type==="sleep");return card("Bedtime",sl?"Come back to sleep guidance whenever you need it.":"Begin when you're ready.",sl?"Resume sleep guidance":"Begin sleep experience",`data-nf="sleep"`)}
-  if(!l.m4)return card("Day Open",l.woke_at?"Carry on where you left off.":"Wake, activate, settle, Meal 1, centre.",l.woke_at?"Continue Day Open":"Start Day Open",`data-nf="dayopen"`);
-  const nt=nextTask(l);if(nt)return card("Start my priority task",esc(nt.t),"Start my priority task",`data-nf="task" data-id="${nt.id}"`);
-  return card("Your day","Nothing waiting. Choose what comes next.","Open Conscious Choices",`data-nf="nav" data-t="subconscious"`)}
-function nfMeasEdit(k,l){
-  if(k==="steps")return `<div class="nf-card rs-edit"><label class="nf-field">Steps so far<input class="input" type="number" inputmode="numeric" min="0" max="100000" id="nf-steps" value="${esc(l.steps||"")}"></label><button class="btn primary" data-nf="msave" data-k="steps">Save</button></div>`;
-  if(k==="water")return `<div class="nf-card rs-edit"><span class="nf-lbl">Water today</span><b>${Number(l.water||0).toLocaleString("en-GB",{maximumFractionDigits:2})}L</b><div class="opts"><button class="chip" data-nf="water" data-v="-0.25">− 250ml</button><button class="chip" data-nf="water" data-v="0.25">+ 250ml</button><button class="chip" data-nf="water" data-v="0.5">+ 500ml</button></div></div>`;
-  return `<div class="nf-card rs-edit"><span class="nf-lbl">Protein</span><span class="xp-note" style="text-align:left">Protein adds up from the meals you record.</span><button class="btn primary" data-nf="meal">Log a meal</button></div>`}
-// Explore: look around freely; nothing here starts or logs anything until you choose to
-function exploreView(){const act=pxActive(),row=(t,lbl,sub,ic)=>`<button class="ex-row" data-nf="nav" data-t="${t}"><span class="ex-ic" aria-hidden="true">${ic}</span><span><b>${lbl}</b>${sub?`<small>${sub}</small>`:""}</span>${NF_I.chev}</button>`;
-  return `<div class="stack"><div class="tab-head"><div><h1 class="display">Explore</h1><p class="muted">Look around at your own pace.</p></div></div>
-    <div class="ex-list">${row("nfproc","The Process","Day Open, focus, meals, Day Close","↻")}${row("subconscious","Conscious Choices","High arousal · Centred · Low arousal","◎")}${row("meals","Food & Meals","Plans, favourites & today's meals","🍽")}${row("shop","Shopping & preparation","From tomorrow's plan","🛒")}${row("training","Workouts","","🏋")}${row("focus","To-Do List","","☑")}${row("progress","Progress & review","","📈")}${row("music","Music","","♫")}${row("community","Community","","👥")}${row("account","Your profile","","👤")}${row("days","Your 21 days","","📅")}${row("rules","Rules & FAQs","","?")}</div>
-    ${act?`<button class="rs-saved" data-nf="resume-id" data-id="${act.id}" data-dk="${act.dk}">Your place is saved · ${esc(pxStepTxt(act))} · <b>Resume</b></button>`:""}</div>`}
-function nfProcView(){const x=curCtx(),l=x.log,it=(t,d,btn,data,done)=>`<div class="nf-card nf-pr"><b>${t}</b><span class="xp-note" style="text-align:left">${d}</span>${done?`<span class="nf-ok">${TICK} ${done}</span>`:`<button class="btn primary" ${data}>${btn}</button>`}</div>`;
-  return `<div class="stack"><div class="tab-head"><div><h1 class="display">The Process</h1><p class="muted">Each part of your day, one step at a time.</p></div></div>
-    ${it("Day Open","Wake, activate, settle, Meal 1, then centre before you begin.",l.woke_at&&!l.m4?"Continue":"Start",`data-nf="dayopen"`,l.m4?"Done at "+l.m4:"")}
-    ${it("Your priority task","One task, full attention. Reset within every 90 minutes of work.","Start my priority task",`data-nf="task"`,"")}
-    ${it("A meal","Settle, eat with attention, record it, then move within 30 minutes.","Start a meal",`data-nf="meal"`,"")}
-    ${it("Workout","Eight guided stages, from settling to closing & reflecting.","Start workout",`data-nf="workout"`,l.train_done&&!l.wk_partial?"Trained at "+l.train_done:"")}
-    ${it("Day Close","Review today, clear your thoughts, set tomorrow & be present.",l.e1&&!l.dc_done?"Continue":"Start Day Close",`data-nf="dayclose"`,l.dc_done?"Closed at "+l.dc_done:"")}
-    ${it("Bedtime & sleep","Prepare the room, get comfortable, then quiet guidance.","Begin",`data-nf="sleep"`,"")}
-  </div>`}
-function focusView(){const x=curCtx(),l=x.log,nt=nextTask(l),w=wbOf();
-  return `<div class="stack">${l.m4?`<section class="rs-open"><span class="nf-ok">${TICK} Day Open complete · ${esc(l.m4)}</span><h1 class="display">Your day is open.</h1></section>`:`<div class="tab-head"><div><h1 class="display">To-Do List</h1></div></div>`}
-    <section class="card"><div class="sec-head"><h2 class="sec-title" style="font-size:20px">Your to-do list</h2></div>${nt?`<p class="xp-note" style="text-align:left;margin:0 0 8px">Your priority task: <b>${esc(nt.t)}</b></p>`:""}${todoHtml("todos",l,true,false)}</section>
-    ${w?`<p class="muted" style="font-size:13px">Work block · ${Math.round(wbMs(w)/60000)} of 90 min${w.run?` · reset by ${esc(hhmmOf(wbDueAt(w)))}`:" · paused"}</p>`:""}
-    ${nt?`<button class="xp-go" data-nf="task" data-id="${nt.id}">Start my priority task</button>`:""}</div>`}
-function musicView(){const mu=PREFS().music||{};
-  return `<div class="stack"><div class="tab-head"><div><h1 class="display">Music for your day</h1><p class="muted">Saved separately for each part of your day. Links open in your own music app.</p></div></div>
-    ${MUSIC_CTX.map(([k,lbl,g])=>{const m=mu[k]||{},opts=[...(PR_PLAYLISTS[k]?[["pr","Project Reset playlist"]]:[]),["mine","My playlist"],["none","No music"]];
-      return `<section class="card stack" style="gap:8px"><b>${lbl}</b><small class="muted">${esc((MUSIC[g]||[,""])[1])}</small><div class="opts">${opts.map(([v,t])=>`<button class="chip" data-nf="mus" data-k="${k}" data-v="${v}" aria-pressed="${m.mode===v}">${t}</button>`).join("")}</div>
-        ${m.mode==="mine"?`<div class="nf-row"><input class="input" id="mus-${k}" placeholder="Paste your playlist link" value="${esc(m.url||"")}"><button class="btn" data-nf="musurl" data-k="${k}">Save</button></div>`:""}</section>`}).join("")}</div>`}
-
-/* ---------- clicks for the new flow ---------- */
-function nfClick(b){const a=b.dataset.nf,p=pxActive();
-  if(a==="access"){S.nfAccess=true;S.nfEndArm=false;return render()}
-  if(a==="access-x"){S.nfAccess=false;return render()}
-  if(a==="a11y"){savePrefs({...PREFS(),a11y:{...A11Y(),[b.dataset.k]:b.dataset.v==="1"}});return render()}
-  if(a==="pause"&&p){p.status="paused";pxPut(p);const D=PROC[p.type];if(D.pause)D.pause(p);return render()}
-  if(a==="resume"&&p){p.status="active";pxPut(p);const D=PROC[p.type];if(D.resume)D.resume(p);S.nfAccess=false;S.tab="exp";return render()}
-  if(a==="resume-id"){const q=pxGet(b.dataset.id,b.dataset.dk);if(!q)return render();const D=PROC[q.type];if(D.resume)D.resume(q);return pxGo(q,q.stage)}
-  if(a==="browse"){S.nfAccess=false;S.tab="explore";return render()}
-  if(a==="leave"&&p){p.status="paused";pxPut(p);const D=PROC[p.type];if(D.pause)D.pause(p);S.nfAccess=false;S.tab="reset";toast("Saved. Resume from RESET");return render()}
-  if(a==="end"&&p){if(!S.nfEndArm){S.nfEndArm=true;return render()}S.nfEndArm=false;const D=PROC[p.type];if(D.pause)D.pause(p);if(D.end)D.end(p);return pxFinish(p,"ended","Ended. What you did is saved")}
-  if(a==="go"&&p){return pxGo(p,b.dataset.st)}
-  if(a==="pa"&&p){const D=PROC[p.type];return D.act&&D.act(p,b.dataset.a,b)}
-  if(a==="nav"){S.nfAccess=false;if(S.tab!==b.dataset.t)navPush();S.tab=b.dataset.t;window.scrollTo(0,0);return render()}
-  if(a==="dayopen"){const q=Object.values(pxOf(curCtx().dk)).find(q=>q.type==="dayopen"&&["active","paused"].includes(q.status));return q?pxGo(q,q.stage):pxStart("dayopen")}
-  if(a==="task"){const l=curCtx().log,t=b.dataset.id?todosOf(l,"todos").find(t=>t.id===b.dataset.id):nextTask(l);if(!t){S.tab="focus";toast("Add a task to your to-do list first");return render()}return pxStart("task",{d:{tid:t.id,t:t.t}})}
-  if(a==="meal")return nfMealStart({});
-  if(a==="pv"){S.pv={item:b.dataset.item,g:b.dataset.g,who:b.dataset.who};navPush();S.tab="choicepv";window.scrollTo(0,0);return render()}
-  if(a==="pvstart"){const v=S.pv||{};return pxStart("choice",{d:{item:v.item,g:v.g,via:"From "+(v.who||"a member")+"'s shared choice"},from:"community"})}
-  if(a==="prep")return pxStart("choice",{d:{item:b.dataset.v,g:"centre",from:"prep"},from:"shop"});
-  if(a==="dayclose"){const q=Object.values(pxOf(curCtx().dk)).find(q=>q.type==="dayclose"&&["active","paused"].includes(q.status));return q?pxGo(q,q.stage):pxStart("dayclose")}
-  if(a==="sleep"){const all=Object.values(pxOf(curCtx().dk)),q=all.find(q=>(q.type==="sleep"||q.type==="bed")&&["active","paused"].includes(q.status));if(q)return pxGo(q,q.stage);const done=all.find(q=>q.type==="sleep");return done?pxStart("sleep"):pxStart("bed")}
-  if(a==="workout"){const q=Object.values(pxOf(curCtx().dk)).find(q=>q.type==="workout"&&["active","paused"].includes(q.status));return q?pxGo(q,q.stage):pxStart("workout")}
-  if(a==="reset-due"){const tp=Object.values(pxOf(curCtx().dk)).find(q=>q.type==="task"&&["active","paused"].includes(q.status));return pxStart("workreset",{par:tp?{id:tp.id,dk:tp.dk,ret:"focus"}:null})}
-  if(a==="meas"){S.nfMeas=S.nfMeas===b.dataset.k?null:b.dataset.k;return render()}
-  if(a==="msave"){const v=Math.max(0,Math.round(Number(nfVal("nf-steps"))||0));edit("steps",v);S.nfMeas=null;toast("Steps saved");return render()}
-  if(a==="water"){const v=Math.max(0,Math.round(((Number(curCtx().log.water)||0)+Number(b.dataset.v))*100)/100);edit("water",v);return render()}
-  if(a==="mus"){const mu={...(PREFS().music||{})};mu[b.dataset.k]={...(mu[b.dataset.k]||{}),mode:b.dataset.v};savePrefs({...PREFS(),music:mu});return render()}
-  if(a==="musurl"){const u=nfVal("mus-"+b.dataset.k).trim();if(u&&!/^https:\/\//.test(u))return toast("Paste a link starting with https://");const mu={...(PREFS().music||{})};mu[b.dataset.k]={...(mu[b.dataset.k]||{}),mode:"mine",url:u};savePrefs({...PREFS(),music:mu});toast("Saved");return render()}
-}
-// Work reset due while working: save the task & bring the break forward
-setInterval(()=>{if(!DATA||!NF()||IMM)return;const p=pxActive();if(p&&p.type==="task"&&p.status==="active"&&p.stage==="focus"&&wbDue()){p.status="paused";pxPut(p);toast("Time to reset");pxStart("workreset",{par:{id:p.id,dk:p.dk,ret:"focus"}})}else if((S.tab==="reset"||S.tab==="exp"&&p&&p.type==="task")&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||""))render()},30000);
-
-// Ellis's switch for the new guided flow: test accounts first, then everyone when it's ready
-function flowCard(){const all=DATA.settings&&DATA.settings.flow==="all",arm=S.flowArm;
-  return `<section class="card stack" style="gap:10px"><div class="sec-head"><h2 class="sec-title" style="font-size:20px">New guided flow</h2><span class="badge${all?" ok":""}">${all?"Everyone":"Test accounts only"}</span></div>
-    <p class="muted" style="font-size:13px;margin:0">${all?"Every client sees the new flow: Explore, RESET & Community, with guided Day Open, meals, workouts, Day Close & sleep.":"Only test accounts see the new flow. Every other client keeps the current app until you switch it on."}</p>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">${all?`<button class="btn" data-act="flow-test">${arm==="test"?"Tap again to go back to test accounts only":"Back to test accounts only"}</button>`:`<button class="btn primary" data-act="flow-all">${arm==="all"?"Tap again to switch everyone over":"Switch everyone to the new flow"}</button>`}${arm?`<button class="btn" data-act="flow-cancel">Cancel</button>`:""}</div></section>`}
 /* ---------- handlers ---------- */
 function edit(k,v){const x=curCtx();saveEdit(x.c.id,x.dk,k,v)}
 function setMeals(fn){const x=curCtx();const meals=mealsOf(x.log).map(i=>({...i}));saveEdit(x.c.id,x.dk,"meals",fn(meals)||meals)}
@@ -5425,7 +4700,6 @@ root.addEventListener("click",e=>{
   const b=e.target.closest("button,[data-client],[data-member]");if(!b)return;
   for(const t in timers)clearTimeout(timers[t]); // a tap means typing is finished; its value was saved on change
   const act=b.dataset.act;
-  if(b.dataset.nf)return nfClick(b);
   if(b.dataset.member){if(S.tab!=="member")navPush();S.member={id:b.dataset.member,date:""};S.mem=null;S.memErr="";S.tab="member";memLoad();window.scrollTo(0,0);return render()}
   if(b.dataset.memday!==undefined){if(!b.dataset.memday)return;S.member={...S.member,date:b.dataset.memday};memLoad();return}
   if(b.dataset.cmday!==undefined){if(!b.dataset.cmday)return;S.cmDate=b.dataset.cmday;lbLoad();return}
@@ -5485,7 +4759,7 @@ root.addEventListener("click",e=>{
   if(b.dataset.guidepage){navPush();S.guideFrom={y:window.scrollY,tab:S.tab,rerate:b.dataset.rerate||""};S.tab=b.dataset.guidepage;if(b.dataset.gomseg){S.mseg=b.dataset.gomseg;S.favDraft=null;S.planDraft=null}render();window.scrollTo(0,0);if(b.dataset.scrollto){const el=document.getElementById(b.dataset.scrollto);if(el)window.scrollTo(0,el.getBoundingClientRect().top+window.scrollY-80)}return}
   if(b.dataset.logmeal1){navPush();S.guideFrom={y:window.scrollY,tab:"today",meal1:true};S.tab="meals";S.mseg="today";S.eatAsk=null;S.mealDraft=[];S.favDraft=null;S.planDraft=null;render();window.scrollTo(0,0);return}
   if(b.dataset.guideback){const y=S.guideFrom?S.guideFrom.y:0;S.tab=S.guideFrom&&S.guideFrom.tab||"today";S.guideFrom=null;render();window.scrollTo(0,y);return}
-  if(b.dataset.tab){S.guideFrom=null;S.rerateFlash=null;if(b.dataset.tab==="community")S.feed=undefined;if(S.session.role==="coach"){S.coachTab=b.dataset.tab;S.detail=null}else{if(S.tab!==b.dataset.tab)navPush();S.tab=b.dataset.tab}render();window.scrollTo(0,0);return}
+  if(b.dataset.tab){S.guideFrom=null;S.rerateFlash=null;if(S.session.role==="coach"){S.coachTab=b.dataset.tab;S.detail=null}else{if(S.tab!==b.dataset.tab)navPush();S.tab=b.dataset.tab}render();window.scrollTo(0,0);return}
   if(b.dataset.phase||b.dataset.jump){const id=b.dataset.phase||b.dataset.jump;S.scrollTo=id==="score"?"score":id;render();return}
   if(b.dataset.open){S.open[b.dataset.open]=true;S.scrollTo=b.dataset.open;return render()}
   if(b.dataset.collapse){S.open[b.dataset.collapse]=false;S.scrollTo=b.dataset.collapse;return render()}
@@ -5500,8 +4774,6 @@ root.addEventListener("click",e=>{
   if(b.dataset.hview){S.hview=b.dataset.hview;return render()}
   if(b.dataset.sort){const k=b.dataset.sort;S.sort=S.sort.k===k?{k,dir:-S.sort.dir}:{k,dir:k==="name"||k==="status"||k==="last"?1:-1};return render()}
   if(act==="send-note"){const v=root.querySelector("#coachNote").value.trim(),id=b.dataset.c;b.disabled=true;api("/clients/"+id+"/note",{method:"PUT",body:{text:v}}).then(()=>{DATA.notes=DATA.notes||{};DATA.notes[id]={text:v,at:Date.now()};toast(v?"Note sent":"Note cleared");render()}).catch(x=>{toast(x.message);b.disabled=false});return}
-  if(act==="flow-cancel"){S.flowArm=null;return render()}
-  if(act==="flow-all"||act==="flow-test"){const v=act==="flow-all"?"all":"test";if(S.flowArm!==v){S.flowArm=v;return render()}S.flowArm=null;api("/settings",{method:"PUT",body:{flow:v}}).then(()=>{DATA.settings=DATA.settings||{};DATA.settings.flow=v;toast(v==="all"?"Everyone now has the new flow":"Back to test accounts only");render()}).catch(x=>toast(x.message||"Couldn't save"));return}
   if(act==="save-launch"||act==="clear-launch"){const v=act==="clear-launch"?"":(root.querySelector("#launch-date").value||"");api("/settings",{method:"PUT",body:{launch:v}}).then(()=>{DATA.settings=DATA.settings||{};DATA.settings.launch=v;toast(v?"Start date saved":"No start date: New clients start straight away");render()}).catch(x=>toast(x.message||"Couldn't save"));return}
   if(act==="save-quote"){const q={text:root.querySelector("#q-text").value.trim(),by:root.querySelector("#q-by").value.trim()};api("/settings",{method:"PUT",body:{quote:q}}).then(()=>{DATA.settings=DATA.settings||{};DATA.settings.quote=q;toast(q.text?"Quote saved":"Quote removed")}).catch(x=>toast(x.message));return}
   if(act==="save-weeks"){
@@ -5572,7 +4844,7 @@ root.addEventListener("click",e=>{
   if(b.dataset.oxywhy){S.oxyWhy=S.oxyWhy===b.dataset.oxywhy?null:b.dataset.oxywhy;return render()}
   if(b.dataset.oxyresp){const [id,k]=b.dataset.oxyresp.split("|"),l=oxyOf(curCtx().log);edit("oxygen",l.map(o=>o.id===id?{...o,resp:o.resp===k?"":k}:o));S.oxyResp=null;toast("Response logged");return render()}
   if(b.dataset.oxy){const it=b.dataset.oxy,g=b.dataset.oxyg,from=b.dataset.oxyfrom||"",l=oxyOf(curCtx().log),on=!b.dataset.oxyadd&&l.find(o=>o.item===it&&o.g===g&&o.from===from);const t=nowHHMM(),nid=uid();edit("oxygen",on?l.filter(o=>o.id!==on.id):[...l,{id:nid,item:it,g,from,at:t}]);if(!on)return oxyAfter(it,from,nid,t);return render()}
-  if(b.dataset.oxystart){if(NF())return pxStart("choice",{d:{item:b.dataset.oxystart,g:b.dataset.oxyg}});immOpen(b.dataset.oxystart,b.dataset.oxyg);return}
+  if(b.dataset.oxystart){immOpen(b.dataset.oxystart,b.dataset.oxyg);return}
   if(b.dataset.oxydel){edit("oxygen",oxyOf(curCtx().log).filter(o=>o.id!==b.dataset.oxydel));return render()}
   if(b.dataset.oxyopen){S.oxyOpen=S.oxyOpen===b.dataset.oxyopen?null:b.dataset.oxyopen;return render()}
   if(b.dataset.vid){S.vid=S.vid===b.dataset.vid?null:b.dataset.vid;return render()}
@@ -5596,7 +4868,7 @@ root.addEventListener("click",e=>{
   if(b.dataset.tmrmode){const m=b.dataset.tmrmode;edit("tmr_mmode",m);if(m!=="plan")edit("tmr_mplan","");if(m!=="favs")edit("tmr_favs",[]);return render()}
   if(b.dataset.tfadd){const l=curCtx().log;edit("tmr_favs",[...(l.tmr_favs||[]),b.dataset.tfadd]);return render()}
   if(b.dataset.tfrm){const l=curCtx().log,t=[...(l.tmr_favs||[])];t.splice(Number(b.dataset.tfrm),1);edit("tmr_favs",t);return render()}
-  if(b.dataset.plannedlog){const i=Number(b.dataset.plannedlog);if(!plannedMeals(curCtx())[i])return;if(NF()&&!b.dataset.m1)return nfMealStart({plan:i});if(!b.dataset.m1&&eatAskNeeded())return openEatAsk({kind:"planned",i});return plannedGo(i,!!b.dataset.m1)}
+  if(b.dataset.plannedlog){const i=Number(b.dataset.plannedlog);if(!plannedMeals(curCtx())[i])return;if(!b.dataset.m1&&eatAskNeeded())return openEatAsk({kind:"planned",i});return plannedGo(i,!!b.dataset.m1)}
   if(b.dataset.plog){const l=curCtx().log,pl=mplansOf().find(p=>p.id===l.mplan),i=Number(b.dataset.plog),f=pl&&slotMeal(pl.meals[i]);if(!f)return;const list=[...(l.food_entries||[]),{id:uid(),name:f.name||"Meal "+(i+1),items:f.items,t:f.items.join(", "),at:nowHHMM(),protein:Number(f.protein)||0,fav:f.fav,plan:pl.id,slot:i}];edit("food_entries",list);edit("protein",proteinOf(list));toast(`Meal ${i+1} logged: ${Number(f.protein)||0}g protein`);if(backAfterMeal())return;return render()}
   if(b.dataset.favnew){S.favDraft={name:"",items:[],protein:null};return render()}
   if(b.dataset.favedit){const f=favById(b.dataset.favedit);if(f)S.favDraft=JSON.parse(JSON.stringify(f));return render()}
@@ -5626,7 +4898,7 @@ root.addEventListener("click",e=>{
   if(b.dataset.plansave){const pd=S.planDraft,name=(pd.name||"").trim();if(!name){toast("Give it a name");return}if(!pd.count||!pd.kind){toast("Pick how many meals and the type of day");return}const miss=Array.from({length:pd.count},(_,i)=>i).filter(i=>!slotMeal(pd.meals[i]));if(miss.length){toast(`Add Meal ${miss[0]+1}, or pick fewer meals`);return}
     const pl={id:pd.id||uid(),name,count:pd.count,kind:pd.kind,after:pd.after||0,meals:pd.meals.slice(0,pd.count),...(pd.from?{from:pd.from,ev:2}:{})};setPrefs(pr=>{pr.mplans=pr.mplans||[];const i=pr.mplans.findIndex(x=>x.id===pl.id);if(i>=0)pr.mplans[i]=pl;else pr.mplans.push(pl)});S.planDraft=null;toast("Meal plan saved");if(S.guideFrom&&S.guideFrom.mkplan){const y=S.guideFrom.y;S.guideFrom=null;S.tab="today";edit("tmr_mmode","plan");edit("tmr_mplan",pl.id);render();window.scrollTo(0,y);return}return render()}
   if(b.dataset.planuse){if(curCtx().dn<1){toast("Plans start on Day 1");return}edit("mplan",b.dataset.planuse);S.mseg="today";toast("Following this plan today");window.scrollTo(0,0);return render()}
-  if(b.dataset.mnew){if(NF())return nfMealStart({});if(eatAskNeeded())return openEatAsk({kind:"new"});S.mealDraft=[];S.mealOther=false;return render()}
+  if(b.dataset.mnew){if(eatAskNeeded())return openEatAsk({kind:"new"});S.mealDraft=[];S.mealOther=false;return render()}
   if(b.dataset.eatrate){const v=Number(b.dataset.eatrate);S.eatRate=v;S.eatRerate=null;if(v<6){toast("You're good to eat");return eatGo()}return render()}
   if(b.dataset.eatanyway)return eatGo();
   if(b.dataset.eatcancel){S.eatAsk=null;S.eatRate=null;S.eatRerate=null;return render()}
@@ -5735,7 +5007,6 @@ root.addEventListener("input",e=>{
   clearTimeout(timers[k]);timers[k]=setTimeout(()=>edit(k,v),300);
 });
 root.addEventListener("change",e=>{
-  if(e.target.id==="nf-food"){const v=e.target.value,p=pxActive();if(v&&p&&p.type==="meal"){nfFoodRead(p);if(!p.d.items.includes(v))p.d.items.push(v);S.nfErr="";pxPut(p);render()}return}
   if(e.target.id==="lb-show"){savePrefs({...(DATA.me.prefs||{}),leaderboard:e.target.checked});toast(e.target.checked?"You've joined the leaderboard":"You've left the leaderboard");if(S.tab==="tracker")setTimeout(lbLoad,900);else{S.lb=null;render()}return}
   if(e.target.id==="pc-file"){promoFile(e.target);return}
   if(e.target.dataset&&e.target.dataset.promo){promoInput(e.target);return}

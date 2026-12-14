@@ -297,10 +297,7 @@ async function startOnDay1(db, u) {
 async function getSettings(db) {
   const row = await db.prepare("SELECT value FROM settings WHERE key = 'weeks'").first();
   const q = await db.prepare("SELECT value FROM settings WHERE key = 'quote'").first();
-  const fl = await db.prepare("SELECT value FROM settings WHERE key = 'flow'").first();
-  let flow = "test"; try { flow = fl && JSON.parse(fl.value).mode === "all" ? "all" : "test"; } catch (e) {}
-  // flow: who gets the new guided flow ("test" = test accounts only, "all" = everyone)
-  return { weeks: row ? JSON.parse(row.value) : null, quote: q ? JSON.parse(q.value) : null, launch: await getLaunch(db), flow };
+  return { weeks: row ? JSON.parse(row.value) : null, quote: q ? JSON.parse(q.value) : null, launch: await getLaunch(db) };
 }
 async function extrasFor(db, userId) {
   const q = userId ? " WHERE user_id = ?" : "";
@@ -838,28 +835,6 @@ export async function onRequest(context) {
     // Leaderboard: optional. Only members who've joined it (prefs.leaderboard === true) are shown to others, each against
     // their OWN targets, by username & picture or first name & initial. A member who hasn't joined still sees their own row.
     // Test accounts only see, & are only counted with, other test accounts. The coach sees everyone, & real members' totals.
-    // Community feed (new flow): what members who joined the leaderboard did today. Choices only when they chose to share;
-    // meals show as recorded (& whether the movement after is still to come), never foods or notes.
-    if (path === "/feed" && method === "GET") {
-      if (me.role === "client" && me.status !== "active") return err(403, "The community opens once your targets are set.");
-      const today = londonToday(), coach = me.role === "coach", viewerTest = !!me.test;
-      const { results: users } = await db.prepare("SELECT id, name, username, avatar, start_date, prefs, test FROM users WHERE role = 'client' AND status = 'active' AND start_date IS NOT NULL").all();
-      const ms = users.filter(u => { if (!coach && !!u.test !== viewerTest) return false; let pr = {}; try { pr = u.prefs ? JSON.parse(u.prefs) : {}; } catch (e) {} const dn = ymdDiff(u.start_date, today); return pr.leaderboard === true && dn >= 1 && dn <= 21; });
-      if (!ms.length) return json({ items: [] });
-      const { results: rows } = await db.prepare(`SELECT user_id, data FROM logs WHERE date = ? AND user_id IN (${ms.map(() => "?").join(",")})`).bind(today, ...ms.map(u => u.id)).all();
-      const by = Object.fromEntries(ms.map(u => [u.id, u])), items = [];
-      for (const r of rows) {
-        let l; try { l = JSON.parse(r.data); } catch (e) { continue; }
-        const u = by[r.user_id], who = { id: u.id, you: u.id === me.id, name: coach ? u.name : (u.username || shortName(u.name)), avatar: u.avatar || null };
-        for (const o of (Array.isArray(l.oxygen) ? l.oxygen : [])) if (o && o.share === true && o.item) items.push({ ...who, kind: "choice", item: String(o.item).slice(0, 80), g: ["up", "centre", "down"].includes(o.g) ? o.g : "centre", at: String(o.at || ""), secs: Number(o.secs) || 0 });
-        const px = l.px && typeof l.px === "object" ? l.px : {};
-        (Array.isArray(l.food_entries) ? l.food_entries : []).forEach((f, i) => { const q = f && f.pid && px[f.pid], ms2 = q && q.d ? q.d.move_status : ""; items.push({ ...who, kind: "meal", n: i + 1, at: String((f && f.at) || ""), move: q ? (q.status === "waiting" ? "next" : ms2 === "done" || ms2 === "late" ? "done" : "") : "" }); });
-        if (l.m4) items.push({ ...who, kind: "dayopen", at: String(l.m4) });
-        if (l.train_done) items.push({ ...who, kind: "workout", at: String(l.train_done), partial: !!l.wk_partial });
-      }
-      items.sort((a, b) => b.at.localeCompare(a.at));
-      return json({ items: items.slice(0, 40) });
-    }
     if (path === "/leaderboard" && method === "GET") {
       if (me.role === "client" && me.status !== "active") return err(403, "The community opens once your targets are set.");
       const today = londonToday(), askDate = new URL(request.url).searchParams.get("date");
@@ -1252,11 +1227,6 @@ export async function onRequest(context) {
 
     if (path === "/settings" && method === "PUT") {
       const b = await readBody(request);
-      if (b.flow !== undefined) {
-        const v = b.flow === "all" ? "all" : "test";
-        await db.prepare("INSERT INTO settings (key, value) VALUES ('flow', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").bind(JSON.stringify({ mode: v })).run();
-        return json({ ok: true, flow: v });
-      }
       if (b.launch !== undefined) {
         const v = String(b.launch || "");
         if (v && !/^\d{4}-\d{2}-\d{2}$/.test(v)) return err(400, "Pick a valid date");
