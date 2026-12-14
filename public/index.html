@@ -1257,6 +1257,8 @@ body.dox-on .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top,0px))}
 .mb-g .fav-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 .mb-or{font-weight:700;color:var(--fg);margin:2px 0 -2px}
 .mb-back{align-self:flex-start;font-weight:700}
+.dox.stx{z-index:65}
+.stx-or{text-align:center;margin-top:4px}
 .dox-foot.mb-foot{position:sticky;bottom:0;z-index:2;margin:4px -20px calc(-24px - env(safe-area-inset-bottom));padding:12px 20px calc(14px + env(safe-area-inset-bottom));background:#fff;border-top:1.5px solid var(--line);box-shadow:0 -12px 24px -18px rgba(0,0,0,.25)}
 @media (prefers-reduced-motion:reduce){.mb-tk{animation:none}.mb-t{transition:none}}
 .dox-start{border:1.5px solid var(--fg);border-radius:18px;padding:16px;background:#fff;display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
@@ -2285,7 +2287,7 @@ function render(){
   if(!DATA){S.session=null;root.innerHTML=S.needsSetup?setupView():S.onboard?onboardView():loginView();return}
   S.session={role:DATA.me.role,clientId:DATA.me.id};
   document.body.classList.toggle("has-bnav",navOn());
-  const ovK=root.querySelector(".dox[data-sk]"),ovKeep=ovK?{k:ovK.dataset.sk,y:ovK.scrollTop}:null;
+  const ovKeep={};root.querySelectorAll(".dox[data-sk]").forEach(o=>{if(o.scrollTop)ovKeep[o.dataset.sk]=o.scrollTop});
   root.innerHTML=topBar()+`<main class="wrap"><div class="${S.session.role==="coach"?"wide":"col"}">${S.session.role==="coach"?coachView():clientView()}</div></main>`;
   if(S.session.role==="client"&&DATA&&DOX()){if(!S.doxBooted){S.doxBooted=true;try{const k=localStorage.getItem(doxKey()),x=curCtx();if(k&&k===x.dk&&x.dn>0&&!x.log.m4)S.dox=true}catch(e){}}
     if(!S.dcxBooted){S.dcxBooted=true;try{const v=JSON.parse(localStorage.getItem(dcxKey())||"null"),x=curCtx();if(v&&v.dk===x.dk&&x.dn>0&&!x.log.e5&&!S.dox){S.dcx=true;S.dcxSub=v.sub||0}}catch(e){}}
@@ -2294,7 +2296,8 @@ function render(){
     else if(S.dox&&S.tab==="today"&&!S.viewDay)root.insertAdjacentHTML("beforeend",doxView());
     else if(S.dcx&&S.tab==="today"&&!S.viewDay)root.insertAdjacentHTML("beforeend",dcxView())}
   if(S.mb&&S.tab==="meals"&&S.session.role==="client")root.insertAdjacentHTML("beforeend",mbView());
-  if(ovKeep&&ovKeep.y){const n=root.querySelector(".dox[data-sk]");if(n&&n.dataset.sk===ovKeep.k)n.scrollTop=ovKeep.y}
+  if(S.stx&&S.session.role==="client"&&DOX())root.insertAdjacentHTML("beforeend",stxView());
+  root.querySelectorAll(".dox[data-sk]").forEach(o=>{const y=ovKeep[o.dataset.sk];if(y)o.scrollTop=y});
   document.body.classList.toggle("dox-on",!!root.querySelector(".dox"));
   if(!IMM&&S.session.role==="client")immResume();
   // Scroll so the next thing to do starts just below the sticky header
@@ -3242,7 +3245,7 @@ function subconsciousView(){
   </div>`;
 }
 // After a new Subconscious entry: back to rate again if they came from The Process or Meals, otherwise ask how their body responded
-function oxyAfter(it,from,nid,t,dur){
+function oxyAfter(it,from,nid,t,dur){stxAsk(it,(IMM&&IMM.secs)||0);
   if(from==="tab"&&S.guideFrom&&S.guideFrom.rerate){const k=S.guideFrom.rerate,what=it+" logged at "+t+(dur?" ("+dur+")":"");S.guideFrom=null;S.oxyResp=null;
     if(k==="meal"){S.tab="meals";S.mseg="today";S.eatRate=null;S.eatRerate=what;S.scrollSel="#eat-ask"}else{S.tab="today";S.rerateFlash=k;S.rerateItem=what;S.scrollSel="#ask-"+k}
     toast(it+" logged. Now rate again");render();return}
@@ -4929,7 +4932,7 @@ function doxClick(b){const a=b.dataset.dox,x=curCtx(),l=x.log;S.doxErr="";
   if(a==="wakeset"){const v=doxVal("#dox-wake");if(!v){S.doxErr="Add the time you got out of bed";return render()}edit("woke_at",v);edit("m1",nowHHMM());edit("m1_part","");S.doxWake=false;toast("Up at "+v);return render()}
   if(a==="act"){S.doxAct=b.dataset.v;return render()}
   if(a==="actstart"){const it=doxActItem(x);S.doxAct=it;return immOpen(it,"up",{from:"am",dox:"act"})}
-  if(a==="actdone"){const it=doxActItem(x);edit("oxygen",[...oxyOf(l),{id:uid(),item:it,g:"up",from:"am",at:nowHHMM()}]);edit("m2",nowHHMM());edit("m2_part","");toast(it+" logged");return render()}
+  if(a==="actdone"){const it=doxActItem(x);stxAsk(it,0);edit("oxygen",[...oxyOf(l),{id:uid(),item:it,g:"up",from:"am",at:nowHHMM()}]);edit("m2",nowHHMM());edit("m2_part","");toast(it+" logged");return render()}
   if(a==="zone"){edit("am_state",Number(b.dataset.v));S.doxRated=true;S.doxAnyway=false;return render()}
   if(a==="pmzone"){edit("pm_state",Number(b.dataset.v));return render()}
   if(a==="eatanyway"){S.doxAnyway=true;return render()}
@@ -4950,7 +4953,7 @@ function doxClick(b){const a=b.dataset.dox,x=curCtx(),l=x.log;S.doxErr="";
     edit("food_entries",list);edit("protein",proteinOf(list));return doxMealDone(F.name||"Meal 1",Number(F.protein)||0)}
   if(a==="finish"){edit("m4",nowHHMM());edit("m4_part",curCtx().log.am_state2?"":true);S.dox=false;try{localStorage.removeItem(doxKey())}catch(e){}toast("Day Open done. Go & live it");window.scrollTo(0,0);return render()}}
 // Back from the full-screen timer: the action is logged, or it's time to rate again
-function doxImmDone(kind,e){if(String(kind).startsWith("mlx"))return mlxImmDone(kind,e);const l=curCtx().log;S.tab="today";
+function doxImmDone(kind,e){stxAsk(e.item,e.secs);if(String(kind).startsWith("mlx"))return mlxImmDone(kind,e);const l=curCtx().log;S.tab="today";
   if(kind==="eve"){S.dcx=true;S.dox=false;toast(e.item+" logged"+(e.secs?" · "+durTxt(e.secs):""));return render()}
   S.dox=true;
   if(kind==="act"){if(!l.m2)edit("m2",nowHHMM());edit("m2_part","");toast(e.item+" logged"+(e.secs?" · "+durTxt(e.secs):""))}
@@ -5003,7 +5006,7 @@ function dcxClick(b){const a=b.dataset.dcx,x=curCtx(),l=x.log;S.dcxErr="";
     if((S.dcxSub||0)<DCX_TMR.length-1){S.dcxSub=(S.dcxSub||0)+1;dcxSave();window.scrollTo(0,0);return render()}
     edit("e3",nowHHMM());edit("e3_part","");S.dcxSub=0;dcxSave();toast("Tomorrow is set");return render()}
   if(a==="evestart"){const it=doxVal("#dcx-eve");S.dcxEve=it;savePrefs({...PREFS(),eveChoice:it});return immOpen(it,"down",{from:"pm",dox:"eve"})}
-  if(a==="evedone"){const it=doxVal("#dcx-eve");S.dcxEve=it;edit("oxygen",[...oxyOf(l),{id:uid(),item:it,g:"down",from:"pm",at:nowHHMM()}]);toast(it+" logged");return render()}
+  if(a==="evedone"){const it=doxVal("#dcx-eve");S.dcxEve=it;stxAsk(it,0);edit("oxygen",[...oxyOf(l),{id:uid(),item:it,g:"down",from:"pm",at:nowHHMM()}]);toast(it+" logged");return render()}
   if(a==="pmzone"){edit("pm_state",Number(b.dataset.v));return render()}
   if(a==="finish"){const miss=!l.pm_state;edit("e5",nowHHMM());edit("e5_part",miss?true:"");S.dcx=false;try{localStorage.removeItem(dcxKey())}catch(e){}toast("Day closed. See you in the morning");window.scrollTo(0,0);return render()}}
 
@@ -5101,6 +5104,32 @@ function mlxClick(b){const a=b.dataset.mlx,x=curCtx(),l=x.log,M=S.mlx;S.mlxErr="
   if(a==="later"){if(M.eid)mlxSetWalk(M.eid,"later");return mlxClose(`Meal ${M.n} logged. Walk within 30 minutes of finishing`)}
   if(a==="nowalk"){if(M.eid)mlxSetWalk(M.eid,"none");return mlxClose(`Meal ${M.n} logged`)}}
 // Back from the full-screen timer
+/* ---------- After a walk: log your steps (full-screen layout). Updates the steps ring at the top of The Reset ---------- */
+const STEP_ITEMS=["Walk after a meal","Subconscious clearing walk","Walking brainstorm","Slow walking and visual flow","Sunlight and outdoor daylight","Cardio (outdoor based)"];
+const isStepTask=it=>!!it&&(STEP_ITEMS.includes(it)||/\b(walk|walks|walking|walked|hike|hiking|jog|jogging|run|running|steps)\b/i.test(it));
+function stxAsk(item,secs){if(!DOX()||!isStepTask(item))return;const x=curCtx();if(!x||x.dn<1||x.dn!==x.today)return;S.stx={item,secs:secs||0,v:""};S.stxErr="";S.xAnim=true}
+const stepsFmt=n=>Number(n||0).toLocaleString("en-GB");
+function stxView(){const x=curCtx(),cur=Number(x.log.steps)||0,t=Number(x.wk.steps)||0,T=S.stx,inC=S.xAnim?" in":"";S.xAnim=false;
+  const v=T.v===""||T.v==null||isNaN(Number(T.v))?"":Math.round(Number(T.v)),show=v===""?cur:v,pc=t?Math.min(100,Math.round(show/t*100)):0;
+  return `<div class="dox st-centre stx${inC}" data-sk="stx" role="dialog" aria-modal="true" aria-label="Log your steps"><div class="dox-bg" aria-hidden="true"><span class="imm-blob b1"></span><span class="imm-blob b2"></span></div>
+    <div class="dox-in"><div class="dox-top"><button class="imm-x" data-stx="skip" aria-label="Not now">×</button><span class="dox-kick">${esc(T.item)}${T.secs?" · "+durTxt(T.secs):""}</span><span style="width:42px"></span></div>
+      <div class="dox-body${inC?" anim":""}"><span class="dox-cue" aria-hidden="true">👟</span><h1 class="dox-title">Log your steps.</h1><p class="dox-sub">Check your phone or watch & put in today's total so far.</p>
+        <div class="dox-card mlx-water"><span class="dox-lbl">Today's steps</span><b class="mlx-wv stx-v">${stepsFmt(show)}${t?` <span>of ${stepsFmt(t)}</span>`:""}</b>${t?`<span class="pst-dcb"><i class="stx-bar" style="width:${pc}%;background:${PST_COL.steps}"></i></span>`:""}<small class="muted stx-was">${v!==""&&v!==cur?`Was ${stepsFmt(cur)}${v>cur?` · +${stepsFmt(v-cur)}`:""}`:""}</small></div>
+        <label class="dox-field">Your total steps now<input class="input num" type="number" inputmode="numeric" min="0" max="100000" id="stx-total" value="${v===""?"":v}" placeholder="e.g. ${cur?cur+2000:6000}"></label>
+        <span class="dox-lbl stx-or">No phone or watch on you? Add this walk</span>
+        <div class="mlx-wadd">${[500,1000,2000,3000].map(n=>`<button class="dox-opt" data-stx="add" data-v="${n}">+ ${stepsFmt(n)}</button>`).join("")}</div>
+        ${S.stxErr?`<p class="dox-err" role="alert">${esc(S.stxErr)}</p>`:""}</div>
+      <div class="dox-foot"><button class="dox-go" data-stx="save">Save my steps</button><button class="link" data-stx="skip">Not now</button></div></div></div>`}
+function stxLive(){const T=S.stx,x=curCtx(),cur=Number(x.log.steps)||0,t=Number(x.wk.steps)||0,v=T.v===""||isNaN(Number(T.v))?"":Math.round(Number(T.v)),show=v===""?cur:v,o=root.querySelector(".stx");if(!o)return;
+  const b=o.querySelector(".stx-v");if(b)b.innerHTML=`${stepsFmt(show)}${t?` <span>of ${stepsFmt(t)}</span>`:""}`;const bar=o.querySelector(".stx-bar");if(bar&&t)bar.style.width=Math.min(100,Math.round(show/t*100))+"%";
+  const w=o.querySelector(".stx-was");if(w)w.textContent=v!==""&&v!==cur?`Was ${stepsFmt(cur)}${v>cur?` · +${stepsFmt(v-cur)}`:""}`:""}
+function stxClick(b){const a=b.dataset.stx,T=S.stx;S.stxErr="";if(!T)return render();const el=root.querySelector("#stx-total");if(el)T.v=el.value;
+  const cur=Number(curCtx().log.steps)||0;
+  if(a==="skip"){S.stx=null;toast("No problem. Update your steps any time by tapping the circles");return render()}
+  if(a==="add"){const base=T.v===""||isNaN(Number(T.v))?cur:Number(T.v);T.v=String(Math.round(base+Number(b.dataset.v)));return render()}
+  if(a==="save"){if(T.v===""||isNaN(Number(T.v))){S.stxErr="Put in your total, or tap + to add this walk";return render()}const v=Math.round(Number(T.v));if(v<0||v>100000){S.stxErr="That doesn't look right. Put in today's total steps";return render()}
+    edit("steps",v);S.stx=null;toast(`Steps today: ${stepsFmt(v)}`);window.scrollTo(0,0);return render()}
+  return render()}
 function mlxImmDone(kind,e){S.tab="today";
   if(kind==="mlxdown"&&S.mlx){S.mlx.rerate=e.item+" logged at "+e.at;S.mlx.rated=false;S.mlxOpen=true;mlxSave();return render()}
   if(kind.startsWith("mlxwalk:")){const eid=kind.slice(8);if(eid)mlxSetWalk(eid,{at:e.at,secs:e.secs||0,oid:e.id});const n=S.mlx&&S.mlx.eid===eid?S.mlx.n:0;
@@ -5221,6 +5250,7 @@ root.addEventListener("click",e=>{
   if(b.dataset.dcx)return dcxClick(b);
   if(b.dataset.mlx)return mlxClick(b);
   if(b.dataset.mb)return mbClick(b);
+  if(b.dataset.stx)return stxClick(b);
   if(b.dataset.mbslot){const i=Number(b.dataset.mbslot),cur=slotOf(S.planDraft&&S.planDraft.meals[i]);return mbOpen({mode:"slot",slot:i,items:cur.items?[...cur.items]:[],protein:cur.items?(cur.protein??""):"",favToo:!cur.items})}
   if((S.dox||S.dcx||S.mlxOpen)&&(b.dataset.tab||b.dataset.guidepage||b.dataset.logmeal1||b.dataset.go)){S.dox=false;S.dcx=false;S.mlxOpen=false}
   if(b.dataset.member){if(S.tab!=="member")navPush();S.member={id:b.dataset.member,date:""};S.mem=null;S.memErr="";S.tab="member";memLoad();window.scrollTo(0,0);return render()}
@@ -5520,6 +5550,7 @@ root.addEventListener("input",e=>{
   if(e.target.id==="mfav-name"){S.favName=e.target.value;return}
   if(e.target.id==="fav-name"&&S.favDraft){S.favDraft.name=e.target.value;return}
   if(e.target.id==="mb-name"&&S.mb){S.mb.name=e.target.value;return}
+  if(e.target.id==="stx-total"&&S.stx){S.stx.v=e.target.value;if(S.stxErr){S.stxErr="";const er=root.querySelector(".stx .dox-err");if(er)er.remove()}stxLive();return}
   if(e.target.classList.contains("mb-prot")){const v=e.target.value,o=e.target.id==="mb-prot"?S.mb:e.target.id==="mlx-prot"?S.mlx:e.target.id==="dox-prot"?(S.doxFood=S.doxFood||{items:[],protein:""}):null;if(!o)return;o.protein=v;if(o===S.mlx)mlxSave();
     const sb=root.querySelector(".mb-sum b");if(sb)sb.textContent=foodSumTxt(o.items||[],v);root.querySelectorAll('.mb-pq [data-v]').forEach(x=>x.setAttribute("aria-pressed",String(v!==""&&Number(x.dataset.v)===Number(v))));return}
   if(e.target.id==="fav-protein"&&S.favDraft){S.favDraft.protein=e.target.value;return}
