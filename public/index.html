@@ -5096,7 +5096,7 @@ function nfShopView(){const x=curCtx(),l=x.log,sh=shopHtml(l,false);
     <section class="card stack" style="gap:8px"><h2 class="sec-title" style="font-size:20px;margin:0">Preparation</h2>${PREP_TASKS.map(t=>{const d=oxyOf(l).find(o=>o.from==="prep"&&o.item===t);return `<div class="nf-li"><span>${esc(t)}</span>${d?`<small>${TICK} ${esc(d.at)}</small>`:`<button class="btn" data-nf="prep" data-v="${esc(t)}">Start</button>`}</div>`}).join("")}</section></div>`}
 /* ---------- R15 Day Zero in the new flow: the start plan, then the existing set-up evening ---------- */
 function nfZeroView(x){const t=x.wk||{};
-  return `<div class="stack"><div class="tab-head"><div><span class="eyebrow">Day Zero</span><h1 class="display">Your agreed daily targets.</h1></div></div>
+  return `<div class="stack">${x.c.test?`<div class="demo-bar"><span><b>Test account</b> · Day Zero</span><span><button class="chip" data-act="test-next">Next day &rsaquo;</button></span></div>`:""}<div class="tab-head"><div><span class="eyebrow">Day Zero</span><h1 class="display">Your agreed daily targets.</h1></div></div>
     <div class="rs-meas">${[["Steps",(Number(t.steps)||0).toLocaleString("en-GB")],["Protein",(t.protein||0)+"g"],["Water",(t.water||0)+"L"]].map(([a,b])=>`<div class="rs-m"><span class="rs-ml">${a}</span><b>${b}</b></div>`).join("")}</div>
     <section class="rs-next"><span class="eyebrow">Prepare tomorrow</span><b>Plan your food, your morning action, your intention & your first priority.</b><button class="xp-go" data-nf="nav" data-t="process-old">Set up tonight</button></section>
     <p class="xp-note">Saving Day Zero prepares your start plan. It doesn't complete Day 1.</p></div>`}
@@ -5222,7 +5222,9 @@ function resetView(){S.viewDay=null;
     return `<button class="rs-m" data-nf="meas" data-k="${k}" aria-expanded="${S.nfMeas===k}"><span class="rs-ml">${lbl}</span><b>${f(v)}${t>0?` <span>/ ${f(t)}</span>`:""}</b><span class="rs-bar"><i style="width:${pc}%"></i></span><small>${t>0?(v>=t?(v>t?"Target hit · over":"Target hit"):left+"% left"):"No target set"}</small></button>`}).join("");
   const intent=l.intention||pr.intentions||"",open=pxOpen(x.dk),act=pxActive(),w=wbOf(),due=wbDueAt(w);
   const pct=nfDayPct(x),tl=nfTimeline(x),nx=nfNext(x,open);
+  const c=x.c,dn=x.dn,today=x.today;
   return `<div class="stack rs">
+    ${c.test&&dn===today?`<div class="demo-bar"><span><b>Test account</b> · ${dayLabel(dn)}</span><span style="display:flex;gap:6px;flex-wrap:wrap"><button class="chip" data-act="test-next" ${dn>=PROGRAMME_DAYS?"disabled":""}>Next day &rsaquo;</button><button class="chip" data-act="test-restart">${S.restartArm?"Tap again to wipe & restart":"Restart at Day Zero"}</button></span></div>`:""}
     <div class="rs-head"><div><span class="eyebrow">${esc(fmtLong(x.date))}</span><h1 class="display rs-day">${dayLabel(x.today)}</h1></div></div>
     <div class="rs-meas">${meas}</div>${S.nfMeas?nfMeasEdit(S.nfMeas,l):""}
     <div class="rs-mid"><div class="rs-ring">${ring(pct,64)}<b>${pct}%</b></div><span>Day complete</span><div class="rs-wake"><small>Wake</small><b>${l.woke_at?esc(l.woke_at):"—"}</b></div></div>
