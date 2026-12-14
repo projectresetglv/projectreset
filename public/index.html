@@ -1141,19 +1141,22 @@ a.skey-row{text-decoration:none;color:inherit}
 
 .pst{display:flex;flex-direction:column;gap:10px}
 .pst-day{font-size:clamp(46px,14vw,64px);margin:0;line-height:.9}
-.pst-card{display:flex;align-items:center;gap:16px;padding:16px;border-radius:24px;background:var(--surface);border:1px solid var(--line)}
-.pst-rings{flex:0 0 46%;max-width:190px;aspect-ratio:1;border:0;background:none;padding:0;cursor:pointer}
-.pst-rings svg{width:100%;height:100%;display:block}
-.pst-card.anim .pst-arc{animation:pstFill 1.1s cubic-bezier(.2,.8,.2,1) both}
-.pst-card.anim .pst-arc:nth-of-type(4){animation-delay:.12s}.pst-card.anim .pst-arc:nth-of-type(6){animation-delay:.24s}
-@keyframes pstFill{from{stroke-dashoffset:var(--c)}}
-.pst-lgs{flex:1;display:flex;flex-direction:column;gap:10px;min-width:0}
+.pst-card{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:20px;background:var(--surface);border:1px solid var(--line)}
+.pst-rings{flex:0 0 112px;width:112px;height:112px;border:0;background:none;padding:0;cursor:pointer}
+.pst-rings svg{width:100%;height:100%;display:block;overflow:visible}
+.pst-arc.go{animation:pstFill 1.2s cubic-bezier(.2,.8,.2,1) var(--d,0s) both}
+.pst-arc.hit{animation:pstGlow 2.6s ease-in-out 1.3s infinite}
+.pst-arc.go.hit{animation:pstFill 1.2s cubic-bezier(.2,.8,.2,1) var(--d,0s) both,pstGlow 2.6s ease-in-out 1.4s infinite}
+@keyframes pstFill{from{stroke-dashoffset:var(--from)}}
+@keyframes pstGlow{0%,100%{filter:drop-shadow(0 0 0 transparent)}50%{filter:drop-shadow(0 0 5px var(--col))}}
+.pst-rings:active svg{transform:scale(.96);transition:transform .15s}
+.pst-lgs{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}
 .pst-lg{display:flex;flex-direction:column;gap:1px;border:0;background:none;padding:0;text-align:left;font:inherit;color:var(--fg);cursor:pointer}
-.pst-l{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em}
+.pst-l{display:flex;align-items:center;gap:6px;font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em}
 .pst-l i{width:9px;height:9px;border-radius:50%}
-.pst-lg b{font-size:22px;font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums}
-.pst-lg b span{font-size:13px;font-weight:600;color:var(--muted);margin-left:2px}
-.pst-lg small{font-size:11.5px;color:var(--muted);font-weight:700}
+.pst-lg b{font-size:18px;font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums}
+.pst-lg b span+span{font-size:12px;font-weight:600;color:var(--muted);margin-left:2px}
+.pst-lg small{font-size:11px;color:var(--muted);font-weight:700}
 .pst-f{display:flex;align-items:center;gap:14px}
 .pst-dc{flex:1;display:flex;align-items:center;gap:10px;font-weight:700;font-size:14px}
 .pst-dcb{flex:1;height:8px;border-radius:8px;background:var(--surface-2);overflow:hidden}
@@ -1161,8 +1164,8 @@ a.skey-row{text-decoration:none;color:inherit}
 .pst-w{border-left:1px solid var(--line);padding-left:14px;text-align:right}
 .pst-w small{display:block;font-weight:600;font-size:12px;color:var(--muted)}
 .pst-w b{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
-@media (max-width:360px){.pst-card{padding:12px;gap:12px}.pst-lg b{font-size:18px}}
-@media (prefers-reduced-motion:reduce){.pst-card.anim .pst-arc{animation:none}}
+@media (max-width:360px){.pst-card{padding:10px;gap:10px}.pst-rings{flex-basis:96px;width:96px;height:96px}.pst-lg b{font-size:16px}}
+@media (prefers-reduced-motion:reduce){.pst-arc.go,.pst-arc.hit{animation:none}}
 /* Full-screen Day Open: white, grey & lime, black for outlines */
 body.dox-on{overflow:hidden}
 body.dox-on .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top,0px))}
@@ -4938,16 +4941,25 @@ function mlxCard(x,st){const l=x.log,fe=l.food_entries||[],M=S.mlx&&S.mlx.dk===x
     <button class="dox-go" data-mlx="open">${M?"Continue Meal "+M.n:"Track Meal "+n}</button>
     <button class="link" data-tab="tracker" style="align-self:flex-start">Steps, protein & water in the Tracker ›</button></section>`}
 
-// Top of The Reset (full-screen layout): activity rings for steps, protein & water, like an Apple Watch
+// Top of The Reset (full-screen layout): activity rings for steps, protein & water, like an Apple Watch.
+// They sweep in when the page opens, grow from where they were when a number changes, & glow at the target.
 const PST_COL={steps:"#a9e80c",protein:"#3f9a1c",water:"#17a3a0"};
-function pstHead(x,pct){const {dn,date,today,log,wk}=x,prot=Math.max(proteinOf(log.food_entries||[]),Number(log.protein)||0),anim=!S.pstAnim;S.pstAnim=true;
+function pstHead(x,pct){const {dn,date,today,log,wk}=x,prot=Math.max(proteinOf(log.food_entries||[]),Number(log.protein)||0);
   const M=[["steps","Steps",Number(log.steps)||0,Number(wk.steps)||0,v=>Math.round(v).toLocaleString("en-GB"),""],["protein","Protein",prot,Number(wk.protein)||0,v=>Math.round(v),"g"],["water","Water",Number(log.water)||0,Number(wk.water)||0,v=>Number(v).toLocaleString("en-GB",{maximumFractionDigits:2}),"L"]];
-  const rings=M.map(([k,,v,t],i)=>{const r=58-i*15,C=2*Math.PI*r,p=t>0?Math.min(1,v/t):0,off=C*(1-p);
-    return `<circle cx="70" cy="70" r="${r}" fill="none" stroke="${PST_COL[k]}" stroke-opacity=".18" stroke-width="12"/>${p>0?`<circle class="pst-arc" cx="70" cy="70" r="${r}" fill="none" stroke="${PST_COL[k]}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" style="--c:${C.toFixed(1)}" transform="rotate(-90 70 70)"/>`:""}`}).join("");
+  // The app draws a few times as it loads: anything in the first moments counts as opening, so the sweep isn't lost
+  if(!S.pstT0)S.pstT0=Date.now();const opening=Date.now()-S.pstT0<1500,prev=opening?{}:(S.pstPrev||{}),next={};
+  const rings=M.map(([k,,v,t],i)=>{const r=58-i*15,C=2*Math.PI*r,p=t>0?Math.min(1,v/t):0,off=C*(1-p),from=prev[k]!=null?prev[k]:C,move=opening||Math.abs(from-off)>.5;next[k]=off;
+    return `<circle cx="70" cy="70" r="${r}" fill="none" stroke="${PST_COL[k]}" stroke-opacity=".18" stroke-width="12"/>${p>0?`<circle class="pst-arc${move?" go":""}${p>=1?" hit":""}" cx="70" cy="70" r="${r}" fill="none" stroke="${PST_COL[k]}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" style="--from:${from.toFixed(1)};--d:${i*.12}s;--col:${PST_COL[k]}" transform="rotate(-90 70 70)"/>`:""}`}).join("");
+  const counts={};M.forEach(([k,,v])=>{counts[k]=v});const pv=opening?{}:(S.pstVals||{});S.pstPrev=next;S.pstVals=counts;
+  requestAnimationFrame(()=>pstCount(pv));
   return `<div class="pst"><div class="eyebrow">Week ${Math.floor((dn-1)/7)+1} · ${fmtLong(date)}${dn===today?" · Today":""}</div><h1 class="display pst-day">${dayLabel(dn)}</h1>
-    <div class="pst-card${anim?" anim":""}"><button class="pst-rings" data-tab="tracker" aria-label="Today's rings: open the Tracker"><svg viewBox="0 0 140 140" aria-hidden="true">${rings}</svg></button>
-      <div class="pst-lgs">${M.map(([k,lbl,v,t,f,u])=>`<button class="pst-lg" data-tab="tracker" aria-label="${lbl}: ${f(v)}${u}${t?" of "+f(t)+u:""}. Update in the Tracker"><span class="pst-l"><i style="background:${PST_COL[k]}"></i>${lbl}</span><b style="color:${k==="steps"?"var(--fg)":PST_COL[k]}">${f(v)}<span>${t?"/"+f(t):""}${u}</span></b><small>${t>0?(v>=t?"Target hit ✓":Math.max(0,100-Math.round(v/t*100))+"% left"):"No target set"}</small></button>`).join("")}</div></div>
+    <div class="pst-card"><button class="pst-rings" data-tab="tracker" aria-label="Today's rings: open the Tracker"><svg viewBox="0 0 140 140" aria-hidden="true">${rings}</svg></button>
+      <div class="pst-lgs">${M.map(([k,lbl,v,t,f,u])=>`<button class="pst-lg" data-tab="tracker" aria-label="${lbl}: ${f(v)}${u}${t?" of "+f(t)+u:""}. Update in the Tracker"><span class="pst-l"><i style="background:${PST_COL[k]}"></i>${lbl}</span><b style="color:${k==="steps"?"var(--fg)":PST_COL[k]}"><span class="pst-n" data-pstk="${k}" data-v="${v}">${f(v)}</span><span>${t?"/"+f(t):""}${u}</span></b><small>${t>0?(v>=t?"Target hit ✓":Math.max(0,100-Math.round(v/t*100))+"% left"):"No target set"}</small></button>`).join("")}</div></div>
     <div class="pst-f"><div class="pst-dc"><span>Day complete</span><span class="pst-dcb"><i style="width:${pct}%"></i></span><b>${pct}%</b></div><div class="pst-w"><small>Wake</small><b>${log.woke_at?esc(log.woke_at):"--:--"}</b></div></div></div>`}
+// Numbers count up to where they are now (from 0 when the page opens, or from what they were)
+function pstCount(prev){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;const els=root.querySelectorAll(".pst-n");els.forEach(el=>{const k=el.dataset.pstk,to=Number(el.dataset.v)||0,from=prev[k]!=null?Number(prev[k]):0;if(from===to)return;
+  const dec=k==="water",t0=performance.now(),dur=900,fmt=v=>k==="steps"?Math.round(v).toLocaleString("en-GB"):dec?(Math.round(v*100)/100).toLocaleString("en-GB",{maximumFractionDigits:2}):String(Math.round(v));
+  const step=now=>{const q=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-q,3);if(!el.isConnected)return;el.textContent=fmt(from+(to-from)*e);if(q<1)requestAnimationFrame(step)};el.textContent=fmt(from);requestAnimationFrame(step)})}
 /* ---------- handlers ---------- */
 function edit(k,v){const x=curCtx();saveEdit(x.c.id,x.dk,k,v)}
 function setMeals(fn){const x=curCtx();const meals=mealsOf(x.log).map(i=>({...i}));saveEdit(x.c.id,x.dk,"meals",fn(meals)||meals)}
