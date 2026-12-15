@@ -1254,6 +1254,15 @@ body.dox-on .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top,0px))}
 .mfav-g{flex:none;font-weight:800;font-size:14px;background:var(--night);color:var(--lime);border-radius:999px;padding:4px 10px}
 .mfav-act{display:flex;gap:18px;padding:0 14px 12px 80px}
 .fav-tile>span[aria-hidden]{font-size:18px;line-height:1.2}
+.sh{display:flex;flex-direction:column;gap:10px;margin-top:10px;padding-top:16px;border-top:1.5px dashed var(--line)}
+.sh-head .sec-title{font-size:24px;margin:0}
+.sh-head p{font-size:13px;margin:3px 0 0}
+.sh-m .mfav-main{cursor:default}
+.sh-saves{color:var(--green-ink)!important;font-weight:700;-webkit-line-clamp:1!important}
+.sh-add{padding:7px 12px;font-size:13px}
+.sh-have{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;color:var(--green-ink)}
+.sh-have svg{width:14px;height:14px}
+.sh .mfav-act{align-items:center}
 .fav-tile[aria-pressed="true"]{background:var(--lime);border-color:var(--ink)}
 .mb-g .fav-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 .mb-or{font-weight:700;color:var(--fg);margin:2px 0 -2px}
@@ -3512,7 +3521,26 @@ const FOOD_EMOJI={"Chicken":"🍗","Beef":"🥩","Oily fish":"🐟","White fish"
   "Spinach":"🥬","Mushrooms":"🍄","Green beans":"🥒","Carrots":"🥕","Onions":"🧅","Fermented veg":"🥗","Asparagus":"🌱","Broccoli":"🥦","Kale":"🥬","Broth":"🍵","Soup":"🍲","Tomatoes":"🍅","Peppers":"🫑","Beetroot":"🥗"};
 const emOf=n=>FOOD_EMOJI[FOOD_ALIAS[n]||n]||"🍽️";
 const MB_G=[["protein","Protein","In every meal"],["ecarbs","Carbs","Before & after training, & your evening meal"],["pcarbs","Pre & post workout carbs","Only the meal before & after you train"],["fat","Fats","In meals without carbs"],["fruit","Fruit","Any time"],["veg","Veg & other","As much as you like"]];
-function mealsViewNew(){const seg=S.mseg==="plans"?"plans":"favs",favs=favsOf(),plans=mplansOf();
+// Meals by others: other clients' saved meals, no names (same group: test with test, real with real)
+const sharedKey=f=>{const n=t=>String(t||"").trim().replace(/\s+/g," ").slice(0,40).toLowerCase();return n(f.name)+"|"+(f.items||[]).map(n).filter(Boolean).sort().join(",")};
+function loadShared(force){const o=S.shared;if(!force&&o&&(o.busy||Date.now()-o.at<300000))return;S.shared={...(o||{}),busy:true,at:Date.now()};
+  api("/meals/shared").then(r=>{S.shared={meals:r.meals||[],at:Date.now()};render()}).catch(()=>{S.shared={meals:(o&&o.meals)||[],at:Date.now(),err:true};render()})}
+const sharedOthers=()=>{const mine=new Set(favsOf().map(sharedKey));return ((S.shared&&S.shared.meals)||[]).filter(m=>!mine.has(m.key))};
+function sharedAdd(key){const m=((S.shared&&S.shared.meals)||[]).find(x=>x.key===key);if(!m)return null;const id=uid();setPrefs(pr=>{pr.favs=pr.favs||[];pr.favs.push({id,name:m.name,items:[...m.items],protein:m.protein,from:"shared"})});return id}
+const emStrip=(its,n)=>[...new Set((its||[]).map(emOf))].slice(0,n||4).map(e=>`<i>${e}</i>`).join("");
+function sharedHtml(){const sh=S.shared,share=PREFS().shareFavs!==false,mine=new Set(favsOf().map(sharedKey)),q=(S.shq||"").trim().toLowerCase();
+  const head=`<div class="sh-head"><h2 class="sec-title">Meals by others</h2><p class="muted">Meals other people on Project Reset have saved, with no names. Tap Add to put one in your favourites, ready for your meal plans.</p></div>`;
+  if(!sh||!sh.meals)return `<section class="sh">${head}<p class="muted" style="font-size:13px;margin:0">Loading…</p></section>`;
+  const list=sh.meals,found=q?list.filter(m=>m.name.toLowerCase().includes(q)||m.items.some(i=>i.toLowerCase().includes(q))):list,shown=S.shMore||q?found:found.slice(0,12);
+  return `<section class="sh">${head}
+    ${list.length>6?`<input class="input" id="sh-q" type="search" maxlength="30" placeholder="Search, e.g. chicken" value="${esc(S.shq||"")}" aria-label="Search meals by others">`:""}
+    ${shown.length?`<div class="mfav-list">${shown.map(m=>{const have=mine.has(m.key);return `<div class="mfav sh-m"><div class="mfav-main"><span class="mfav-em" aria-hidden="true">${emStrip(m.items)}</span><span class="mfav-t"><b>${esc(m.name)}</b><small>${esc(m.items.join(", "))}</small><small class="sh-saves">Saved by ${m.saves} ${m.saves===1?"person":"people"}</small></span><span class="mfav-g num">${m.protein}g</span></div>
+      <div class="mfav-act">${have?`<span class="sh-have">${TICK} In your favourites</span>`:`<button class="btn sh-add" data-shadd="${esc(m.key)}">+ Add to my favourites</button>`}</div></div>`}).join("")}</div>
+      ${!q&&!S.shMore&&found.length>12?`<button class="btn" data-shmore="1" style="align-self:flex-start">See all ${found.length}</button>`:""}`
+    :`<p class="muted" style="font-size:13px;margin:0">${q?"Nothing matches that.":sh.err?"Couldn't load these just now. Try again in a minute.":"No one else has saved a meal yet. When they do, they'll show here."}</p>`}
+    <button class="confirm${share?" on":""}" data-shshare="1" aria-pressed="${share}"><span class="tick">${TICK}</span><span>Share my favourites with others too (no names)</span></button>
+  </section>`}
+function mealsViewNew(){loadShared();const seg=S.mseg==="plans"?"plans":"favs",favs=favsOf(),plans=mplansOf();
   return `<div class="stack">
     <div class="tab-head"><div><h1 class="display">Meals</h1><p class="muted">Create the meals you eat on repeat, then build them into meal plans. Pick them the night before in Day Close, or log them through the day in The Reset.</p></div></div>
     <div class="seg" role="tablist"><button role="tab" data-mseg="favs" aria-selected="${seg==="favs"}">Favourites${favs.length?" · "+favs.length:""}</button><button role="tab" data-mseg="plans" aria-selected="${seg==="plans"}">Meal plans${plans.length?" · "+plans.length:""}</button></div>
@@ -3521,8 +3549,9 @@ function mealsViewNew(){const seg=S.mseg==="plans"?"plans":"favs",favs=favsOf(),
   </div>`}
 function favsNew(){const favs=favsOf();
   return `<button class="mb-hero" data-favnew="1"><span class="mb-hero-em" aria-hidden="true">🍗🍚🥦</span><span class="mb-hero-t"><b>Create a meal</b><small>Tap what's in it. Save it once, use it any day.</small></span><span class="mb-hero-plus" aria-hidden="true">+</span></button>
-    ${favs.length?`<div class="mfav-list">${favs.map(f=>`<div class="mfav"><button class="mfav-main" data-favedit="${f.id}" aria-label="Edit ${esc(f.name)}"><span class="mfav-em" aria-hidden="true">${[...new Set((f.items||[]).map(emOf))].slice(0,4).map(e=>`<i>${e}</i>`).join("")}</span><span class="mfav-t"><b>${esc(f.name)}</b><small>${esc((f.items||[]).join(", "))}</small></span><span class="mfav-g num">${Number(f.protein)||0}g</span></button><div class="mfav-act"><button class="link" data-favedit="${f.id}">Edit</button><button class="link" data-favdel="${f.id}" style="color:var(--bad)">${S.favDelArm===f.id?"Sure?":"Delete"}</button></div></div>`).join("")}</div>`
-    :`<p class="muted" style="text-align:center;margin:4px 0">No favourites yet. Start with the meal you have most often.</p>`}`}
+    ${favs.length?`<div class="mfav-list">${favs.map(f=>`<div class="mfav"><button class="mfav-main" data-favedit="${f.id}" aria-label="Edit ${esc(f.name)}"><span class="mfav-em" aria-hidden="true">${emStrip(f.items)}</span><span class="mfav-t"><b>${esc(f.name)}</b><small>${esc((f.items||[]).join(", "))}</small></span><span class="mfav-g num">${Number(f.protein)||0}g</span></button><div class="mfav-act"><button class="link" data-favedit="${f.id}">Edit</button><button class="link" data-favdel="${f.id}" style="color:var(--bad)">${S.favDelArm===f.id?"Sure?":"Delete"}</button></div></div>`).join("")}</div>`
+    :`<p class="muted" style="text-align:center;margin:4px 0">No favourites yet. Start with the meal you have most often, or add one from other people below.</p>`}
+    ${sharedHtml()}`}
 // Shared by the meal builder & logging a meal in The Reset: every food in squares, grouped; tap to tick
 function foodGridHtml(its,attr){const c=its.some(isCarb),f=its.some(isFat);
   return MB_G.map(([k,nm,d])=>{const cat=FOOD_CATS.find(x=>x.k===k);if(!cat)return "";const list=cat.items.filter(it=>!isExcluded(k,it)||its.includes(it)),n=list.filter(it=>its.includes(it)).length,clash=(k==="fat"&&c)||((k==="ecarbs"||k==="pcarbs")&&f);
@@ -3595,6 +3624,7 @@ function plansSection(){
       const head=`<div class="pr-row${m?" done":""}"><span class="plan-n">${m?TICK:i+1}</span><span class="pr-t"><b>Meal ${i+1}${role?` <span class="role">${role}</span>`:""}</b><small>${m?`${esc(m.name?m.name+": ":"")}${esc(m.items.join(", "))} · ${m.protein==null||m.protein===""?"<b>Add the protein</b>":Number(m.protein)+"g protein"}`:"Not set yet"}</small></span>${open?"":`<button class="btn${m?"":" primary"}" data-slotopen="${i}">${m?"Change":"Add"}</button>`}</div>`;
       if(!open)return head+(train&&pd.after===i+1?`<div class="plan-train"><span class="plan-n">${DUMBBELL}</span><span><b>Training session</b></span></div>`:"");
       if(DOX()){const cur=slotOf(pd.meals[i]);return head+`<div class="slot-ed">${favs.length?`<span class="dox-lbl">Pick one of your favourites</span><div class="fav-grid">${favs.map(f=>`<button class="fav-tile" data-slotfav="${f.id}"><span aria-hidden="true">${[...new Set((f.items||[]).map(emOf))].slice(0,4).join("")}</span><b>${esc(f.name)}</b><small>${Number(f.protein)||0}g protein</small></button>`).join("")}</div>`:""}
+        ${(()=>{const ot=sharedOthers().slice(0,8);return ot.length?`<span class="dox-lbl">Or one from other people</span><div class="fav-grid">${ot.map(m=>`<button class="fav-tile" data-slotshared="${esc(m.key)}"><span aria-hidden="true">${[...new Set(m.items.map(emOf))].slice(0,4).join("")}</span><b>${esc(m.name)}</b><small>${m.protein}g protein · saved by ${m.saves}</small></button>`).join("")}</div>`:""})()}
         <button class="btn${favs.length?"":" primary"}" data-mbslot="${i}" style="align-self:flex-start">${cur.items?"Change this meal":favs.length?"+ Or build a new meal":"+ Build this meal"}</button><button class="link" data-slotcancel="1" style="align-self:flex-start">Cancel</button></div>`}
       const mode=favs.length?(S.slotMode||"fav"):"build",sd=S.slotDraft||{items:[]};
       return head+`<div class="slot-ed">${favs.length?`<div class="seg"><button data-slotmode="fav" aria-selected="${mode==="fav"}">From favourites</button><button data-slotmode="build" aria-selected="${mode==="build"}">Build it</button></div>`:""}
@@ -5486,6 +5516,10 @@ root.addEventListener("click",e=>{
   if(b.dataset.slotdrop){S.slotDraft.items.splice(Number(b.dataset.slotdrop),1);return render()}
   if(b.dataset.slotfavtoo){S.slotFav=!S.slotFav;return render()}
   if(b.dataset.slotfav){S.planDraft.meals[S.slotOpen]={fav:b.dataset.slotfav};S.slotOpen=null;return render()}
+  if(b.dataset.slotshared){const id=sharedAdd(b.dataset.slotshared);if(id&&S.planDraft){S.planDraft.meals[S.slotOpen]={fav:id};S.slotOpen=null;toast("Added, & saved to your favourites")}return render()}
+  if(b.dataset.shadd){const id=sharedAdd(b.dataset.shadd);toast(id?"Added to your favourites":"Couldn't add that one");return render()}
+  if(b.dataset.shmore){S.shMore=true;return render()}
+  if(b.dataset.shshare){const on=PREFS().shareFavs!==false;setPrefs(pr=>{pr.shareFavs=!on});toast(on?"Your favourites are now just for you":"Your favourites are shared, with no names");return render()}
   if(b.dataset.slotsave){const sd=S.slotDraft;if(!sd.items.length){toast("Add what's in it");return}if(sd.protein===""||sd.protein==null||isNaN(Number(sd.protein))){toast("Add how much protein is in it");return}
     const pv=Math.round(Number(sd.protein));if(S.slotFav){const nm=(sd.name||"").trim();if(!nm){toast("Name your favourite, or untick it");return}const id=uid();setPrefs(pr=>{pr.favs=pr.favs||[];pr.favs.push({id,name:nm,items:sd.items,protein:pv})});S.planDraft.meals[S.slotOpen]={fav:id}}
     else S.planDraft.meals[S.slotOpen]={items:sd.items,protein:pv,name:""};S.slotOpen=null;return render()}
@@ -5594,6 +5628,7 @@ root.addEventListener("input",e=>{
   if(e.target.id==="mfav-name"){S.favName=e.target.value;return}
   if(e.target.id==="fav-name"&&S.favDraft){S.favDraft.name=e.target.value;return}
   if(e.target.id==="mb-name"&&S.mb){S.mb.name=e.target.value;return}
+  if(e.target.id==="sh-q"){const v=e.target.value;S.shq=v;render();const el=root.querySelector("#sh-q");if(el){el.focus();try{el.setSelectionRange(v.length,v.length)}catch(x){}}return}
   if(e.target.id==="stx-total"&&S.stx){S.stx.v=e.target.value;if(S.stxErr){S.stxErr="";const er=root.querySelector(".stx .dox-err");if(er)er.remove()}stxLive();return}
   if(e.target.classList.contains("mb-prot")){const v=e.target.value,o=e.target.id==="mb-prot"?S.mb:e.target.id==="mlx-prot"?S.mlx:e.target.id==="dox-prot"?(S.doxFood=S.doxFood||{items:[],protein:""}):null;if(!o)return;o.protein=v;if(o===S.mlx)mlxSave();
     const sb=root.querySelector(".mb-sum b");if(sb)sb.textContent=foodSumTxt(o.items||[],v);root.querySelectorAll('.mb-pq [data-v]').forEach(x=>x.setAttribute("aria-pressed",String(v!==""&&Number(x.dataset.v)===Number(v))));return}
