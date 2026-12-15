@@ -974,6 +974,7 @@ export async function onRequest(context) {
     }
 
     // Meals by others: every other client's saved favourites, with no names, so people can borrow meals for their plans.
+    // Foods only: no protein, as everyone's portions differ. Whoever borrows a meal puts in their own protein when they log it.
     // Same meal saved by several people (same name & foods) shows once, with how many saved it. Test accounts only see
     // test accounts' meals & real members only real members' (the coach sees everyone's). A client who turns off
     // "Share my meals" (prefs.shareFavs === false) isn't included.
@@ -989,12 +990,12 @@ export async function onRequest(context) {
           const name = norm(f && f.name), items = (Array.isArray(f && f.items) ? f.items : []).map(norm).filter(Boolean).slice(0, 20);
           if (!name || !items.length) continue;
           const key = name.toLowerCase() + "|" + items.map(x => x.toLowerCase()).sort().join(",");
-          const e = pool.get(key), pr = Math.max(0, Math.min(400, Math.round(Number(f.protein) || 0)));
-          if (e) { if (!e.who.has(u.id)) { e.who.add(u.id); e.prot.push(pr); } if (e.name === e.name.toLowerCase() && name !== name.toLowerCase()) e.name = name; }
-          else pool.set(key, { key, name, items, prot: [pr], who: new Set([u.id]) });
+          const e = pool.get(key);
+          if (e) { e.who.add(u.id); if (e.name === e.name.toLowerCase() && name !== name.toLowerCase()) e.name = name; }
+          else pool.set(key, { key, name, items, who: new Set([u.id]) });
         }
       }
-      const meals = [...pool.values()].map(e => ({ key: e.key, name: e.name.charAt(0).toUpperCase() + e.name.slice(1), items: e.items, protein: Math.round(e.prot.reduce((a, b) => a + b, 0) / e.prot.length), saves: e.who.size }))
+      const meals = [...pool.values()].map(e => ({ key: e.key, name: e.name.charAt(0).toUpperCase() + e.name.slice(1), items: e.items, saves: e.who.size }))
         .sort((a, b) => b.saves - a.saves || a.name.localeCompare(b.name)).slice(0, 300);
       return json({ ok: true, meals });
     }

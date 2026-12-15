@@ -1258,6 +1258,8 @@ body.dox-on .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top,0px))}
 .sh-head .sec-title{font-size:24px;margin:0}
 .sh-head p{font-size:13px;margin:3px 0 0}
 .sh-m .mfav-main{cursor:default}
+.mfav-np{color:var(--green-ink)!important;font-weight:700;-webkit-line-clamp:1!important}
+.mb-pro-yours{border-color:var(--ink);box-shadow:0 0 0 3px var(--lime-dim)}
 .sh-saves{color:var(--green-ink)!important;font-weight:700;-webkit-line-clamp:1!important}
 .sh-add{padding:7px 12px;font-size:13px}
 .sh-have{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;color:var(--green-ink)}
@@ -3389,6 +3391,9 @@ const ellisPlan=k=>{const e=ELLIS_PLANS[k];return{name:e.name,count:e.meals.leng
 // Copies of the old Ellis plans that the client never filled in are swapped for the new ones
 const mplansOf=()=>Array.isArray(PREFS().mplans)?PREFS().mplans.map(p=>p.from&&ELLIS_PLANS[p.from]&&p.ev!==2&&(p.meals||[]).every(m=>m.protein==null||m.protein==="")?{...ellisPlan(p.from),id:p.id}:p):[];
 const favById=id=>favsOf().find(f=>f.id===id);
+// Meals borrowed from others carry no protein: it's put in each time they're logged
+const noProt=f=>!f||f.protein==null||f.protein==="";
+const protTxt=f=>noProt(f)?"Protein when you log":`${Number(f.protein)||0}g protein`;
 // A plan slot is a favourite ({fav}) or a meal built in the plan ({items, protein, name}). Older plans stored favourite ids.
 const slotOf=m=>typeof m==="string"?{fav:m}:(m||{});
 const slotMeal=m=>{m=slotOf(m);if(m.fav){const f=favById(m.fav);return f?{name:f.name,items:f.items,protein:f.protein,fav:f.id}:null}return m.items&&m.items.length?{name:m.name||"",items:m.items,protein:m.protein,fav:""}:null};
@@ -3486,7 +3491,7 @@ function todayMeals(x){
     <section class="card"><div class="sec-head"><h2 class="sec-title" style="font-size:20px">Logged today</h2><span class="muted num">${food.length}</span></div>
       ${mealRows(food,true)||`<p class="muted" style="font-size:13px;margin:0 0 8px">Nothing logged yet.</p>`}
       ${d?`<div class="ml-draft"><div class="ml-head"><span class="ml-num">${S.mealRow?S.mealRow.slot+1:food.length+1}</span><span><b>Logging ${S.mealRow?esc(S.mealRow.name):"Meal "+(food.length+1)}</b><small>${S.mealRow?"From your meal plan · ":""}${d.length?esc(d.length+(d.length===1?" food":" foods")+" added"):"Add what you ate"}</small></span></div>
-        ${favs.length&&!d.length?`<div class="saved-pick"><b>Your favourites</b><small>Tap one to log it</small><div class="fav-grid">${favs.map(f=>`<button class="fav-tile" data-favlog="${f.id}"><b>${esc(f.name)}</b><small>${Number(f.protein)||0}g protein</small></button>`).join("")}</div></div><small class="muted" style="text-align:center;font-weight:600">or build it yourself from the food list</small>`:""}
+        ${favs.length&&!d.length?`<div class="saved-pick"><b>Your favourites</b><small>Tap one to log it</small><div class="fav-grid">${favs.map(f=>`<button class="fav-tile" data-favlog="${f.id}"><b>${esc(f.name)}</b><small>${protTxt(f)}</small></button>`).join("")}</div></div><small class="muted" style="text-align:center;font-weight:600">or build it yourself from the food list</small>`:""}
         ${chipsOf(d,"data-mdrop")}
         <select class="input" id="food-pick" aria-label="Add a food">${foodOptions(x,d)}</select>${ruleNote(d)}
         ${S.mealOther?`<form class="food-add" data-foodform="1"><input class="input" id="food-in" placeholder="What was it?" autocomplete="off"><button class="btn" type="submit">Add</button></form>`:""}
@@ -3526,15 +3531,15 @@ const sharedKey=f=>{const n=t=>String(t||"").trim().replace(/\s+/g," ").slice(0,
 function loadShared(force){const o=S.shared;if(!force&&o&&(o.busy||Date.now()-o.at<300000))return;S.shared={...(o||{}),busy:true,at:Date.now()};
   api("/meals/shared").then(r=>{S.shared={meals:r.meals||[],at:Date.now()};render()}).catch(()=>{S.shared={meals:(o&&o.meals)||[],at:Date.now(),err:true};render()})}
 const sharedOthers=()=>{const mine=new Set(favsOf().map(sharedKey));return ((S.shared&&S.shared.meals)||[]).filter(m=>!mine.has(m.key))};
-function sharedAdd(key){const m=((S.shared&&S.shared.meals)||[]).find(x=>x.key===key);if(!m)return null;const id=uid();setPrefs(pr=>{pr.favs=pr.favs||[];pr.favs.push({id,name:m.name,items:[...m.items],protein:m.protein,from:"shared"})});return id}
+function sharedAdd(key){const m=((S.shared&&S.shared.meals)||[]).find(x=>x.key===key);if(!m)return null;const id=uid();setPrefs(pr=>{pr.favs=pr.favs||[];pr.favs.push({id,name:m.name,items:[...m.items],protein:null,from:"shared"})});return id}
 const emStrip=(its,n)=>[...new Set((its||[]).map(emOf))].slice(0,n||4).map(e=>`<i>${e}</i>`).join("");
 function sharedHtml(){const sh=S.shared,share=PREFS().shareFavs!==false,mine=new Set(favsOf().map(sharedKey)),q=(S.shq||"").trim().toLowerCase();
-  const head=`<div class="sh-head"><h2 class="sec-title">Meals by others</h2><p class="muted">Meals other people on Project Reset have saved, with no names. Tap Add to put one in your favourites, ready for your meal plans.</p></div>`;
+  const head=`<div class="sh-head"><h2 class="sec-title">Meals by others</h2><p class="muted">Meals other people on Project Reset have saved, with no names. Tap Add to put one in your favourites, ready for your meal plans. Everyone's portions differ, so you put in your own protein when you log it.</p></div>`;
   if(!sh||!sh.meals)return `<section class="sh">${head}<p class="muted" style="font-size:13px;margin:0">Loading…</p></section>`;
   const list=sh.meals,found=q?list.filter(m=>m.name.toLowerCase().includes(q)||m.items.some(i=>i.toLowerCase().includes(q))):list,shown=S.shMore||q?found:found.slice(0,12);
   return `<section class="sh">${head}
     ${list.length>6?`<input class="input" id="sh-q" type="search" maxlength="30" placeholder="Search, e.g. chicken" value="${esc(S.shq||"")}" aria-label="Search meals by others">`:""}
-    ${shown.length?`<div class="mfav-list">${shown.map(m=>{const have=mine.has(m.key);return `<div class="mfav sh-m"><div class="mfav-main"><span class="mfav-em" aria-hidden="true">${emStrip(m.items)}</span><span class="mfav-t"><b>${esc(m.name)}</b><small>${esc(m.items.join(", "))}</small><small class="sh-saves">Saved by ${m.saves} ${m.saves===1?"person":"people"}</small></span><span class="mfav-g num">${m.protein}g</span></div>
+    ${shown.length?`<div class="mfav-list">${shown.map(m=>{const have=mine.has(m.key);return `<div class="mfav sh-m"><div class="mfav-main"><span class="mfav-em" aria-hidden="true">${emStrip(m.items)}</span><span class="mfav-t"><b>${esc(m.name)}</b><small>${esc(m.items.join(", "))}</small><small class="sh-saves">Saved by ${m.saves} ${m.saves===1?"person":"people"}</small></span></div>
       <div class="mfav-act">${have?`<span class="sh-have">${TICK} In your favourites</span>`:`<button class="btn sh-add" data-shadd="${esc(m.key)}">+ Add to my favourites</button>`}</div></div>`}).join("")}</div>
       ${!q&&!S.shMore&&found.length>12?`<button class="btn" data-shmore="1" style="align-self:flex-start">See all ${found.length}</button>`:""}`
     :`<p class="muted" style="font-size:13px;margin:0">${q?"Nothing matches that.":sh.err?"Couldn't load these just now. Try again in a minute.":"No one else has saved a meal yet. When they do, they'll show here."}</p>`}
@@ -3549,7 +3554,7 @@ function mealsViewNew(){loadShared();const seg=S.mseg==="plans"?"plans":"favs",f
   </div>`}
 function favsNew(){const favs=favsOf();
   return `<button class="mb-hero" data-favnew="1"><span class="mb-hero-em" aria-hidden="true">🍗🍚🥦</span><span class="mb-hero-t"><b>Create a meal</b><small>Tap what's in it. Save it once, use it any day.</small></span><span class="mb-hero-plus" aria-hidden="true">+</span></button>
-    ${favs.length?`<div class="mfav-list">${favs.map(f=>`<div class="mfav"><button class="mfav-main" data-favedit="${f.id}" aria-label="Edit ${esc(f.name)}"><span class="mfav-em" aria-hidden="true">${emStrip(f.items)}</span><span class="mfav-t"><b>${esc(f.name)}</b><small>${esc((f.items||[]).join(", "))}</small></span><span class="mfav-g num">${Number(f.protein)||0}g</span></button><div class="mfav-act"><button class="link" data-favedit="${f.id}">Edit</button><button class="link" data-favdel="${f.id}" style="color:var(--bad)">${S.favDelArm===f.id?"Sure?":"Delete"}</button></div></div>`).join("")}</div>`
+    ${favs.length?`<div class="mfav-list">${favs.map(f=>`<div class="mfav"><button class="mfav-main" data-favedit="${f.id}" aria-label="Edit ${esc(f.name)}"><span class="mfav-em" aria-hidden="true">${emStrip(f.items)}</span><span class="mfav-t"><b>${esc(f.name)}</b><small>${esc((f.items||[]).join(", "))}</small>${noProt(f)?`<small class="mfav-np">Add your protein when you log it</small>`:""}</span>${noProt(f)?"":`<span class="mfav-g num">${Number(f.protein)||0}g</span>`}</button><div class="mfav-act"><button class="link" data-favedit="${f.id}">Edit</button><button class="link" data-favdel="${f.id}" style="color:var(--bad)">${S.favDelArm===f.id?"Sure?":"Delete"}</button></div></div>`).join("")}</div>`
     :`<p class="muted" style="text-align:center;margin:4px 0">No favourites yet. Start with the meal you have most often, or add one from other people below.</p>`}
     ${sharedHtml()}`}
 // Shared by the meal builder & logging a meal in The Reset: every food in squares, grouped; tap to tick
@@ -3561,12 +3566,12 @@ function foodOwnHtml(its,attr,id,addAttr){const known=new Set(FOOD_CATS.flatMap(
   return `<section class="mb-g"><div class="mb-gh"><span class="mb-ic" aria-hidden="true">${ICO.food}</span><span class="mb-gt"><b>Anything else?</b><small>Not on the list? Type it in.</small></span></div>
     ${own.length?`<div class="dox-items">${own.map(it=>`<span class="chip on">${esc(it)}<button class="dox-x" ${attr} data-v="${esc(it)}" aria-label="Remove ${esc(it)}">×</button></span>`).join("")}</div>`:""}
     <div class="dox-row"><input class="input" id="${id}" maxlength="40" placeholder="e.g. Salsa"><button class="btn" ${addAttr}>Add</button></div></section>`}
-function protPickHtml(pv,attr,id){const has=pv!==""&&pv!=null;
-  return `<section class="mb-g mb-pro"><div class="mb-gh"><span class="mb-ic" aria-hidden="true">${ICO.protein}</span><span class="mb-gt"><b>Protein in this meal</b><small>A palm of meat or fish is about 30g, 2 eggs about 12g & a scoop of whey about 25g.</small></span></div>
+function protPickHtml(pv,attr,id,yours){const has=pv!==""&&pv!=null;
+  return `<section class="mb-g mb-pro${yours?" mb-pro-yours":""}"><div class="mb-gh"><span class="mb-ic" aria-hidden="true">${ICO.protein}</span><span class="mb-gt"><b>${yours?"Protein in yours":"Protein in this meal"}</b><small>${yours?"Everyone's portions differ, so put in your own. ":""}A palm of meat or fish is about 30g, 2 eggs about 12g & a scoop of whey about 25g.</small></span></div>
     <div class="mb-pq">${[20,30,40,50,60].map(g=>`<button class="dox-opt" ${attr} data-v="${g}" aria-pressed="${has&&Number(pv)===g}">${g}g</button>`).join("")}</div>
     <label class="dox-field">Or type it (g)<input class="input num mb-prot" type="number" inputmode="numeric" min="0" max="400" id="${id}" value="${esc(pv??"")}" placeholder="e.g. 35"></label></section>`}
 function favTilesHtml(fv,attr,cur){return fv.length?`<section class="mb-g mb-favs"><div class="mb-gh"><span class="mb-ic" aria-hidden="true">${ICO.meals}</span><span class="mb-gt"><b>Your favourites</b><small>Tap one to fill it in. You can still change it.</small></span></div>
-    <div class="fav-grid">${fv.map(f=>`<button class="fav-tile" ${attr} data-id="${esc(f.id)}" aria-pressed="${cur===f.id}"><span aria-hidden="true">${[...new Set((f.items||[]).map(emOf))].slice(0,4).join("")}</span><b>${esc(f.name)}</b><small>${Number(f.protein)||0}g protein</small></button>`).join("")}</div></section>`:""}
+    <div class="fav-grid">${fv.map(f=>`<button class="fav-tile" ${attr} data-id="${esc(f.id)}" aria-pressed="${cur===f.id}"><span aria-hidden="true">${[...new Set((f.items||[]).map(emOf))].slice(0,4).join("")}</span><b>${esc(f.name)}</b><small>${protTxt(f)}</small></button>`).join("")}</div></section>`:""}
 const foodSumTxt=(its,pv)=>`${its.length} ${its.length===1?"food":"foods"}${pv!==""&&pv!=null&&!isNaN(Number(pv))?" · "+Math.round(Number(pv))+"g protein":""}`;
 const foodSumHtml=(its,pv,err)=>`${err?`<p class="dox-err" role="alert">${esc(err)}</p>`:""}<div class="mb-sum"><b>${foodSumTxt(its,pv)}</b><small>${its.length?esc(its.join(", ")):"Nothing picked yet"}</small></div>`;
 // The builder: every food on show in squares, grouped; tap to tick
@@ -3579,7 +3584,7 @@ function mbView(){const B=S.mb,its=B.items,inC=S.xAnim?" in":"";S.xAnim=false;
     ${B.mode==="fav"?nameF:""}
     ${foodGridHtml(its,'data-mb="t"')}
     ${foodOwnHtml(its,'data-mb="t"',"mb-own",'data-mb="own"')}
-    ${protPickHtml(pv,'data-mb="pq"',"mb-prot")}
+    ${protPickHtml(pv,'data-mb="pq"',"mb-prot")}${B.from==="shared"?`<p class="dox-note">This one came from someone else. Leave the protein blank to put it in each time you log it.</p>`:""}
     ${B.mode==="slot"?`<button class="confirm${B.favToo?" on":""}" data-mb="favtoo" aria-pressed="${!!B.favToo}"><span class="tick">${TICK}</span><span>Save it as a favourite too</span></button>${B.favToo?nameF:""}`:""}
     ${ruleNote(its)}
     <div class="mb-foot">${foodSumHtml(its,pv,S.mbErr)}<button class="dox-go" data-mb="save">${B.mode==="slot"?`Add to Meal ${B.slot+1}`:B.id?"Save changes":"Save favourite"}</button></div>
@@ -3594,9 +3599,10 @@ function mbClick(b){const a=b.dataset.mb,B=S.mb;S.mbErr="";if(!B)return render()
   if(a==="favtoo"){B.favToo=!B.favToo;return render()}
   if(a==="save"){const name=(B.name||"").trim(),pv=B.protein;
     if(!B.items.length){S.mbErr="Tap at least one food";return render()}
-    if(pv===""||pv==null||isNaN(Number(pv))||Number(pv)<0){S.mbErr="Add how much protein is in it";return render()}
-    const pg=Math.round(Number(pv));
-    if(B.mode==="fav"){if(!name){S.mbErr="Give your meal a name";return render()}const fv={id:B.id||uid(),name,items:[...B.items],protein:pg};
+    const keepBlank=B.mode==="fav"&&B.from==="shared"&&(pv===""||pv==null);
+    if(!keepBlank&&(pv===""||pv==null||isNaN(Number(pv))||Number(pv)<0)){S.mbErr="Add how much protein is in it";return render()}
+    const pg=keepBlank?null:Math.round(Number(pv));
+    if(B.mode==="fav"){if(!name){S.mbErr="Give your meal a name";return render()}const fv={id:B.id||uid(),name,items:[...B.items],protein:pg,...(B.from?{from:B.from}:{})};
       setPrefs(pr=>{pr.favs=pr.favs||[];const i=pr.favs.findIndex(x=>x.id===fv.id);if(i>=0)pr.favs[i]=fv;else pr.favs.push(fv)});S.mb=null;toast(B.id?"Favourite updated":"Saved to your favourites");return render()}
     if(!S.planDraft){S.mb=null;return render()}
     if(B.favToo){if(!name){S.mbErr="Name it, or untick Save it as a favourite too";return render()}const id=uid();setPrefs(pr=>{pr.favs=pr.favs||[];pr.favs.push({id,name,items:[...B.items],protein:pg})});S.planDraft.meals[B.slot]={fav:id}}
@@ -3613,7 +3619,7 @@ function favsSection(){
     <div style="display:flex;gap:8px"><button class="btn primary" data-favsave="1">Save favourite</button><button class="btn" data-favcancel="1">Cancel</button></div></section>`;
   return `<section class="card"><div class="sec-head"><h2 class="sec-title" style="font-size:20px">Your favourites</h2><span class="fg-n num">${favs.length}</span></div>
     <p class="muted" style="font-size:13px;margin:-2px 0 10px">The meals you eat on repeat, with their protein. Log any of them in one tap, or put them in order to make a meal plan.</p>
-    ${favs.length?`<div class="sp-list">${favs.map(f=>`<div class="sp-item"><span class="sp-ic" aria-hidden="true">${ICO.meals}</span><span class="sp-t"><b>${esc(f.name)} <span class="ml-g num">${Number(f.protein)||0}g</span></b><small>${esc(f.items.join(", "))}</small></span><span class="sp-act"><button class="link" data-favedit="${f.id}">Edit</button><button class="link" data-favdel="${f.id}" style="color:var(--bad)">${S.favDelArm===f.id?"Sure?":"Delete"}</button></span></div>`).join("")}</div>`:`<p class="muted" style="font-size:13px">No favourites yet. Add the meals you have most often.</p>`}
+    ${favs.length?`<div class="sp-list">${favs.map(f=>`<div class="sp-item"><span class="sp-ic" aria-hidden="true">${ICO.meals}</span><span class="sp-t"><b>${esc(f.name)} <span class="ml-g num">${noProt(f)?"protein when you log":(Number(f.protein)||0)+"g"}</span></b><small>${esc(f.items.join(", "))}</small></span><span class="sp-act"><button class="link" data-favedit="${f.id}">Edit</button><button class="link" data-favdel="${f.id}" style="color:var(--bad)">${S.favDelArm===f.id?"Sure?":"Delete"}</button></span></div>`).join("")}</div>`:`<p class="muted" style="font-size:13px">No favourites yet. Add the meals you have most often.</p>`}
     <button class="btn primary" data-favnew="1" style="align-self:flex-start;margin-top:10px">+ New favourite</button></section>`;
 }
 function plansSection(){
@@ -3623,12 +3629,12 @@ function plansSection(){
     const slot=i=>{const m=slotMeal(pd.meals[i]),open=S.slotOpen===i,role=train&&pd.after===i+1?"Pre-workout":train&&pd.after&&pd.after+1===i+1?"Post-workout":"";
       const head=`<div class="pr-row${m?" done":""}"><span class="plan-n">${m?TICK:i+1}</span><span class="pr-t"><b>Meal ${i+1}${role?` <span class="role">${role}</span>`:""}</b><small>${m?`${esc(m.name?m.name+": ":"")}${esc(m.items.join(", "))} · ${m.protein==null||m.protein===""?"<b>Add the protein</b>":Number(m.protein)+"g protein"}`:"Not set yet"}</small></span>${open?"":`<button class="btn${m?"":" primary"}" data-slotopen="${i}">${m?"Change":"Add"}</button>`}</div>`;
       if(!open)return head+(train&&pd.after===i+1?`<div class="plan-train"><span class="plan-n">${DUMBBELL}</span><span><b>Training session</b></span></div>`:"");
-      if(DOX()){const cur=slotOf(pd.meals[i]);return head+`<div class="slot-ed">${favs.length?`<span class="dox-lbl">Pick one of your favourites</span><div class="fav-grid">${favs.map(f=>`<button class="fav-tile" data-slotfav="${f.id}"><span aria-hidden="true">${[...new Set((f.items||[]).map(emOf))].slice(0,4).join("")}</span><b>${esc(f.name)}</b><small>${Number(f.protein)||0}g protein</small></button>`).join("")}</div>`:""}
-        ${(()=>{const ot=sharedOthers().slice(0,8);return ot.length?`<span class="dox-lbl">Or one from other people</span><div class="fav-grid">${ot.map(m=>`<button class="fav-tile" data-slotshared="${esc(m.key)}"><span aria-hidden="true">${[...new Set(m.items.map(emOf))].slice(0,4).join("")}</span><b>${esc(m.name)}</b><small>${m.protein}g protein · saved by ${m.saves}</small></button>`).join("")}</div>`:""})()}
+      if(DOX()){const cur=slotOf(pd.meals[i]);return head+`<div class="slot-ed">${favs.length?`<span class="dox-lbl">Pick one of your favourites</span><div class="fav-grid">${favs.map(f=>`<button class="fav-tile" data-slotfav="${f.id}"><span aria-hidden="true">${[...new Set((f.items||[]).map(emOf))].slice(0,4).join("")}</span><b>${esc(f.name)}</b><small>${protTxt(f)}</small></button>`).join("")}</div>`:""}
+        ${(()=>{const ot=sharedOthers().slice(0,8);return ot.length?`<span class="dox-lbl">Or one from other people</span><div class="fav-grid">${ot.map(m=>`<button class="fav-tile" data-slotshared="${esc(m.key)}"><span aria-hidden="true">${[...new Set(m.items.map(emOf))].slice(0,4).join("")}</span><b>${esc(m.name)}</b><small>Saved by ${m.saves} · protein when you log</small></button>`).join("")}</div>`:""})()}
         <button class="btn${favs.length?"":" primary"}" data-mbslot="${i}" style="align-self:flex-start">${cur.items?"Change this meal":favs.length?"+ Or build a new meal":"+ Build this meal"}</button><button class="link" data-slotcancel="1" style="align-self:flex-start">Cancel</button></div>`}
       const mode=favs.length?(S.slotMode||"fav"):"build",sd=S.slotDraft||{items:[]};
       return head+`<div class="slot-ed">${favs.length?`<div class="seg"><button data-slotmode="fav" aria-selected="${mode==="fav"}">From favourites</button><button data-slotmode="build" aria-selected="${mode==="build"}">Build it</button></div>`:""}
-        ${mode==="fav"?`<div class="fav-grid">${favs.map(f=>`<button class="fav-tile" data-slotfav="${f.id}"><b>${esc(f.name)}</b><small>${Number(f.protein)||0}g protein</small></button>`).join("")}</div>`
+        ${mode==="fav"?`<div class="fav-grid">${favs.map(f=>`<button class="fav-tile" data-slotfav="${f.id}"><b>${esc(f.name)}</b><small>${protTxt(f)}</small></button>`).join("")}</div>`
         :`${chipsOf(sd.items,"data-slotdrop")}<select class="input" id="slot-food" aria-label="Add a food">${foodOptions(null,sd.items)}</select>${ruleNote(sd.items)}
           ${sd.items.length&&!hasProtein(sd.items)?`<small class="ml-hint">No protein in this meal yet.</small>`:""}
           <label class="ask" for="slot-protein"><span>Protein in this meal (g)</span><input class="input num" type="number" inputmode="numeric" min="0" id="slot-protein" value="${sd.protein==null?"":esc(sd.protein)}" placeholder="e.g. 30"></label>
@@ -3904,8 +3910,8 @@ function askHtml(a,log,wk,locked){
         <div class="opts">${plans.length?`<button class="chip" data-tmrmode="plan" aria-pressed="${mode==="plan"}" ${dis}>Follow a meal plan</button>`:""}${favs.length?`<button class="chip" data-tmrmode="favs" aria-pressed="${mode==="favs"}" ${dis}>Pick from favourites</button>`:""}<button class="chip" data-mkplan="1" ${dis}>+ Make my meal plan</button><button class="chip" data-tmrmode="none" aria-pressed="${mode==="none"}" ${dis}>Not planning: I'll log as I go</button></div>${ellisOffer(plans,dis)}
         ${mode==="plan"?`<select class="input" id="tmr-plan" aria-label="Meal plan for tomorrow" ${dis}><option value="">Choose a meal plan</option>${plans.map(p=>`<option value="${p.id}" ${log.tmr_mplan===p.id?"selected":""}>${esc(p.name)} (${p.count||p.meals.length} meals${p.kind==="train"?", training day":p.kind==="rest"?", non-training day":""})</option>`).join("")}</select>
           ${(()=>{const p=plans.find(q=>q.id===log.tmr_mplan);return p?`<div class="plan-run">${p.meals.map((sl,i)=>{const m=slotMeal(sl);return m?`<div class="pr-row"><span class="plan-n">${i+1}</span><span class="pr-t"><b>${esc(m.name||"Meal "+(i+1))}</b><small>${esc(m.items.join(", "))} · ${m.protein==null||m.protein===""?"protein to add when you log it":Number(m.protein)+"g protein"}</small></span></div>`:""}).join("")}</div>`:""})()}`:""}
-        ${mode==="favs"?`${tf.length?`<div class="plan-run">${tf.map((id,i)=>{const f=favById(id);return f?`<div class="pr-row"><span class="plan-n">${i+1}</span><span class="pr-t"><b>${esc(f.name)}</b><small>${Number(f.protein)||0}g protein</small></span><button class="x" data-tfrm="${i}" aria-label="Remove" ${dis}>×</button></div>`:""}).join("")}</div><small class="muted num" style="font-weight:600">${tf.reduce((t,id)=>t+(Number((favById(id)||{}).protein)||0),0)}g protein planned</small>`:""}
-          <small class="muted" style="font-weight:600">Tap to add Meal ${tf.length+1}</small><div class="fav-grid">${favs.map(f=>`<button class="fav-tile" data-tfadd="${f.id}" ${dis}><b>${esc(f.name)}</b><small>${Number(f.protein)||0}g protein</small></button>`).join("")}</div>`:""}
+        ${mode==="favs"?`${tf.length?`<div class="plan-run">${tf.map((id,i)=>{const f=favById(id);return f?`<div class="pr-row"><span class="plan-n">${i+1}</span><span class="pr-t"><b>${esc(f.name)}</b><small>${protTxt(f)}</small></span><button class="x" data-tfrm="${i}" aria-label="Remove" ${dis}>×</button></div>`:""}).join("")}</div><small class="muted num" style="font-weight:600">${tf.reduce((t,id)=>t+(Number((favById(id)||{}).protein)||0),0)}g protein planned</small>`:""}
+          <small class="muted" style="font-weight:600">Tap to add Meal ${tf.length+1}</small><div class="fav-grid">${favs.map(f=>`<button class="fav-tile" data-tfadd="${f.id}" ${dis}><b>${esc(f.name)}</b><small>${protTxt(f)}</small></button>`).join("")}</div>`:""}
         <div class="opts"><button class="link" data-guidepage="meals" data-gomseg="favs" ${dis}>${favs.length?"Add more favourites":"Create favourites"}</button><button class="link" data-guidepage="meals" data-gomseg="plans" ${dis}>${plans.length?"Build another meal plan":"Build a meal plan"}</button></div></div>${shopHtml(log,dis)}`}
     case"tmrworkout":{const w=log.tmr_workout||{};return `<div class="ask"><span class="ask-h">Are you training tomorrow?</span><div class="opts"><button class="chip" data-tmrtrain="yes" aria-pressed="${w.on==="yes"}" ${dis}>Yes</button><button class="chip" data-tmrtrain="no" aria-pressed="${w.on==="no"}" ${dis}>Rest day</button></div>
       ${w.on==="yes"?`<div class="nums"><label class="ask" for="tw-what"><span>What are you training?</span><input class="input" id="tw-what" data-tmrw="what" value="${esc(w.what||"")}" placeholder="e.g. Legs" ${dis}></label><label class="ask" for="tw-time"><span>What time?</span><input class="input" type="time" id="tw-time" data-tmrw="time" value="${esc(w.time||"")}" ${dis}></label></div>`:""}</div>`}
@@ -4991,8 +4997,9 @@ function doxFoodHtml(x){const rs=plannedMeals(x),pi=rs.findIndex(r=>!r.done),r=p
       ${r.m.protein==null||r.m.protein===""?`<label class="dox-field">Protein (g)<input class="input" type="number" inputmode="numeric" min="0" max="400" id="dox-pprot" placeholder="e.g. 40"></label>`:""}
       <button class="dox-go" data-dox="logplan" data-i="${pi}">Log it</button></div><button class="link" data-dox="pick">Eating something different?</button>`:"";
   if(plan)return plan;
-  return `${r?`<button class="link mb-back" data-dox="unpick">‹ Back to my planned Meal 1</button>`:""}${favTilesHtml(fv,'data-dox="fav"',F.fav)}
-    ${fv.length?`<p class="dox-note mb-or">Or tap what's in it</p>`:""}${foodGridHtml(F.items,'data-dox="tile"')}${foodOwnHtml(F.items,'data-dox="tile"',"dox-own",'data-dox="fown"')}${protPickHtml(F.protein,'data-dox="pq"',"dox-prot")}`}
+  const np=F.fav&&noProt(favById(F.fav)),pp=protPickHtml(F.protein,'data-dox="pq"',"dox-prot",np);
+  return `${r?`<button class="link mb-back" data-dox="unpick">‹ Back to my planned Meal 1</button>`:""}${favTilesHtml(fv,'data-dox="fav"',F.fav)}${np?pp:""}
+    ${fv.length?`<p class="dox-note mb-or">Or tap what's in it</p>`:""}${foodGridHtml(F.items,'data-dox="tile"')}${foodOwnHtml(F.items,'data-dox="tile"',"dox-own",'data-dox="fown"')}${np?"":pp}`}
 const doxPicking=x=>S.doxPick||!plannedMeals(x).some(r=>!r.done);
 function doxRead(){S.doxFood=S.doxFood||{items:[],protein:""};const p=root.querySelector("#dox-prot");if(p)S.doxFood.protein=p.value}
 function doxMealDone(name,prot){const l=curCtx().log;if(!l.m3)edit("m3",nowHHMM());edit("m3_part","");S.doxFood=null;S.doxPick=false;S.doxErr="";S.eatState=null;toast(`${name} logged: ${prot}g protein`);render()}
@@ -5021,6 +5028,7 @@ function doxClick(b){const a=b.dataset.dox,x=curCtx(),l=x.log;S.doxErr="";
     S.eatState=Number(l.am_state)||"";logPlanned({...r,m:{...r.m,protein:Number(pv)}});return doxMealDone(r.m.name||"Meal 1",Number(pv))}
   if(a==="logmeal"){doxRead();const F=S.doxFood,own=doxVal("#dox-own").trim();if(own&&!F.items.includes(own))F.items.push(own);
     if(!F.items.length){S.doxErr="Tap what's in your meal";return render()}
+    if(F.protein===""||F.protein==null){S.doxErr="Add the protein in yours: tap 20g to 60g or type it";return render()}
     if(F.protein===""||F.protein==null){S.doxErr="Add the protein for this meal, in grams";return render()}
     const list=[...(l.food_entries||[]),{id:uid(),name:F.name||"Meal 1",items:F.items,t:F.items.join(", "),at:nowHHMM(),protein:Number(F.protein)||0,state:Number(l.am_state)||"",...(F.fav?{fav:F.fav}:{})}];
     edit("food_entries",list);edit("protein",proteinOf(list));return doxMealDone(F.name||"Meal 1",Number(F.protein)||0)}
@@ -5138,8 +5146,9 @@ function mlxFoodHtml(x){const M=S.mlx,rs=plannedMeals(x),pi=rs.findIndex(r=>!r.d
   if(r&&!M.pick)return `<div class="dox-card"><span class="dox-lbl">Your planned meal</span><b>${esc(r.m.name||"Meal "+(r.slot+1))}</b><span>${esc((r.m.items||[]).join(", "))}${r.m.protein!=null&&r.m.protein!==""?` · ${Number(r.m.protein)}g protein`:""}</span>
       ${r.m.protein==null||r.m.protein===""?`<label class="dox-field">Protein (g)<input class="input" type="number" inputmode="numeric" min="0" max="400" id="mlx-pprot" placeholder="e.g. 40"></label>`:""}
       <button class="dox-go" data-mlx="logplan" data-i="${pi}">Log it</button></div><button class="link" data-mlx="pick">Eating something different?</button>`;
-  return `${r?`<button class="link mb-back" data-mlx="unpick">‹ Back to my planned meal</button>`:""}${favTilesHtml(fv,'data-mlx="fav"',M.fav)}
-    ${fv.length?`<p class="dox-note mb-or">Or tap what's in it</p>`:""}${foodGridHtml(M.items,'data-mlx="tile"')}${foodOwnHtml(M.items,'data-mlx="tile"',"mlx-own",'data-mlx="fown"')}${protPickHtml(M.protein,'data-mlx="pq"',"mlx-prot")}`}
+  const np=M.fav&&noProt(favById(M.fav)),pp=protPickHtml(M.protein,'data-mlx="pq"',"mlx-prot",np);
+  return `${r?`<button class="link mb-back" data-mlx="unpick">‹ Back to my planned meal</button>`:""}${favTilesHtml(fv,'data-mlx="fav"',M.fav)}${np?pp:""}
+    ${fv.length?`<p class="dox-note mb-or">Or tap what's in it</p>`:""}${foodGridHtml(M.items,'data-mlx="tile"')}${foodOwnHtml(M.items,'data-mlx="tile"',"mlx-own",'data-mlx="fown"')}${np?"":pp}`}
 // While picking, the summary & Log button sit in a bar that stays at the bottom
 const mlxPicking=x=>{const rs=plannedMeals(x);return S.mlx.pick||!rs.some(r=>!r.done)};
 function mlxRead(){const p=root.querySelector("#mlx-prot");if(p&&S.mlx)S.mlx.protein=p.value}
@@ -5170,6 +5179,7 @@ function mlxClick(b){const a=b.dataset.mlx,x=curCtx(),l=x.log,M=S.mlx;S.mlxErr="
     S.eatState=Number(M.zone)||"";const before=new Set((l.food_entries||[]).map(f=>f.id));logPlanned({...r,m:{...r.m,protein:Number(pv)}});const e=(curCtx().log.food_entries||[]).find(f=>!before.has(f.id));return mlxLogged(e?e.id:"",Number(pv))}
   if(a==="logmeal"){mlxRead();const own=doxVal("#mlx-own").trim();if(own&&!M.items.includes(own))M.items.push(own);
     if(!M.items.length){S.mlxErr="Tap what was in your meal";return render()}
+    if(M.protein===""||M.protein==null){S.mlxErr="Add the protein in yours: tap 20g to 60g or type it";return render()}
     if(M.protein===""||M.protein==null){S.mlxErr="Add the protein for this meal, in grams";return render()}
     const id=uid(),list=[...(l.food_entries||[]),{id,name:M.name||"Meal "+M.n,items:M.items,t:M.items.join(", "),at:M.fin||nowHHMM(),...(M.fin?{fin:M.fin}:{}),protein:Number(M.protein)||0,state:Number(M.zone)||"",...(M.fav?{fav:M.fav}:{})}];
     edit("food_entries",list);edit("protein",proteinOf(list));return mlxLogged(id,Number(M.protein)||0)}
@@ -5485,7 +5495,7 @@ root.addEventListener("click",e=>{
   if(b.dataset.mseg){S.mseg=b.dataset.mseg;S.favDraft=null;S.planDraft=null;return render()}
   if(b.dataset.gomeals){navPush();S.tab="meals";S.mseg="today";S.mealDraft=[];render();window.scrollTo(0,0);return}
   if(b.dataset.favtoo){S.favToo=!S.favToo;return render()}
-  if(b.dataset.favlog){const f=favById(b.dataset.favlog);if(!f)return;const l=curCtx().log,list=[...(l.food_entries||[]),{id:uid(),name:f.name,items:f.items,t:f.items.join(", "),at:nowHHMM(),protein:Number(f.protein)||0,fav:f.id,state:mealState()}];edit("food_entries",list);edit("protein",proteinOf(list));S.mealDraft=null;S.eatState=null;toast(`${f.name} logged: ${Number(f.protein)||0}g protein`);if(backAfterMeal())return;return render()}
+  if(b.dataset.favlog){const f=favById(b.dataset.favlog);if(!f)return;if(noProt(f)){S.mealDraft=[...(f.items||[])];S.mealProtein=null;toast("Add the protein in yours, then log it");return render()}const l=curCtx().log,list=[...(l.food_entries||[]),{id:uid(),name:f.name,items:f.items,t:f.items.join(", "),at:nowHHMM(),protein:Number(f.protein)||0,fav:f.id,state:mealState()}];edit("food_entries",list);edit("protein",proteinOf(list));S.mealDraft=null;S.eatState=null;toast(`${f.name} logged: ${Number(f.protein)||0}g protein`);if(backAfterMeal())return;return render()}
   if(b.dataset.wtick){const k=b.dataset.wtick,l=curCtx().log,t=nowHHMM();edit(k,l[k]?"":t);
     if(!l[k]&&/^w_(first|mid)/.test(k)&&!curCtx().log.train_done)edit("train_done",t);
     const ph=WORKOUT.find(p=>p.steps.some(s=>s.k===k)),lg=curCtx().log;if(ph&&wkDone(lg,ph)===ph.steps.length){const nx=WORKOUT.find(p=>wkDone(lg,p)<p.steps.length);S.wkPhase=nx?nx.k:null;toast(nx?`${ph.name} done. Next: ${nx.name}`:"Workout complete")}return render()}
@@ -5498,9 +5508,9 @@ root.addEventListener("click",e=>{
   if(b.dataset.tfadd){const l=curCtx().log;edit("tmr_favs",[...(l.tmr_favs||[]),b.dataset.tfadd]);return render()}
   if(b.dataset.tfrm){const l=curCtx().log,t=[...(l.tmr_favs||[])];t.splice(Number(b.dataset.tfrm),1);edit("tmr_favs",t);return render()}
   if(b.dataset.plannedlog){const i=Number(b.dataset.plannedlog);if(!plannedMeals(curCtx())[i])return;if(!b.dataset.m1&&eatAskNeeded())return openEatAsk({kind:"planned",i});return plannedGo(i,!!b.dataset.m1)}
-  if(b.dataset.plog){const l=curCtx().log,pl=mplansOf().find(p=>p.id===l.mplan),i=Number(b.dataset.plog),f=pl&&slotMeal(pl.meals[i]);if(!f)return;const list=[...(l.food_entries||[]),{id:uid(),name:f.name||"Meal "+(i+1),items:f.items,t:f.items.join(", "),at:nowHHMM(),protein:Number(f.protein)||0,fav:f.fav,plan:pl.id,slot:i}];edit("food_entries",list);edit("protein",proteinOf(list));toast(`Meal ${i+1} logged: ${Number(f.protein)||0}g protein`);if(backAfterMeal())return;return render()}
+  if(b.dataset.plog){const l=curCtx().log,pl=mplansOf().find(p=>p.id===l.mplan),i=Number(b.dataset.plog),f=pl&&slotMeal(pl.meals[i]);if(!f)return;if(noProt(f)){S.mealDraft=[...(f.items||[])];S.mealProtein=null;toast("Add the protein in yours, then log it");return render()}const list=[...(l.food_entries||[]),{id:uid(),name:f.name||"Meal "+(i+1),items:f.items,t:f.items.join(", "),at:nowHHMM(),protein:Number(f.protein)||0,fav:f.fav,plan:pl.id,slot:i}];edit("food_entries",list);edit("protein",proteinOf(list));toast(`Meal ${i+1} logged: ${Number(f.protein)||0}g protein`);if(backAfterMeal())return;return render()}
   if(b.dataset.favnew){if(DOX())return mbOpen({mode:"fav"});S.favDraft={name:"",items:[],protein:null};return render()}
-  if(b.dataset.favedit){const f=favById(b.dataset.favedit);if(f&&DOX())return mbOpen({mode:"fav",id:f.id,name:f.name,items:[...(f.items||[])],protein:f.protein??""});if(f)S.favDraft=JSON.parse(JSON.stringify(f));return render()}
+  if(b.dataset.favedit){const f=favById(b.dataset.favedit);if(f&&DOX())return mbOpen({mode:"fav",id:f.id,name:f.name,items:[...(f.items||[])],protein:f.protein??"",from:f.from||""});if(f)S.favDraft=JSON.parse(JSON.stringify(f));return render()}
   if(b.dataset.favcancel){S.favDraft=null;return render()}
   if(b.dataset.favdrop){S.favDraft.items.splice(Number(b.dataset.favdrop),1);return render()}
   if(b.dataset.favdel){const id=b.dataset.favdel;if(S.favDelArm!==id){S.favDelArm=id;return render()}setPrefs(pr=>{pr.favs=(pr.favs||[]).filter(f=>f.id!==id)});S.favDelArm=null;toast("Favourite deleted");return render()}
