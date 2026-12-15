@@ -298,8 +298,9 @@ async function getSettings(db) {
   const row = await db.prepare("SELECT value FROM settings WHERE key = 'weeks'").first();
   const q = await db.prepare("SELECT value FROM settings WHERE key = 'quote'").first();
   const dx = await db.prepare("SELECT value FROM settings WHERE key = 'dox'").first();
-  let dox = "test"; try { dox = dx && JSON.parse(dx.value).mode === "all" ? "all" : "test"; } catch (e) {}
-  // dox: who gets the full-screen Day Open ("test" = test accounts only, "all" = everyone)
+  // dox: who gets the full-screen Reset layout. Everyone by default (since 15 Dec 2026);
+  // "test" only if the coach has switched it back to test accounts ("testonly" in the settings table)
+  let dox = "all"; try { dox = dx && JSON.parse(dx.value).mode === "testonly" ? "test" : "all"; } catch (e) {}
   return { weeks: row ? JSON.parse(row.value) : null, quote: q ? JSON.parse(q.value) : null, launch: await getLaunch(db), dox };
 }
 async function extrasFor(db, userId) {
@@ -1231,8 +1232,8 @@ export async function onRequest(context) {
     if (path === "/settings" && method === "PUT") {
       const b = await readBody(request);
       if (b.dox !== undefined) {
-        const v = b.dox === "all" ? "all" : "test";
-        await db.prepare("INSERT INTO settings (key, value) VALUES ('dox', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").bind(JSON.stringify({ mode: v })).run();
+        const v = b.dox === "test" ? "test" : "all";
+        await db.prepare("INSERT INTO settings (key, value) VALUES ('dox', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").bind(JSON.stringify({ mode: v === "test" ? "testonly" : "all" })).run();
         return json({ ok: true, dox: v });
       }
       if (b.launch !== undefined) {

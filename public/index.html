@@ -4917,7 +4917,7 @@ function settingsView(){
 /* ---------- Full-screen Day Open: the same four steps & questions, one at a time ----------
    Saves into the same fields as the list (woke_at, m1 to m4, oxygen, am_state, food_entries, todos, am_state2),
    so the list, the coach view & everything else stay in step. Test accounts first, until Ellis switches it on. */
-const DOX=()=>{const m=DATA&&DATA.me;return !!(m&&m.role==="client"&&(m.test||(DATA.settings&&DATA.settings.dox==="all")))};
+const DOX=()=>{const m=DATA&&DATA.me;return !!(m&&m.role==="client"&&(m.test||!(DATA.settings&&DATA.settings.dox==="test")))};
 const doxKey=()=>"pr_dox_"+(DATA&&DATA.me?DATA.me.id:"");
 const doxVal=sel=>{const e=root.querySelector(sel);return e?e.value:""};
 const doxCard=(lbl,val)=>`<div class="dox-card"><span class="dox-lbl">${lbl}</span><b>${val}</b></div>`;
@@ -5003,7 +5003,7 @@ function doxImmDone(kind,e){stxAsk(e.item,e.secs);if(String(kind).startsWith("ml
   if(kind==="down"){S.doxRerate=e.item+" logged at "+e.at;S.doxRated=false;S.doxAnyway=false}
   render()}
 // Ellis's switch: test accounts first, then everyone
-function doxCard2(){const all=DATA.settings&&DATA.settings.dox==="all",arm=S.doxArm;
+function doxCard2(){const all=!(DATA.settings&&DATA.settings.dox==="test"),arm=S.doxArm;
   return `<section class="card stack" style="gap:10px"><div class="sec-head"><h2 class="sec-title" style="font-size:20px">Full-screen Reset</h2><span class="badge${all?" ok":""}">${all?"Everyone":"Test accounts only"}</span></div>
     <p class="muted" style="font-size:13px;margin:0">${all?"Every client has The Reset on the middle button, with Day Open, each meal & Day Close full screen, one step at a time.":"Only test accounts have The Reset on the middle button, with Day Open, each meal & Day Close full screen. Everyone else keeps the current layout until you switch it on."}</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap">${all?`<button class="btn" data-act="dox-test">${arm==="test"?"Tap again to go back to test accounts only":"Back to test accounts only"}</button>`:`<button class="btn primary" data-act="dox-all">${arm==="all"?"Tap again to switch everyone over":"Switch everyone to full screen"}</button>`}${arm?`<button class="btn" data-act="dox-cancel">Cancel</button>`:""}</div></section>`}
