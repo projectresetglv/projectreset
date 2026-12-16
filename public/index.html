@@ -1385,6 +1385,8 @@ body.dox-on .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top,0px))}
 .cc-back{align-self:flex-start}
 .dox .oxc-row{margin:0 -20px;padding-left:20px;padding-right:20px;scroll-padding:0 20px}
 .dn-lbl{margin-top:4px}
+.dox-soft{display:flex;flex-direction:column;gap:3px;padding:12px 14px;border-radius:14px;background:#fff7e0;border:1.5px solid #f59e0b;color:#5a3a00;font-size:13.5px;line-height:1.4}
+.dox-soft b{font-size:14.5px}
 .ccs-list{display:flex;flex-direction:column;gap:12px}
 .ccs{--c-a:#e8a47a;--c-bg:#f8e4d4;--c-ink:#8a3d12;display:flex;flex-direction:column;gap:5px;width:100%;text-align:left;padding:16px;border-radius:20px;border:1.5px solid var(--c-a);background:linear-gradient(160deg,#fff 0%,var(--c-bg) 100%);color:var(--fg);cursor:pointer;transition:transform .12s ease;box-shadow:0 12px 26px -22px var(--c-ink)}
 .ccs.st-centre{--c-a:#e9a24d;--c-bg:#fbe6cc;--c-ink:#8a4b0a}
@@ -2063,7 +2065,7 @@ const TMR_ASKS=[
   {k:"tmr_up",type:"oxyplan",g:"up",label:"First thing: What will you do to oxygenate your body and get your heart rate up?",req:l=>(l.tmr_up||[]).length>0,reqMsg:"Pick how you'll get your heart rate up"},
   {k:"intentions",type:"textarea",label:"Set your intention for tomorrow",info:"intentions",req:l=>!!String(l.intentions||"").trim(),reqMsg:"Set your intention"},
   {k:"_tmrwk",type:"tmrworkout",req:l=>!!tmrTrainOf(l).on,reqMsg:"Tell us if tomorrow's a training day or a rest day"},
-  {k:"_tmrmeals",type:"tmrmeals",label:"What will you eat tomorrow?",req:mealsPlanned,reqMsg:mealsPlanMsg},
+  {k:"_tmrmeals",type:"tmrmeals",label:"What will you eat tomorrow?",nudge:mealsPlanned,nudgeMsg:mealsPlanMsg},
   {k:"tmr_todos",type:"todolist",label:"Tomorrow's to-do list"},
   {k:"_copytodos",type:"copytodos"},
   {k:"tmr_wake",type:"wake",label:"Set your alarm",req:l=>!!l.tmr_wake,reqMsg:"Set your alarm"}
@@ -2087,7 +2089,7 @@ const ZERO=[
   {id:"e1",title:"Plan your food for tomorrow",text:["How eating works on Project Reset","Create your favourite meals, and a meal plan if you want one","Then plan what you'll eat tomorrow"],
    asks:[{k:"_fguide",type:"foodguide"},
      {k:"_go_food0",type:"golink",go:"food",title:"Your approved foods",text:"Everything you can eat, by food group.",btn:"See the list"},
-     {k:"_tmrmeals",type:"tmrmeals",zero:true,label:"What will you eat tomorrow?",req:mealsPlanned,reqMsg:mealsPlanMsg},
+     {k:"_tmrmeals",type:"tmrmeals",zero:true,label:"What will you eat tomorrow?",nudge:mealsPlanned,nudgeMsg:mealsPlanMsg},
      {k:"targets_ok",type:"confirm",label:"Got it: I eat from the list and get protein in every meal",req:l=>!!l.targets_ok,reqMsg:"Tick to confirm"}]},
   {id:"e2",title:"Plan tomorrow",region:"Prefrontal cortex",cue:["set","Plan for when you wake."],text:["What you'll do first thing to get your heart rate up","Your intention and your to-do list"],
    asks:[{k:"tmr_up",type:"oxyplan",g:"up",label:"First thing: What will you do to oxygenate your body and get your heart rate up?",req:l=>(l.tmr_up||[]).length>0,reqMsg:"Pick how you'll get your heart rate up"},
@@ -5267,7 +5269,9 @@ function dcxView(){
   else if(s.id==="e2"){title="Put the day down.";sb="Review your to-do list, then summarise your day, or mark it done if you journal elsewhere.";body=EVENING[1].asks.map(a=>askHtml(a,l,x.wk,false)).join("");foot=`<button class="dox-go" data-step="e2">Next</button>`}
   else if(s.id==="e3"){const q=DCX_TMR[sub];title=q.t;sb=q.s;kick=`Day Close · 3 of 4 · Tomorrow ${sub+1} of ${DCX_TMR.length}`;if(S.dcxErr&&!TMR_ASKS.some(t=>q.ks.includes(t.k)&&t.req&&!t.req(l)))S.dcxErr="";
     body=TMR_ASKS.filter(a=>q.ks.includes(a.k)).map(a=>askHtml(a,l,x.wk,false)).join("");
-    foot=`<button class="dox-go" data-dcx="tnext">${sub<DCX_TMR.length-1?"Next":"Tomorrow is set"}</button>${sub?`<button class="link" data-dcx="tback">Back</button>`:""}`}
+    const nd=TMR_ASKS.find(t=>q.ks.includes(t.k)&&t.nudge&&!t.nudge(l)),nudged=nd&&S.dcxNudge===sub;
+    if(nudged)body+=`<div class="dox-soft" role="status"><b>${esc(nd.nudgeMsg(l))}</b><span>We really want you to plan your meals the night before: it's what makes tomorrow easy. You can skip it for now if you need to.</span></div>`;
+    foot=`<button class="dox-go" data-dcx="tnext">${nudged?"Skip for now":sub<DCX_TMR.length-1?"Next":"Tomorrow is set"}</button>${sub?`<button class="link" data-dcx="tback">Back</button>`:""}`}
   else{const done=oxyOf(l).filter(o=>o.from==="pm"),v=Number(l.pm_state)||0;title="Be present.";sb="Phone away 📵 Bring it down for the rest of your evening.";
     body=`${askHtml({k:"_music",type:"music",m:"down"},l,x.wk,false)}
       ${done.length?`<div class="dox-ok">${TICK} ${esc(done.map(o=>o.item+(o.secs?" · "+durTxt(o.secs):"")+" at "+o.at).join(", "))}</div>`:`<label class="dox-field">What will you do to bring it down?${doxPick("dcx-eve","down",S.dcxEve||PREFS().eveChoice)}</label>
@@ -5285,8 +5289,9 @@ function dcxClick(b){const a=b.dataset.dcx,x=curCtx(),l=x.log;S.dcxErr="";
   if(a==="list"){S.dcxList=!S.dcxList;S.open={...(S.open||{}),evening:S.dcxList};return render()}
   if(a==="open"){S.dcx=true;S.dox=false;S.dcxAnim=true;S.dcxLast=null;try{const v=JSON.parse(localStorage.getItem(dcxKey())||"null");S.dcxSub=v&&v.dk===x.dk?v.sub||0:0}catch(e){S.dcxSub=0}dcxSave();render();setTimeout(()=>{S.dcxAnim=false},700);return}
   if(a==="close"){S.dcx=false;toast("Your place is saved. Carry on any time");return render()}
-  if(a==="tback"){S.dcxSub=Math.max(0,(S.dcxSub||0)-1);dcxSave();return render()}
+  if(a==="tback"){S.dcxSub=Math.max(0,(S.dcxSub||0)-1);S.dcxNudge=null;dcxSave();return render()}
   if(a==="tnext"){const q=DCX_TMR[S.dcxSub||0],miss=TMR_ASKS.filter(t=>q.ks.includes(t.k)&&t.req&&!t.req(l));if(miss.length){const m=miss[0].reqMsg;S.dcxErr=typeof m==="function"?m(l):m;return render()}
+    const nd=TMR_ASKS.find(t=>q.ks.includes(t.k)&&t.nudge&&!t.nudge(l));if(nd&&S.dcxNudge!==(S.dcxSub||0)){S.dcxNudge=S.dcxSub||0;return render()}S.dcxNudge=null;
     if((S.dcxSub||0)<DCX_TMR.length-1){S.dcxSub=(S.dcxSub||0)+1;dcxSave();window.scrollTo(0,0);return render()}
     edit("e3",nowHHMM());edit("e3_part","");S.dcxSub=0;dcxSave();toast("Tomorrow is set");return render()}
   if(a==="evestart"){const it=doxVal("#dcx-eve");S.dcxEve=it;savePrefs({...PREFS(),eveChoice:it});return immOpen(it,"down",{from:"pm",dox:"eve"})}
