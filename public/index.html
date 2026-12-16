@@ -1383,6 +1383,8 @@ body.dox-on .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top,0px))}
 .oxc-logo{width:64%;max-width:180px;height:auto;filter:drop-shadow(0 8px 14px rgba(0,0,0,.45))}
 .oxc .oxc-done{background:var(--lime);color:var(--ink)}.oxc .oxc-done path{stroke:var(--ink)}
 .cc-back{align-self:flex-start}
+.dox .oxc-row{margin:0 -20px;padding-left:20px;padding-right:20px;scroll-padding:0 20px}
+.dn-lbl{margin-top:4px}
 .ccs-list{display:flex;flex-direction:column;gap:12px}
 .ccs{--c-a:#e8a47a;--c-bg:#f8e4d4;--c-ink:#8a3d12;display:flex;flex-direction:column;gap:5px;width:100%;text-align:left;padding:16px;border-radius:20px;border:1.5px solid var(--c-a);background:linear-gradient(160deg,#fff 0%,var(--c-bg) 100%);color:var(--fg);cursor:pointer;transition:transform .12s ease;box-shadow:0 12px 26px -22px var(--c-ink)}
 .ccs.st-centre{--c-a:#e9a24d;--c-bg:#fbe6cc;--c-ink:#8a4b0a}
@@ -3410,6 +3412,14 @@ function planAheadHtml(x){
       <div class="todo-add"><input class="input" id="ahead-t" placeholder="Add a task" autocomplete="off">${priBtn("ahead-p")}<button class="btn" data-aheadadd="1">Add</button></div>
       <small class="muted">These land on your to-do list on ${dayLabel(sel)}.</small></div>`;
 }
+// Swipeable task cards (Conscious Choices & bringing it down before a meal): logo, name, What, Why & Start
+function oxCardRow(G,ox,start,keep){return `<div class="oxc-head"><b>${G.items.length} to choose from</b><span aria-hidden="true">Swipe ⟶</span></div>
+    <div class="oxc-row" data-keepx="${keep}" role="list">${G.items.map(it=>{const key=G.g+"|"+it,face=S.oxyFace&&S.oxyFace.k===key?S.oxyFace.f:"",n=ox.filter(o=>o.item===it&&o.g===G.g),last=n[n.length-1],q=oxGuide(it,G.g);
+      const txt=face==="what"?`<div class="oxc-txt"><b>What</b><p>${esc(q.what)}</p><b>How</b>${q.how.length>1?`<ul>${q.how.map(h=>`<li>${esc(h)}</li>`).join("")}</ul>`:`<p>${esc(q.how[0])}</p>`}</div>`:face==="why"?`<div class="oxc-txt"><b>Why</b><p>${esc(q.why)}</p></div>`:"";
+      return `<article class="oxc st-${G.g}${n.length?" done":""}${face?" face":""}" role="listitem">
+        <div class="oxc-art">${txt||`<img class="oxc-logo" src="/logo.webp" alt="" width="800" height="580" loading="lazy" decoding="async">`}${n.length&&!face?`<span class="oxc-done">${TICK} ${n.length>1?n.length+" times · ":""}${esc(last.at)}${last.secs?" · "+durTxt(last.secs):""}</span>`:""}</div>
+        <div class="oxc-b"><b class="oxc-t">${esc(it)}</b>
+          <div class="oxc-act"><button class="oxc-tab" data-oxyface="${esc(key)}|what" aria-pressed="${face==="what"}">What</button><button class="oxc-tab" data-oxyface="${esc(key)}|why" aria-pressed="${face==="why"}">Why</button>${start?`<button class="oxc-go" ${start(it)}>${n.length?"Again":"Start"}</button>`:""}</div></div></article>`}).join("")}</div>`}
 /* ---------- Plan your days ahead (full-screen layout): a calendar of day squares; tap one to plan it in a pop-up ---------- */
 const AH_WHAT=["Legs","Upper body","Push","Pull","Full body","Cardio","Fitness class"];
 function aheadCalHtml(x){const {c}=x,today=Math.max(x.today||0,0),last=Math.min(PROGRAMME_DAYS,today+20);
@@ -3449,13 +3459,7 @@ function subconsciousView(){
   const order=["up","centre","down"].map(g=>OXYGEN.find(G=>G.g===g)),dx=DOX();
   // Full-screen layout: each task on its own card, swiped sideways, with Start, What & Why
   const cards=G=>{const resp=ox.find(o=>o.id===S.oxyResp&&o.g===G.g&&G.items.includes(o.item));
-    return `<div class="oxc-head"><b>${G.items.length} to choose from</b><span aria-hidden="true">Swipe ⟶</span></div>
-    <div class="oxc-row" data-keepx="oxc-${G.g}" role="list">${G.items.map(it=>{const key=G.g+"|"+it,face=S.oxyFace&&S.oxyFace.k===key?S.oxyFace.f:"",n=ox.filter(o=>o.item===it&&o.g===G.g),last=n[n.length-1],q=oxGuide(it,G.g);
-      const txt=face==="what"?`<div class="oxc-txt"><b>What</b><p>${esc(q.what)}</p><b>How</b>${q.how.length>1?`<ul>${q.how.map(h=>`<li>${esc(h)}</li>`).join("")}</ul>`:`<p>${esc(q.how[0])}</p>`}</div>`:face==="why"?`<div class="oxc-txt"><b>Why</b><p>${esc(q.why)}</p></div>`:"";
-      return `<article class="oxc st-${G.g}${n.length?" done":""}${face?" face":""}" role="listitem">
-        <div class="oxc-art">${txt||`<img class="oxc-logo" src="/logo.webp" alt="" width="800" height="580" loading="lazy" decoding="async">`}${n.length&&!face?`<span class="oxc-done">${TICK} ${n.length>1?n.length+" times · ":""}${esc(last.at)}${last.secs?" · "+durTxt(last.secs):""}</span>`:""}</div>
-        <div class="oxc-b"><b class="oxc-t">${esc(it)}</b>
-          <div class="oxc-act"><button class="oxc-tab" data-oxyface="${esc(key)}|what" aria-pressed="${face==="what"}">What</button><button class="oxc-tab" data-oxyface="${esc(key)}|why" aria-pressed="${face==="why"}">Why</button>${on?`<button class="oxc-go" data-oxystart="${esc(it)}" data-oxyg="${G.g}">${n.length?"Again":"Start"}</button>`:""}</div></div></article>`}).join("")}</div>
+    return `${oxCardRow(G,ox,on?it=>`data-oxystart="${esc(it)}" data-oxyg="${G.g}"`:null,"oxc-"+G.g)}
     ${resp?`<div class="ox-resp oxc-resp"><b>How did your body respond to ${esc(resp.item.toLowerCase())}?</b><div class="opts">${OX_RESP.map(([k,l])=>`<button class="chip" data-oxyresp="${resp.id}|${k}" aria-pressed="${resp.resp===k}">${oxyArrow(k)} ${l}</button>`).join("")}</div></div>`:""}`};
   const stCard=G=>{const st=OX_STATES[G.g],st2=OX_STATES[G.g],nd=new Set(ox.filter(o=>o.g===G.g&&G.items.includes(o.item)).map(o=>o.item)).size;
     return `<button class="ccs st-${G.g}" data-oxystate="${G.g}"><span class="ccs-top"><span class="ccs-arrow" aria-hidden="true">${oxyArrow(G.g)}</span><span class="ccs-band">${esc(st.band)}</span>${nd?`<span class="ccs-done">${TICK} ${nd} done today</span>`:""}</span>
@@ -5154,6 +5158,8 @@ const doxVal=sel=>{const e=root.querySelector(sel);return e?e.value:""};
 const doxCard=(lbl,val)=>`<div class="dox-card"><span class="dox-lbl">${lbl}</span><b>${val}</b></div>`;
 const doxZone=(v,act)=>{const z=zoneOf(v);return `<div class="rating arousal dox-rate" role="group" aria-label="Rate your zone">${Array.from({length:10},(_,i)=>`<button class="z-${zoneOf(i+1)[0]}" data-dox="${act}" data-v="${i+1}" aria-pressed="${Number(v)===i+1}">${i+1}</button>`).join("")}</div>
   <div class="zones">${ZONES.map(q=>`<div class="zone z-${q[0]}${z&&z[0]===q[0]?" on":""}" style="grid-column:span ${q[3]}"><b>${q[1]}</b><span>${q[2]}</span></div>`).join("")}</div>`};
+// On the full-screen meal screens the calming choices are right there as cards
+const downHere=t=>subTxt(String(t).replace(/ from Low arousal in Subconscious/g," below"));
 const doxPick=(id,g,sel)=>`<select class="input dox-sel" id="${id}" aria-label="Choose one">${(OXYGEN.find(G=>G.g===g)||{items:[]}).items.map(it=>`<option${it===sel?" selected":""}>${esc(it)}</option>`).join("")}</select>`;
 // The action planned last night (or the first one they pick)
 function doxActItem(x){const pl=Array.isArray(x.prev.tmr_up)?x.prev.tmr_up:[];return S.doxAct||pl[0]||doxVal("#dox-act")||(OXYGEN.find(G=>G.g==="up")||{items:[""]}).items[0]}
@@ -5172,8 +5178,8 @@ function doxView(){
     foot=done.length?`<button class="dox-go" data-step="m2">Next</button>`:`<button class="dox-go" data-dox="actstart">Start my action</button><button class="link" data-dox="actdone">Already done it? Log it</button>`}
   else if(s.id==="m3"){const v=Number(l.am_state)||0,fresh=!S.doxRerate||S.doxRated,f=(l.food_entries||[])[0];title="Meal 1.";sub="Before you eat, rate your zone. You want to be in rest & digest.";
     body=`${S.doxRerate?`<div class="rerate-note">${TICK} ${esc(S.doxRerate)}. Now rate where you are again.</div>`:""}${doxZone(fresh?v:0,"zone")}`;
-    if(fresh&&v>=6){const M=EAT_LVL[Math.min(10,v)].map(subTxt);body+=`<div class="golink eat-lvl lvl-${Math.min(v,9)}"><div><b>${M[0]}</b><span>You're at ${v}. ${esc(M[1])}</span></div></div><label class="dox-field">Bring it down with${doxPick("dox-down","down",S.doxDown)}</label>`;
-      foot=`<button class="dox-go" data-dox="downstart">Start bringing it down</button><button class="link" data-dox="eatanyway">Eat anyway</button>`}
+    if(fresh&&v>=6){const M=EAT_LVL[Math.min(10,v)].map(downHere);body+=`<div class="golink eat-lvl lvl-${Math.min(v,9)}"><div><b>${M[0]}</b><span>You're at ${v}. ${esc(M[1])}</span></div></div><span class="dox-lbl dn-lbl">Bring it down: swipe through & tap Start on one</span>${oxCardRow(OXYGEN.find(G=>G.g==="down"),oxyOf(l),it=>`data-dox="downgo" data-v="${esc(it)}"`,"dox-down")}`;
+      foot=`<button class="link" data-dox="eatanyway">Eat anyway</button>`}
     if(fresh&&v&&(v<6||S.doxAnyway)){body+=v<6?`<div class="dox-ok">${TICK} You're good to eat.</div>`:"";
       if(f){body+=doxCard("Meal 1 logged at "+esc(f.at),`${esc(f.t||f.name||"")} · ${Number(f.protein)||0}g protein`);foot=`<button class="dox-go" data-step="m3">Next</button>`}
       else{body+=doxFoodHtml(x);foot="";if(doxPicking(x)){const F=S.doxFood||{items:[],protein:""};pk=true;foot=`${foodSumHtml(F.items,F.protein,S.doxErr)}<button class="dox-go" data-dox="logmeal">Log Meal 1</button>`}}}}
@@ -5212,6 +5218,7 @@ function doxClick(b){const a=b.dataset.dox,x=curCtx(),l=x.log;S.doxErr="";
   if(a==="pmzone"){edit("pm_state",Number(b.dataset.v));return render()}
   if(a==="eatanyway"){S.doxAnyway=true;return render()}
   if(a==="downstart"){const it=doxVal("#dox-down");S.doxDown=it;return immOpen(it,"down",{from:"tab",dox:"down"})}
+  if(a==="downgo"){const it=b.dataset.v;S.doxDown=it;S.oxyFace=null;return immOpen(it,"down",{from:"tab",dox:"down"})}
   if(a==="pick"){S.doxPick=true;S.doxFood=S.doxFood||{items:[],protein:""};return render()}
   if(a==="unpick"){S.doxPick=false;return render()}
   if(a==="fav"){const f=favsOf().find(f=>f.id===b.dataset.id);if(f)S.doxFood={items:[...(f.items||[])],protein:f.protein??"",fav:f.id,name:f.name};return render()}
@@ -5316,8 +5323,8 @@ function mlxView(){
   let title="",sub="",body="",foot="",cue="🍽️",tint="down";
   if(M.stage==="state"){cue="🧘";title="Check your state.";sub="Rate your zone, 1 to 10. Under 6 and you're good to eat.";
     body=`${M.rerate?`<div class="rerate-note">${TICK} ${esc(M.rerate)}. Now rate where you are again.</div>`:""}${doxZone(fresh?v:0,"mlxzone").replace(/data-dox=/g,"data-mlx=")}`;
-    if(fresh&&v>=6){const E=EAT_LVL[Math.min(10,v)].map(subTxt);body+=`<div class="golink eat-lvl lvl-${Math.min(v,9)}"><div><b>${E[0]}</b><span>You're at ${v}. ${esc(E[1])}</span></div></div><label class="dox-field">Bring it down with${doxPick("mlx-down","down",M.down)}</label>`;
-      foot=`<button class="dox-go" data-mlx="downstart">Start bringing it down</button><button class="link" data-mlx="anyway">Eat anyway</button>`}
+    if(fresh&&v>=6){const E=EAT_LVL[Math.min(10,v)].map(downHere);body+=`<div class="golink eat-lvl lvl-${Math.min(v,9)}"><div><b>${E[0]}</b><span>You're at ${v}. ${esc(E[1])}</span></div></div><span class="dox-lbl dn-lbl">Bring it down: swipe through & tap Start on one</span>${oxCardRow(OXYGEN.find(G=>G.g==="down"),oxyOf(l),it=>`data-mlx="downgo" data-v="${esc(it)}"`,"mlx-down")}`;
+      foot=`<button class="link" data-mlx="anyway">Eat anyway</button>`}
     else if(fresh&&v){body+=`<div class="dox-ok">${TICK} You're good to eat.</div>`;foot=`<button class="dox-go" data-mlx="toeat">I'm ready to eat</button>`}}
   else if(M.stage==="eat"){title="Eat with attention.";sub="Notice the flavour, texture & aroma. Put your phone down while you eat.";body=`<p class="dox-note">Come back when you've finished.</p>`;foot=`<button class="dox-go" data-mlx="eaten">I've finished eating</button>`}
   else if(M.stage==="log"){title="Log "+nm+".";sub="What did you eat?";body=mlxFoodHtml(x);if(mlxPicking(x)){sub="Tap everything that was in it.";foot=`${foodSumHtml(M.items,M.protein,S.mlxErr)}<button class="dox-go" data-mlx="logmeal">Log ${nm}</button>`}}
@@ -5359,6 +5366,7 @@ function mlxClick(b){const a=b.dataset.mlx,x=curCtx(),l=x.log,M=S.mlx;S.mlxErr="
   if(a==="close"){S.mlxOpen=false;toast("Your place is saved. Carry on any time");return render()}
   if(a==="mlxzone"){M.zone=Number(b.dataset.v);M.rated=true;mlxSave();return render()}
   if(a==="downstart"){M.down=doxVal("#mlx-down");mlxSave();return immOpen(M.down,"down",{from:"tab",dox:"mlxdown"})}
+  if(a==="downgo"){M.down=b.dataset.v;S.oxyFace=null;mlxSave();return immOpen(M.down,"down",{from:"tab",dox:"mlxdown"})}
   if(a==="anyway"||a==="toeat"){M.stage="eat";mlxSave();window.scrollTo(0,0);return render()}
   if(a==="eaten"){M.fin=nowHHMM();M.stage="log";mlxSave();window.scrollTo(0,0);return render()}
   if(a==="water"||a==="waterown"){const ml=a==="water"?Number(b.dataset.v):Math.round(Number(doxVal("#mlx-wml"))||0);if(!ml||ml<0||ml>3000){S.mlxErr="Add an amount in ml, up to 3,000";return render()}
