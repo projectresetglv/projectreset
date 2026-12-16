@@ -1294,6 +1294,53 @@ body.dox-on .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top,0px))}
 .tm-x{flex:none;width:32px;height:32px;border-radius:50%;border:0;background:color-mix(in srgb,var(--on-night) 14%,transparent);color:var(--on-night);font-size:18px;line-height:1;cursor:pointer}
 .tm-few{color:#b45309!important;font-weight:700;opacity:1!important}
 .tm-plan[aria-pressed="true"] .tm-few{color:#fbbf6b!important}
+.ah-cal{display:flex;flex-direction:column;gap:10px}
+.ah-mon{font-family:var(--display);font-style:italic;font-weight:900;text-transform:uppercase;font-size:18px}
+.ah-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.ah-wd{text-align:center;font-size:11px;font-weight:800;color:var(--muted);letter-spacing:.06em}
+.ahc{position:relative;aspect-ratio:1/1.12;border-radius:12px;border:1.5px dashed var(--line);background:#fff;color:var(--fg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:2px;cursor:pointer;transition:transform .12s ease,box-shadow .15s ease}
+.ahc:not(:disabled):active{transform:scale(.94)}
+.ahc.off{border:0;background:none;cursor:default}
+.ahc.past{border-style:solid;background:var(--surface);color:var(--muted);opacity:.6;cursor:default}
+.ahc.today{border:2px solid var(--ink);border-style:solid;cursor:default}
+.ahc.train{border:1.5px solid var(--ink);background:var(--lime);color:var(--ink)}
+.ahc.rest{border:1.5px solid #7fa8c6;background:#dfeaf3;color:#244e6b}
+.ahc.today.train,.ahc.today.rest{border-width:2.5px;border-color:var(--ink)}
+.ahc-d{font-weight:800;font-size:15px;line-height:1}
+.ahc-i{height:16px;display:grid;place-items:center;font-size:15px;font-weight:700;color:var(--muted);line-height:1}
+.ahc.train .ahc-i,.ahc.rest .ahc-i{color:currentColor}
+.ahc-i svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ahc-tt{position:absolute;bottom:-1px;left:50%;transform:translate(-50%,50%);font-size:8.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;background:var(--ink);color:var(--lime);padding:1px 5px;border-radius:999px}
+.ahc-n{position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:var(--night);color:var(--lime);font-size:10px;font-weight:800;display:grid;place-items:center}
+.ah-key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;font-weight:600;color:var(--muted)}
+.ah-key span{display:inline-flex;align-items:center;gap:5px}
+.ah-key .k{width:14px;height:14px;border-radius:4px;display:inline-grid;place-items:center;font-style:normal;font-size:11px;font-weight:800}
+.ah-key .k.train{background:var(--lime);border:1px solid var(--ink)}.ah-key .k.rest{background:#dfeaf3;border:1px solid #7fa8c6}.ah-key .k.none{border:1px dashed var(--muted)}
+.ah-sum{font-size:13px;background:var(--surface);border-radius:12px;padding:8px 10px}.ah-sum span{color:var(--green-ink);font-weight:700}
+.dox.ahs{background:rgba(0,0,0,.45);display:flex;flex-direction:column}
+.dox.ahs.in{animation:ahsFade .2s ease both}.dox.ahs.in .ahs-in{animation:ahsUp .3s cubic-bezier(.2,.9,.3,1) both}
+@keyframes ahsFade{from{background:rgba(0,0,0,0)}}@keyframes ahsUp{from{transform:translateY(40px);opacity:.4}}
+.ahs-in{margin-top:auto;width:100%;max-width:520px;align-self:center;box-sizing:border-box;background:#fff;border-radius:24px 24px 0 0;padding:16px 18px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px;box-shadow:0 -20px 40px -20px rgba(0,0,0,.4)}
+.ahs-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.ahs-k{display:block;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--green-ink)}
+.ahs-t{font-family:var(--display);font-style:italic;font-weight:900;text-transform:uppercase;font-size:26px;line-height:.98}
+.ahs-choice{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ahs-opt{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:14px 12px;border-radius:18px;border:1.5px solid var(--line);background:#fff;color:var(--fg);cursor:pointer;transition:transform .12s ease}
+.ahs-opt:active{transform:scale(.97)}
+.ahs-opt b{font-size:16px}.ahs-opt small{font-size:12px;color:var(--muted);line-height:1.3}
+.ahs-ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--surface);margin-bottom:4px}
+.ahs-ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ahs-opt.train[aria-pressed="true"]{background:var(--night);border-color:var(--night);color:var(--on-night)}
+.ahs-opt.train[aria-pressed="true"] .ahs-ic{background:var(--lime);color:var(--ink)}
+.ahs-opt.train[aria-pressed="true"] small{color:color-mix(in srgb,var(--on-night) 75%,transparent)}
+.ahs-opt.rest[aria-pressed="true"]{background:#dfeaf3;border-color:#7fa8c6;color:#244e6b}
+.ahs-opt.rest[aria-pressed="true"] .ahs-ic{background:#244e6b;color:#fff}
+.ahs-opt.rest[aria-pressed="true"] small{color:#244e6b}
+.ahs-sec{display:flex;flex-direction:column;gap:8px}
+.ahs-chips{display:flex;flex-wrap:wrap;gap:6px}
+.ahs-chips .chip{padding:8px 13px;font-size:13.5px;background:#fff}
+.ahs-chips .chip[aria-pressed="true"]{background:var(--lime);border-color:var(--ink);color:var(--ink);font-weight:800}
+@media (prefers-reduced-motion:reduce){.dox.ahs.in,.dox.ahs.in .ahs-in{animation:none}}
 .tm-sum{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 6px;font-size:13px;padding:2px 4px}
 .tm-sum small{flex-basis:100%;color:var(--muted);font-weight:600}
 .tm-pick,.tm-plans{display:flex;flex-direction:column;gap:8px}
@@ -2434,6 +2481,7 @@ function render(){
     else if(S.dox&&S.tab==="today"&&!S.viewDay)root.insertAdjacentHTML("beforeend",doxView());
     else if(S.dcx&&S.tab==="today"&&!S.viewDay)root.insertAdjacentHTML("beforeend",dcxView())}
   if(S.mb&&S.tab==="meals"&&S.session.role==="client")root.insertAdjacentHTML("beforeend",mbView());
+  if(S.aheadOpen&&S.tab==="subconscious"&&!S.oxyState&&S.session.role==="client"&&DOX()&&curCtx())root.insertAdjacentHTML("beforeend",aheadSheet(curCtx()));
   if(S.stx&&S.session.role==="client"&&DOX())root.insertAdjacentHTML("beforeend",stxView());
   root.querySelectorAll(".dox[data-sk]").forEach(o=>{const y=ovKeep[o.dataset.sk];if(y)o.scrollTop=y});
   root.querySelectorAll("[data-keepx]").forEach(o=>{const v=xKeep[o.dataset.keepx];if(v)o.scrollLeft=v});
@@ -3362,6 +3410,36 @@ function planAheadHtml(x){
       <div class="todo-add"><input class="input" id="ahead-t" placeholder="Add a task" autocomplete="off">${priBtn("ahead-p")}<button class="btn" data-aheadadd="1">Add</button></div>
       <small class="muted">These land on your to-do list on ${dayLabel(sel)}.</small></div>`;
 }
+/* ---------- Plan your days ahead (full-screen layout): a calendar of day squares; tap one to plan it in a pop-up ---------- */
+const AH_WHAT=["Legs","Upper body","Push","Pull","Full body","Cardio","Fitness class"];
+function aheadCalHtml(x){const {c}=x,today=Math.max(x.today||0,0),last=Math.min(PROGRAMME_DAYS,today+20);
+  if(today>=PROGRAMME_DAYS)return `<p class="muted" style="font-size:13px;margin:0">You're on the last day.</p>`;
+  const lg=d=>((DATA.logs[c.id]||{})[ymd(dateOf(c,d))])||{},first=dateOf(c,Math.max(1,today)),lead=(first.getDay()+6)%7,cells=[];
+  for(let k=lead;k>0;k--){const d=Math.max(1,today)-k;cells.push(d>=1?d:null)}
+  for(let d=Math.max(1,today);d<=last;d++)cells.push(d);while(cells.length%7)cells.push(null);
+  let tr=0,rs=0,tk=0;for(let d=today+1;d<=Math.min(last,today+7);d++){const L=lg(d),on=(L.train_plan||{}).on;if(on==="yes")tr++;else if(on==="no")rs++;tk+=(L.ahead_todos||[]).length}
+  const mon=[...new Set([first,dateOf(c,last)].map(d=>d.toLocaleDateString("en-GB",{month:"long",year:"numeric"})))].join(" – ");
+  return `<div class="ah-cal"><div class="ah-mon">${esc(mon)}</div>
+    <div class="ah-grid" role="grid">${["M","T","W","T","F","S","S"].map(w=>`<span class="ah-wd" aria-hidden="true">${w}</span>`).join("")}
+    ${cells.map(d=>{if(d==null)return `<span class="ahc off" aria-hidden="true"></span>`;const L=lg(d),tp=d===today?(L.train_plan||{}):(L.train_plan||{}),on=tp.on,n=(L.ahead_todos||[]).length,past=d<today,isT=d===today,fut=d>today,dt=dateOf(c,d);
+      const lbl=`${dt.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"})}, ${dayLabel(d)}${on==="yes"?", training day":on==="no"?", rest day":fut?", not planned":""}${n?`, ${n} ${n===1?"task":"tasks"}`:""}`;
+      return `<button class="ahc${on==="yes"?" train":on==="no"?" rest":""}${past?" past":""}${isT?" today":""}" ${fut?`data-ahopen="${d}"`:"disabled"} aria-label="${esc(lbl)}"><span class="ahc-d">${dt.getDate()}</span><span class="ahc-i" aria-hidden="true">${on==="yes"?ICO.dumbbell:on==="no"?ICO.moon:fut?"+":""}</span>${isT?`<span class="ahc-tt">Today</span>`:""}${n&&!past?`<span class="ahc-n">${n}</span>`:""}</button>`}).join("")}</div>
+    <div class="ah-key"><span><i class="k train"></i>Training</span><span><i class="k rest"></i>Rest</span><span><i class="k none">+</i>Tap a day to plan it</span></div>
+    <div class="ah-sum"><b>Next 7 days:</b> ${tr} training · ${rs} rest${tk?` · ${tk} ${tk===1?"task":"tasks"}`:""}${7-tr-rs>0?` · <span>${7-tr-rs} to plan</span>`:""}</div></div>`}
+function aheadSheet(x){const {c}=x,d=S.aheadDay,dk=ymd(dateOf(c,d)),L=(DATA.logs[c.id]||{})[dk]||{},tp=L.train_plan||{},td=L.ahead_todos||[],dt=dateOf(c,d),inC=S.xAnim?" in":"";S.xAnim=false;
+  return `<div class="dox ahs${inC}" data-sk="ahs" role="dialog" aria-modal="true" aria-label="Plan ${dayLabel(d)}"><div class="ahs-in">
+    <div class="ahs-top"><div><span class="ahs-k">${dayLabel(d)}</span><b class="ahs-t">${esc(dt.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"}))}</b></div><button class="imm-x" data-ahclose="1" aria-label="Close">×</button></div>
+    <div class="ahs-choice"><button class="ahs-opt train" data-aheadtrain="yes" aria-pressed="${tp.on==="yes"}"><span class="ahs-ic" aria-hidden="true">${ICO.dumbbell}</span><b>Training day</b><small>Your pre & post-workout meals get planned the night before</small></button>
+      <button class="ahs-opt rest" data-aheadtrain="no" aria-pressed="${tp.on==="no"}"><span class="ahs-ic" aria-hidden="true">${ICO.moon}</span><b>Rest day</b><small>Recover. Carbs only in your evening meal</small></button></div>
+    ${tp.on==="yes"?`<div class="ahs-sec"><span class="tm-lbl">What are you training?</span><div class="ahs-chips">${AH_WHAT.map(w=>`<button class="chip" data-aheadwhat="${esc(w)}" aria-pressed="${tp.what===w}">${esc(w)}</button>`).join("")}</div>
+      <input class="input" data-aheadw="what" value="${esc(tp.what||"")}" placeholder="Or type it, e.g. Glutes & hamstrings" maxlength="40">
+      <span class="tm-lbl">What time?</span><input class="input" type="time" data-aheadw="time" value="${esc(tp.time||"")}"></div>`:""}
+    <div class="ahs-sec"><span class="tm-lbl">Tasks for this day${td.length?` · ${td.length}`:""}</span>
+      ${td.length?`<ul class="todo-list">${td.map(t=>`<li class="todo-row"><span class="todo-t">${t.pri==="hard"?`<span class="pri hard">Hard thing</span>`:t.pri==="high"?`<span class="pri high">Important</span>`:""}${esc(t.t)}</span><button class="x" data-aheadrm="${t.id}" aria-label="Remove">×</button></li>`).join("")}</ul>`:""}
+      <div class="todo-add"><input class="input" id="ahead-t" placeholder="Add a task" autocomplete="off">${priBtn("ahead-p")}<button class="btn" data-aheadadd="1">Add</button></div>
+      <small class="muted">These land on your to-do list on ${dayLabel(d)}.</small></div>
+    <button class="dox-go" data-ahclose="1">${tp.on?"Done":"Close"}</button>
+  </div></div>`}
 function subconsciousView(){
   const x=curCtx(),log=x?x.log:{},ox=oxyOf(log),on=x&&x.dn>0;
   const guide=(it,g)=>{const q=oxGuide(it,g);return `<div class="oxy-info ox-g"><p><b>What</b> ${esc(q.what)}</p><div><b>How</b>${q.how.length>1?`<ul>${q.how.map(h=>`<li>${esc(h)}</li>`).join("")}</ul>`:` ${esc(q.how[0])}`}</div><p><b>Why</b> ${esc(q.why)}</p></div>`};
@@ -3396,7 +3474,7 @@ function subconsciousView(){
     ${S.guideFrom&&S.guideFrom.rerate?`<div class="rerate-bar"><span><b>Pick something &amp; start it.</b> When you end it, you'll go straight back to ${S.guideFrom.rerate==="meal"?"Meals":"The Reset"} to rate again.</span><button class="chip" data-guideback="1">&lsaquo; Back</button></div>`:""}
     <div class="tab-head"><div><h1 class="display">${SUB_NAME()}</h1><p class="ox-lead">Be in this moment.</p><p class="muted">Choose your sensory experience. Direct your response. This is your library of real-world sensory experiences.</p></div></div>
     ${on?`<section class="card"><div class="sec-head"><h2 class="sec-title" style="font-size:20px">Your to-do list</h2><span class="muted num">${todosOf(log,"todos").filter(t=>t.done).length} / ${todosOf(log,"todos").length} done</span></div><small class="muted" style="margin:-4px 0 8px;display:block">Tap ★ to mark a task Important or your Hard thing. Hard things go to the top.</small>${todoHtml("todos",log,true,false)}</section>
-    ${dx?`<section class="card"><div class="sec-head"><h2 class="sec-title" style="font-size:20px">Plan your days ahead</h2></div><p class="muted" style="font-size:13px;margin:-2px 0 8px">Mark your training days & rest days, & add tasks. A training day sets up your pre-workout & post-workout meals when you plan the night before.</p>${planAheadHtml(x)}</section>`:`<section class="card"><div class="sec-head"><h2 class="sec-title" style="font-size:20px">Plan ahead</h2></div><p class="muted" style="font-size:13px;margin:-2px 0 8px">Add tasks and workouts for the days coming up.</p>${planAheadHtml(x)}</section>`}`:""}
+    ${dx?`<section class="card"><div class="sec-head"><h2 class="sec-title" style="font-size:20px">Plan your days ahead</h2></div><p class="muted" style="font-size:13px;margin:-2px 0 8px">Tap a day to mark it a training day or rest day & add tasks. A training day sets up your pre-workout & post-workout meals when you plan the night before.</p>${aheadCalHtml(x)}</section>`:`<section class="card"><div class="sec-head"><h2 class="sec-title" style="font-size:20px">Plan ahead</h2></div><p class="muted" style="font-size:13px;margin:-2px 0 8px">Add tasks and workouts for the days coming up.</p>${planAheadHtml(x)}</section>`}`:""}
     <section class="card skey"><h2 class="sec-title" style="font-size:20px;margin:0 0 4px">Your senses bring you into the moment</h2>
       <p class="muted" style="font-size:13px;margin:0 0 10px">Choose the state you want. Choose an activity. Immerse yourself through the sights, sounds, physical feelings and body awareness together, and notice how your body responds. Only single sense immersion deliberately isolates one sense.</p>
       ${dx?"":order.map(G=>{const st=OX_STATES[G.g];return `<a class="skey-row ${G.g}" href="#oxy-${G.g}" onclick="var e=document.getElementById('oxy-${G.g}');if(e)e.scrollIntoView({behavior:'smooth',block:'start'});return false"><span class="skey-ic">${oxyArrow(G.g)}</span><div><b>${esc(st.band)}</b><span>${esc(st.sub)} ${esc(st.tag)}</span></div></a>`}).join("")}</section>
@@ -5513,7 +5591,7 @@ root.addEventListener("click",e=>{
   if(b.dataset.guidepage){navPush();S.guideFrom={y:window.scrollY,tab:S.tab,rerate:b.dataset.rerate||""};S.tab=b.dataset.guidepage;if(S.tab==="subconscious")S.oxyState=DOX()&&/^oxy-(up|centre|down)$/.test(b.dataset.scrollto||"")?b.dataset.scrollto.slice(4):null;if(b.dataset.gomseg){S.mseg=b.dataset.gomseg;S.favDraft=null;S.planDraft=null}render();window.scrollTo(0,0);if(b.dataset.scrollto){const el=document.getElementById(b.dataset.scrollto);if(el)window.scrollTo(0,el.getBoundingClientRect().top+window.scrollY-80)}return}
   if(b.dataset.logmeal1){navPush();S.guideFrom={y:window.scrollY,tab:"today",meal1:true};S.tab="meals";S.mseg="today";S.eatAsk=null;S.mealDraft=[];S.favDraft=null;S.planDraft=null;render();window.scrollTo(0,0);return}
   if(b.dataset.guideback){const y=S.guideFrom?S.guideFrom.y:0;S.tab=S.guideFrom&&S.guideFrom.tab||"today";S.guideFrom=null;render();window.scrollTo(0,y);return}
-  if(b.dataset.tab){S.guideFrom=null;S.rerateFlash=null;if(b.dataset.tab==="subconscious")S.oxyState=null;if(S.session.role==="coach"){S.coachTab=b.dataset.tab;S.detail=null}else{if(S.tab!==b.dataset.tab)navPush();S.tab=b.dataset.tab}render();window.scrollTo(0,0);return}
+  if(b.dataset.tab){S.guideFrom=null;S.rerateFlash=null;S.aheadOpen=false;if(b.dataset.tab==="subconscious")S.oxyState=null;if(S.session.role==="coach"){S.coachTab=b.dataset.tab;S.detail=null}else{if(S.tab!==b.dataset.tab)navPush();S.tab=b.dataset.tab}render();window.scrollTo(0,0);return}
   if(b.dataset.phase||b.dataset.jump){const id=b.dataset.phase||b.dataset.jump;S.scrollTo=id==="score"?"score":id;render();return}
   if(b.dataset.open){S.open[b.dataset.open]=true;S.scrollTo=b.dataset.open;return render()}
   if(b.dataset.collapse){S.open[b.dataset.collapse]=false;S.scrollTo=b.dataset.collapse;return render()}
@@ -5579,7 +5657,10 @@ root.addEventListener("click",e=>{
   if(b.dataset.tmrtrain){const l=curCtx().log;tmrSetTrain({...tmrTrainOf(l),on:b.dataset.tmrtrain});return render()}
   if(b.dataset.tmrole){const [r,i]=b.dataset.tmrole.split("|"),n=Number(i),l=curCtx().log,k=r==="pre"?"tmr_pre":"tmr_post",o=r==="pre"?"tmr_post":"tmr_pre";if(l[k]===n)edit(k,null);else{edit(k,n);if(l[o]===n)edit(o,null)}return render()}
   if(b.dataset.aheadday){S.aheadDay=Number(b.dataset.aheadday);return render()}
-  if(b.dataset.aheadtrain){const x=curCtx(),d=S.aheadDay,dk=ymd(dateOf(x.c,d)),L=(DATA.logs[x.c.id]||{})[dk]||{};saveEdit(x.c.id,dk,"train_plan",{...(L.train_plan||{}),on:b.dataset.aheadtrain});return render()}
+  if(b.dataset.ahopen){S.aheadDay=Number(b.dataset.ahopen);S.aheadOpen=true;S.xAnim=true;return render()}
+  if(b.dataset.ahclose){S.aheadOpen=false;return render()}
+  if(b.dataset.aheadwhat){const x=curCtx(),dk=ymd(dateOf(x.c,S.aheadDay)),L=(DATA.logs[x.c.id]||{})[dk]||{},tp=L.train_plan||{};saveEdit(x.c.id,dk,"train_plan",{...tp,what:tp.what===b.dataset.aheadwhat?"":b.dataset.aheadwhat});return render()}
+  if(b.dataset.aheadtrain){const x=curCtx(),d=S.aheadDay,dk=ymd(dateOf(x.c,d)),L=(DATA.logs[x.c.id]||{})[dk]||{};saveEdit(x.c.id,dk,"train_plan",{...(L.train_plan||{}),on:S.aheadOpen&&(L.train_plan||{}).on===b.dataset.aheadtrain?"":b.dataset.aheadtrain});return render()}
   if(b.dataset.aheadadd){const x=curCtx(),d=S.aheadDay,dk=ymd(dateOf(x.c,d)),L=(DATA.logs[x.c.id]||{})[dk]||{},inp=root.querySelector("#ahead-t"),ti=root.querySelector("#ahead-time"),pi=root.querySelector("#ahead-p"),v=inp&&inp.value.trim();if(!v)return toast("Type a task first");
     saveEdit(x.c.id,dk,"ahead_todos",[...(L.ahead_todos||[]),{id:uid(),t:v.slice(0,200),time:ti&&ti.value||"",pri:(()=>{const v=pi&&pi.value||"";if(S.newPri&&pi)S.newPri[pi.id]="";return v})(),done:""}]);toast("Added to Day "+d);return render()}
   if(b.dataset.aheadrm){const x=curCtx(),d=S.aheadDay,dk=ymd(dateOf(x.c,d)),L=(DATA.logs[x.c.id]||{})[dk]||{};saveEdit(x.c.id,dk,"ahead_todos",(L.ahead_todos||[]).filter(t=>t.id!==b.dataset.aheadrm));return render()}
