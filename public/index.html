@@ -905,6 +905,27 @@ body.has-bnav .col{max-width:560px}
 .meal-pro small{font-size:12px;line-height:1.35}
 
 .bn-main{position:relative}
+.bnav3 .bn{max-width:130px}
+.bnav3 .bn>svg{width:25px;height:25px}
+.bnav3 .bn span:last-child{font-size:11.5px}
+.bnav3 .bn-fab{width:68px;height:68px;margin-top:-38px}
+.bnav3 .bn-fab svg{width:31px;height:31px}
+.bnav3 .bn-main span:last-child{font-size:12.5px}
+.ex-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ex-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:178px;text-align:left;padding:14px;border-radius:20px;border:0;color:var(--on-night);cursor:pointer;background:radial-gradient(120% 90% at 85% 110%,color-mix(in srgb,var(--lime) 50%,transparent) 0%,transparent 60%),linear-gradient(160deg,#0b0b0b 0%,#121212 50%,#1d2a06 85%,#3d5c08 115%);box-shadow:0 14px 28px -20px rgba(0,0,0,.6);transition:transform .12s ease}
+.ex-card:active{transform:scale(.97)}
+.ex-ic{width:44px;height:44px;border-radius:13px;background:var(--lime);color:var(--ink);display:grid;place-items:center;flex:none}
+.ex-ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.ex-t{font-family:var(--display);font-style:italic;font-weight:900;text-transform:uppercase;font-size:21px;line-height:.98;margin-top:auto}
+.ex-d{font-size:12px;line-height:1.35;color:color-mix(in srgb,var(--on-night) 78%,transparent)}
+.ex-m{font-size:11px;font-weight:800;background:color-mix(in srgb,var(--lime) 18%,transparent);color:var(--lime);padding:2px 8px;border-radius:999px}
+.ex-go{position:absolute;top:12px;right:14px;font-size:24px;line-height:1;color:var(--lime)}
+.ex-more{display:flex;flex-direction:column;gap:8px}
+.ex-row{position:relative;display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 40px 12px 12px;border-radius:16px;border:1.5px solid var(--line);background:#fff;color:var(--fg);cursor:pointer}
+.ex-row .ex-go{top:50%;transform:translateY(-50%);color:var(--ink)}
+.ex-ic.sm{width:38px;height:38px;border-radius:11px}
+.ex-ic.sm svg{width:20px;height:20px}
+.ex-rt{display:flex;flex-direction:column;gap:1px}.ex-rt b{font-size:15px}.ex-rt small{font-size:12.5px;color:var(--muted)}
 .bn-fab{display:grid;place-items:center;width:52px;height:52px;margin-top:-26px;border-radius:999px;background:var(--lime);color:var(--ink);box-shadow:0 6px 18px -6px rgba(0,0,0,.45);border:4px solid var(--bg)}
 .bn-fab svg{width:24px;height:24px;stroke-width:2.2!important}
 .bn-main[aria-current="page"]::before{display:none}
@@ -3019,7 +3040,13 @@ const CLIENT_TABS=[["today","The Reset"],["meals","Meals"],["tracker","Tracker"]
 // which bottom tab lights up for pages that sit under another one
 const NAV_OF={community:"",member:"",days:"today",rules:"today",food:"meals",nutrition:"meals",workout:"training",oxygen:"subconscious",progress:"tracker"};
 const navOn=()=>{if(!S.session||S.session.role==="coach")return false;const m=me();return m.status==="active"&&introDone(m)&&!S.checkin&&!preLaunch(m)};
+// Full-screen layout: three buttons. Explore holds Conscious Choices, Meals, Workout, Rules & the rest
+const I_EXPLORE='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.6 8.4l-2.1 5.1-5.1 2.1 2.1-5.1z"/></svg>';
+const I_RULES='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5.5A2.5 2.5 0 0 1 7.5 3H19v14.5H7.5A2.5 2.5 0 0 0 5 20z"/><path d="M5 20a1.5 1.5 0 0 0 1.5 1.5H19v-4"/><path d="M9 7.5h6M9 11h4"/></svg>';
+const EXPLORE_TABS=["explore","subconscious","meals","training","workout","rules","food","tracker","nutrition","progress","oxygen"];
 function bottomNav(){
+  if(DOX()){const cur=S.tab==="member"?"community":EXPLORE_TABS.includes(S.tab)?"explore":S.tab==="community"?"community":"today",ac=k=>cur===k?' aria-current="page"':"";
+    return `<nav class="bnav bnav3" aria-label="Sections"><div class="bnav-in"><button class="bn" data-tab="explore"${ac("explore")}>${I_EXPLORE}<span>Explore</span></button><button class="bn bn-main" data-tab="today"${ac("today")}><span class="bn-fab">${NAV_IC.today}</span><span>The Reset</span></button><button class="bn" data-tab="community"${ac("community")}>${I_PEOPLE}<span>Community</span></button></div></nav>`}
   const tabs=DOX()?[["community","Community"],["meals","Meals"],["today","The Reset"],["training","Workout"],["subconscious","Conscious Choices"]]:CLIENT_TABS,main=DOX()?"today":"tracker",cur=S.tab==="member"?"community":(NAV_OF[S.tab]||S.tab);
   return `<nav class="bnav" aria-label="Sections"><div class="bnav-in">${tabs.map(([k,l])=>`<button class="bn${k===main?" bn-main":""}" data-tab="${k}" ${cur===k?'aria-current="page"':""}>${k===main?`<span class="bn-fab">${NAV_IC[k]}</span>`:k==="community"?I_PEOPLE:NAV_IC[k]}<span${l.includes(" ")&&l.length>12?' class="bn-l2"':""}>${l}</span></button>`).join("")}</div></nav>`;
 }
@@ -3387,6 +3414,17 @@ const FAQS=[
   ["What if I rate 6 or above before eating?","Do something from Low arousal in Subconscious first, then rate again."],
   ["Who do I ask if I'm stuck?","Message Ellis."]
 ];
+function exploreView(){const x=curCtx(),ox=x&&x.log?oxyOf(x.log).length:0,fv=favsOf().length,pl=mplansOf().length;
+  const big=[["subconscious",ICO.brain,SUB_NAME(),"Bring your state up, centre it or bring it down. Plan your days ahead.",ox?`${ox} done today`:""],
+    ["meals",ICO.meals,"Meals","Your favourite meals, meal plans & meals by others.",fv?`${fv} ${fv===1?"favourite":"favourites"}${pl?` · ${pl} ${pl===1?"plan":"plans"}`:""}`:""],
+    ["training",ICO.dumbbell,"Workout","Your training, ready for each session.",""],
+    ["rules",I_RULES,"Rules & FAQs","Everything you need to know, in one place.",""]];
+  return `<div class="stack"><div class="tab-head"><div><h1 class="display">Explore</h1><p class="muted">Everything else in Project Reset.</p></div></div>
+    <div class="ex-grid">${big.map(([k,ic,t,d,meta])=>`<button class="ex-card" data-tab="${k}"><span class="ex-ic" aria-hidden="true">${ic}</span><b class="ex-t">${esc(t)}</b><span class="ex-d">${esc(d)}</span>${meta?`<span class="ex-m">${esc(meta)}</span>`:""}<span class="ex-go" aria-hidden="true">›</span></button>`).join("")}</div>
+    <span class="tm-lbl">More</span>
+    <div class="ex-more">${[["tracker",ICO.tracker,"Tracker","Steps, water, protein & the rest of your numbers"],["food",ICO.food,"Food list","Every food, by group, with the rule for each"]].map(([k,ic,t,d])=>`<button class="ex-row" data-tab="${k}"><span class="ex-ic sm" aria-hidden="true">${ic}</span><span class="ex-rt"><b>${t}</b><small>${d}</small></span><span class="ex-go" aria-hidden="true">›</span></button>`).join("")}</div></div>`}
+// "‹ Explore" on pages opened from Explore
+const exBack=()=>DOX()&&S.fromExplore&&!S.guideFrom?`<div style="margin-bottom:12px"><button class="chip" data-tab="explore">&lsaquo; Explore</button></div>`:"";
 function rulesView(){
   return `<div class="stack"><div class="tab-head"><div><h1 class="display">Rules & FAQs</h1><p class="muted">Everything you need to know, in one place.</p></div></div>
     ${RULES.map(([h,l])=>`<section class="card"><h2 class="sec-title" style="font-size:20px">${esc(h)}</h2><ul class="rule-list">${l.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></section>`).join("")}
@@ -3869,14 +3907,15 @@ function clientView(){
   if(S.checkin&&S.tab==="today")return weeklyView(S.checkin);
   if(S.tab==="community")return communityView();
   if(S.tab==="member")return memberView();
-  if(S.tab==="tracker")return backChip()+trackerView();
+  if(S.tab==="explore"&&DOX())return exploreView();
+  if(S.tab==="tracker")return exBack()+backChip()+trackerView();
   if(S.tab==="days")return daysView();
-  if(S.tab==="rules")return rulesView();
+  if(S.tab==="rules")return exBack()+rulesView();
   if(S.tab==="oxygen")return oxygenView();
-  if(S.tab==="food")return backChip()+foodView();
-  if(S.tab==="meals")return backChip()+mealsView();
-  if(S.tab==="training")return trainingView();
-  if(S.tab==="subconscious")return backChip()+subconsciousView();
+  if(S.tab==="food")return exBack()+backChip()+foodView();
+  if(S.tab==="meals")return exBack()+backChip()+mealsView();
+  if(S.tab==="training")return exBack()+trainingView();
+  if(S.tab==="subconscious")return (S.oxyState?"":exBack())+backChip()+subconsciousView();
   if(S.tab==="nutrition")return nutritionView();
   if(S.tab==="workout")return workoutView();
   if(S.tab==="progress")return progressView(me());
@@ -5604,7 +5643,7 @@ root.addEventListener("click",e=>{
   if(b.dataset.guidepage){navPush();S.guideFrom={y:window.scrollY,tab:S.tab,rerate:b.dataset.rerate||""};S.tab=b.dataset.guidepage;if(S.tab==="subconscious")S.oxyState=DOX()&&/^oxy-(up|centre|down)$/.test(b.dataset.scrollto||"")?b.dataset.scrollto.slice(4):null;if(b.dataset.gomseg){S.mseg=b.dataset.gomseg;S.favDraft=null;S.planDraft=null}render();window.scrollTo(0,0);if(b.dataset.scrollto){const el=document.getElementById(b.dataset.scrollto);if(el)window.scrollTo(0,el.getBoundingClientRect().top+window.scrollY-80)}return}
   if(b.dataset.logmeal1){navPush();S.guideFrom={y:window.scrollY,tab:"today",meal1:true};S.tab="meals";S.mseg="today";S.eatAsk=null;S.mealDraft=[];S.favDraft=null;S.planDraft=null;render();window.scrollTo(0,0);return}
   if(b.dataset.guideback){const y=S.guideFrom?S.guideFrom.y:0;S.tab=S.guideFrom&&S.guideFrom.tab||"today";S.guideFrom=null;render();window.scrollTo(0,y);return}
-  if(b.dataset.tab){S.guideFrom=null;S.rerateFlash=null;S.aheadOpen=false;if(b.dataset.tab==="subconscious")S.oxyState=null;if(S.session.role==="coach"){S.coachTab=b.dataset.tab;S.detail=null}else{if(S.tab!==b.dataset.tab)navPush();S.tab=b.dataset.tab}render();window.scrollTo(0,0);return}
+  if(b.dataset.tab){S.fromExplore=S.tab==="explore"&&b.dataset.tab!=="explore";S.guideFrom=null;S.rerateFlash=null;S.aheadOpen=false;if(b.dataset.tab==="subconscious")S.oxyState=null;if(S.session.role==="coach"){S.coachTab=b.dataset.tab;S.detail=null}else{if(S.tab!==b.dataset.tab)navPush();S.tab=b.dataset.tab}render();window.scrollTo(0,0);return}
   if(b.dataset.phase||b.dataset.jump){const id=b.dataset.phase||b.dataset.jump;S.scrollTo=id==="score"?"score":id;render();return}
   if(b.dataset.open){S.open[b.dataset.open]=true;S.scrollTo=b.dataset.open;return render()}
   if(b.dataset.collapse){S.open[b.dataset.collapse]=false;S.scrollTo=b.dataset.collapse;return render()}
