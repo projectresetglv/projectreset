@@ -1313,7 +1313,25 @@ body.dox-on .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top,0px))}
 .oxc.st-down{--oxc-a:#7fa8c6;--oxc-bg:#dfeaf3;--oxc-ink:#244e6b}
 .oxc.done{border-color:var(--ink)}
 .oxc-art{position:relative;flex:1;min-height:0;display:grid;place-items:center;background:radial-gradient(120% 90% at 30% 20%,#fff 0%,var(--oxc-bg) 55%,var(--oxc-a) 140%)}
-.oxc-em{font-size:72px;line-height:1;filter:drop-shadow(0 8px 10px rgba(0,0,0,.12))}
+.oxc-art{background:radial-gradient(120% 90% at 80% 110%,color-mix(in srgb,var(--lime) 55%,transparent) 0%,transparent 60%),linear-gradient(160deg,#0b0b0b 0%,#111 45%,#1d2a06 78%,#3d5c08 100%)}
+.oxc-logo{width:64%;max-width:180px;height:auto;filter:drop-shadow(0 8px 14px rgba(0,0,0,.45))}
+.oxc .oxc-done{background:var(--lime);color:var(--ink)}.oxc .oxc-done path{stroke:var(--ink)}
+.cc-back{align-self:flex-start}
+.ccs-list{display:flex;flex-direction:column;gap:12px}
+.ccs{--c-a:#e8a47a;--c-bg:#f8e4d4;--c-ink:#8a3d12;display:flex;flex-direction:column;gap:5px;width:100%;text-align:left;padding:16px;border-radius:20px;border:1.5px solid var(--c-a);background:linear-gradient(160deg,#fff 0%,var(--c-bg) 100%);color:var(--fg);cursor:pointer;transition:transform .12s ease;box-shadow:0 12px 26px -22px var(--c-ink)}
+.ccs.st-centre{--c-a:#e9a24d;--c-bg:#fbe6cc;--c-ink:#8a4b0a}
+.ccs.st-down{--c-a:#7fa8c6;--c-bg:#dfeaf3;--c-ink:#244e6b}
+.ccs:active{transform:scale(.985)}
+.ccs-top{display:flex;align-items:center;gap:8px}
+.ccs-arrow{width:30px;height:30px;border-radius:50%;background:var(--c-ink);color:#fff;display:grid;place-items:center;font-weight:800}
+.ccs-band{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--c-ink)}
+.ccs-done{margin-left:auto;display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:800;background:var(--night);color:var(--lime);padding:3px 9px 3px 7px;border-radius:999px}
+.ccs-done svg{width:12px;height:12px}.ccs-done path{stroke:var(--lime)}
+.ccs-t{font-family:var(--display);font-style:italic;font-weight:900;text-transform:uppercase;font-size:24px;line-height:.98;margin-top:4px}
+.ccs-sub{font-size:13px;font-weight:700;color:var(--c-ink)}
+.ccs-d{font-size:13px;color:var(--muted);line-height:1.4}
+.ccs-go{align-self:flex-start;margin-top:6px;display:inline-flex;align-items:center;gap:6px;background:var(--night);color:var(--lime);font-weight:800;font-size:14px;padding:9px 14px;border-radius:999px}
+.ccs-go span{font-size:18px;line-height:1}
 .oxc.face .oxc-art{place-items:stretch;background:var(--oxc-bg)}
 .oxc-txt{overflow-y:auto;padding:14px 16px;color:var(--oxc-ink);font-size:13px;line-height:1.45}
 .oxc-txt b{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;margin-top:6px}.oxc-txt b:first-child{margin-top:0}
@@ -3319,10 +3337,23 @@ function subconsciousView(){
     <div class="oxc-row" data-keepx="oxc-${G.g}" role="list">${G.items.map(it=>{const key=G.g+"|"+it,face=S.oxyFace&&S.oxyFace.k===key?S.oxyFace.f:"",n=ox.filter(o=>o.item===it&&o.g===G.g),last=n[n.length-1],q=oxGuide(it,G.g);
       const txt=face==="what"?`<div class="oxc-txt"><b>What</b><p>${esc(q.what)}</p><b>How</b>${q.how.length>1?`<ul>${q.how.map(h=>`<li>${esc(h)}</li>`).join("")}</ul>`:`<p>${esc(q.how[0])}</p>`}</div>`:face==="why"?`<div class="oxc-txt"><b>Why</b><p>${esc(q.why)}</p></div>`:"";
       return `<article class="oxc st-${G.g}${n.length?" done":""}${face?" face":""}" role="listitem">
-        <div class="oxc-art">${txt||`<span class="oxc-em" aria-hidden="true">${OX_EMOJI[it]||"✨"}</span>`}${n.length&&!face?`<span class="oxc-done">${TICK} ${n.length>1?n.length+" times · ":""}${esc(last.at)}${last.secs?" · "+durTxt(last.secs):""}</span>`:""}</div>
+        <div class="oxc-art">${txt||`<img class="oxc-logo" src="/logo.webp" alt="" width="800" height="580" loading="lazy" decoding="async">`}${n.length&&!face?`<span class="oxc-done">${TICK} ${n.length>1?n.length+" times · ":""}${esc(last.at)}${last.secs?" · "+durTxt(last.secs):""}</span>`:""}</div>
         <div class="oxc-b"><b class="oxc-t">${esc(it)}</b>
           <div class="oxc-act"><button class="oxc-tab" data-oxyface="${esc(key)}|what" aria-pressed="${face==="what"}">What</button><button class="oxc-tab" data-oxyface="${esc(key)}|why" aria-pressed="${face==="why"}">Why</button>${on?`<button class="oxc-go" data-oxystart="${esc(it)}" data-oxyg="${G.g}">${n.length?"Again":"Start"}</button>`:""}</div></div></article>`}).join("")}</div>
     ${resp?`<div class="ox-resp oxc-resp"><b>How did your body respond to ${esc(resp.item.toLowerCase())}?</b><div class="opts">${OX_RESP.map(([k,l])=>`<button class="chip" data-oxyresp="${resp.id}|${k}" aria-pressed="${resp.resp===k}">${oxyArrow(k)} ${l}</button>`).join("")}</div></div>`:""}`};
+  const stCard=G=>{const st=OX_STATES[G.g],st2=OX_STATES[G.g],nd=new Set(ox.filter(o=>o.g===G.g&&G.items.includes(o.item)).map(o=>o.item)).size;
+    return `<button class="ccs st-${G.g}" data-oxystate="${G.g}"><span class="ccs-top"><span class="ccs-arrow" aria-hidden="true">${oxyArrow(G.g)}</span><span class="ccs-band">${esc(st.band)}</span>${nd?`<span class="ccs-done">${TICK} ${nd} done today</span>`:""}</span>
+      <b class="ccs-t">${esc(st2.title)}</b><span class="ccs-sub">${esc(st.sub)} ${esc(st.tag)}</span><span class="ccs-d">${esc(st.d)}</span>
+      <span class="ccs-go">See the ${G.items.length} choices <span aria-hidden="true">›</span></span></button>`};
+  const stSection=G=>{const st=OX_STATES[G.g],wo=S.oxyWhy===G.g;return `<section class="card oxy-card st-${G.g}" id="oxy-${G.g}"><div class="st-band"><span class="st-arrow" aria-hidden="true">${oxyArrow(G.g)}</span><div><span class="st-tag">${esc(st.band)}: ${esc(st.sub)}</span><h2 class="sec-title" style="font-size:20px;margin:0">${esc(st.title)}</h2></div></div>
+      <p class="st-when">${esc(st.d)}</p>
+      <p class="ox-att">${esc(st.att)} <span class="muted">Examples: ${esc(st.ex)}</span></p>
+      <button class="link" data-oxywhy="${G.g}" aria-expanded="${wo}" style="align-self:flex-start">${wo?"Hide":"What, how and why"}</button>
+      ${wo?`<div class="oxy-info ox-g"><p><b>What</b> ${esc(st.what)}</p><p><b>How</b> ${esc(st.how)}</p><p><b>Why</b> ${esc(st.why)}</p></div>`:""}
+      ${musicCue(G.g)}${dx?cards(G):list(G)}</section>`};
+  const rerateBar=S.guideFrom&&S.guideFrom.rerate?`<div class="rerate-bar"><span><b>Pick something &amp; start it.</b> When you end it, you'll go straight back to ${S.guideFrom.rerate==="meal"?"Meals":"The Reset"} to rate again.</span><button class="chip" data-guideback="1">&lsaquo; Back</button></div>`:"";
+  const one=dx&&S.oxyState&&order.find(G=>G.g===S.oxyState);
+  if(one)return `<div class="stack">${rerateBar}<button class="chip cc-back" data-oxystate="">&lsaquo; ${SUB_NAME()}</button>${stSection(one)}</div>`;
   return `<div class="stack">
     ${S.guideFrom&&S.guideFrom.rerate?`<div class="rerate-bar"><span><b>Pick something &amp; start it.</b> When you end it, you'll go straight back to ${S.guideFrom.rerate==="meal"?"Meals":"The Reset"} to rate again.</span><button class="chip" data-guideback="1">&lsaquo; Back</button></div>`:""}
     <div class="tab-head"><div><h1 class="display">${SUB_NAME()}</h1><p class="ox-lead">Be in this moment.</p><p class="muted">Choose your sensory experience. Direct your response. This is your library of real-world sensory experiences.</p></div></div>
@@ -3330,13 +3361,8 @@ function subconsciousView(){
     ${dx?"":`<section class="card"><div class="sec-head"><h2 class="sec-title" style="font-size:20px">Plan ahead</h2></div><p class="muted" style="font-size:13px;margin:-2px 0 8px">Add tasks and workouts for the days coming up.</p>${planAheadHtml(x)}</section>`}`:""}
     <section class="card skey"><h2 class="sec-title" style="font-size:20px;margin:0 0 4px">Your senses bring you into the moment</h2>
       <p class="muted" style="font-size:13px;margin:0 0 10px">Choose the state you want. Choose an activity. Immerse yourself through the sights, sounds, physical feelings and body awareness together, and notice how your body responds. Only single sense immersion deliberately isolates one sense.</p>
-      ${order.map(G=>{const st=OX_STATES[G.g];return `<a class="skey-row ${G.g}" href="#oxy-${G.g}" onclick="var e=document.getElementById('oxy-${G.g}');if(e)e.scrollIntoView({behavior:'smooth',block:'start'});return false"><span class="skey-ic">${oxyArrow(G.g)}</span><div><b>${esc(st.band)}</b><span>${esc(st.sub)} ${esc(st.tag)}</span></div></a>`}).join("")}</section>
-    ${order.map(G=>{const st=OX_STATES[G.g],wo=S.oxyWhy===G.g;return `<section class="card oxy-card st-${G.g}" id="oxy-${G.g}"><div class="st-band"><span class="st-arrow" aria-hidden="true">${oxyArrow(G.g)}</span><div><span class="st-tag">${esc(st.band)}: ${esc(st.sub)}</span><h2 class="sec-title" style="font-size:20px;margin:0">${esc(st.title)}</h2></div></div>
-      <p class="st-when">${esc(st.d)}</p>
-      <p class="ox-att">${esc(st.att)} <span class="muted">Examples: ${esc(st.ex)}</span></p>
-      <button class="link" data-oxywhy="${G.g}" aria-expanded="${wo}" style="align-self:flex-start">${wo?"Hide":"What, how and why"}</button>
-      ${wo?`<div class="oxy-info ox-g"><p><b>What</b> ${esc(st.what)}</p><p><b>How</b> ${esc(st.how)}</p><p><b>Why</b> ${esc(st.why)}</p></div>`:""}
-      ${musicCue(G.g)}${dx?cards(G):list(G)}</section>`}).join("")}
+      ${dx?"":order.map(G=>{const st=OX_STATES[G.g];return `<a class="skey-row ${G.g}" href="#oxy-${G.g}" onclick="var e=document.getElementById('oxy-${G.g}');if(e)e.scrollIntoView({behavior:'smooth',block:'start'});return false"><span class="skey-ic">${oxyArrow(G.g)}</span><div><b>${esc(st.band)}</b><span>${esc(st.sub)} ${esc(st.tag)}</span></div></a>`}).join("")}</section>
+    ${dx?`<div class="ccs-list">${order.map(stCard).join("")}</div>`:order.map(stSection).join("")}
     ${on?`<section class="card"><div class="sec-head"><h2 class="sec-title" style="font-size:20px">Tomorrow's to-do list</h2></div>${todoHtml("tmr_todos",log,false,false)}</section>`:""}
   </div>`;
 }
@@ -5438,10 +5464,10 @@ root.addEventListener("click",e=>{
   if(b.dataset.mpafter){const k=S.mpKind&&myPlan(S.mpKind)?S.mpKind:planKeys()[0],pr=JSON.parse(JSON.stringify(PREFS()));pr.plans=pr.plans||{};const p=pr.plans[k]=pr.plans[k]||emptyPlan();p.after=Number(b.dataset.mpafter);savePrefs(pr);return render()}
   if(b.dataset.mpauto){const pr=JSON.parse(JSON.stringify(PREFS()));pr.auto=!pr.auto;savePrefs(pr);toast(pr.auto?"Tomorrow's meals will fill from your plans":"Auto-fill off");return render()}
   if(b.dataset.useplan){const[src,k]=b.dataset.useplan.split(":"),p=src==="ex"?EXAMPLE_PLANS[k]:myPlan(k);if(p){useMealPlan(p,k);toast("Meals filled from "+(src==="ex"?"Ellis's example":"your "+(k==="train"?"training":"rest")+" day plan")+". Change anything you need.")}return render()}
-  if(b.dataset.guidepage){navPush();S.guideFrom={y:window.scrollY,tab:S.tab,rerate:b.dataset.rerate||""};S.tab=b.dataset.guidepage;if(b.dataset.gomseg){S.mseg=b.dataset.gomseg;S.favDraft=null;S.planDraft=null}render();window.scrollTo(0,0);if(b.dataset.scrollto){const el=document.getElementById(b.dataset.scrollto);if(el)window.scrollTo(0,el.getBoundingClientRect().top+window.scrollY-80)}return}
+  if(b.dataset.guidepage){navPush();S.guideFrom={y:window.scrollY,tab:S.tab,rerate:b.dataset.rerate||""};S.tab=b.dataset.guidepage;if(S.tab==="subconscious")S.oxyState=DOX()&&/^oxy-(up|centre|down)$/.test(b.dataset.scrollto||"")?b.dataset.scrollto.slice(4):null;if(b.dataset.gomseg){S.mseg=b.dataset.gomseg;S.favDraft=null;S.planDraft=null}render();window.scrollTo(0,0);if(b.dataset.scrollto){const el=document.getElementById(b.dataset.scrollto);if(el)window.scrollTo(0,el.getBoundingClientRect().top+window.scrollY-80)}return}
   if(b.dataset.logmeal1){navPush();S.guideFrom={y:window.scrollY,tab:"today",meal1:true};S.tab="meals";S.mseg="today";S.eatAsk=null;S.mealDraft=[];S.favDraft=null;S.planDraft=null;render();window.scrollTo(0,0);return}
   if(b.dataset.guideback){const y=S.guideFrom?S.guideFrom.y:0;S.tab=S.guideFrom&&S.guideFrom.tab||"today";S.guideFrom=null;render();window.scrollTo(0,y);return}
-  if(b.dataset.tab){S.guideFrom=null;S.rerateFlash=null;if(S.session.role==="coach"){S.coachTab=b.dataset.tab;S.detail=null}else{if(S.tab!==b.dataset.tab)navPush();S.tab=b.dataset.tab}render();window.scrollTo(0,0);return}
+  if(b.dataset.tab){S.guideFrom=null;S.rerateFlash=null;if(b.dataset.tab==="subconscious")S.oxyState=null;if(S.session.role==="coach"){S.coachTab=b.dataset.tab;S.detail=null}else{if(S.tab!==b.dataset.tab)navPush();S.tab=b.dataset.tab}render();window.scrollTo(0,0);return}
   if(b.dataset.phase||b.dataset.jump){const id=b.dataset.phase||b.dataset.jump;S.scrollTo=id==="score"?"score":id;render();return}
   if(b.dataset.open){S.open[b.dataset.open]=true;S.scrollTo=b.dataset.open;return render()}
   if(b.dataset.collapse){S.open[b.dataset.collapse]=false;S.scrollTo=b.dataset.collapse;return render()}
@@ -5530,6 +5556,7 @@ root.addEventListener("click",e=>{
   if(b.dataset.oxy){const it=b.dataset.oxy,g=b.dataset.oxyg,from=b.dataset.oxyfrom||"",l=oxyOf(curCtx().log),on=!b.dataset.oxyadd&&l.find(o=>o.item===it&&o.g===g&&o.from===from);const t=nowHHMM(),nid=uid();edit("oxygen",on?l.filter(o=>o.id!==on.id):[...l,{id:nid,item:it,g,from,at:t}]);if(!on)return oxyAfter(it,from,nid,t);return render()}
   if(b.dataset.oxystart){immOpen(b.dataset.oxystart,b.dataset.oxyg);return}
   if(b.dataset.oxydel){edit("oxygen",oxyOf(curCtx().log).filter(o=>o.id!==b.dataset.oxydel));return render()}
+  if(b.dataset.oxystate!=null){S.oxyState=b.dataset.oxystate||null;S.oxyFace=null;render();window.scrollTo(0,0);return}
   if(b.dataset.oxyface){const v=b.dataset.oxyface,i=v.lastIndexOf("|"),k=v.slice(0,i),f=v.slice(i+1);S.oxyFace=S.oxyFace&&S.oxyFace.k===k&&S.oxyFace.f===f?null:{k,f};return render()}
   if(b.dataset.oxyopen){S.oxyOpen=S.oxyOpen===b.dataset.oxyopen?null:b.dataset.oxyopen;return render()}
   if(b.dataset.vid){S.vid=S.vid===b.dataset.vid?null:b.dataset.vid;return render()}
