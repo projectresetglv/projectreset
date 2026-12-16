@@ -1258,6 +1258,38 @@ body.dox-on .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top,0px))}
 .sh-head .sec-title{font-size:24px;margin:0}
 .sh-head p{font-size:13px;margin:3px 0 0}
 .sh-m .mfav-main{cursor:default}
+.tm-lbl{display:block;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:6px 0 -2px}
+.tm-list{display:flex;flex-direction:column;gap:8px}
+.tm-meal{display:flex;align-items:center;gap:10px;padding:10px 10px 10px 10px;border-radius:18px;background:var(--night);color:var(--on-night);box-shadow:0 12px 26px -20px var(--lime)}
+.tm-meal.new{animation:tmIn .45s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes tmIn{from{opacity:0;transform:translateY(-8px) scale(.96)}to{opacity:1;transform:none}}
+.tm-n{flex:0 0 46px;height:54px;border-radius:12px;background:var(--lime);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.tm-n small{font-size:9.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.tm-n b{font-family:var(--display);font-style:italic;font-weight:900;font-size:26px}
+.tm-em{flex:0 0 46px;width:46px;height:46px;border-radius:12px;background:color-mix(in srgb,var(--on-night) 10%,transparent);display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:1px;padding:3px}
+.tm-em i{font-style:normal;width:19px;text-align:center;font-size:15px;line-height:1.15}
+.tm-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.tm-t b{font-size:15px;line-height:1.2}
+.tm-t small{font-size:12px;opacity:.8;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.tm-meal .tm-p{color:var(--lime);opacity:1;font-weight:700}
+.tm-x{flex:none;width:32px;height:32px;border-radius:50%;border:0;background:color-mix(in srgb,var(--on-night) 14%,transparent);color:var(--on-night);font-size:18px;line-height:1;cursor:pointer}
+.tm-sum{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 6px;font-size:13px;padding:2px 4px}
+.tm-sum small{flex-basis:100%;color:var(--muted);font-weight:600}
+.tm-pick,.tm-plans{display:flex;flex-direction:column;gap:8px}
+.tm-fav,.tm-plan{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px;border-radius:18px;border:1.5px solid var(--line);background:#fff;color:var(--fg);cursor:pointer;transition:transform .12s ease,border-color .15s ease}
+.tm-fav:active,.tm-plan:active{transform:scale(.98)}
+.tm-fav .mfav-em,.tm-plan .mfav-em{flex:0 0 56px;width:56px;height:56px;overflow:hidden}
+.tm-fav .tm-t small,.tm-plan .tm-t small{color:var(--muted);opacity:1}
+.tm-fav .tm-p{color:var(--green-ink)!important;font-weight:700}
+.tm-in{display:inline-flex;align-items:center;gap:3px}.tm-in svg{width:12px;height:12px}
+.tm-add{flex:none;width:38px;height:38px;border-radius:50%;background:var(--lime);border:1.5px solid var(--ink);color:var(--ink);display:grid;place-items:center;font-size:24px;font-weight:700;line-height:1}
+.tm-plan[aria-pressed="true"]{background:var(--night);border-color:var(--night);color:var(--on-night)}
+.tm-plan[aria-pressed="true"] .tm-t small{color:color-mix(in srgb,var(--on-night) 75%,transparent)}
+.tm-plan[aria-pressed="true"] .mfav-em{background:color-mix(in srgb,var(--on-night) 10%,transparent)}
+.tm-tick{flex:none;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center}
+.tm-plan[aria-pressed="true"] .tm-tick{background:var(--lime);border-color:var(--lime)}
+.tm-tick svg{width:16px;height:16px}
+@media (prefers-reduced-motion:reduce){.tm-meal.new{animation:none}}
 .mfav-np{color:var(--green-ink)!important;font-weight:700;-webkit-line-clamp:1!important}
 .mb-pro-yours{border-color:var(--ink);box-shadow:0 0 0 3px var(--lime-dim)}
 .sh-saves{color:var(--green-ink)!important;font-weight:700;-webkit-line-clamp:1!important}
@@ -3440,6 +3472,10 @@ function plannedMeals(x){
   return rows.filter(r=>r.m).map(r=>{let done=food.find(e=>e.plan===r.plan&&e.slot===r.slot);if(!done&&r.fav)done=food.find(e=>e.fav===r.fav&&e.slot==null&&!used.has(e.id));if(done)used.add(done.id);return{...r,done}});
 }
 // Tomorrow's shopping and prep list, built from the meals they've planned
+// Tomorrow's meals as black cards: Meal N, food pictures, name, foods & protein (× to remove when picked from favourites)
+function tmCards(rows,rm,dis){const tot=rows.reduce((t,r)=>t+(noProt(r.m)?0:Number(r.m.protein)||0),0),open=rows.some(r=>noProt(r.m)),nw=S.tmNew&&Date.now()-S.tmNew.t<900?S.tmNew.i:-1;
+  return `<div class="tm-list">${rows.map((r,k)=>`<div class="tm-meal${k===nw?" new":""}"><span class="tm-n"><small>Meal</small><b>${r.i+1}</b></span><span class="tm-em" aria-hidden="true">${emStrip(r.m.items)}</span><span class="tm-t"><b>${esc(r.m.name||"Meal "+(r.i+1))}</b><small>${esc((r.m.items||[]).join(", "))}</small><small class="tm-p">${protTxt(r.m)}</small></span>${rm?`<button class="tm-x" data-tfrm="${r.i}" aria-label="Remove Meal ${r.i+1}" ${dis}>×</button>`:""}</div>`).join("")}</div>
+    <div class="tm-sum"><b class="num">${rows.length} ${rows.length===1?"meal":"meals"}</b><span>·</span><b class="num">${tot}g protein planned</b>${open?`<small>+ protein you add when you log</small>`:""}</div>`}
 const ellisOffer=(plans,dis)=>{const l=[["train","training day"],["rest","rest day"]].filter(([k])=>!plans.some(p=>p.from===k));return l.length?`<div class="opts"><span class="muted" style="font-size:12.5px;font-weight:600;align-self:center">Or use Ellis's plan:</span>${l.map(([k,n])=>`<button class="chip" data-useellis="${k}" ${dis}>Ellis's ${n}</button>`).join("")}</div>`:""};
 function shopItems(log){const pl=mplansOf().find(p=>p.id===log.tmr_mplan),out=[];
   if((log.tmr_mmode||"plan")==="plan"&&pl)pl.meals.forEach(sl=>{const m=slotMeal(sl);if(m)out.push(...m.items)});
@@ -3912,10 +3948,10 @@ function askHtml(a,log,wk,locked){
       if(!plans.length&&!favs.length)return `<div class="ask"><span class="ask-h">${a.label}</span>${start}<div class="opts"><button class="chip" data-mkplan="1" ${dis}>+ Make my meal plan</button></div>${ellisOffer(plans,dis)}</div>`;
       return `<div class="ask"><span class="ask-h">${a.label}</span><small class="muted" style="font-weight:500">Plan every meal: Follow a meal plan, or pick at least 2 meals from your favourites. It'll be waiting for you in the morning, ready to log, & you can swap a meal if you eat something different.</small>
         <div class="opts">${plans.length?`<button class="chip" data-tmrmode="plan" aria-pressed="${mode==="plan"}" ${dis}>Follow a meal plan</button>`:""}${favs.length?`<button class="chip" data-tmrmode="favs" aria-pressed="${mode==="favs"}" ${dis}>Pick from favourites</button>`:""}<button class="chip" data-mkplan="1" ${dis}>+ Make my meal plan</button></div>${ellisOffer(plans,dis)}
-        ${mode==="plan"?`<select class="input" id="tmr-plan" aria-label="Meal plan for tomorrow" ${dis}><option value="">Choose a meal plan</option>${plans.map(p=>`<option value="${p.id}" ${log.tmr_mplan===p.id?"selected":""}>${esc(p.name)} (${p.count||p.meals.length} meals${p.kind==="train"?", training day":p.kind==="rest"?", non-training day":""})</option>`).join("")}</select>
-          ${(()=>{const p=plans.find(q=>q.id===log.tmr_mplan);return p?`<div class="plan-run">${p.meals.map((sl,i)=>{const m=slotMeal(sl);return m?`<div class="pr-row"><span class="plan-n">${i+1}</span><span class="pr-t"><b>${esc(m.name||"Meal "+(i+1))}</b><small>${esc(m.items.join(", "))} · ${m.protein==null||m.protein===""?"protein to add when you log it":Number(m.protein)+"g protein"}</small></span></div>`:""}).join("")}</div>`:""})()}`:""}
-        ${mode==="favs"?`${tf.length?`<div class="plan-run">${tf.map((id,i)=>{const f=favById(id);return f?`<div class="pr-row"><span class="plan-n">${i+1}</span><span class="pr-t"><b>${esc(f.name)}</b><small>${protTxt(f)}</small></span><button class="x" data-tfrm="${i}" aria-label="Remove" ${dis}>×</button></div>`:""}).join("")}</div><small class="muted num" style="font-weight:600">${tf.reduce((t,id)=>t+(Number((favById(id)||{}).protein)||0),0)}g protein planned</small>`:""}
-          <small class="muted" style="font-weight:600">Tap to add Meal ${tf.length+1}</small><div class="fav-grid">${favs.map(f=>`<button class="fav-tile" data-tfadd="${f.id}" ${dis}><b>${esc(f.name)}</b><small>${protTxt(f)}</small></button>`).join("")}</div>`:""}
+        ${mode==="plan"?`<span class="tm-lbl">${log.tmr_mplan?"Your meal plan":"Tap the plan you'll follow"}</span><div class="tm-plans">${plans.map(p=>{const ms=p.meals.map(slotMeal).filter(Boolean),on=log.tmr_mplan===p.id;return `<button class="tm-plan" data-tmrplan="${p.id}" aria-pressed="${on}" ${dis}><span class="mfav-em" aria-hidden="true">${emStrip(ms.flatMap(m=>m.items))}</span><span class="tm-t"><b>${esc(p.name)}</b><small>${p.count||p.meals.length} meals${p.kind==="train"?" · training day":p.kind==="rest"?" · non-training day":""}</small></span><span class="tm-tick" aria-hidden="true">${on?TICK:""}</span></button>`}).join("")}</div>
+          ${(()=>{const p=plans.find(q=>q.id===log.tmr_mplan);if(!p)return "";const ms=p.meals.map(slotMeal);return `<span class="tm-lbl">Tomorrow's meals</span>${tmCards(ms.map((m,i)=>m?{m,i}:null).filter(Boolean),false,dis)}`})()}`:""}
+        ${mode==="favs"?`${tf.length?`<span class="tm-lbl">Tomorrow's meals</span>${tmCards(tf.map((id,i)=>{const f=favById(id);return f?{m:f,i}:null}).filter(Boolean),true,dis)}`:""}
+          <span class="tm-lbl">Tap a meal to add it as Meal ${tf.length+1}</span><div class="tm-pick">${favs.map(f=>{const n=tf.filter(x=>x===f.id).length;return `<button class="tm-fav" data-tfadd="${f.id}" ${dis}><span class="mfav-em" aria-hidden="true">${emStrip(f.items)}</span><span class="tm-t"><b>${esc(f.name)}</b><small>${esc((f.items||[]).join(", "))}</small><small class="tm-p">${protTxt(f)}${n?` · <span class="tm-in">${TICK} ${n>1?"Added ×"+n:"Added"}</span>`:""}</small></span><span class="tm-add" aria-hidden="true">+</span></button>`}).join("")}</div>`:""}
         <div class="opts"><button class="link" data-guidepage="meals" data-gomseg="favs" ${dis}>${favs.length?"Add more favourites":"Create favourites"}</button><button class="link" data-guidepage="meals" data-gomseg="plans" ${dis}>${plans.length?"Build another meal plan":"Build a meal plan"}</button></div></div>${shopHtml(log,dis)}`}
     case"tmrworkout":{const w=log.tmr_workout||{};return `<div class="ask"><span class="ask-h">Are you training tomorrow?</span><div class="opts"><button class="chip" data-tmrtrain="yes" aria-pressed="${w.on==="yes"}" ${dis}>Yes</button><button class="chip" data-tmrtrain="no" aria-pressed="${w.on==="no"}" ${dis}>Rest day</button></div>
       ${w.on==="yes"?`<div class="nums"><label class="ask" for="tw-what"><span>What are you training?</span><input class="input" id="tw-what" data-tmrw="what" value="${esc(w.what||"")}" placeholder="e.g. Legs" ${dis}></label><label class="ask" for="tw-time"><span>What time?</span><input class="input" type="time" id="tw-time" data-tmrw="time" value="${esc(w.time||"")}" ${dis}></label></div>`:""}</div>`}
@@ -5509,7 +5545,8 @@ root.addEventListener("click",e=>{
   if(b.dataset.copyinv){const t=b.dataset.copyinv;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast("Link copied")).catch(()=>{const i=root.querySelector("#inv-link");if(i){i.select();document.execCommand("copy");toast("Link copied")}});return}
   if(b.dataset.copytodos){const l=curCtx().log,have=new Set(todosOf(l,"tmr_todos").map(t=>t.t)),add=todosOf(l,"todos").filter(t=>!t.done&&!have.has(t.t)).map(t=>({...t,id:uid(),done:""}));edit("tmr_todos",[...todosOf(l,"tmr_todos"),...add]);toast(`${add.length} ${add.length===1?"task":"tasks"} copied to tomorrow`);return render()}
   if(b.dataset.tmrmode){const m=b.dataset.tmrmode;edit("tmr_mmode",m);if(m!=="plan")edit("tmr_mplan","");if(m!=="favs")edit("tmr_favs",[]);return render()}
-  if(b.dataset.tfadd){const l=curCtx().log;edit("tmr_favs",[...(l.tmr_favs||[]),b.dataset.tfadd]);return render()}
+  if(b.dataset.tfadd){const l=curCtx().log,t=[...(l.tmr_favs||[]),b.dataset.tfadd];edit("tmr_favs",t);S.tmNew={i:t.length-1,t:Date.now()};return render()}
+  if(b.dataset.tmrplan){const id=b.dataset.tmrplan,l=curCtx().log;edit("tmr_mmode","plan");edit("tmr_mplan",l.tmr_mplan===id?"":id);return render()}
   if(b.dataset.tfrm){const l=curCtx().log,t=[...(l.tmr_favs||[])];t.splice(Number(b.dataset.tfrm),1);edit("tmr_favs",t);return render()}
   if(b.dataset.plannedlog){const i=Number(b.dataset.plannedlog);if(!plannedMeals(curCtx())[i])return;if(!b.dataset.m1&&eatAskNeeded())return openEatAsk({kind:"planned",i});return plannedGo(i,!!b.dataset.m1)}
   if(b.dataset.plog){const l=curCtx().log,pl=mplansOf().find(p=>p.id===l.mplan),i=Number(b.dataset.plog),f=pl&&slotMeal(pl.meals[i]);if(!f)return;if(noProt(f)){S.mealDraft=[...(f.items||[])];S.mealProtein=null;toast("Add the protein in yours, then log it");return render()}const list=[...(l.food_entries||[]),{id:uid(),name:f.name||"Meal "+(i+1),items:f.items,t:f.items.join(", "),at:nowHHMM(),protein:Number(f.protein)||0,fav:f.fav,plan:pl.id,slot:i}];edit("food_entries",list);edit("protein",proteinOf(list));toast(`Meal ${i+1} logged: ${Number(f.protein)||0}g protein`);if(backAfterMeal())return;return render()}
