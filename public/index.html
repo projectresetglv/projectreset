@@ -1912,10 +1912,14 @@ const MORNING=[
 const ML=MORNING.length;
 // Visual cues for each step
 const STEP_CUE={m1:"⏰",m2:"🫀",m3:"🍽️",m4:"📝",e1:"📊",e2:"🧠",e3:"📅",e5:"📵"};
+// Planning tomorrow's food is required: follow a meal plan, or pick at least 2 meals from favourites.
+// They can still swap a meal the next day when they log it.
+const mealsPlanned=l=>{if(l.tmr_mmode!=="favs"&&l.tmr_mplan&&mplansOf().some(p=>p.id===l.tmr_mplan))return true;return (l.tmr_favs||[]).filter(id=>favById(id)).length>=2};
+const mealsPlanMsg=l=>{const n=(l.tmr_favs||[]).filter(id=>favById(id)).length;return l.tmr_mmode==="plan"?"Choose which meal plan you'll follow":n===1?"Add at least one more meal for tomorrow":"Plan tomorrow's meals: follow a meal plan or pick your meals"};
 const TMR_ASKS=[
   {k:"tmr_up",type:"oxyplan",g:"up",label:"First thing: What will you do to oxygenate your body and get your heart rate up?",req:l=>(l.tmr_up||[]).length>0,reqMsg:"Pick how you'll get your heart rate up"},
   {k:"intentions",type:"textarea",label:"Set your intention for tomorrow",info:"intentions",req:l=>!!String(l.intentions||"").trim(),reqMsg:"Set your intention"},
-  {k:"_tmrmeals",type:"tmrmeals",label:"What will you eat tomorrow?"},
+  {k:"_tmrmeals",type:"tmrmeals",label:"What will you eat tomorrow?",req:mealsPlanned,reqMsg:mealsPlanMsg},
   {k:"_tmrwk",type:"tmrworkout"},
   {k:"tmr_todos",type:"todolist",label:"Tomorrow's to-do list"},
   {k:"_copytodos",type:"copytodos"},
@@ -1937,10 +1941,10 @@ const EVENING=[
 // Day Zero: the setup night after a new client signs up.
 const bothPlanned=l=>(l.tmr_up||[]).length>0;
 const ZERO=[
-  {id:"e1",title:"Plan your food for tomorrow",text:["How eating works on Project Reset","Create your favourite meals, and a meal plan if you want one","Then choose what you'll eat tomorrow, or log as you go"],
+  {id:"e1",title:"Plan your food for tomorrow",text:["How eating works on Project Reset","Create your favourite meals, and a meal plan if you want one","Then plan what you'll eat tomorrow"],
    asks:[{k:"_fguide",type:"foodguide"},
      {k:"_go_food0",type:"golink",go:"food",title:"Your approved foods",text:"Everything you can eat, by food group.",btn:"See the list"},
-     {k:"_tmrmeals",type:"tmrmeals",zero:true,label:"What will you eat tomorrow?"},
+     {k:"_tmrmeals",type:"tmrmeals",zero:true,label:"What will you eat tomorrow?",req:mealsPlanned,reqMsg:mealsPlanMsg},
      {k:"targets_ok",type:"confirm",label:"Got it: I eat from the list and get protein in every meal",req:l=>!!l.targets_ok,reqMsg:"Tick to confirm"}]},
   {id:"e2",title:"Plan tomorrow",region:"Prefrontal cortex",cue:["set","Plan for when you wake."],text:["What you'll do first thing to get your heart rate up","Your intention and your to-do list"],
    asks:[{k:"tmr_up",type:"oxyplan",g:"up",label:"First thing: What will you do to oxygenate your body and get your heart rate up?",req:l=>(l.tmr_up||[]).length>0,reqMsg:"Pick how you'll get your heart rate up"},
@@ -3903,11 +3907,11 @@ function askHtml(a,log,wk,locked){
         <button class="link" data-logmeal1="1" style="align-self:flex-start" ${dis}>Had something different? Pick a favourite or log a new meal</button>`;
       return f?`<div class="golink done1"><div><b>${TICK} Meal 1 logged at ${esc(f.at)}</b><span>${esc(f.name?f.name+": ":"")}${esc(f.t)}${f.protein!=null?` · ${Number(f.protein)}g protein`:""}</span></div><button class="btn" data-logmeal1="1" ${dis}>Log another</button></div>`
       :`<div class="golink lime"><div><b>Log your meal here</b><span>Pick a favourite or build it from your list, add the protein, and you'll come straight back to finish your Day Open.</span></div><button class="btn primary" data-logmeal1="1" ${dis}>Log Meal 1</button></div>`}
-    case"tmrmeals":{const plans=mplansOf(),favs=favsOf(),mode=log.tmr_mmode||(log.tmr_mplan?"plan":(log.tmr_favs||[]).length?"favs":""),tf=log.tmr_favs||[];
-      const start=`<div class="golink lime meals-start"><div><b>Start by creating your meals</b><span>Save the meals you eat on repeat as favourites, and build a meal plan if you want one. Then come back here and choose what you'll eat tomorrow.</span></div><div class="opts"><button class="btn primary" data-guidepage="meals" data-gomseg="favs" ${dis}>Create favourites</button><button class="btn" data-guidepage="meals" data-gomseg="plans" ${dis}>Build a meal plan</button></div></div>`;
-      if(!plans.length&&!favs.length)return `<div class="ask"><span class="ask-h">${a.label}</span>${start}<div class="opts"><button class="chip" data-mkplan="1" ${dis}>+ Make my meal plan</button><button class="chip" data-tmrmode="none" aria-pressed="${mode==="none"}" ${dis}>Not planning: I'll log as I go</button></div>${ellisOffer(plans,dis)}</div>`;
-      return `<div class="ask"><span class="ask-h">${a.label}<span class="optional">Optional</span></span><small class="muted" style="font-weight:500">It'll be waiting for you in the morning, ready to log.</small>
-        <div class="opts">${plans.length?`<button class="chip" data-tmrmode="plan" aria-pressed="${mode==="plan"}" ${dis}>Follow a meal plan</button>`:""}${favs.length?`<button class="chip" data-tmrmode="favs" aria-pressed="${mode==="favs"}" ${dis}>Pick from favourites</button>`:""}<button class="chip" data-mkplan="1" ${dis}>+ Make my meal plan</button><button class="chip" data-tmrmode="none" aria-pressed="${mode==="none"}" ${dis}>Not planning: I'll log as I go</button></div>${ellisOffer(plans,dis)}
+    case"tmrmeals":{const plans=mplansOf(),favs=favsOf(),mode=(log.tmr_mmode&&log.tmr_mmode!=="none"?log.tmr_mmode:"")||(log.tmr_mplan?"plan":(log.tmr_favs||[]).length?"favs":""),tf=log.tmr_favs||[];
+      const start=`<div class="golink lime meals-start"><div><b>Start by creating your meals</b><span>Save the meals you eat on repeat as favourites (or borrow some from other people), and build a meal plan if you want one. Then come back here and plan what you'll eat tomorrow.</span></div><div class="opts"><button class="btn primary" data-guidepage="meals" data-gomseg="favs" ${dis}>Create favourites</button><button class="btn" data-guidepage="meals" data-gomseg="plans" ${dis}>Build a meal plan</button></div></div>`;
+      if(!plans.length&&!favs.length)return `<div class="ask"><span class="ask-h">${a.label}</span>${start}<div class="opts"><button class="chip" data-mkplan="1" ${dis}>+ Make my meal plan</button></div>${ellisOffer(plans,dis)}</div>`;
+      return `<div class="ask"><span class="ask-h">${a.label}</span><small class="muted" style="font-weight:500">Plan every meal: Follow a meal plan, or pick at least 2 meals from your favourites. It'll be waiting for you in the morning, ready to log, & you can swap a meal if you eat something different.</small>
+        <div class="opts">${plans.length?`<button class="chip" data-tmrmode="plan" aria-pressed="${mode==="plan"}" ${dis}>Follow a meal plan</button>`:""}${favs.length?`<button class="chip" data-tmrmode="favs" aria-pressed="${mode==="favs"}" ${dis}>Pick from favourites</button>`:""}<button class="chip" data-mkplan="1" ${dis}>+ Make my meal plan</button></div>${ellisOffer(plans,dis)}
         ${mode==="plan"?`<select class="input" id="tmr-plan" aria-label="Meal plan for tomorrow" ${dis}><option value="">Choose a meal plan</option>${plans.map(p=>`<option value="${p.id}" ${log.tmr_mplan===p.id?"selected":""}>${esc(p.name)} (${p.count||p.meals.length} meals${p.kind==="train"?", training day":p.kind==="rest"?", non-training day":""})</option>`).join("")}</select>
           ${(()=>{const p=plans.find(q=>q.id===log.tmr_mplan);return p?`<div class="plan-run">${p.meals.map((sl,i)=>{const m=slotMeal(sl);return m?`<div class="pr-row"><span class="plan-n">${i+1}</span><span class="pr-t"><b>${esc(m.name||"Meal "+(i+1))}</b><small>${esc(m.items.join(", "))} · ${m.protein==null||m.protein===""?"protein to add when you log it":Number(m.protein)+"g protein"}</small></span></div>`:""}).join("")}</div>`:""})()}`:""}
         ${mode==="favs"?`${tf.length?`<div class="plan-run">${tf.map((id,i)=>{const f=favById(id);return f?`<div class="pr-row"><span class="plan-n">${i+1}</span><span class="pr-t"><b>${esc(f.name)}</b><small>${protTxt(f)}</small></span><button class="x" data-tfrm="${i}" aria-label="Remove" ${dis}>×</button></div>`:""}).join("")}</div><small class="muted num" style="font-weight:600">${tf.reduce((t,id)=>t+(Number((favById(id)||{}).protein)||0),0)}g protein planned</small>`:""}
@@ -5052,7 +5056,7 @@ const dcxKey=()=>"pr_dcx_"+(DATA&&DATA.me?DATA.me.id:"");
 const DCX_TMR=[
   {t:"Your first move.",s:"How you'll get your heart rate up when you wake.",ks:["tmr_up"]},
   {t:"Your intention.",s:"One line to carry into tomorrow.",ks:["intentions"]},
-  {t:"Tomorrow's food.",s:"Choose what you'll eat, or log as you go.",ks:["_tmrmeals"]},
+  {t:"Tomorrow's food.",s:"Plan every meal. If you eat something different, you can swap it when you log it.",ks:["_tmrmeals"]},
   {t:"Training & to-dos.",s:"Plan tomorrow's workout & what needs doing.",ks:["_tmrwk","tmr_todos","_copytodos"]},
   {t:"Set your alarm.",s:"Then see what time to be in bed by.",ks:["tmr_wake"]}];
 function dcxSave(){try{localStorage.setItem(dcxKey(),JSON.stringify({dk:curCtx().dk,sub:S.dcxSub||0}))}catch(e){}}
@@ -5083,7 +5087,7 @@ function dcxClick(b){const a=b.dataset.dcx,x=curCtx(),l=x.log;S.dcxErr="";
   if(a==="open"){S.dcx=true;S.dox=false;S.dcxAnim=true;S.dcxLast=null;try{const v=JSON.parse(localStorage.getItem(dcxKey())||"null");S.dcxSub=v&&v.dk===x.dk?v.sub||0:0}catch(e){S.dcxSub=0}dcxSave();render();setTimeout(()=>{S.dcxAnim=false},700);return}
   if(a==="close"){S.dcx=false;toast("Your place is saved. Carry on any time");return render()}
   if(a==="tback"){S.dcxSub=Math.max(0,(S.dcxSub||0)-1);dcxSave();return render()}
-  if(a==="tnext"){const q=DCX_TMR[S.dcxSub||0],miss=TMR_ASKS.filter(t=>q.ks.includes(t.k)&&t.req&&!t.req(l));if(miss.length){S.dcxErr=miss[0].reqMsg;return render()}
+  if(a==="tnext"){const q=DCX_TMR[S.dcxSub||0],miss=TMR_ASKS.filter(t=>q.ks.includes(t.k)&&t.req&&!t.req(l));if(miss.length){const m=miss[0].reqMsg;S.dcxErr=typeof m==="function"?m(l):m;return render()}
     if((S.dcxSub||0)<DCX_TMR.length-1){S.dcxSub=(S.dcxSub||0)+1;dcxSave();window.scrollTo(0,0);return render()}
     edit("e3",nowHHMM());edit("e3_part","");S.dcxSub=0;dcxSave();toast("Tomorrow is set");return render()}
   if(a==="evestart"){const it=doxVal("#dcx-eve");S.dcxEve=it;savePrefs({...PREFS(),eveChoice:it});return immOpen(it,"down",{from:"pm",dox:"eve"})}
