@@ -1260,7 +1260,26 @@ body.dox-on .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top,0px))}
 .sh-m .mfav-main{cursor:default}
 .tm-lbl{display:block;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:6px 0 -2px}
 .tm-list{display:flex;flex-direction:column;gap:8px}
-.tm-meal{display:flex;align-items:center;gap:10px;padding:10px 10px 10px 10px;border-radius:18px;background:var(--night);color:var(--on-night);box-shadow:0 12px 26px -20px var(--lime)}
+.tm-meal{display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:18px;background:var(--night);color:var(--on-night);box-shadow:0 12px 26px -20px var(--lime)}
+.tm-meal.warn{box-shadow:0 0 0 2px #f59e0b}
+.tm-row{display:flex;align-items:center;gap:10px}
+.tm-tag{align-self:flex-start;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:2px 7px;border-radius:999px;background:color-mix(in srgb,var(--on-night) 16%,transparent);color:var(--on-night);margin-bottom:2px}
+.tm-tag.pre,.tm-tag.post{background:var(--lime);color:var(--ink)}
+.tm-roles{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.tm-role{display:flex;align-items:center;justify-content:center;gap:7px;padding:8px 6px;border-radius:12px;border:1.5px solid color-mix(in srgb,var(--on-night) 30%,transparent);background:transparent;color:var(--on-night);font-weight:700;font-size:13px;cursor:pointer}
+.tm-role[aria-pressed="true"]{background:var(--lime);border-color:var(--lime);color:var(--ink)}
+.tm-box{width:18px;height:18px;border-radius:5px;border:1.5px solid currentColor;display:grid;place-items:center;flex:none}
+.tm-role[aria-pressed="true"] .tm-box{background:var(--ink);border-color:var(--ink)}
+.tm-box svg{width:12px;height:12px}.tm-role[aria-pressed="true"] .tm-box path{stroke:var(--lime)}
+.tm-warn{display:flex;gap:6px;align-items:flex-start;font-size:12.5px;font-weight:700;color:#1f1300;background:#fbbf24;border-radius:10px;padding:6px 9px}
+.tm-need{font-size:13px;background:var(--lime-dim);border:1.5px solid var(--ink);border-radius:12px;padding:8px 10px}
+.tm-day{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;margin:4px 0 2px}
+.tm-day.train{background:var(--night);color:var(--on-night)}.tm-day.train b{color:var(--lime)}
+.tm-day.rest{background:#dfeaf3;color:#244e6b}
+.tm-day b{display:block;font-size:14px}.tm-day span{font-size:12.5px}
+.tm-day-ic{font-size:24px;line-height:1}
+.tm-ahead{display:inline-flex;align-items:center;gap:5px;font-weight:700;color:var(--green-ink)}.tm-ahead svg{width:13px;height:13px}
+.tm-tr .chip{font-size:15px;padding:10px 14px}
 .tm-meal.new{animation:tmIn .45s cubic-bezier(.3,1.4,.5,1) both}
 @keyframes tmIn{from{opacity:0;transform:translateY(-8px) scale(.96)}to{opacity:1;transform:none}}
 .tm-n{flex:0 0 46px;height:54px;border-radius:12px;background:var(--lime);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
@@ -1968,15 +1987,34 @@ const STEP_CUE={m1:"⏰",m2:"🫀",m3:"🍽️",m4:"📝",e1:"📊",e2:"🧠",e3
 // They can still swap a meal the next day when they log it.
 const MIN_MEALS=4;
 const planMealsN=p=>p?(p.meals||[]).filter(m=>slotMeal(m)).length:0;
-const mealsPlanned=l=>{const pl=l.tmr_mmode!=="favs"&&l.tmr_mplan&&mplansOf().find(p=>p.id===l.tmr_mplan);if(pl)return planMealsN(pl)>=MIN_MEALS;return (l.tmr_favs||[]).filter(id=>favById(id)).length>=MIN_MEALS};
+// Tomorrow: training or rest. The Day Close answer, otherwise what they marked in Plan ahead (tomorrow's train_plan).
+const tmrDk=()=>{const x=curCtx();return x&&x.c?ymd(dateOf(x.c,x.dn+1)):""};
+const tmrAhead=()=>{const x=curCtx(),dk=tmrDk();return x&&dk?(((DATA.logs[x.c.id]||{})[dk]||{}).train_plan||{}):{}};
+const tmrTrainOf=l=>{const w=l.tmr_workout;if(w&&typeof w==="object"&&w.on)return w;const a=tmrAhead();return a.on?{on:a.on,what:a.what||"",time:a.time||"",ahead:true}:{}};
+const tmrTraining=l=>tmrTrainOf(l).on==="yes";
+function tmrSetTrain(v){const x=curCtx(),dk=tmrDk(),w={on:v.on||"",what:v.what||"",time:v.time||""};edit("tmr_workout",w);if(x&&dk){const L=(DATA.logs[x.c.id]||{})[dk]||{};saveEdit(x.c.id,dk,"train_plan",{...(L.train_plan||{}),...w})}}
+// Tomorrow's planned meals ({m,i}: i is the meal's place, used for the pre & post-workout ticks)
+const tmrRows=l=>{const pl=l.tmr_mmode!=="favs"&&l.tmr_mplan&&mplansOf().find(p=>p.id===l.tmr_mplan);if(pl)return pl.meals.map(slotMeal).filter(Boolean).map((m,k)=>({m,i:k}));if(l.tmr_mmode==="plan")return [];return (l.tmr_favs||[]).map((id,i)=>({m:favById(id),i})).filter(r=>r.m)};
+const tmrRole=(l,i)=>l.tmr_pre===i?"pre":l.tmr_post===i?"post":"";
+const tmrRolesOk=l=>{const ii=tmrRows(l).map(r=>r.i);return ii.includes(l.tmr_pre)&&ii.includes(l.tmr_post)&&l.tmr_pre!==l.tmr_post};
+// Ellis's rules for one planned meal: pre & post-workout need carbs & no fats; pre & post workout carbs only around training;
+// other carbs only in pre, post & the evening meal (evening only on a rest day); never carbs & fats together
+function tmrMealIssues(m,role,eve,train){const its=m.items||[],has=k=>its.some(n=>catsOf(n).includes(k)),c=its.some(isCarb),f=its.some(isFat),out=[];
+  if(role){const nm=role==="pre"?"pre-workout":"post-workout";if(!c)out.push(`Your ${nm} meal needs carbs`);if(f)out.push(`Keep fats out of your ${nm} meal`);return out}
+  if(c&&f)out.push("Carbs & fats in the same meal: take one out");
+  if(has("pcarbs"))out.push(train?"Pre & post workout carbs only go in the meals before & after training":"Pre & post workout carbs are for training days only");
+  else if(has("ecarbs")&&!eve)out.push(train?"Carbs only go in your pre & post-workout meals & your evening meal":"On a rest day, carbs only go in your evening meal");
+  return out}
+const mealsPlanned=l=>{const pl=l.tmr_mmode!=="favs"&&l.tmr_mplan&&mplansOf().find(p=>p.id===l.tmr_mplan);if(pl?planMealsN(pl)<MIN_MEALS:(l.tmr_favs||[]).filter(id=>favById(id)).length<MIN_MEALS)return false;return !tmrTraining(l)||tmrRolesOk(l)};
 const mealsPlanMsg=l=>{const pl=l.tmr_mmode!=="favs"&&l.tmr_mplan&&mplansOf().find(p=>p.id===l.tmr_mplan),n=(l.tmr_favs||[]).filter(id=>favById(id)).length;
-  if(pl)return `That plan has ${planMealsN(pl)} ${planMealsN(pl)===1?"meal":"meals"}. Plan at least ${MIN_MEALS}: choose a bigger plan or pick your meals`;
+  if(pl&&planMealsN(pl)<MIN_MEALS)return `That plan has ${planMealsN(pl)} ${planMealsN(pl)===1?"meal":"meals"}. Plan at least ${MIN_MEALS}: choose a bigger plan or pick your meals`;
+  if((pl||n>=MIN_MEALS)&&tmrTraining(l)&&!tmrRolesOk(l)){const ii=tmrRows(l).map(r=>r.i),a=ii.includes(l.tmr_pre),b=ii.includes(l.tmr_post);return a&&!b?"Tick your post-workout meal":b&&!a?"Tick your pre-workout meal":"Tomorrow's a training day: tick your pre-workout & post-workout meals"}
   return l.tmr_mmode==="plan"?"Choose which meal plan you'll follow":n?`Plan at least ${MIN_MEALS} meals: add ${MIN_MEALS-n} more`:`Plan at least ${MIN_MEALS} meals for tomorrow`};
 const TMR_ASKS=[
   {k:"tmr_up",type:"oxyplan",g:"up",label:"First thing: What will you do to oxygenate your body and get your heart rate up?",req:l=>(l.tmr_up||[]).length>0,reqMsg:"Pick how you'll get your heart rate up"},
   {k:"intentions",type:"textarea",label:"Set your intention for tomorrow",info:"intentions",req:l=>!!String(l.intentions||"").trim(),reqMsg:"Set your intention"},
+  {k:"_tmrwk",type:"tmrworkout",req:l=>!!tmrTrainOf(l).on,reqMsg:"Tell us if tomorrow's a training day or a rest day"},
   {k:"_tmrmeals",type:"tmrmeals",label:"What will you eat tomorrow?",req:mealsPlanned,reqMsg:mealsPlanMsg},
-  {k:"_tmrwk",type:"tmrworkout"},
   {k:"tmr_todos",type:"todolist",label:"Tomorrow's to-do list"},
   {k:"_copytodos",type:"copytodos"},
   {k:"tmr_wake",type:"wake",label:"Set your alarm",req:l=>!!l.tmr_wake,reqMsg:"Set your alarm"}
@@ -3318,7 +3356,7 @@ function planAheadHtml(x){
   const sel=days.includes(S.aheadDay)?S.aheadDay:days[0];S.aheadDay=sel;const dk=ymd(dateOf(c,sel)),L=(DATA.logs[c.id]||{})[dk]||{},tp=L.train_plan||{},td=L.ahead_todos||[];
   return `<div class="ad-key"><span><span class="ad-ic inline" aria-hidden="true">${ICO.dumbbell}</span>Training day</span><span><span class="ad-ic inline rest" aria-hidden="true">${ICO.moon}</span>Rest day</span></div><div class="opts">${days.map(d=>{const tp=((DATA.logs[c.id]||{})[ymd(dateOf(c,d))]||{}).train_plan||{},tr=tp.on==="yes",rs=tp.on==="no";return `<button class="chip ahead-d${tr?" train":""}" data-aheadday="${d}" aria-pressed="${d===sel}" aria-label="${dayLabel(d)}${tr?", training day":rs?", rest day":""}">${dayLabel(d)}<small style="display:block;font-weight:500;font-size:11px">${fmtShort(dateOf(c,d))}</small><span class="ad-under">${tr?`<span class="ad-ic sm" aria-hidden="true">${ICO.dumbbell}</span>`:rs?`<span class="ad-ic sm rest" aria-hidden="true">${ICO.moon}</span>`:""}</span></button>`}).join("")}</div>
     <details class="birds"><summary>See the week at a glance</summary><div class="review">${days.map(d=>{const L2=(DATA.logs[c.id]||{})[ymd(dateOf(c,d))]||{},t2=L2.train_plan||{},n2=(L2.ahead_todos||[]).length;return `<div class="rv"><span><b>${dayLabel(d)}</b> <span class="muted">${fmtShort(dateOf(c,d))}</span></span><span>${t2.on==="yes"?`Train${t2.what?": "+esc(t2.what):""}${t2.time?" "+esc(t2.time):""}`:t2.on==="no"?"Rest day":"Not planned"}${n2?` · ${n2} ${n2===1?"task":"tasks"}`:""}</span></div>`}).join("")}</div></details>
-    <div class="ask"><span class="ask-h">Training on ${dayLabel(sel)}?</span><div class="opts"><button class="chip" data-aheadtrain="yes" aria-pressed="${tp.on==="yes"}">Yes</button><button class="chip" data-aheadtrain="no" aria-pressed="${tp.on==="no"}">Rest day</button></div>
+    <div class="ask"><span class="ask-h">${dayLabel(sel)}: training or rest?</span><div class="opts"><button class="chip" data-aheadtrain="yes" aria-pressed="${tp.on==="yes"}">🏋️ Training day</button><button class="chip" data-aheadtrain="no" aria-pressed="${tp.on==="no"}">🌙 Rest day</button></div>
       ${tp.on==="yes"?`<div class="nums"><label class="ask"><span>What?</span><input class="input" data-aheadw="what" value="${esc(tp.what||"")}" placeholder="e.g. Upper body"></label><label class="ask"><span>Time</span><input class="input" type="time" data-aheadw="time" value="${esc(tp.time||"")}"></label></div>`:""}</div>
     <div class="ask"><span class="ask-h">Tasks for ${dayLabel(sel)}</span>${td.length?`<ul class="todo-list">${td.map(t=>`<li class="todo-row"><span class="todo-t">${t.pri==="hard"?`<span class="pri hard">Hard thing</span>`:t.pri==="high"?`<span class="pri high">Important</span>`:""}${esc(t.t)}</span><button class="x" data-aheadrm="${t.id}" aria-label="Remove">×</button></li>`).join("")}</ul>`:""}
       <div class="todo-add"><input class="input" id="ahead-t" placeholder="Add a task" autocomplete="off">${priBtn("ahead-p")}<button class="btn" data-aheadadd="1">Add</button></div>
@@ -3358,7 +3396,7 @@ function subconsciousView(){
     ${S.guideFrom&&S.guideFrom.rerate?`<div class="rerate-bar"><span><b>Pick something &amp; start it.</b> When you end it, you'll go straight back to ${S.guideFrom.rerate==="meal"?"Meals":"The Reset"} to rate again.</span><button class="chip" data-guideback="1">&lsaquo; Back</button></div>`:""}
     <div class="tab-head"><div><h1 class="display">${SUB_NAME()}</h1><p class="ox-lead">Be in this moment.</p><p class="muted">Choose your sensory experience. Direct your response. This is your library of real-world sensory experiences.</p></div></div>
     ${on?`<section class="card"><div class="sec-head"><h2 class="sec-title" style="font-size:20px">Your to-do list</h2><span class="muted num">${todosOf(log,"todos").filter(t=>t.done).length} / ${todosOf(log,"todos").length} done</span></div><small class="muted" style="margin:-4px 0 8px;display:block">Tap ★ to mark a task Important or your Hard thing. Hard things go to the top.</small>${todoHtml("todos",log,true,false)}</section>
-    ${dx?"":`<section class="card"><div class="sec-head"><h2 class="sec-title" style="font-size:20px">Plan ahead</h2></div><p class="muted" style="font-size:13px;margin:-2px 0 8px">Add tasks and workouts for the days coming up.</p>${planAheadHtml(x)}</section>`}`:""}
+    ${dx?`<section class="card"><div class="sec-head"><h2 class="sec-title" style="font-size:20px">Plan your days ahead</h2></div><p class="muted" style="font-size:13px;margin:-2px 0 8px">Mark your training days & rest days, & add tasks. A training day sets up your pre-workout & post-workout meals when you plan the night before.</p>${planAheadHtml(x)}</section>`:`<section class="card"><div class="sec-head"><h2 class="sec-title" style="font-size:20px">Plan ahead</h2></div><p class="muted" style="font-size:13px;margin:-2px 0 8px">Add tasks and workouts for the days coming up.</p>${planAheadHtml(x)}</section>`}`:""}
     <section class="card skey"><h2 class="sec-title" style="font-size:20px;margin:0 0 4px">Your senses bring you into the moment</h2>
       <p class="muted" style="font-size:13px;margin:0 0 10px">Choose the state you want. Choose an activity. Immerse yourself through the sights, sounds, physical feelings and body awareness together, and notice how your body responds. Only single sense immersion deliberately isolates one sense.</p>
       ${dx?"":order.map(G=>{const st=OX_STATES[G.g];return `<a class="skey-row ${G.g}" href="#oxy-${G.g}" onclick="var e=document.getElementById('oxy-${G.g}');if(e)e.scrollIntoView({behavior:'smooth',block:'start'});return false"><span class="skey-ic">${oxyArrow(G.g)}</span><div><b>${esc(st.band)}</b><span>${esc(st.sub)} ${esc(st.tag)}</span></div></a>`}).join("")}</section>
@@ -3505,8 +3543,13 @@ function plannedMeals(x){
 }
 // Tomorrow's shopping and prep list, built from the meals they've planned
 // Tomorrow's meals as black cards: Meal N, food pictures, name, foods & protein (× to remove when picked from favourites)
-function tmCards(rows,rm,dis){const tot=rows.reduce((t,r)=>t+(noProt(r.m)?0:Number(r.m.protein)||0),0),open=rows.some(r=>noProt(r.m)),nw=S.tmNew&&Date.now()-S.tmNew.t<900?S.tmNew.i:-1;
-  return `<div class="tm-list">${rows.map((r,k)=>`<div class="tm-meal${k===nw?" new":""}"><span class="tm-n"><small>Meal</small><b>${r.i+1}</b></span><span class="tm-em" aria-hidden="true">${emStrip(r.m.items)}</span><span class="tm-t"><b>${esc(r.m.name||"Meal "+(r.i+1))}</b><small>${esc((r.m.items||[]).join(", "))}</small><small class="tm-p">${protTxt(r.m)}</small></span>${rm?`<button class="tm-x" data-tfrm="${r.i}" aria-label="Remove Meal ${r.i+1}" ${dis}>×</button>`:""}</div>`).join("")}</div>
+function tmCards(rows,rm,dis,l){l=l||{};const tot=rows.reduce((t,r)=>t+(noProt(r.m)?0:Number(r.m.protein)||0),0),open=rows.some(r=>noProt(r.m)),nw=S.tmNew&&Date.now()-S.tmNew.t<900?S.tmNew.i:-1;
+  const train=tmrTraining(l),lastI=rows.length?rows[rows.length-1].i:-1,known=tmrTrainOf(l).on;
+  return `<div class="tm-list">${rows.map((r,k)=>{const role=train?tmrRole(l,r.i):"",eve=r.i===lastI&&rows.length>1,iss=known?tmrMealIssues(r.m,role,eve,train):[];
+    return `<div class="tm-meal${k===nw?" new":""}${iss.length?" warn":""}"><div class="tm-row"><span class="tm-n"><small>Meal</small><b>${k+1}</b></span><span class="tm-em" aria-hidden="true">${emStrip(r.m.items)}</span><span class="tm-t">${role||eve?`<span class="tm-tag${role?" "+role:""}">${role==="pre"?"Pre-workout":role==="post"?"Post-workout":"Evening meal"}</span>`:""}<b>${esc(r.m.name||"Meal "+(k+1))}</b><small>${esc((r.m.items||[]).join(", "))}</small><small class="tm-p">${protTxt(r.m)}</small></span>${rm?`<button class="tm-x" data-tfrm="${r.i}" aria-label="Remove Meal ${k+1}" ${dis}>×</button>`:""}</div>
+      ${train?`<div class="tm-roles"><button class="tm-role" data-tmrole="pre|${r.i}" aria-pressed="${role==="pre"}" ${dis}><span class="tm-box" aria-hidden="true">${role==="pre"?TICK:""}</span>Pre-workout</button><button class="tm-role" data-tmrole="post|${r.i}" aria-pressed="${role==="post"}" ${dis}><span class="tm-box" aria-hidden="true">${role==="post"?TICK:""}</span>Post-workout</button></div>`:""}
+      ${iss.map(t=>`<div class="tm-warn"><span aria-hidden="true">⚠️</span>${esc(t)}</div>`).join("")}</div>`}).join("")}</div>
+    ${train&&rows.length&&!tmrRolesOk(l)?`<div class="tm-need"><b>Training day:</b> tick which meal is your pre-workout & which is your post-workout.</div>`:""}
     <div class="tm-sum"><b class="num">${rows.length} ${rows.length===1?"meal":"meals"}</b><span>·</span><b class="num">${tot}g protein planned</b>${open?`<small>+ protein you add when you log</small>`:""}</div>`}
 const ellisOffer=(plans,dis)=>{const l=[["train","training day"],["rest","rest day"]].filter(([k])=>!plans.some(p=>p.from===k));return l.length?`<div class="opts"><span class="muted" style="font-size:12.5px;font-weight:600;align-self:center">Or use Ellis's plan:</span>${l.map(([k,n])=>`<button class="chip" data-useellis="${k}" ${dis}>Ellis's ${n}</button>`).join("")}</div>`:""};
 function shopItems(log){const pl=mplansOf().find(p=>p.id===log.tmr_mplan),out=[];
@@ -3978,14 +4021,16 @@ function askHtml(a,log,wk,locked){
     case"tmrmeals":{const plans=mplansOf(),favs=favsOf(),mode=(log.tmr_mmode&&log.tmr_mmode!=="none"?log.tmr_mmode:"")||(log.tmr_mplan?"plan":(log.tmr_favs||[]).length?"favs":""),tf=log.tmr_favs||[];
       const start=`<div class="golink lime meals-start"><div><b>Start by creating your meals</b><span>Save the meals you eat on repeat as favourites (or borrow some from other people), and build a meal plan if you want one. Then come back here and plan what you'll eat tomorrow.</span></div><div class="opts"><button class="btn primary" data-guidepage="meals" data-gomseg="favs" ${dis}>Create favourites</button><button class="btn" data-guidepage="meals" data-gomseg="plans" ${dis}>Build a meal plan</button></div></div>`;
       if(!plans.length&&!favs.length)return `<div class="ask"><span class="ask-h">${a.label}</span>${start}<div class="opts"><button class="chip" data-mkplan="1" ${dis}>+ Make my meal plan</button></div>${ellisOffer(plans,dis)}</div>`;
-      return `<div class="ask"><span class="ask-h">${a.label}</span><small class="muted" style="font-weight:500">Plan at least ${MIN_MEALS} meals: Follow a meal plan, or pick them from your favourites. It'll be waiting for you in the morning, ready to log, & you can swap a meal if you eat something different.</small>
+      const tw=tmrTrainOf(log),dayB=tw.on==="yes"?`<div class="tm-day train"><span class="tm-day-ic" aria-hidden="true">🏋️</span><div><b>Training day tomorrow${tw.what?": "+esc(tw.what):""}${tw.time?" at "+esc(tw.time):""}</b><span>Tick your pre-workout & post-workout meals. Both need carbs & no fats.</span></div></div>`:tw.on==="no"?`<div class="tm-day rest"><span class="tm-day-ic" aria-hidden="true">🌙</span><div><b>Rest day tomorrow</b><span>Carbs only in your evening meal. Fats fill the gaps in the rest.</span></div></div>`:"";
+      return `<div class="ask"><span class="ask-h">${a.label}</span>${dayB}<small class="muted" style="font-weight:500">Plan at least ${MIN_MEALS} meals: Follow a meal plan, or pick them from your favourites. It'll be waiting for you in the morning, ready to log, & you can swap a meal if you eat something different.</small>
         <div class="opts">${plans.length?`<button class="chip" data-tmrmode="plan" aria-pressed="${mode==="plan"}" ${dis}>Follow a meal plan</button>`:""}${favs.length?`<button class="chip" data-tmrmode="favs" aria-pressed="${mode==="favs"}" ${dis}>Pick from favourites</button>`:""}<button class="chip" data-mkplan="1" ${dis}>+ Make my meal plan</button></div>${ellisOffer(plans,dis)}
         ${mode==="plan"?`<span class="tm-lbl">${log.tmr_mplan?"Your meal plan":"Tap the plan you'll follow"}</span><div class="tm-plans">${plans.map(p=>{const ms=p.meals.map(slotMeal).filter(Boolean),on=log.tmr_mplan===p.id;return `<button class="tm-plan" data-tmrplan="${p.id}" aria-pressed="${on}" ${dis}><span class="mfav-em" aria-hidden="true">${emStrip(ms.flatMap(m=>m.items))}</span><span class="tm-t"><b>${esc(p.name)}</b><small>${p.count||p.meals.length} meals${p.kind==="train"?" · training day":p.kind==="rest"?" · non-training day":""}</small>${planMealsN(p)<MIN_MEALS?`<small class="tm-few">Needs at least ${MIN_MEALS} meals</small>`:""}</span><span class="tm-tick" aria-hidden="true">${on?TICK:""}</span></button>`}).join("")}</div>
-          ${(()=>{const p=plans.find(q=>q.id===log.tmr_mplan);if(!p)return "";const ms=p.meals.map(slotMeal);return `<span class="tm-lbl">Tomorrow's meals</span>${tmCards(ms.map((m,i)=>m?{m,i}:null).filter(Boolean),false,dis)}`})()}`:""}
-        ${mode==="favs"?`${tf.length?`<span class="tm-lbl">Tomorrow's meals</span>${tmCards(tf.map((id,i)=>{const f=favById(id);return f?{m:f,i}:null}).filter(Boolean),true,dis)}`:""}
+          ${(()=>{const p=plans.find(q=>q.id===log.tmr_mplan);if(!p)return "";const ms=p.meals.map(slotMeal);return `<span class="tm-lbl">Tomorrow's meals</span>${tmCards(tmrRows(log),false,dis,log)}`})()}`:""}
+        ${mode==="favs"?`${tf.length?`<span class="tm-lbl">Tomorrow's meals</span>${tmCards(tmrRows(log),true,dis,log)}`:""}
           <span class="tm-lbl">Tap a meal to add it as Meal ${tf.length+1}${tf.length<MIN_MEALS?` · ${MIN_MEALS-tf.length} more to go`:""}</span><div class="tm-pick">${favs.map(f=>{const n=tf.filter(x=>x===f.id).length;return `<button class="tm-fav" data-tfadd="${f.id}" ${dis}><span class="mfav-em" aria-hidden="true">${emStrip(f.items)}</span><span class="tm-t"><b>${esc(f.name)}</b><small>${esc((f.items||[]).join(", "))}</small><small class="tm-p">${protTxt(f)}${n?` · <span class="tm-in">${TICK} ${n>1?"Added ×"+n:"Added"}</span>`:""}</small></span><span class="tm-add" aria-hidden="true">+</span></button>`}).join("")}</div>`:""}
         <div class="opts"><button class="link" data-guidepage="meals" data-gomseg="favs" ${dis}>${favs.length?"Add more favourites":"Create favourites"}</button><button class="link" data-guidepage="meals" data-gomseg="plans" ${dis}>${plans.length?"Build another meal plan":"Build a meal plan"}</button></div></div>${shopHtml(log,dis)}`}
-    case"tmrworkout":{const w=log.tmr_workout||{};return `<div class="ask"><span class="ask-h">Are you training tomorrow?</span><div class="opts"><button class="chip" data-tmrtrain="yes" aria-pressed="${w.on==="yes"}" ${dis}>Yes</button><button class="chip" data-tmrtrain="no" aria-pressed="${w.on==="no"}" ${dis}>Rest day</button></div>
+    case"tmrworkout":{const w=tmrTrainOf(log);return `<div class="ask"><span class="ask-h">Is tomorrow a training day?</span>${w.ahead?`<small class="tm-ahead">${TICK} From your plan ahead. Change it here if things have moved.</small>`:""}<div class="opts tm-tr"><button class="chip" data-tmrtrain="yes" aria-pressed="${w.on==="yes"}" ${dis}>🏋️ Training day</button><button class="chip" data-tmrtrain="no" aria-pressed="${w.on==="no"}" ${dis}>🌙 Rest day</button></div>
+      ${w.on==="yes"?`<small class="muted" style="font-weight:600">You'll tick your pre-workout & post-workout meals next.</small>`:""}
       ${w.on==="yes"?`<div class="nums"><label class="ask" for="tw-what"><span>What are you training?</span><input class="input" id="tw-what" data-tmrw="what" value="${esc(w.what||"")}" placeholder="e.g. Legs" ${dis}></label><label class="ask" for="tw-time"><span>What time?</span><input class="input" type="time" id="tw-time" data-tmrw="time" value="${esc(w.time||"")}" ${dis}></label></div>`:""}</div>`}
     case"startstate":{const v=Number(log.am_state2);if(!v)return "";
       if(v>=4&&v<=6)return `<div class="train-place ok"><span>${TICK} You're centred: Right where you want to be. Complete your Day Open and start your day.</span></div>`;
@@ -5124,8 +5169,9 @@ const dcxKey=()=>"pr_dcx_"+(DATA&&DATA.me?DATA.me.id:"");
 const DCX_TMR=[
   {t:"Your first move.",s:"How you'll get your heart rate up when you wake.",ks:["tmr_up"]},
   {t:"Your intention.",s:"One line to carry into tomorrow.",ks:["intentions"]},
+  {t:"Tomorrow's training.",s:"Training day or rest day? It sets up tomorrow's meals.",ks:["_tmrwk"]},
   {t:"Tomorrow's food.",s:"Plan every meal. If you eat something different, you can swap it when you log it.",ks:["_tmrmeals"]},
-  {t:"Training & to-dos.",s:"Plan tomorrow's workout & what needs doing.",ks:["_tmrwk","tmr_todos","_copytodos"]},
+  {t:"Your to-dos.",s:"What needs doing tomorrow.",ks:["tmr_todos","_copytodos"]},
   {t:"Set your alarm.",s:"Then see what time to be in bed by.",ks:["tmr_wake"]}];
 function dcxSave(){try{localStorage.setItem(dcxKey(),JSON.stringify({dk:curCtx().dk,sub:S.dcxSub||0}))}catch(e){}}
 function dcxView(){
@@ -5530,7 +5576,8 @@ root.addEventListener("click",e=>{
     setPrefs(pr=>{pr.mplans=pr.mplans||[];pr.mplans.push(pl)});if(S.tab==="meals"){toast("Added to your meal plans")}else{edit("tmr_mmode","plan");edit("tmr_mplan",pl.id);toast("Ellis's plan added for tomorrow")}return render()}
   if(b.dataset.shop){const l=curCtx().log,n=b.dataset.shop,d=l.shop_done||[];edit("shop_done",d.includes(n)?d.filter(x=>x!==n):[...d,n]);return render()}
   if(b.dataset.shopcopy2){const t=shopItems(curCtx().log).join("\n");(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast("List copied")).catch(()=>toast("Couldn't copy on this device"));return}
-  if(b.dataset.tmrtrain){const l=curCtx().log;edit("tmr_workout",{...(l.tmr_workout||{}),on:b.dataset.tmrtrain});return render()}
+  if(b.dataset.tmrtrain){const l=curCtx().log;tmrSetTrain({...tmrTrainOf(l),on:b.dataset.tmrtrain});return render()}
+  if(b.dataset.tmrole){const [r,i]=b.dataset.tmrole.split("|"),n=Number(i),l=curCtx().log,k=r==="pre"?"tmr_pre":"tmr_post",o=r==="pre"?"tmr_post":"tmr_pre";if(l[k]===n)edit(k,null);else{edit(k,n);if(l[o]===n)edit(o,null)}return render()}
   if(b.dataset.aheadday){S.aheadDay=Number(b.dataset.aheadday);return render()}
   if(b.dataset.aheadtrain){const x=curCtx(),d=S.aheadDay,dk=ymd(dateOf(x.c,d)),L=(DATA.logs[x.c.id]||{})[dk]||{};saveEdit(x.c.id,dk,"train_plan",{...(L.train_plan||{}),on:b.dataset.aheadtrain});return render()}
   if(b.dataset.aheadadd){const x=curCtx(),d=S.aheadDay,dk=ymd(dateOf(x.c,d)),L=(DATA.logs[x.c.id]||{})[dk]||{},inp=root.querySelector("#ahead-t"),ti=root.querySelector("#ahead-time"),pi=root.querySelector("#ahead-p"),v=inp&&inp.value.trim();if(!v)return toast("Type a task first");
@@ -5577,10 +5624,11 @@ root.addEventListener("click",e=>{
   if(b.dataset.copytext){const t=b.dataset.copytext;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast("Copied")).catch(()=>toast("Couldn't copy: Select it & copy it yourself"));return}
   if(b.dataset.copyinv){const t=b.dataset.copyinv;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast("Link copied")).catch(()=>{const i=root.querySelector("#inv-link");if(i){i.select();document.execCommand("copy");toast("Link copied")}});return}
   if(b.dataset.copytodos){const l=curCtx().log,have=new Set(todosOf(l,"tmr_todos").map(t=>t.t)),add=todosOf(l,"todos").filter(t=>!t.done&&!have.has(t.t)).map(t=>({...t,id:uid(),done:""}));edit("tmr_todos",[...todosOf(l,"tmr_todos"),...add]);toast(`${add.length} ${add.length===1?"task":"tasks"} copied to tomorrow`);return render()}
-  if(b.dataset.tmrmode){const m=b.dataset.tmrmode;edit("tmr_mmode",m);if(m!=="plan")edit("tmr_mplan","");if(m!=="favs")edit("tmr_favs",[]);return render()}
+  if(b.dataset.tmrmode){const m=b.dataset.tmrmode;edit("tmr_mmode",m);if(m!=="plan")edit("tmr_mplan","");if(m!=="favs")edit("tmr_favs",[]);edit("tmr_pre",null);edit("tmr_post",null);return render()}
   if(b.dataset.tfadd){const l=curCtx().log,t=[...(l.tmr_favs||[]),b.dataset.tfadd];edit("tmr_favs",t);S.tmNew={i:t.length-1,t:Date.now()};return render()}
-  if(b.dataset.tmrplan){const id=b.dataset.tmrplan,l=curCtx().log;edit("tmr_mmode","plan");edit("tmr_mplan",l.tmr_mplan===id?"":id);return render()}
-  if(b.dataset.tfrm){const l=curCtx().log,t=[...(l.tmr_favs||[])];t.splice(Number(b.dataset.tfrm),1);edit("tmr_favs",t);return render()}
+  if(b.dataset.tmrplan){const id=b.dataset.tmrplan,l=curCtx().log,nid=l.tmr_mplan===id?"":id,pl=nid&&mplansOf().find(p=>p.id===nid);edit("tmr_mmode","plan");edit("tmr_mplan",nid);
+    const n=pl?planMealsN(pl):0;if(pl&&pl.kind==="train"&&pl.after>0&&pl.after<=n){edit("tmr_pre",pl.after-1);edit("tmr_post",pl.after<n?pl.after:null)}else{edit("tmr_pre",null);edit("tmr_post",null)}return render()}
+  if(b.dataset.tfrm){const l=curCtx().log,t=[...(l.tmr_favs||[])],j=Number(b.dataset.tfrm);t.splice(j,1);edit("tmr_favs",t);["tmr_pre","tmr_post"].forEach(k=>{const v=l[k];if(typeof v==="number"){if(v===j)edit(k,null);else if(v>j)edit(k,v-1)}});return render()}
   if(b.dataset.plannedlog){const i=Number(b.dataset.plannedlog);if(!plannedMeals(curCtx())[i])return;if(!b.dataset.m1&&eatAskNeeded())return openEatAsk({kind:"planned",i});return plannedGo(i,!!b.dataset.m1)}
   if(b.dataset.plog){const l=curCtx().log,pl=mplansOf().find(p=>p.id===l.mplan),i=Number(b.dataset.plog),f=pl&&slotMeal(pl.meals[i]);if(!f)return;if(noProt(f)){S.mealDraft=[...(f.items||[])];S.mealProtein=null;toast("Add the protein in yours, then log it");return render()}const list=[...(l.food_entries||[]),{id:uid(),name:f.name||"Meal "+(i+1),items:f.items,t:f.items.join(", "),at:nowHHMM(),protein:Number(f.protein)||0,fav:f.fav,plan:pl.id,slot:i}];edit("food_entries",list);edit("protein",proteinOf(list));toast(`Meal ${i+1} logged: ${Number(f.protein)||0}g protein`);if(backAfterMeal())return;return render()}
   if(b.dataset.favnew){if(DOX())return mbOpen({mode:"fav"});S.favDraft={name:"",items:[],protein:null};return render()}
@@ -5707,7 +5755,7 @@ let timers={};
 root.addEventListener("input",e=>{
   if(e.target.dataset&&e.target.dataset.promo){promoInput(e.target);return}
   if(e.target.id==="meal-protein"){S.mealProtein=e.target.value;return}
-  if(e.target.dataset.tmrw){const l=curCtx().log;edit("tmr_workout",{...(l.tmr_workout||{}),[e.target.dataset.tmrw]:e.target.value});return}
+  if(e.target.dataset.tmrw){const l=curCtx().log;tmrSetTrain({...tmrTrainOf(l),[e.target.dataset.tmrw]:e.target.value});return}
   if(e.target.dataset.aheadw){const x=curCtx(),dk=ymd(dateOf(x.c,S.aheadDay)),L=(DATA.logs[x.c.id]||{})[dk]||{};saveEdit(x.c.id,dk,"train_plan",{...(L.train_plan||{}),[e.target.dataset.aheadw]:e.target.value});return}
   if(e.target.id==="mfav-name"){S.favName=e.target.value;return}
   if(e.target.id==="fav-name"&&S.favDraft){S.favDraft.name=e.target.value;return}
