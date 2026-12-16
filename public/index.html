@@ -3043,7 +3043,7 @@ const navOn=()=>{if(!S.session||S.session.role==="coach")return false;const m=me
 // Full-screen layout: three buttons. Explore holds Conscious Choices, Meals, Workout, Rules & the rest
 const I_EXPLORE='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.6 8.4l-2.1 5.1-5.1 2.1 2.1-5.1z"/></svg>';
 const I_RULES='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5.5A2.5 2.5 0 0 1 7.5 3H19v14.5H7.5A2.5 2.5 0 0 0 5 20z"/><path d="M5 20a1.5 1.5 0 0 0 1.5 1.5H19v-4"/><path d="M9 7.5h6M9 11h4"/></svg>';
-const EXPLORE_TABS=["explore","subconscious","meals","training","workout","rules","food","tracker","nutrition","progress","oxygen"];
+const EXPLORE_TABS=["explore","todos","subconscious","meals","training","workout","rules","food","tracker","nutrition","progress","oxygen"];
 function bottomNav(){
   if(DOX()){const cur=S.tab==="member"?"community":EXPLORE_TABS.includes(S.tab)?"explore":S.tab==="community"?"community":"today",ac=k=>cur===k?' aria-current="page"':"";
     return `<nav class="bnav bnav3" aria-label="Sections"><div class="bnav-in"><button class="bn" data-tab="explore"${ac("explore")}>${I_EXPLORE}<span>Explore</span></button><button class="bn bn-main" data-tab="today"${ac("today")}><span class="bn-fab">${NAV_IC.today}</span><span>The Reset</span></button><button class="bn" data-tab="community"${ac("community")}>${I_PEOPLE}<span>Community</span></button></div></nav>`}
@@ -3414,15 +3414,25 @@ const FAQS=[
   ["What if I rate 6 or above before eating?","Do something from Low arousal in Subconscious first, then rate again."],
   ["Who do I ask if I'm stuck?","Message Ellis."]
 ];
-function exploreView(){const x=curCtx(),ox=x&&x.log?oxyOf(x.log).length:0,fv=favsOf().length,pl=mplansOf().length;
+function exploreView(){const x=curCtx(),ox=x&&x.log?oxyOf(x.log).length:0,fv=favsOf().length,pl=mplansOf().length,td=x&&x.log&&x.dn>0?todosOf(x.log,"todos"):[];
   const big=[["subconscious",ICO.brain,SUB_NAME(),"Bring your state up, centre it or bring it down. Plan your days ahead.",ox?`${ox} done today`:""],
+    ["todos",I_TODO,"To-do list","What needs doing today & tomorrow.",td.length?`${td.filter(t=>t.done).length} of ${td.length} done`:""],
     ["meals",ICO.meals,"Meals","Your favourite meals, meal plans & meals by others.",fv?`${fv} ${fv===1?"favourite":"favourites"}${pl?` · ${pl} ${pl===1?"plan":"plans"}`:""}`:""],
     ["training",ICO.dumbbell,"Workout","Your training, ready for each session.",""],
+    ["tracker",ICO.tracker,"Tracker","Steps, water, protein & the rest of your numbers.",""],
     ["rules",I_RULES,"Rules & FAQs","Everything you need to know, in one place.",""]];
   return `<div class="stack"><div class="tab-head"><div><h1 class="display">Explore</h1><p class="muted">Everything else in Project Reset.</p></div></div>
     <div class="ex-grid">${big.map(([k,ic,t,d,meta])=>`<button class="ex-card" data-tab="${k}"><span class="ex-ic" aria-hidden="true">${ic}</span><b class="ex-t">${esc(t)}</b><span class="ex-d">${esc(d)}</span>${meta?`<span class="ex-m">${esc(meta)}</span>`:""}<span class="ex-go" aria-hidden="true">›</span></button>`).join("")}</div>
     <span class="tm-lbl">More</span>
-    <div class="ex-more">${[["tracker",ICO.tracker,"Tracker","Steps, water, protein & the rest of your numbers"],["food",ICO.food,"Food list","Every food, by group, with the rule for each"]].map(([k,ic,t,d])=>`<button class="ex-row" data-tab="${k}"><span class="ex-ic sm" aria-hidden="true">${ic}</span><span class="ex-rt"><b>${t}</b><small>${d}</small></span><span class="ex-go" aria-hidden="true">›</span></button>`).join("")}</div></div>`}
+    <div class="ex-more">${[["food",ICO.food,"Food list","Every food, by group, with the rule for each"]].map(([k,ic,t,d])=>`<button class="ex-row" data-tab="${k}"><span class="ex-ic sm" aria-hidden="true">${ic}</span><span class="ex-rt"><b>${t}</b><small>${d}</small></span><span class="ex-go" aria-hidden="true">›</span></button>`).join("")}</div></div>`}
+// To-do list: its own page on the full-screen layout (today's & tomorrow's lists)
+const todoCard=log=>`<section class="card"><div class="sec-head"><h2 class="sec-title" style="font-size:20px">Your to-do list</h2><span class="muted num">${todosOf(log,"todos").filter(t=>t.done).length} / ${todosOf(log,"todos").length} done</span></div><small class="muted" style="margin:-4px 0 8px;display:block">Tap ★ to mark a task Important or your Hard thing. Hard things go to the top.</small>${todoHtml("todos",log,true,false)}</section>`;
+function todosView(){const x=curCtx(),log=x?x.log:{},on=x&&x.dn>0;
+  return `<div class="stack"><div class="tab-head"><div><h1 class="display">To-do list</h1><p class="muted">What needs doing today & tomorrow.</p></div></div>
+    ${on?`${todoCard(log)}<section class="card"><div class="sec-head"><h2 class="sec-title" style="font-size:20px">Tomorrow's to-do list</h2></div>${todoHtml("tmr_todos",log,false,false)}</section>
+    <button class="ex-row" data-tab="subconscious"><span class="ex-ic sm" aria-hidden="true">${ICO.today}</span><span class="ex-rt"><b>Plan further ahead</b><small>Add tasks for the days coming up in Conscious Choices</small></span><span class="ex-go" aria-hidden="true">›</span></button>`
+    :`<section class="card"><p class="muted" style="margin:0">Your to-do list starts on Day 1.</p></section>`}</div>`}
+const I_TODO='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5l1.6 1.6L8.5 5"/><path d="M4 12.5l1.6 1.6 2.9-3.1"/><path d="M4 18.5l1.6 1.6 2.9-3.1"/><path d="M11.5 7h8.5M11.5 13h8.5M11.5 19h8.5"/></svg>';
 // "‹ Explore" on pages opened from Explore
 const exBack=()=>DOX()&&S.fromExplore&&!S.guideFrom?`<div style="margin-bottom:12px"><button class="chip" data-tab="explore">&lsaquo; Explore</button></div>`:"";
 function rulesView(){
@@ -3517,13 +3527,13 @@ function subconsciousView(){
   return `<div class="stack">
     ${S.guideFrom&&S.guideFrom.rerate?`<div class="rerate-bar"><span><b>Pick something &amp; start it.</b> When you end it, you'll go straight back to ${S.guideFrom.rerate==="meal"?"Meals":"The Reset"} to rate again.</span><button class="chip" data-guideback="1">&lsaquo; Back</button></div>`:""}
     <div class="tab-head"><div><h1 class="display">${SUB_NAME()}</h1><p class="ox-lead">Be in this moment.</p><p class="muted">Choose your sensory experience. Direct your response. This is your library of real-world sensory experiences.</p></div></div>
-    ${on?`<section class="card"><div class="sec-head"><h2 class="sec-title" style="font-size:20px">Your to-do list</h2><span class="muted num">${todosOf(log,"todos").filter(t=>t.done).length} / ${todosOf(log,"todos").length} done</span></div><small class="muted" style="margin:-4px 0 8px;display:block">Tap ★ to mark a task Important or your Hard thing. Hard things go to the top.</small>${todoHtml("todos",log,true,false)}</section>
+    ${on?`${dx?"":todoCard(log)}
     ${dx?`<section class="card"><div class="sec-head"><h2 class="sec-title" style="font-size:20px">Plan your days ahead</h2></div><p class="muted" style="font-size:13px;margin:-2px 0 8px">Tap a day to mark it a training day or rest day & add tasks. A training day sets up your pre-workout & post-workout meals when you plan the night before.</p>${aheadCalHtml(x)}</section>`:`<section class="card"><div class="sec-head"><h2 class="sec-title" style="font-size:20px">Plan ahead</h2></div><p class="muted" style="font-size:13px;margin:-2px 0 8px">Add tasks and workouts for the days coming up.</p>${planAheadHtml(x)}</section>`}`:""}
     <section class="card skey"><h2 class="sec-title" style="font-size:20px;margin:0 0 4px">Your senses bring you into the moment</h2>
       <p class="muted" style="font-size:13px;margin:0 0 10px">Choose the state you want. Choose an activity. Immerse yourself through the sights, sounds, physical feelings and body awareness together, and notice how your body responds. Only single sense immersion deliberately isolates one sense.</p>
       ${dx?"":order.map(G=>{const st=OX_STATES[G.g];return `<a class="skey-row ${G.g}" href="#oxy-${G.g}" onclick="var e=document.getElementById('oxy-${G.g}');if(e)e.scrollIntoView({behavior:'smooth',block:'start'});return false"><span class="skey-ic">${oxyArrow(G.g)}</span><div><b>${esc(st.band)}</b><span>${esc(st.sub)} ${esc(st.tag)}</span></div></a>`}).join("")}</section>
     ${dx?`<div class="ccs-list">${order.map(stCard).join("")}</div>`:order.map(stSection).join("")}
-    ${on?`<section class="card"><div class="sec-head"><h2 class="sec-title" style="font-size:20px">Tomorrow's to-do list</h2></div>${todoHtml("tmr_todos",log,false,false)}</section>`:""}
+    ${on&&!dx?`<section class="card"><div class="sec-head"><h2 class="sec-title" style="font-size:20px">Tomorrow's to-do list</h2></div>${todoHtml("tmr_todos",log,false,false)}</section>`:""}
   </div>`;
 }
 // After a new Subconscious entry: back to rate again if they came from The Process or Meals, otherwise ask how their body responded
@@ -3908,6 +3918,7 @@ function clientView(){
   if(S.tab==="community")return communityView();
   if(S.tab==="member")return memberView();
   if(S.tab==="explore"&&DOX())return exploreView();
+  if(S.tab==="todos"&&DOX())return exBack()+todosView();
   if(S.tab==="tracker")return exBack()+backChip()+trackerView();
   if(S.tab==="days")return daysView();
   if(S.tab==="rules")return exBack()+rulesView();
