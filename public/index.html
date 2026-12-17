@@ -914,6 +914,44 @@ body.has-bnav .col{max-width:560px}
 .ex-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .ex-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:178px;text-align:left;padding:14px;border-radius:20px;border:0;color:var(--on-night);cursor:pointer;background:radial-gradient(120% 90% at 85% 110%,color-mix(in srgb,var(--lime) 50%,transparent) 0%,transparent 60%),linear-gradient(160deg,#0b0b0b 0%,#121212 50%,#1d2a06 85%,#3d5c08 115%);box-shadow:0 14px 28px -20px rgba(0,0,0,.6);transition:transform .12s ease}
 .ex-card:active{transform:scale(.97)}
+.ex-card.wide{grid-column:1/-1;min-height:128px}
+.pl-cal{display:flex;flex-direction:column;gap:10px;margin:0 -6px}
+.pl-mon{font-family:var(--display);font-style:italic;font-weight:900;text-transform:uppercase;font-size:20px;padding:0 6px}
+.pl-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.pl-wd{text-align:center;font-size:10.5px;font-weight:800;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;padding-bottom:2px}
+.plc{position:relative;min-height:86px;border-radius:14px;border:1.5px dashed var(--line);background:#fff;color:var(--fg);display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:2px;padding:6px 2px 8px;cursor:pointer;min-width:0;transition:transform .12s ease}
+.plc:not(:disabled):active{transform:scale(.94)}
+.plc.off{border:0;background:none;cursor:default;color:var(--muted);opacity:.45;justify-content:flex-start}
+.plc.past{border-style:solid;background:var(--surface);color:var(--muted);opacity:.6;cursor:default}
+.plc.today{border:2.5px solid var(--ink);cursor:default}
+.plc.train{border:1.5px solid var(--ink);background:var(--lime);color:var(--ink)}
+.plc.rest{border:1.5px solid #7fa8c6;background:#dfeaf3;color:#244e6b}
+.plc.today.train,.plc.today.rest{border-width:2.5px;border-color:var(--ink)}
+.plc-top{display:flex;align-items:center;justify-content:center;width:100%}
+.plc-d{font-weight:800;font-size:15px;line-height:1;white-space:nowrap}
+.plc.off .plc-d{font-size:12px;font-weight:700}
+.plc-n{position:absolute;top:-6px;right:-5px;min-width:18px;height:18px;padding:0 4px;border-radius:999px;background:var(--night);color:var(--lime);font-size:10.5px;font-weight:800;display:grid;place-items:center}
+.plc-i{height:22px;display:grid;place-items:center;font-size:20px;font-weight:700;color:var(--muted);line-height:1}
+.plc.train .plc-i,.plc.rest .plc-i{color:currentColor}
+.plc-i svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.plc-l{font-size:10px;font-weight:800;line-height:1.1;max-width:100%;padding:0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plc:not(.train):not(.rest) .plc-l{color:var(--muted);font-weight:700}
+.plc-tt{position:absolute;bottom:-1px;left:50%;transform:translate(-50%,50%);font-size:8.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;background:var(--ink);color:var(--lime);padding:1px 6px;border-radius:999px}
+.pl-sum{display:flex;gap:8px;flex-wrap:wrap;margin:-2px 0 10px}
+.pl-sum span{font-size:13px;font-weight:600;background:var(--surface);border-radius:999px;padding:5px 11px}
+.pl-sum span.todo{background:var(--night);color:var(--lime)}.pl-sum span.ok{background:var(--lime);color:var(--ink)}
+.pl-rows{display:flex;flex-direction:column;gap:8px}
+.pl-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 12px;border-radius:16px;border:1.5px dashed var(--line);background:#fff;color:var(--fg);cursor:pointer}
+.pl-row.train{border:1.5px solid var(--ink);background:linear-gradient(90deg,var(--lime) 0 6px,#fff 6px)}
+.pl-row.rest{border:1.5px solid #7fa8c6;background:linear-gradient(90deg,#9cc0da 0 6px,#fff 6px)}
+.pl-row:active{transform:scale(.98)}
+.pl-date{flex:none;width:44px;display:flex;flex-direction:column;align-items:center;line-height:1}
+.pl-date small{font-size:11px;font-weight:800;text-transform:uppercase;color:var(--muted)}
+.pl-date b{font-family:var(--display);font-style:italic;font-weight:900;font-size:26px}
+.pl-mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.pl-mid b{font-size:15px}.pl-mid small{font-size:12.5px;color:var(--muted);font-weight:600}
+.pl-tasks{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl-go{flex:none;font-size:22px;font-weight:700;color:var(--muted)}
 .ex-ic{width:44px;height:44px;border-radius:13px;background:var(--lime);color:var(--ink);display:grid;place-items:center;flex:none}
 .ex-ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .ex-t{font-family:var(--display);font-style:italic;font-weight:900;text-transform:uppercase;font-size:21px;line-height:.98;margin-top:auto}
@@ -2660,7 +2698,7 @@ function render(){
     else if(S.dcx&&S.tab==="today"&&!S.viewDay)root.insertAdjacentHTML("beforeend",dcxView());
     else if(S.slx&&S.tab==="today"&&!S.viewDay)root.insertAdjacentHTML("beforeend",slxView())}
   if(S.mb&&S.tab==="meals"&&S.session.role==="client")root.insertAdjacentHTML("beforeend",mbView());
-  if(S.aheadOpen&&S.tab==="subconscious"&&!S.oxyState&&S.session.role==="client"&&DOX()&&curCtx())root.insertAdjacentHTML("beforeend",aheadSheet(curCtx()));
+  if(S.aheadOpen&&(S.tab==="plan"||S.tab==="subconscious"&&!S.oxyState)&&S.session.role==="client"&&DOX()&&curCtx())root.insertAdjacentHTML("beforeend",aheadSheet(curCtx()));
   if(S.stx&&S.session.role==="client"&&DOX())root.insertAdjacentHTML("beforeend",stxView());
   if(S.nsAll&&S.session.role==="client")root.insertAdjacentHTML("beforeend",nsSheet());
   root.querySelectorAll(".dox[data-sk]").forEach(o=>{const y=ovKeep[o.dataset.sk];if(y)o.scrollTop=y});
@@ -3198,7 +3236,7 @@ const navOn=()=>{if(!S.session||S.session.role==="coach")return false;const m=me
 // Full-screen layout: three buttons. Explore holds Conscious Choices, Meals, Workout, Rules & the rest
 const I_EXPLORE='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.6 8.4l-2.1 5.1-5.1 2.1 2.1-5.1z"/></svg>';
 const I_RULES='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5.5A2.5 2.5 0 0 1 7.5 3H19v14.5H7.5A2.5 2.5 0 0 0 5 20z"/><path d="M5 20a1.5 1.5 0 0 0 1.5 1.5H19v-4"/><path d="M9 7.5h6M9 11h4"/></svg>';
-const EXPLORE_TABS=["explore","todos","scale","subconscious","meals","training","workout","rules","food","tracker","nutrition","progress","oxygen"];
+const EXPLORE_TABS=["explore","plan","todos","scale","subconscious","meals","training","workout","rules","food","tracker","nutrition","progress","oxygen"];
 function bottomNav(){
   if(DOX()){const cur=S.tab==="member"?"community":EXPLORE_TABS.includes(S.tab)?"explore":S.tab==="community"?"community":"today",ac=k=>cur===k?' aria-current="page"':"";
     return `<nav class="bnav bnav3" aria-label="Sections"><div class="bnav-in"><button class="bn" data-tab="explore"${ac("explore")}>${I_EXPLORE}<span>Explore</span></button><button class="bn bn-main" data-tab="today"${ac("today")}><span class="bn-fab">${NAV_IC.today}</span><span>The Reset</span></button><button class="bn" data-tab="community"${ac("community")}>${I_PEOPLE}<span>Community</span></button></div></nav>`}
@@ -3570,8 +3608,10 @@ const FAQS=[
   ["Who do I ask if I'm stuck?","Message Ellis."]
 ];
 function exploreView(){const x=curCtx(),ox=x&&x.log?oxyOf(x.log).length:0,fv=favsOf().length,pl=mplansOf().length,td=x&&x.log&&x.dn>0?todosOf(x.log,"todos"):[];
-  const big=[["subconscious",ICO.brain,SUB_NAME(),"Bring your state up, centre it or bring it down. Plan your days ahead.",ox?`${ox} done today`:""],
+  const pn=x&&x.c?planNext(x):[],pd=pn.filter(r=>r.on).length;
+  const big=[["subconscious",ICO.brain,SUB_NAME(),"Bring your state up, centre it or bring it down.",ox?`${ox} done today`:""],
     ["todos",I_TODO,"To-do list","What needs doing today & tomorrow.",td.length?`${td.filter(t=>t.done).length} of ${td.length} done`:""],
+    ["plan",ICO.today,"Plan your days","Your calendar: training days, rest days, what you're training & tasks for the days ahead.",pn.length?`${pd} of the next ${pn.length} days planned`:"",1],
     ["meals",ICO.meals,"Meals","Your favourite meals, meal plans & meals by others.",fv?`${fv} ${fv===1?"favourite":"favourites"}${pl?` · ${pl} ${pl===1?"plan":"plans"}`:""}`:""],
     ["training",ICO.dumbbell,"Workout","Your training, ready for each session.",""],
     ["tracker",ICO.tracker,"Tracker","Steps, water, protein & the rest of your numbers.",""],
@@ -3579,7 +3619,7 @@ function exploreView(){const x=curCtx(),ox=x&&x.log?oxyOf(x.log).length:0,fv=fav
     ["rules",I_RULES,"Rules & FAQs","Everything you need to know, in one place.",""],
     ["food",ICO.food,"Food list","Every food, by group, with the rule for each.",""]];
   return `<div class="stack"><div class="tab-head"><div><h1 class="display">Explore</h1><p class="muted">Everything else in Project Reset.</p></div></div>
-    <div class="ex-grid">${big.map(([k,ic,t,d,meta])=>`<button class="ex-card" data-tab="${k}"><span class="ex-ic" aria-hidden="true">${ic}</span><b class="ex-t">${esc(t)}</b><span class="ex-d">${esc(d)}</span>${meta?`<span class="ex-m">${esc(meta)}</span>`:""}<span class="ex-go" aria-hidden="true">›</span></button>`).join("")}</div>
+    <div class="ex-grid">${big.map(([k,ic,t,d,meta,wide])=>`<button class="ex-card${wide?" wide":""}" data-tab="${k}"><span class="ex-ic" aria-hidden="true">${ic}</span><b class="ex-t">${esc(t)}</b><span class="ex-d">${esc(d)}</span>${meta?`<span class="ex-m">${esc(meta)}</span>`:""}<span class="ex-go" aria-hidden="true">›</span></button>`).join("")}</div>
     </div>`}
 const I_SCALE='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18a9 9 0 0 1 18 0"/><path d="M12 18l4.5-6"/><path d="M5.6 13.4l1.4 1M18.4 13.4l-1.4 1M12 9v1.5"/></svg>';
 // To-do list: its own page on the full-screen layout (today's & tomorrow's lists)
@@ -3587,7 +3627,7 @@ const todoCard=log=>`<section class="card"><div class="sec-head"><h2 class="sec-
 function todosView(){const x=curCtx(),log=x?x.log:{},on=x&&x.dn>0;
   return `<div class="stack"><div class="tab-head"><div><h1 class="display">To-do list</h1><p class="muted">What needs doing today & tomorrow.</p></div></div>
     ${on?`${todoCard(log)}<section class="card"><div class="sec-head"><h2 class="sec-title" style="font-size:20px">Tomorrow's to-do list</h2></div>${todoHtml("tmr_todos",log,false,false)}</section>
-    <button class="ex-row" data-tab="subconscious"><span class="ex-ic sm" aria-hidden="true">${ICO.today}</span><span class="ex-rt"><b>Plan further ahead</b><small>Add tasks for the days coming up in Conscious Choices</small></span><span class="ex-go" aria-hidden="true">›</span></button>`
+    <button class="ex-row" data-tab="plan"><span class="ex-ic sm" aria-hidden="true">${ICO.today}</span><span class="ex-rt"><b>Plan further ahead</b><small>Add tasks for the days coming up in Plan your days</small></span><span class="ex-go" aria-hidden="true">›</span></button>`
     :`<section class="card"><p class="muted" style="margin:0">Your to-do list starts on Day 1.</p></section>`}</div>`}
 const I_TODO='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5l1.6 1.6L8.5 5"/><path d="M4 12.5l1.6 1.6 2.9-3.1"/><path d="M4 18.5l1.6 1.6 2.9-3.1"/><path d="M11.5 7h8.5M11.5 13h8.5M11.5 19h8.5"/></svg>';
 // "‹ Explore" on pages opened from Explore
@@ -3643,6 +3683,36 @@ function aheadCalHtml(x){const {c}=x,today=Math.max(x.today||0,0),last=Math.min(
       return `<button class="ahc${on==="yes"?" train":on==="no"?" rest":""}${past?" past":""}${isT?" today":""}" ${fut?`data-ahopen="${d}"`:"disabled"} aria-label="${esc(lbl)}"><span class="ahc-d">${dt.getDate()}</span><span class="ahc-i" aria-hidden="true">${on==="yes"?ICO.dumbbell:on==="no"?ICO.moon:fut?"+":""}</span>${isT?`<span class="ahc-tt">Today</span>`:""}${n&&!past?`<span class="ahc-n">${n}</span>`:""}</button>`}).join("")}</div>
     <div class="ah-key"><span><i class="k train"></i>Training</span><span><i class="k rest"></i>Rest</span><span><i class="k none">+</i>Tap a day to plan it</span></div>
     <div class="ah-sum"><b>Next 7 days:</b> ${tr} training · ${rs} rest${tk?` · ${tk} ${tk===1?"task":"tasks"}`:""}${7-tr-rs>0?` · <span>${7-tr-rs} to plan</span>`:""}</div></div>`}
+/* ---------- Plan your days (Explore): the whole programme as a big calendar, plus the week ahead. Tap a day to plan it ---------- */
+const planLog=(c,d)=>((DATA.logs[c.id]||{})[ymd(dateOf(c,d))])||{};
+function planNext(x){const t=Math.max(x.today||0,0),r=[];for(let d=t+1;d<=Math.min(PROGRAMME_DAYS,t+7);d++){const L=planLog(x.c,d),tp=L.train_plan||{};r.push({d,on:tp.on||"",what:tp.what||"",time:tp.time||"",n:(L.ahead_todos||[]).length,todos:L.ahead_todos||[]})}return r}
+function planView(){const x=curCtx();if(!x||!x.c)return "";const {c}=x,today=Math.max(x.today||0,0),nx=planNext(x);
+  const head=`<div class="tab-head"><div><h1 class="display">Plan your days</h1><p class="muted">Tap a day to make it a training day or rest day, say what you're training & when, & add tasks. A training day sets up your pre-workout & post-workout meals when you plan the night before.</p></div></div>`;
+  if(today>=PROGRAMME_DAYS)return `<div class="stack">${head}<section class="card"><p class="muted" style="margin:0">You're on the last day of the programme.</p></section></div>`;
+  const d1=dateOf(c,1),lead=(d1.getDay()+6)%7,total=Math.ceil((lead+PROGRAMME_DAYS)/7)*7,mon=new Set();
+  const cells=Array.from({length:total},(_,k)=>{const d=k-lead+1,dt=addDays(d1,k-lead),first=dt.getDate()===1||k===0;mon.add(dt.toLocaleDateString("en-GB",{month:"long",year:"numeric"}));
+    const dl=first?`${dt.getDate()} ${dt.toLocaleDateString("en-GB",{month:"short"})}`:dt.getDate();
+    if(d<1||d>PROGRAMME_DAYS)return `<span class="plc off" aria-hidden="true"><span class="plc-d">${dl}</span></span>`;
+    const L=planLog(c,d),tp=L.train_plan||{},on=tp.on,n=(L.ahead_todos||[]).length,past=d<today,isT=d===today,fut=d>today;
+    const lbl=`${dt.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"})}, ${dayLabel(d)}${on==="yes"?", training"+(tp.what?": "+tp.what:"")+(tp.time?" at "+tp.time:""):on==="no"?", rest day":fut?", not planned":""}${n?`, ${n} ${n===1?"task":"tasks"}`:""}`;
+    return `<button class="plc${on==="yes"?" train":on==="no"?" rest":""}${past?" past":""}${isT?" today":""}" ${fut?`data-ahopen="${d}"`:"disabled"} aria-label="${esc(lbl)}">
+      <span class="plc-top"><span class="plc-d">${dl}</span>${n&&!past?`<span class="plc-n">${n}</span>`:""}</span>
+      <span class="plc-i" aria-hidden="true">${on==="yes"?ICO.dumbbell:on==="no"?ICO.moon:fut?"+":""}</span>
+      <span class="plc-l">${on==="yes"?esc(tp.what||"Train"):on==="no"?"Rest":fut?"Plan":""}</span>${isT?`<span class="plc-tt">Today</span>`:""}</button>`});
+  const tr=nx.filter(r=>r.on==="yes").length,rs=nx.filter(r=>r.on==="no").length,left=nx.length-tr-rs;
+  const rows=nx.map(r=>{const dt=dateOf(c,r.d);return `<button class="pl-row${r.on==="yes"?" train":r.on==="no"?" rest":""}" data-ahopen="${r.d}">
+      <span class="pl-date"><small>${dt.toLocaleDateString("en-GB",{weekday:"short"})}</small><b>${dt.getDate()}</b></span>
+      <span class="pl-mid"><b>${r.on==="yes"?"Training"+(r.what?": "+esc(r.what):""):r.on==="no"?"Rest day":"Not planned yet"}</b>
+        <small>${dayLabel(r.d)}${r.on==="yes"&&r.time?" · at "+esc(r.time):""}${r.n?` · ${r.n} ${r.n===1?"task":"tasks"}`:""}</small>
+        ${r.n?`<span class="pl-tasks">${r.todos.slice(0,3).map(t=>esc(t.t)).join(" · ")}${r.n>3?" …":""}</span>`:""}</span>
+      <span class="pl-go" aria-hidden="true">${r.on?"›":"+"}</span></button>`}).join("");
+  return `<div class="stack">${head}
+    <section class="pl-cal"><div class="pl-mon">${esc([...mon].join(" – "))}</div>
+      <div class="pl-grid" role="grid">${["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(w=>`<span class="pl-wd" aria-hidden="true">${w}</span>`).join("")}${cells.join("")}</div>
+      <div class="ah-key"><span><i class="k train"></i>Training</span><span><i class="k rest"></i>Rest</span><span><i class="k none">+</i>Tap a day to plan it</span></div></section>
+    ${nx.length?`<section class="card"><div class="sec-head"><h2 class="sec-title" style="font-size:20px">The week ahead</h2></div>
+      <div class="pl-sum"><span><b>${tr}</b> training</span><span><b>${rs}</b> rest</span>${left?`<span class="todo"><b>${left}</b> to plan</span>`:`<span class="ok">${TICK} All planned</span>`}</div>
+      <div class="pl-rows">${rows}</div></section>`:""}</div>`}
 function aheadSheet(x){const {c}=x,d=S.aheadDay,dk=ymd(dateOf(c,d)),L=(DATA.logs[c.id]||{})[dk]||{},tp=L.train_plan||{},td=L.ahead_todos||[],dt=dateOf(c,d),inC=S.xAnim?" in":"";S.xAnim=false;
   return `<div class="dox ahs${inC}" data-sk="ahs" role="dialog" aria-modal="true" aria-label="Plan ${dayLabel(d)}"><div class="ahs-in">
     <div class="ahs-top"><div><span class="ahs-k">${dayLabel(d)}</span><b class="ahs-t">${esc(dt.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"}))}</b></div><button class="imm-x" data-ahclose="1" aria-label="Close">×</button></div>
@@ -3685,7 +3755,7 @@ function subconsciousView(){
     ${S.guideFrom&&S.guideFrom.rerate?`<div class="rerate-bar"><span><b>Pick something &amp; start it.</b> When you end it, you'll go straight back to ${S.guideFrom.rerate==="meal"?"Meals":"The Reset"} to rate again.</span><button class="chip" data-guideback="1">&lsaquo; Back</button></div>`:""}
     <div class="tab-head"><div><h1 class="display">${SUB_NAME()}</h1><p class="ox-lead">Be in this moment.</p><p class="muted">Choose your sensory experience. Direct your response. This is your library of real-world sensory experiences.</p></div></div>
     ${on?`${dx?"":todoCard(log)}
-    ${dx?`<section class="card"><div class="sec-head"><h2 class="sec-title" style="font-size:20px">Plan your days ahead</h2></div><p class="muted" style="font-size:13px;margin:-2px 0 8px">Tap a day to mark it a training day or rest day & add tasks. A training day sets up your pre-workout & post-workout meals when you plan the night before.</p>${aheadCalHtml(x)}</section>`:`<section class="card"><div class="sec-head"><h2 class="sec-title" style="font-size:20px">Plan ahead</h2></div><p class="muted" style="font-size:13px;margin:-2px 0 8px">Add tasks and workouts for the days coming up.</p>${planAheadHtml(x)}</section>`}`:""}
+    ${dx?"":`<section class="card"><div class="sec-head"><h2 class="sec-title" style="font-size:20px">Plan ahead</h2></div><p class="muted" style="font-size:13px;margin:-2px 0 8px">Add tasks and workouts for the days coming up.</p>${planAheadHtml(x)}</section>`}`:""}
     <section class="card skey"><h2 class="sec-title" style="font-size:20px;margin:0 0 4px">Your senses bring you into the moment</h2>
       <p class="muted" style="font-size:13px;margin:0 0 10px">Choose the state you want. Choose an activity. Immerse yourself through the sights, sounds, physical feelings and body awareness together, and notice how your body responds. Only single sense immersion deliberately isolates one sense.</p>
       ${dx?"":order.map(G=>{const st=OX_STATES[G.g];return `<a class="skey-row ${G.g}" href="#oxy-${G.g}" onclick="var e=document.getElementById('oxy-${G.g}');if(e)e.scrollIntoView({behavior:'smooth',block:'start'});return false"><span class="skey-ic">${oxyArrow(G.g)}</span><div><b>${esc(st.name)} · ${esc(st.band)}</b><span>${esc(st.sub)} ${esc(st.tag)}</span></div></a>`}).join("")}</section>
@@ -4076,6 +4146,7 @@ function clientView(){
   if(S.tab==="member")return memberView();
   if(S.tab==="explore"&&DOX())return exploreView();
   if(S.tab==="todos"&&DOX())return exBack()+todosView();
+  if(S.tab==="plan"&&DOX())return exBack()+planView();
   if(S.tab==="scale")return exBack()+scaleView();
   if(S.tab==="tracker")return exBack()+backChip()+trackerView();
   if(S.tab==="days")return daysView();
