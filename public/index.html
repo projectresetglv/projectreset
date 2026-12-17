@@ -776,6 +776,29 @@ body.has-bnav .col{max-width:560px}
 .mem-head{display:flex;align-items:center;gap:10px}
 .mem-head h2{margin:0;font-size:15px;letter-spacing:.5px;text-transform:uppercase}
 .lb-row[data-member]{cursor:pointer}
+.lb-off{font-size:13px;font-weight:600;padding:4px 0}
+.tmc-list{display:flex;flex-direction:column;gap:8px}
+.tmc{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px;border-radius:20px;border:1.5px solid var(--ink);color:var(--fg);cursor:pointer;background:linear-gradient(100deg,color-mix(in srgb,var(--lime) 18%,#fff) 0,#fff 45%)}
+.tmc:active{transform:scale(.98)}
+.tmc-b,.tmh-b{flex:none;width:52px;height:52px;border-radius:16px;background:var(--night);color:var(--lime);display:grid;place-items:center;font-family:var(--display);font-style:italic;font-weight:900;font-size:22px}
+.tmc-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.tmc-t b{font-size:17px}.tmc-t small{font-size:13px;color:var(--muted)}
+.tm-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tm-act{display:flex;align-items:center;justify-content:center;gap:8px;padding:14px 10px;border-radius:16px;border:1.5px dashed var(--ink);background:#fff;color:var(--fg);font-weight:800;font-size:14.5px;cursor:pointer}
+.tm-act span{width:26px;height:26px;border-radius:50%;background:var(--lime);display:grid;place-items:center;font-size:16px;font-weight:900}
+.tm-form{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:18px;border:1.5px solid var(--ink);background:#fff}
+.tm-note{font-size:12.5px;margin:0}.tm-fa{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.tm-code-in{text-transform:uppercase;letter-spacing:.2em;font-weight:800;font-size:20px}
+.tmh{display:flex;align-items:center;gap:14px}.tmh-b{width:72px;height:72px;border-radius:22px;font-size:30px;box-shadow:0 14px 30px -18px var(--lime)}
+.tmh h1{margin:0;font-size:34px;line-height:1}
+.tm-inv{background:var(--night);color:var(--on-night);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:10px;background-image:radial-gradient(120% 80% at 100% 0%,color-mix(in srgb,var(--lime) 25%,transparent),transparent 55%)}
+.tm-inv .eyebrow{color:var(--lime)}.tm-inv p{margin:0;font-size:14px;opacity:.9}.tm-inv .link{color:var(--lime);align-self:flex-start}
+.tm-code{display:flex;gap:6px;justify-content:center}
+.tm-code span{width:42px;height:52px;border-radius:12px;background:#fff;color:var(--ink);display:grid;place-items:center;font-family:var(--display);font-weight:900;font-size:28px}
+.tm-inv .btn:not(.primary){background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}
+.tm-mem{display:flex;flex-direction:column;gap:8px}
+.tm-mr{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.tm-mr b{flex:1;min-width:0}
+.tm-mra{display:flex;gap:12px}.tm-rm{color:#b3261e!important}
+.tm-end{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:4px 2px 10px}
 .lb-row[data-member]:hover{border-color:var(--ink)}
 .lb-open{flex:0 0 auto;color:var(--muted);align-self:center}
 .lb-list{display:flex;flex-direction:column;gap:8px}
@@ -3312,7 +3335,7 @@ const I_EXPLORE='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke=
 const I_RULES='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5.5A2.5 2.5 0 0 1 7.5 3H19v14.5H7.5A2.5 2.5 0 0 0 5 20z"/><path d="M5 20a1.5 1.5 0 0 0 1.5 1.5H19v-4"/><path d="M9 7.5h6M9 11h4"/></svg>';
 const EXPLORE_TABS=["explore","plan","todos","scale","subconscious","meals","training","workout","rules","food","tracker","nutrition","progress","oxygen"];
 function bottomNav(){
-  if(DOX()){const cur=S.tab==="member"?"community":EXPLORE_TABS.includes(S.tab)?"explore":S.tab==="community"?"community":"today",ac=k=>cur===k?' aria-current="page"':"";
+  if(DOX()){const cur=S.tab==="member"||S.tab==="team"?"community":EXPLORE_TABS.includes(S.tab)?"explore":S.tab==="community"?"community":"today",ac=k=>cur===k?' aria-current="page"':"";
     return `<nav class="bnav bnav3" aria-label="Sections"><div class="bnav-in"><button class="bn" data-tab="explore"${ac("explore")}>${I_EXPLORE}<span>Explore</span></button><button class="bn bn-main" data-tab="today"${ac("today")}><span class="bn-fab">${NAV_IC.today}</span><span>The Reset</span></button><button class="bn" data-tab="community"${ac("community")}>${I_PEOPLE}<span>Community</span></button></div></nav>`}
   const tabs=DOX()?[["community","Community"],["meals","Meals"],["today","The Reset"],["training","Workout"],["subconscious","Conscious Choices"]]:CLIENT_TABS,main=DOX()?"today":"tracker",cur=S.tab==="member"?"community":(NAV_OF[S.tab]||S.tab);
   return `<nav class="bnav" aria-label="Sections"><div class="bnav-in">${tabs.map(([k,l])=>`<button class="bn${k===main?" bn-main":""}" data-tab="${k}" ${cur===k?'aria-current="page"':""}>${k===main?`<span class="bn-fab">${NAV_IC[k]}</span>`:k==="community"?I_PEOPLE:NAV_IC[k]}<span${l.includes(" ")&&l.length>12?' class="bn-l2"':""}>${l}</span></button>`).join("")}</div></nav>`;
@@ -3365,29 +3388,29 @@ const LB_COL=["#a9e80c","#f6c28b","#a9c7de","#d4c4f2","#f2d56b","#a8dcc2"];
 const lbCol=n=>LB_COL[[...String(n)].reduce((a,c)=>a+c.charCodeAt(0),0)%LB_COL.length];
 const lbPct=p=>LB_KEYS.reduce((a,[k])=>a+(p.today.targets[k]?Math.min(1,p.today[k]/p.today.targets[k]):0),0);
 const lbSeg=()=>`<div class="seg" role="tablist" aria-label="Community &amp; leaderboard"><button role="tab" data-lbtab="today" aria-selected="${(S.lbTab||"today")==="today"}">Today</button><button role="tab" data-lbtab="week" aria-selected="${S.lbTab==="week"}">This week</button></div>`;
-function leaderboardBody(){
-  const d=S.lb,week=S.lbTab==="week",coach=DATA&&DATA.me.role==="coach";
+function leaderboardBody(d0,team){
+  const d=d0||S.lb,week=S.lbTab==="week",coach=DATA&&DATA.me.role==="coach";
   if(S.lbErr)return `<p class="onb-err" role="alert">${esc(S.lbErr)}</p>`;
   if(!d)return `<p class="muted">Loading the leaderboard…</p>`;
-  const s=d.summary,mine=d.people.find(p=>p.you),joined=coach||d.joined;
-  const ppl=[...d.people].sort(week?(a,b)=>b.week.goals-a.week.goals||b.week.perfect-a.week.perfect||lbPct(b)-lbPct(a):(a,b)=>b.today.hit.length-a.today.hit.length||lbPct(b)-lbPct(a));
+  const s=d.summary,mine=d.people.find(p=>p.you),joined=coach||team||d.joined;
+  const ppl=[...d.people].sort((a,b)=>(!!a.off-!!b.off)||(week?b.week.goals-a.week.goals||b.week.perfect-a.week.perfect||lbPct(b)-lbPct(a):b.today.hit.length-a.today.hit.length||lbPct(b)-lbPct(a)));
   const DL=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
   const sum=!s.people?"":week
     ?`<section class="lb-sum"><span class="lb-big">${s.weekGoals}</span><p style="margin:6px 0 0;font-weight:700">goals hit together this week</p><div class="lb-stats"><span>Of all goals<b>${s.weekPossible?Math.round(s.weekGoals/s.weekPossible*100):0}%</b></span><span>Perfect days<b>${s.weekPerfect}</b></span><span>On the board<b>${s.people}</b></span></div></section>`
     :`<section class="lb-sum"><span class="lb-big">${s.all} of ${s.people}</span><p style="margin:6px 0 0;font-weight:700">hit all three today</p><div class="lb-stats"><span>Steps<b>${s.steps}/${s.people}</b></span><span>Protein<b>${s.protein}/${s.people}</b></span><span>Water<b>${s.water}/${s.people}</b></span></div></section>`;
-  const row=(p,i)=>{const tags=[p.you?"You":"",coach&&p.test?"Test":"",p.hidden?(coach?"Not joined":"Only you can see this"):""].filter(Boolean).map(t=>`<span class="pill" style="background:var(--line)">${t}</span>`).join(" ");
-    const body=week
+  const row=(p,i)=>{const tags=[p.you?"You":"",p.admin?"Admin":"",coach&&p.test?"Test":"",p.hidden?(coach?"Not joined":"Only you can see this"):""].filter(Boolean).map(t=>`<span class="pill" style="background:${t==="Admin"?"var(--lime)":"var(--line)"}">${t}</span>`).join(" ");
+    const body=p.off?"":week
       ?`<div class="lb-days">${p.week.days.map((h,j)=>`<span class="lb-d ${h===null?"n":"h"+h}" title="${DL[j]}: ${h===null?"not on the programme":h+" of 3"}" aria-label="${DL[j]}: ${h===null?"not on the programme":h+" of 3 goals"}">${h===3?TICK:""}</span>`).join("")}</div>`
       :`<div class="lb-goals">${LB_KEYS.map(([k,l])=>{const t=p.today.targets[k],v=p.today[k],hit=p.today.hit.includes(k),pc=t?Math.min(100,Math.round(v/t*100)):0;return `<span class="lb-g${hit?" hit":""}">${l}<b>${lbFmt(k,v)}${hit?TICK:""}</b><i><em style="width:${pc}%"></em></i></span>`}).join("")}</div>`;
     const open=!coach&&p.id;
-    return `<div class="lb-row${p.you?" you":""}"${open?` data-member="${esc(p.id)}" role="button" tabindex="0" aria-label="Open ${esc(p.name)}'s profile"`:""}><span class="lb-rank">${i+1}</span>${avatarHtml(p.name,p.avatar)}
-      <div class="lb-main"><div><b>${esc(p.name)}</b> ${tags}${coach&&(p.username||p.avatar)?`<div class="lb-mod">${p.username?`<span class="muted">Shows as <b>${esc(p.username)}</b></span><button class="link" data-lbclear="username" data-uid="${esc(p.id)}">Clear username</button>`:""}${p.avatar?`<button class="link" data-lbclear="avatar" data-uid="${esc(p.id)}">Remove picture</button>`:""}</div>`:"<br>"}<small>Day ${p.day}${week?` · ${p.week.perfect} perfect day${p.week.perfect===1?"":"s"}`:` · ${p.today.hit.length} of 3 hit`}</small></div>${body}</div>
-      <span class="lb-score">${week?p.week.goals:p.today.hit.length}<small>${week?`of ${p.week.possible}`:"of 3"}</small></span>${open?`<span class="lb-open">${I_RIGHT}</span>`:""}</div>`};
+    return `<div class="lb-row${p.you?" you":""}"${open?` data-member="${esc(p.id)}" role="button" tabindex="0" aria-label="Open ${esc(p.name)}'s profile"`:""}><span class="lb-rank">${p.off?"·":i+1}</span>${avatarHtml(p.name,p.avatar)}
+      <div class="lb-main"><div><b>${esc(p.name)}</b> ${tags}${coach&&!team&&(p.username||p.avatar)?`<div class="lb-mod">${p.username?`<span class="muted">Shows as <b>${esc(p.username)}</b></span><button class="link" data-lbclear="username" data-uid="${esc(p.id)}">Clear username</button>`:""}${p.avatar?`<button class="link" data-lbclear="avatar" data-uid="${esc(p.id)}">Remove picture</button>`:""}</div>`:"<br>"}<small>${p.off?esc(p.off):`Day ${p.day}${week?` · ${p.week.perfect} perfect day${p.week.perfect===1?"":"s"}`:` · ${p.today.hit.length} of 3 hit`}`}</small></div>${body}</div>
+      <span class="lb-score">${p.off?"–":week?p.week.goals:p.today.hit.length}<small>${p.off?"":week?`of ${p.week.possible}`:"of 3"}</small></span>${open?`<span class="lb-open">${I_RIGHT}</span>`:""}</div>`};
   const others=ppl.filter(p=>!p.you||!p.hidden).length;
   const list=ppl.length?`<div class="lb-list">${ppl.map(row).join("")}</div>`:"";
-  const empty=!others&&!coach?`<p class="muted" style="margin:0;font-size:13px">No one else has joined yet.</p>`:"";
-  const join=coach||!mine||joined?"":`<div class="lb-join"><p><b>The leaderboard is optional.</b> Join it to see your name alongside everyone else who has, ranked against your own targets. Members who join also have a profile others can open &amp; give respect to.</p><div><button class="btn primary" data-act="lb-join">Join the leaderboard</button></div></div>`;
-  const show=coach||!mine||!joined?"":lbShowBox();
+  const empty=!others&&!coach?`<p class="muted" style="margin:0;font-size:13px">${team?"Just you so far. Share your team code to bring people in.":"No one else has joined yet."}</p>`:"";
+  const join=coach||team||!mine||joined?"":`<div class="lb-join"><p><b>The leaderboard is optional.</b> Join it to see your name alongside everyone else who has, ranked against your own targets. Members who join also have a profile others can open &amp; give respect to.</p><div><button class="btn primary" data-act="lb-join">Join the leaderboard</button></div></div>`;
+  const show=coach||team||!mine||!joined?"":lbShowBox();
   if(!ppl.length&&coach)return `<p class="muted" style="margin:0">No one's on Day 1 to 21 yet. The leaderboard fills up from Day 1.</p>`;
   return `${joined&&others?sum:""}${join}${list}${empty}${show}`;
 }
@@ -3481,11 +3504,59 @@ function communityView(){
     </div>
     ${wins.length?`<div><small class="muted" style="font-weight:700">Milestones unlocked ${onToday?"today":"that day"}</small><div class="cm-wins" style="margin-top:6px">${wins.join("")}</div></div>`:""}
     <p class="cm-sofar">This week: <b>${wk.goals}</b> goals hit together, <b>${cmFmt("steps",wk.steps)}</b> steps &amp; <b>${wk.fullDays}</b> full days.<br>Together so far: <b>${cmFmt("steps",so.steps)}</b> steps, <b>${cmFmt("meals",so.meals)}</b> meals logged, <b>${cmFmt("water",so.water)}</b> of water &amp; <b>${cmFmt("fullDays",so.fullDays)}</b> full days.</p>
+    ${teamsSection()}
     <div class="lb-h"><h2 class="sec-title" style="font-size:22px">Leaderboard</h2>${lbJoined()?`<span class="pill ok">You're on it</span>`:`<span class="muted" style="font-size:13px">Optional</span>`}</div>
     ${lbSeg()}${leaderboardBody()}
   </div>`;
 }
 function memLoad(){const m=S.member;if(!m)return;S.memBusy=true;S.memErr="";api("/member/"+m.id+(m.date?"?date="+m.date:"")).then(d=>{S.mem=d}).catch(x=>{S.memErr=x.message}).finally(()=>{S.memBusy=false;render()})}
+/* ---------- teams: make one, share its code, & a leaderboard just for the team ---------- */
+const TEAM_NOTE="Your teammates see your name (or username), picture & your steps, protein & water against your own targets, even if you haven't joined the main leaderboard.";
+function teamsLoad(){S.teamsBusy=true;api("/teams").then(d=>{S.teams=d.teams;S.teamsErr=""}).catch(x=>{S.teamsErr=x.message}).finally(()=>{S.teamsBusy=false;render()})}
+function teamLoad(){const id=S.teamId;S.teamBusy=true;S.teamErr="";api("/teams/"+id).then(d=>{if(S.teamId===id)S.teamD=d}).catch(x=>{S.teamErr=x.message}).finally(()=>{S.teamBusy=false;render()})}
+const teamInit=n=>{const w=String(n||"").trim().split(/\s+/).filter(Boolean);const e=w[0]&&w[0].match(/^\p{Extended_Pictographic}/u);return e?e[0]:(w.slice(0,2).map(x=>x[0]).join("")||"T").toUpperCase()};
+function teamsSection(){if(!S.teams&&!S.teamsBusy&&!S.teamsErr)teamsLoad();const ts=S.teams||[],f=S.teamForm;
+  const cards=ts.map(t=>`<button class="tmc" data-team="${esc(t.id)}"><span class="tmc-b" aria-hidden="true">${esc(teamInit(t.name))}</span><span class="tmc-t"><b>${esc(t.name)}</b><small>${t.members} member${t.members===1?"":"s"}${t.admin?" · You're the admin":""}</small></span><span class="ch-go" aria-hidden="true">›</span></button>`).join("");
+  const form=f==="create"?`<div class="tm-form"><label class="dox-field">Name your team<input class="input" id="tm-name" maxlength="40" placeholder="e.g. Sunday Running Club" autocomplete="off"></label><p class="muted tm-note">${TEAM_NOTE}</p>${S.teamsFormErr?`<p class="dox-err" role="alert">${esc(S.teamsFormErr)}</p>`:""}<div class="tm-fa"><button class="btn primary" data-teamact="create">Create team</button><button class="link" data-teamact="cancel">Cancel</button></div></div>`
+    :f==="join"?`<div class="tm-form"><label class="dox-field">Enter the team code<input class="input tm-code-in" id="tm-code" maxlength="8" placeholder="e.g. K7M2QX" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><p class="muted tm-note">${TEAM_NOTE}</p>${S.teamsFormErr?`<p class="dox-err" role="alert">${esc(S.teamsFormErr)}</p>`:""}<div class="tm-fa"><button class="btn primary" data-teamact="join">Join team</button><button class="link" data-teamact="cancel">Cancel</button></div></div>`:"";
+  return `<div class="lb-h"><h2 class="sec-title" style="font-size:22px">Teams</h2>${ts.length?`<span class="muted" style="font-size:13px">${ts.length} team${ts.length===1?"":"s"}</span>`:`<span class="muted" style="font-size:13px">Optional</span>`}</div>
+    ${S.teamsErr?`<p class="onb-err" role="alert">${esc(S.teamsErr)}</p>`:""}
+    ${ts.length?`<div class="tmc-list">${cards}</div>`:S.teams&&!f?`<p class="muted" style="margin:0;font-size:14px">Make a team with your running club, friends or colleagues, share its code & get a leaderboard just for you lot.</p>`:""}
+    ${form||(DATA.me.role==="client"?`<div class="tm-acts"><button class="tm-act" data-teamact="showcreate"><span aria-hidden="true">+</span>Create a team</button><button class="tm-act" data-teamact="showjoin"><span aria-hidden="true">#</span>Join with a code</button></div>`:"")}`}
+function teamView(){const id=S.teamId,d=S.teamD&&S.teamD.team&&S.teamD.team.id===id?S.teamD:null;if(!d&&!S.teamBusy&&!S.teamErr)teamLoad();
+  const back=`<div><button class="chip" data-tab="community">‹ Community</button></div>`;
+  if(S.teamErr)return `<div class="stack">${back}<p class="onb-err" role="alert">${esc(S.teamErr)}</p></div>`;
+  if(!d)return `<div class="stack">${back}<p class="muted">Loading your team…</p></div>`;
+  const t=d.team,coach=DATA.me.role==="coach",cf=S.teamConfirm||"",others=d.people.filter(p=>!p.you);
+  const invite=t.code?`<section class="tm-inv"><span class="eyebrow">Invite people</span><p>Send them this code. In Community they tap <b>Join with a code</b> & enter it.</p>
+      <div class="tm-code" aria-label="Team code ${esc(t.code.split("").join(" "))}">${t.code.split("").map(c=>`<span>${esc(c)}</span>`).join("")}</div>
+      <div class="tm-fa"><button class="btn primary" data-teamact="share">Share the code</button><button class="btn" data-teamact="copy">Copy</button></div>
+      ${t.admin?`<button class="link" data-teamact="newcode">${cf==="newcode"?"Tap again: the old code will stop working":"Make a new code"}</button>`:""}</section>`:"";
+  const manage=t.admin?`<section class="card stack"><h2 class="sec-title" style="font-size:20px">Manage your team</h2>
+      <label class="dox-field">Team name<input class="input" id="tm-rename" maxlength="40" value="${esc(t.name)}"></label><div><button class="btn" data-teamact="rename">Save name</button></div>
+      ${others.length?`<div class="tm-mem">${others.map(p=>`<div class="tm-mr">${avatarHtml(p.name,p.avatar)}<b>${esc(p.name)}</b><span class="tm-mra"><button class="link" data-teamact="makeadmin" data-uid="${esc(p.uid)}">${cf==="makeadmin:"+p.uid?"Tap again to hand over":"Make admin"}</button><button class="link tm-rm" data-teamact="remove" data-uid="${esc(p.uid)}">${cf==="remove:"+p.uid?"Tap again to remove":"Remove"}</button></span></div>`).join("")}</div>`:`<p class="muted" style="margin:0;font-size:13px">No one else yet. Share the code above.</p>`}</section>`:"";
+  return `<div class="stack">${back}
+    <section class="tmh"><span class="tmh-b" aria-hidden="true">${esc(teamInit(t.name))}</span><div><span class="eyebrow">Team</span><h1 class="display">${esc(t.name)}</h1><p class="muted" style="margin:2px 0 0">${t.members} member${t.members===1?"":"s"}${t.admin?" · You're the admin":""}</p></div></section>
+    ${invite}
+    <div class="lb-h"><h2 class="sec-title" style="font-size:22px">Team leaderboard</h2></div>
+    ${lbSeg()}${leaderboardBody(d,true)}
+    ${manage}
+    <div class="tm-end">${coach?"":`<button class="link" data-teamact="leave">${cf==="leave"?"Tap again to leave the team":"Leave team"}</button>`}${t.admin||coach?`<button class="link tm-rm" data-teamact="delete">${cf==="delete"?"Tap again to delete it for everyone":"Delete team"}</button>`:""}</div></div>`}
+function teamClick(b){const a=b.dataset.teamact,d=S.teamD,t=d&&d.team,arm=k=>{if(S.teamConfirm!==k){S.teamConfirm=k;render();return false}S.teamConfirm=null;return true};S.teamsFormErr="";
+  if(a==="showcreate"||a==="showjoin"){S.teamForm=a==="showcreate"?"create":"join";render();setTimeout(()=>{const el=root.querySelector(a==="showcreate"?"#tm-name":"#tm-code");if(el)el.focus()},50);return}
+  if(a==="cancel"){S.teamForm=null;return render()}
+  const open=id=>{S.teams=null;S.teamForm=null;if(S.tab!=="team")navPush();S.tab="team";S.teamId=id;S.teamD=null;S.teamErr="";S.teamConfirm=null;window.scrollTo(0,0);render()};
+  if(a==="create"){const v=doxVal("#tm-name").trim();if(v.length<2){S.teamsFormErr="Give your team a name";return render()}busy(b,true);api("/teams",{method:"POST",body:{name:v}}).then(r=>{toast("Team made. Share the code to bring people in");open(r.team.id)}).catch(x=>{S.teamsFormErr=x.message;render()});return}
+  if(a==="join"){const v=doxVal("#tm-code").trim();if(!v){S.teamsFormErr="Enter the code you were sent";return render()}busy(b,true);api("/teams/join",{method:"POST",body:{code:v}}).then(r=>{toast(r.already?"You're already in "+r.team.name:"You've joined "+r.team.name);open(r.team.id)}).catch(x=>{S.teamsFormErr=x.message;render()});return}
+  if(!t)return;
+  const msg=`Join my team "${t.name}" on Project Reset. Open the app, go to Community, tap Join with a code & enter: ${t.code}`;
+  if(a==="copy"){(navigator.clipboard?navigator.clipboard.writeText(t.code):Promise.reject()).then(()=>toast("Code copied: "+t.code)).catch(()=>toast("The code is "+t.code));return}
+  if(a==="share"){if(navigator.share)navigator.share({title:"Join my Project Reset team",text:msg}).catch(()=>{});else (navigator.clipboard?navigator.clipboard.writeText(msg):Promise.reject()).then(()=>toast("Invite copied. Paste it into a message")).catch(()=>toast("The code is "+t.code));return}
+  const after=(m,reload=true)=>{toast(m);if(reload){S.teamD=null;teamLoad()}};
+  if(a==="newcode"){if(!arm("newcode"))return;api("/teams/"+t.id,{method:"POST",body:{newCode:true}}).then(()=>after("New code made. The old one no longer works")).catch(x=>toast(x.message));return}
+  if(a==="rename"){const v=doxVal("#tm-rename").trim();if(v.length<2)return toast("Give your team a name");api("/teams/"+t.id,{method:"POST",body:{name:v}}).then(()=>{S.teams=null;after("Team name saved")}).catch(x=>toast(x.message));return}
+  if(a==="remove"||a==="makeadmin"){const uid=b.dataset.uid;if(!arm(a+":"+uid))return;api("/teams/"+t.id+"/"+(a==="remove"?"remove":"admin"),{method:"POST",body:{userId:uid}}).then(()=>{S.teams=null;after(a==="remove"?"Removed from the team":"They're the admin now")}).catch(x=>toast(x.message));return}
+  if(a==="leave"||a==="delete"){if(!arm(a))return;(a==="leave"?api("/teams/"+t.id+"/leave",{method:"POST"}):api("/teams/"+t.id,{method:"DELETE"})).then(()=>{toast(a==="leave"?"You've left "+t.name:"Team deleted");S.teams=null;S.teamD=null;S.tab="community";window.scrollTo(0,0);render()}).catch(x=>toast(x.message));return}}
 function memberView(){
   const m=S.member,d=S.mem;
   const head=`<div class="mem-head"><button class="dp-arr" data-act="mem-back" aria-label="Back to Community">${I_LEFT}</button><h2>Member profile</h2></div>`;
@@ -4218,6 +4289,7 @@ function clientView(){
   if(S.checkin&&S.tab==="today")return weeklyView(S.checkin);
   if(S.tab==="community")return communityView();
   if(S.tab==="member")return memberView();
+  if(S.tab==="team")return teamView();
   if(S.tab==="explore"&&DOX())return exploreView();
   if(S.tab==="todos"&&DOX())return exBack()+todosView();
   if(S.tab==="plan"&&DOX())return exBack()+planView();
@@ -6154,6 +6226,8 @@ root.addEventListener("click",e=>{
   if(b.dataset.stx)return stxClick(b);
   if(b.dataset.mbslot){const i=Number(b.dataset.mbslot),cur=slotOf(S.planDraft&&S.planDraft.meals[i]);return mbOpen({mode:"slot",slot:i,items:cur.items?[...cur.items]:[],protein:cur.items?(cur.protein??""):"",favToo:!cur.items})}
   if((S.dox||S.dcx||S.mlxOpen)&&(b.dataset.tab||b.dataset.guidepage||b.dataset.logmeal1||b.dataset.go)){S.dox=false;S.dcx=false;S.mlxOpen=false}
+  if(b.dataset.teamact)return teamClick(b);
+  if(b.dataset.team){if(S.tab!=="team")navPush();S.tab="team";S.teamId=b.dataset.team;S.teamD=null;S.teamErr="";S.teamConfirm=null;S.teamForm=null;window.scrollTo(0,0);return render()}
   if(b.dataset.member){if(S.tab!=="member")navPush();S.member={id:b.dataset.member,date:""};S.mem=null;S.memErr="";S.tab="member";memLoad();window.scrollTo(0,0);return render()}
   if(b.dataset.memday!==undefined){if(!b.dataset.memday)return;S.member={...S.member,date:b.dataset.memday};memLoad();return}
   if(b.dataset.cmday!==undefined){if(!b.dataset.cmday)return;S.cmDate=b.dataset.cmday;lbLoad();return}

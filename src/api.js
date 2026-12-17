@@ -124,6 +124,25 @@ SCHEMA.push(`CREATE TABLE IF NOT EXISTS respects (
     created_at TEXT NOT NULL,
     PRIMARY KEY (from_id, to_id, date)
   )`);
+// Teams: members make a team (a running club, friends), share its join code & get a leaderboard of their own.
+// The member who made it is its admin. Test accounts only ever meet test accounts.
+SCHEMA.push(`CREATE TABLE IF NOT EXISTS teams (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    code TEXT NOT NULL UNIQUE,
+    admin_id TEXT NOT NULL,
+    test INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL
+  )`);
+SCHEMA.push(`CREATE TABLE IF NOT EXISTS team_members (
+    team_id TEXT NOT NULL,
+    user_id TEXT NOT NULL,
+    joined_at TEXT NOT NULL,
+    PRIMARY KEY (team_id, user_id)
+  )`);
+const TEAM_MAX = 50, TEAMS_EACH = 5, CODE_CH = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+const teamCode = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), b => CODE_CH[b % CODE_CH.length]).join("");
+const teamName = v => String(v || "").replace(/\s+/g, " ").trim().slice(0, 40);
 const SLOTS = ["start", "d7", "d14", "d21"];
 const PHOTO_KINDS = ["clothed", "front", "side", "back", "steps", "screentime"];
 
@@ -828,6 +847,7 @@ export async function onRequest(context) {
       const a = await db.prepare("SELECT a.mime, a.data, u.id AS uid, u.status, u.test, u.prefs FROM avatars a JOIN users u ON u.id = a.user_id WHERE a.id = ?").bind(avM[1]).first();
       let ok = !!a && (me.role === "coach" || a.uid === me.id);
       if (a && !ok && me.status === "active" && a.status === "active" && !!a.test === !!me.test) { const p = a.prefs ? JSON.parse(a.prefs) : {}; ok = p.leaderboard === true; }
+      if (a && !ok && me.role === "client") ok = !!(await db.prepare("SELECT 1 AS x FROM team_members a JOIN team_members b ON a.team_id = b.team_id WHERE a.user_id = ? AND b.user_id = ?").bind(me.id, a.uid).first());
       if (!ok) return err(404, "Not found");
       const bytes = Uint8Array.from(atob(a.data), c => c.charCodeAt(0));
       return new Response(bytes, { headers: { "content-type": a.mime, "cache-control": "private, max-age=604800, immutable" } });
@@ -959,6 +979,112 @@ export async function onRequest(context) {
         log: { steps: n(l.steps), protein: n(l.protein), water: n(l.water), ...dayGlance(l) },
         respect: { count: (rc && rc.c) || 0, given: !!given }
       });
+    }
+    // ---------- teams ----------
+    // Your teams (the coach: every team), make one, or join one with its code
+    if (path === "/teams" && method === "GET") {
+      const q = me.role === "coach"
+        ? db.prepare("SELECT t.id, t.name, t.admin_id, t.test, t.code, (SELECT COUNT(*) FROM team_members m WHERE m.team_id = t.id) AS n FROM teams t ORDER BY t.created_at DESC")
+        : db.prepare("SELECT t.id, t.name, t.admin_id, t.test, t.code, (SELECT COUNT(*) FROM team_members m WHERE m.team_id = t.id) AS n FROM teams t JOIN team_members me ON me.team_id = t.id AND me.user_id = ? ORDER BY me.joined_at").bind(me.id);
+      const { results } = await q.all();
+      return json({ ok: true, teams: results.map(t => ({ id: t.id, name: t.name, members: t.n, admin: t.admin_id === me.id, code: t.admin_id === me.id || me.role === "coach" ? t.code : undefined, test: me.role === "coach" ? !!t.test : undefined })) });
+    }
+    const clientOk = () => me.role === "client" && me.status === "active";
+    if (path === "/teams" && method === "POST") {
+      if (!clientOk()) return err(403, "Teams open once your targets are set.");
+      const b = await readBody(request), name = teamName(b.name);
+      if (name.length < 2) return err(400, "Give your team a name (2 to 40 characters).");
+      const mine = await db.prepare("SELECT COUNT(*) AS c FROM team_members WHERE user_id = ?").bind(me.id).first();
+      if (((mine && mine.c) || 0) >= TEAMS_EACH) return err(400, `You can be in up to ${TEAMS_EACH} teams. Leave one to make another.`);
+      const id = randomId(), now = new Date().toISOString();
+      for (let i = 0; i < 6; i++) {
+        const code = teamCode();
+        try {
+          await db.batch([db.prepare("INSERT INTO teams (id, name, code, admin_id, test, created_at) VALUES (?, ?, ?, ?, ?, ?)").bind(id, name, code, me.id, me.test ? 1 : 0, now),
+            db.prepare("INSERT INTO team_members (team_id, user_id, joined_at) VALUES (?, ?, ?)").bind(id, me.id, now)]);
+          return json({ ok: true, team: { id, name, code, members: 1, admin: true } });
+        } catch (e) { /* that code's taken: try another */ }
+      }
+      return err(500, "Couldn't make the team. Try again.");
+    }
+    if (path === "/teams/join" && method === "POST") {
+      if (!clientOk()) return err(403, "Teams open once your targets are set.");
+      const b = await readBody(request), code = String(b.code || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+      const t = code ? await db.prepare("SELECT id, name, test FROM teams WHERE code = ?").bind(code).first() : null;
+      if (!t || !!t.test !== !!me.test) return err(404, "No team has that code. Check it with whoever sent it.");
+      const had = await db.prepare("SELECT 1 AS x FROM team_members WHERE team_id = ? AND user_id = ?").bind(t.id, me.id).first();
+      if (had) return json({ ok: true, team: { id: t.id, name: t.name }, already: true });
+      const mine = await db.prepare("SELECT COUNT(*) AS c FROM team_members WHERE user_id = ?").bind(me.id).first();
+      if (((mine && mine.c) || 0) >= TEAMS_EACH) return err(400, `You can be in up to ${TEAMS_EACH} teams. Leave one to join another.`);
+      const size = await db.prepare("SELECT COUNT(*) AS c FROM team_members WHERE team_id = ?").bind(t.id).first();
+      if (((size && size.c) || 0) >= TEAM_MAX) return err(400, `That team's full (${TEAM_MAX} members).`);
+      await db.prepare("INSERT INTO team_members (team_id, user_id, joined_at) VALUES (?, ?, ?)").bind(t.id, me.id, new Date().toISOString()).run();
+      return json({ ok: true, team: { id: t.id, name: t.name } });
+    }
+    // One team: its leaderboard (every member, ranked against their own targets) & what its admin can change
+    const teamM = path.match(/^\/teams\/([a-f0-9]{32})(?:\/(remove|admin|leave))?$/);
+    if (teamM) {
+      const t = await db.prepare("SELECT * FROM teams WHERE id = ?").bind(teamM[1]).first();
+      const inIt = t && me.role === "client" ? await db.prepare("SELECT 1 AS x FROM team_members WHERE team_id = ? AND user_id = ?").bind(t.id, me.id).first() : null;
+      if (!t || (me.role !== "coach" && !inIt)) return err(404, "That team isn't there any more, or you're not in it.");
+      const isAdmin = t.admin_id === me.id, act = teamM[2];
+      const memberIds = async () => (await db.prepare("SELECT user_id FROM team_members WHERE team_id = ? ORDER BY joined_at").bind(t.id).all()).results.map(r => r.user_id);
+      if (method === "GET" && !act) {
+        const ids = await memberIds(), today = londonToday(), coach = me.role === "coach", n = v => Number(v) || 0;
+        const monday = ymdAdd(today, -((new Date(today + "T12:00:00Z").getUTCDay() + 6) % 7)), week = Array.from({ length: 7 }, (_, i) => ymdAdd(monday, i));
+        const users = ids.length ? (await db.prepare(`SELECT id, name, username, avatar, start_date, targets, prefs, status FROM users WHERE id IN (${ids.map(() => "?").join(",")})`).bind(...ids).all()).results : [];
+        const logs = {};
+        if (users.length) {
+          const { results: rows } = await db.prepare(`SELECT user_id, date, data FROM logs WHERE date >= ? AND date <= ? AND user_id IN (${ids.map(() => "?").join(",")})`).bind(monday, today, ...ids).all();
+          for (const r of rows) { try { (logs[r.user_id] = logs[r.user_id] || {})[r.date] = JSON.parse(r.data); } catch (e) { /* skip */ } }
+        }
+        const people = users.map(u => {
+          const tg = u.targets ? JSON.parse(u.targets) : {}, p = u.prefs ? JSON.parse(u.prefs) : {}, dn = u.start_date ? ymdDiff(u.start_date, today) : null;
+          const inProg = d => { const x = u.start_date ? ymdDiff(u.start_date, d) : 0; return d <= today && x >= 1 && x <= 21; };
+          const hits = l => ["steps", "protein", "water"].filter(k => n(tg[k]) > 0 && n(l[k]) >= n(tg[k]));
+          const now = (logs[u.id] || {})[today] || {}, days = week.map(d => inProg(d) ? hits((logs[u.id] || {})[d] || {}).length : null);
+          const on = u.status === "active" && dn >= 1 && dn <= 21;
+          return { name: coach ? u.name : (u.username || shortName(u.name)), avatar: u.avatar || null, you: u.id === me.id, uid: isAdmin || coach ? u.id : undefined,
+            id: !coach && u.id !== me.id && p.leaderboard === true ? u.id : undefined, admin: u.id === t.admin_id, day: dn, off: on ? undefined : (dn !== null && dn > 21 ? "Finished" : "Not started yet"),
+            today: { steps: n(now.steps), protein: n(now.protein), water: n(now.water), targets: { steps: n(tg.steps), protein: n(tg.protein), water: n(tg.water) }, hit: on ? hits(now) : [] },
+            week: { days, goals: days.reduce((a, b) => a + (b || 0), 0), possible: days.filter(b => b !== null).length * 3, perfect: days.filter(b => b === 3).length } };
+        });
+        const all = people.filter(p => !p.off), count = k => all.filter(p => p.today.hit.includes(k)).length;
+        return json({ ok: true, team: { id: t.id, name: t.name, admin: isAdmin, code: isAdmin || coach ? t.code : undefined, members: people.length, max: TEAM_MAX }, today, week, people, joined: true,
+          summary: { people: all.length, steps: count("steps"), protein: count("protein"), water: count("water"), all: all.filter(p => p.today.hit.length === 3).length,
+            weekGoals: all.reduce((a, p) => a + p.week.goals, 0), weekPossible: all.reduce((a, p) => a + p.week.possible, 0), weekPerfect: all.reduce((a, p) => a + p.week.perfect, 0) } });
+      }
+      if (method === "POST" && !act) {
+        if (!isAdmin) return err(403, "Only the team's admin can change it.");
+        const b = await readBody(request);
+        if ("name" in b) { const name = teamName(b.name); if (name.length < 2) return err(400, "Give your team a name (2 to 40 characters)."); await db.prepare("UPDATE teams SET name = ? WHERE id = ?").bind(name, t.id).run(); }
+        if (b.newCode) { for (let i = 0; i < 6; i++) { try { await db.prepare("UPDATE teams SET code = ? WHERE id = ?").bind(teamCode(), t.id).run(); break; } catch (e) { /* taken */ } } }
+        return json({ ok: true });
+      }
+      if (method === "POST" && (act === "remove" || act === "admin")) {
+        if (!isAdmin) return err(403, "Only the team's admin can do that.");
+        const b = await readBody(request), uid = String(b.userId || "");
+        if (uid === me.id) return err(400, act === "remove" ? "To leave your own team, use Leave team." : "You're already the admin.");
+        const there = await db.prepare("SELECT 1 AS x FROM team_members WHERE team_id = ? AND user_id = ?").bind(t.id, uid).first();
+        if (!there) return err(404, "They're not in this team.");
+        if (act === "remove") await db.prepare("DELETE FROM team_members WHERE team_id = ? AND user_id = ?").bind(t.id, uid).run();
+        else await db.prepare("UPDATE teams SET admin_id = ? WHERE id = ?").bind(uid, t.id).run();
+        return json({ ok: true });
+      }
+      if (method === "POST" && act === "leave") {
+        if (me.role !== "client") return err(400, "Only members leave teams.");
+        await db.prepare("DELETE FROM team_members WHERE team_id = ? AND user_id = ?").bind(t.id, me.id).run();
+        const rest = await memberIds();
+        if (!rest.length) await db.prepare("DELETE FROM teams WHERE id = ?").bind(t.id).run();
+        else if (isAdmin) await db.prepare("UPDATE teams SET admin_id = ? WHERE id = ?").bind(rest[0], t.id).run(); // the longest-standing member takes over
+        return json({ ok: true, deleted: !rest.length });
+      }
+      if (method === "DELETE" && !act) {
+        if (!isAdmin && me.role !== "coach") return err(403, "Only the team's admin can delete it.");
+        await db.batch([db.prepare("DELETE FROM team_members WHERE team_id = ?").bind(t.id), db.prepare("DELETE FROM teams WHERE id = ?").bind(t.id)]);
+        return json({ ok: true });
+      }
+      return err(405, "Not allowed");
     }
     if (path === "/respect" && method === "POST") {
       const b = await readBody(request);
