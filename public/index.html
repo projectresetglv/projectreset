@@ -5361,11 +5361,17 @@ const downHere=t=>subTxt(String(t).replace(/ from Turn It Down in Subconscious/g
 const doxPick=(id,g,sel)=>`<select class="input dox-sel" id="${id}" aria-label="Choose one">${(OXYGEN.find(G=>G.g===g)||{items:[]}).items.map(it=>`<option${it===sel?" selected":""}>${esc(it)}</option>`).join("")}</select>`;
 // The action planned last night (or the first one they pick)
 function doxActItem(x){const pl=Array.isArray(x.prev.tmr_up)?x.prev.tmr_up:[];return S.doxAct||pl[0]||doxVal("#dox-act")||(OXYGEN.find(G=>G.g==="up")||{items:[""]}).items[0]}
+// Day Open's step on screen: the first not done, unless they've gone back. S.doxRev: reopened from "See or change my answers"
+const doxFront=l=>{const k=MORNING.findIndex(s=>!l[s.id]);return k<0?ML:k};
+function doxAt(l){const fr=doxFront(l);return S.doxAt!=null&&S.doxAt<fr?S.doxAt:Math.min(fr,ML-1)}
 function doxView(){
-  const x=curCtx(),l=x.log,pr=x.prev||{},i=MORNING.findIndex(s=>!l[s.id]);if(i<0){S.dox=false;return ""}
-  const s=MORNING[i],n=i+1,tint=["up","up","down","centre"][i],anim=S.doxLast!==s.id;S.doxLast=s.id;
+  const x=curCtx(),l=x.log,pr=x.prev||{},front=doxFront(l),rv=!!S.doxRev&&front>=ML;if(front>=ML&&!rv){S.dox=false;S.doxAt=null;S.doxRev=false;return ""}
+  const i=doxAt(l),rev=i<front,s=MORNING[i],n=i+1,tint=["up","up","down","centre"][i],anim=S.doxLast!==s.id;S.doxLast=s.id;
   let title="",sub="",body="",foot="",pk=false;
-  if(s.id==="m1"){title="Wake up.";sub="Do something hard upon waking.";
+  if(s.id==="m1"&&rev){title="Wake up.";sub="Change the time you got out of bed if you need to.";
+    body=`<label class="dox-field">What time did you get out of bed?<input class="input" type="time" id="dox-wake" value="${esc(l.woke_at||"")}"></label>${l.slept_mins?`<p class="dox-note">You slept ${sleptFmt(l.slept_mins)}</p>`:""}`;
+    foot=`<button class="dox-go" data-dox="fwd">Next</button>`}
+  else if(s.id==="m1"){title="Wake up.";sub="Do something hard upon waking.";
     body=`${pr.intentions?doxCard("Your intention for today",esc(pr.intentions)):""}${pr.tmr_wake||pr.e5?`<p class="dox-note">${pr.e5?`You went to sleep at ${esc(pr.e5)}`:""}${pr.e5&&pr.tmr_wake?" · ":""}${pr.tmr_wake?`Alarm set for ${esc(pr.tmr_wake)}`:""}</p>`:""}
       ${S.doxWake?`<label class="dox-field">What time did you get out of bed?<input class="input" type="time" id="dox-wake" value="${esc(l.woke_at||nowHHMM())}"></label>`:""}`;
     foot=S.doxWake?`<button class="dox-go" data-dox="wakeset">Save my wake time</button><button class="link" data-dox="wakeedit">Cancel</button>`:`<button class="dox-go" data-dox="awake">I'm awake</button><button class="link" data-dox="wakeedit">Got up earlier? Add the time</button>`}
@@ -5373,21 +5379,22 @@ function doxView(){
     body=done.length?`<div class="dox-ok">${TICK} ${esc(done.map(o=>o.item+(o.secs?" · "+durTxt(o.secs):"")+" at "+o.at).join(", "))}</div>`
       :`${pl.length?`<span class="dox-lbl">Planned last night</span><div class="dox-opts">${pl.map(it=>`<button class="dox-opt" data-dox="act" data-v="${esc(it)}" aria-pressed="${it===sel}">${esc(it)}</button>`).join("")}</div>`:`<label class="dox-field">Your action${doxPick("dox-act","up",sel)}</label>`}
         ${askHtml({k:"_music",type:"music",m:"up"},l,x.wk,false)}`;
-    foot=done.length?`<button class="dox-go" data-step="m2">Next</button>`:`<button class="dox-go" data-dox="actstart">Start my action</button><button class="link" data-dox="actdone">Already done it? Log it</button>`}
+    foot=done.length?`<button class="dox-go" ${rev?'data-dox="fwd"':'data-step="m2"'}>Next</button>`:`<button class="dox-go" data-dox="actstart">Start my action</button><button class="link" data-dox="actdone">Already done it? Log it</button>`}
   else if(s.id==="m3"){const v=Number(l.am_state)||0,fresh=!S.doxRerate||S.doxRated,f=(l.food_entries||[])[0];title="Meal 1.";sub="Before you eat, rate your zone. You want to be in rest & digest.";
     body=`${S.doxRerate?`<div class="rerate-note">${TICK} ${esc(S.doxRerate)}. Now rate where you are again.</div>`:""}${doxZone(fresh?v:0,"zone")}`;
     if(fresh&&v>=6){const M=EAT_LVL[Math.min(10,v)].map(downHere);body+=`<div class="golink eat-lvl lvl-${Math.min(v,9)}"><div><b>${M[0]}</b><span>You're at ${v}. ${esc(M[1])}</span></div></div><span class="dox-lbl dn-lbl">Bring it down: swipe through & tap Start on one</span>${oxCardRow(OXYGEN.find(G=>G.g==="down"),oxyOf(l),it=>`data-dox="downgo" data-v="${esc(it)}"`,"dox-down")}`;
       foot=`<button class="link" data-dox="eatanyway">Eat anyway</button>`}
-    if(fresh&&v&&(v<6||S.doxAnyway)){body+=v<6?`<div class="dox-ok">${TICK} You're good to eat.</div>`:"";
-      if(f){body+=doxCard("Meal 1 logged at "+esc(f.at),`${esc(f.t||f.name||"")} · ${Number(f.protein)||0}g protein`);foot=`<button class="dox-go" data-step="m3">Next</button>`}
+    if(fresh&&v&&(v<6||S.doxAnyway||rev)){body+=v<6?`<div class="dox-ok">${TICK} You're good to eat.</div>`:"";
+      if(f){body+=doxCard("Meal 1 logged at "+esc(f.at),`${esc(f.t||f.name||"")} · ${Number(f.protein)||0}g protein`);foot=`<button class="dox-go" ${rev?'data-dox="fwd"':'data-step="m3"'}>Next</button>`}
       else{body+=doxFoodHtml(x);foot="";if(doxPicking(x)){const F=S.doxFood||{items:[],protein:""};pk=true;foot=`${foodSumHtml(F.items,F.protein,S.doxErr)}<button class="dox-go" data-dox="logmeal">Log Meal 1</button>`}}}}
   else{title="Your subconscious.";sub="Review your to-do list, add anything new, then check where you are.";
-    body=MORNING[3].asks.map(a=>askHtml(a,l,x.wk,false)).join("");foot=`<button class="dox-go" data-dox="finish">Finish Day Open</button>`}
+    body=MORNING[3].asks.map(a=>askHtml(a,l,x.wk,false)).join("");foot=rv?`<button class="dox-go" data-dox="revdone">Save & close</button>`:`<button class="dox-go" data-dox="finish">Finish Day Open</button>`}
+  if(i>0)foot+=`<button class="link dox-back" data-dox="back">‹ Back</button>`;
   const inC=S.doxAnim?" in":"";S.doxAnim=false;
   return `<div class="dox st-${tint}${inC}" data-sk="dox-${s.id}" role="dialog" aria-modal="true" aria-label="Day Open">
     <div class="dox-bg" aria-hidden="true"><span class="imm-blob b1"></span><span class="imm-blob b2"></span></div>
-    <div class="dox-in"><div class="dox-top"><button class="imm-x" data-dox="close" aria-label="Close & save my place">×</button><span class="dox-kick">Day Open · Step ${n} of 4</span><span style="width:42px"></span></div>
-      <div class="dox-dash" aria-hidden="true">${MORNING.map((q,k)=>`<i class="${k<=i?"on":""}"></i>`).join("")}</div>
+    <div class="dox-in"><div class="dox-top"><button class="imm-x" data-dox="close" aria-label="Close & save my place">×</button><span class="dox-kick">${rv?"Changing Day Open":"Day Open"} · Step ${n} of 4</span><span style="width:42px"></span></div>
+      <div class="dox-dash" aria-hidden="true">${MORNING.map((q,k)=>`<i class="${k<=Math.max(i,front)?"on":""}${rev&&k===i?" cur":""}"></i>`).join("")}</div>
       <div class="dox-body${anim?" anim":""}"><span class="dox-cue" aria-hidden="true">${STEP_CUE[s.id]||""}</span><h1 class="dox-title">${title}</h1>${sub?`<p class="dox-sub">${sub}</p>`:""}${body}${S.doxErr&&!pk?`<p class="dox-err" role="alert">${esc(S.doxErr)}</p>`:""}</div>
       <div class="dox-foot${pk?" mb-foot":""}">${foot}</div></div></div>`}
 // Meal 1: last night's plan in one tap, or pick what you're eating
@@ -5403,8 +5410,12 @@ const doxPicking=x=>S.doxPick||!plannedMeals(x).some(r=>!r.done);
 function doxRead(){S.doxFood=S.doxFood||{items:[],protein:""};const p=root.querySelector("#dox-prot");if(p)S.doxFood.protein=p.value}
 function doxMealDone(name,prot){const l=curCtx().log;if(!l.m3)edit("m3",nowHHMM());edit("m3_part","");S.doxFood=null;S.doxPick=false;S.doxErr="";S.eatState=null;toast(`${name} logged: ${prot}g protein`);render()}
 function doxClick(b){const a=b.dataset.dox,x=curCtx(),l=x.log;S.doxErr="";
-  if(a==="list"){S.doxList=!S.doxList;S.open={...(S.open||{}),morning:S.doxList};return render()}
-  if(a==="open"){S.dox=true;S.doxAnim=true;S.doxLast=null;try{localStorage.setItem(doxKey(),x.dk)}catch(e){}render();setTimeout(()=>{S.doxAnim=false},700);return}
+  if(a==="list"){S.doxList=false;S.dox=true;S.doxRev=true;S.doxAt=0;S.dcx=false;S.doxErr="";S.doxAnim=true;S.doxLast=null;window.scrollTo(0,0);render();setTimeout(()=>{S.doxAnim=false},700);return}
+  if(a==="revdone"||(a==="close"&&S.doxRev)){S.dox=false;S.doxRev=false;S.doxAt=null;toast("Changes saved");window.scrollTo(0,0);return render()}
+  if(a==="back"){const i=doxAt(l);if(i>0){S.doxAt=i-1;S.doxWake=false;S.doxAnyway=false}window.scrollTo(0,0);return render()}
+  if(a==="fwd"){const i=doxAt(l);if(MORNING[i].id==="m1"){const v=doxVal("#dox-wake");if(v&&v!==l.woke_at){edit("woke_at",v);const sm=sleptMinsOf(curCtx());if(sm)edit("slept_mins",sm)}}
+    const k=i+1;S.doxAt=k>=doxFront(curCtx().log)?null:k;window.scrollTo(0,0);return render()}
+  if(a==="open"){S.dox=true;S.doxAnim=true;S.doxLast=null;S.doxAt=null;S.doxRev=false;try{localStorage.setItem(doxKey(),x.dk)}catch(e){}render();setTimeout(()=>{S.doxAnim=false},700);return}
   if(a==="close"){S.dox=false;try{localStorage.removeItem(doxKey())}catch(e){}toast("Your place is saved. Carry on any time");return render()}
   if(a==="awake"){if(!l.woke_at)edit("woke_at",nowHHMM());edit("m1",nowHHMM());edit("m1_part","");const sm=sleptMinsOf(curCtx());if(sm)edit("slept_mins",sm);toast("Morning. Up at "+curCtx().log.woke_at+(sm?" · You slept "+sleptFmt(sm):""));return render()}
   if(a==="wakeedit"){S.doxWake=!S.doxWake;return render()}
@@ -5468,13 +5479,16 @@ function alarmHtml(w,attr,id){return `<div class="dox-card slx-alarm"><input cla
 const DC_STEPS=["e0","e1","e2","e3","e4"].map(id=>({id}));
 const dcDone=l=>!!(l&&(l.e4||(l.e3&&!l.e0)));
 // The step on screen: the first one not done yet, unless they've gone back to an earlier one to change it
-function dcxAt(l){const fr=DC_STEPS.findIndex(s=>!l[s.id]);return S.dcxAt!=null&&fr>=0&&S.dcxAt<fr?S.dcxAt:fr}
-function dcxGo(l,k){const fr=DC_STEPS.findIndex(s=>!l[s.id]);S.dcxAt=k>=fr?null:k;S.dcxEveScr=false;S.dcxNudge=null;S.dcxErr="";dcxSave();window.scrollTo(0,0);return render()}
+// front: the first step not done yet (all 5 when finished). S.dcxRev: reopened from "See or change my answers"
+const dcxFront=l=>{const k=DC_STEPS.findIndex(s=>!l[s.id]);return k<0?DC_STEPS.length:k};
+const dcLegacy=l=>!!(l.e3&&!l.e0&&!l.e4);
+function dcxAt(l){const fr=dcxFront(l);return S.dcxAt!=null&&S.dcxAt<fr?S.dcxAt:fr}
+function dcxGo(l,k){const fr=dcxFront(l);S.dcxAt=k>=fr?null:k;S.dcxEveScr=false;S.dcxNudge=null;S.dcxErr="";dcxSave();window.scrollTo(0,0);return render()}
 function dcxSave(){try{localStorage.setItem(dcxKey(),JSON.stringify({dk:curCtx().dk,sub:S.dcxSub||0}))}catch(e){}}
 function dcxView(){
-  const x=curCtx(),l=x.log,front=DC_STEPS.findIndex(s=>!l[s.id]);if(front<0||dcDone(l)){S.dcx=false;S.dcxAt=null;return ""}
+  const x=curCtx(),l=x.log,front=dcxFront(l),rv=S.dcxRev&&dcDone(l)&&!dcLegacy(l);if(!rv&&(front>=DC_STEPS.length||dcDone(l))){S.dcx=false;S.dcxAt=null;S.dcxRev=false;return ""}
   const i=dcxAt(l),rev=i<front,s=DC_STEPS[i],n=i+1,sub=Math.min(S.dcxSub||0,DCX_TMR.length-1),key=s.id+(s.id==="e3"?sub:"")+(S.dcxEveScr?"eve":""),anim=S.dcxLast!==key;S.dcxLast=key;
-  let title="",sb="",body="",foot="",band="",kick=`Day Close · Step ${n} of ${DC_STEPS.length}`;
+  let title="",sb="",body="",foot="",band="",kick=`${rv?"Changing Day Close":"Day Close"} · Step ${n} of ${DC_STEPS.length}`;
   if(s.id==="e0"){title="Your main stress is done.";sb="Once work, or the most stressful part of your day, is over, tick it off. Your evening's still yours: train, see people, get things done. You're just winding down from the hardest part.";
     body=`<span class="dox-lbl">What was it today? (optional)</span><div class="opts dc-what">${["Work","Study","Looking after others","Something else"].map(w=>`<button class="chip" data-dcx="stresswhat" data-v="${w}" aria-pressed="${l.stress_what===w}">${w}</button>`).join("")}</div>
       <button class="dc-tick" data-dcx="stressdone"><span class="dc-box" aria-hidden="true">${TICK}</span><span><b>${l.e0?"Main stress done":"My main stress for today is done"}</b><small>${l.e0?"Ticked off at "+esc(l.e0):"Tap to tick it off & close the day"}</small></span></button>`;foot=rev?`<button class="dox-go" data-dcx="fwd">Next</button>`:""}
@@ -5484,6 +5498,10 @@ function dcxView(){
       <div class="eve-row"><span class="eve-ic" aria-hidden="true">🌗</span><div><b>Winding back up?</b><span>Come back onto the app & bring yourself down: Explore, then Conscious Choices, then Turn It Down.</span></div></div>
       <div class="eve-row"><span class="eve-ic" aria-hidden="true">😴</span><div><b>Ready for bed?</b><span>Go to the Sleep section on The Reset tab. Bring it down, then tick off going to sleep.</span></div></div></div>`;
     foot=`<button class="dox-go" data-dcx="closeday">Close my day & go into my evening</button>`}
+  else if(s.id==="e4"&&rv){const v=Number(l.dc_state)||0,dn=oxyOf(l).filter(o=>o.from==="dc");title="Bring it down.";sb="Change your state rating if you need to.";
+    body=`<span class="dox-lbl">Your state, 1 to 10</span>${nsScale(v,n=>`data-dcx="dcstate" data-v="${n}"`)}${dn.length?`<div class="dox-ok">${TICK} ${esc(dn.map(o=>o.item+(o.secs?" · "+durTxt(o.secs):"")+" at "+o.at).join(", "))}</div>`:""}
+      <span class="dox-lbl dn-lbl">${dn.length?"Want another? Swipe through":"Swipe through & tap Start on one"}</span>${oxCardRow(OXYGEN.find(G=>G.g==="down"),oxyOf(l),it=>`data-dcx="downgo" data-v="${esc(it)}"`,"dcx-down")}`;
+    foot=`<button class="dox-go" data-dcx="revdone">Save & close</button>`}
   else if(s.id==="e4"){const v=Number(l.dc_state)||0,dn=oxyOf(l).filter(o=>o.from==="dc");if(S.dcxErr&&v)S.dcxErr="";title="Bring it down.";sb="Tomorrow's planned & ready to go. Now check your state, then pick something to start winding down your evening.";
     body=`<span class="dox-lbl">Rate your state right now, 1 to 10</span>${nsScale(v,n=>`data-dcx="dcstate" data-v="${n}"`)}
       ${v?`${dn.length?`<div class="dox-ok">${TICK} ${esc(dn.map(o=>o.item+(o.secs?" · "+durTxt(o.secs):"")+" at "+o.at).join(", "))}</div>`:""}
@@ -5492,7 +5510,7 @@ function dcxView(){
     foot=`<button class="dox-go" data-dcx="dcfinish">${S.dcxNudge==="e4"&&!dn.length?"Skip for now":"Next"}</button>`}
   else if(s.id==="e1"){title="Close the day.";sb="Update your numbers, then look back over your day.";body=EVENING[0].asks.map(a=>askHtml(a,l,x.wk,false)).join("");foot=`<button class="dox-go" ${rev?'data-dcx="fwd"':'data-step="e1"'}>Next</button>`}
   else if(s.id==="e2"){title="Put the day down.";sb="Review your to-do list, then summarise your day, or mark it done if you journal elsewhere.";body=EVENING[1].asks.map(a=>askHtml(a,l,x.wk,false)).join("");foot=`<button class="dox-go" ${rev?'data-dcx="fwd"':'data-step="e2"'}>Next</button>`}
-  else if(s.id==="e3"){const q=DCX_TMR[sub];title=q.t;sb=q.s;kick=`Day Close · Step 4 of ${DC_STEPS.length}`;
+  else if(s.id==="e3"){const q=DCX_TMR[sub];title=q.t;sb=q.s;kick=`${rv?"Changing Day Close":"Day Close"} · Step 4 of ${DC_STEPS.length}`;
     band=`<div class="tmr-band${sub?"":" first"}"><div class="tmr-band-top"><span class="tmr-band-k">🌅 Plan tomorrow</span><span class="tmr-band-n">${sub+1} of ${DCX_TMR.length}</span></div>
       ${sub?"":`<p>Today's done. Now set tomorrow up, so you wake up knowing exactly what to do.</p>`}
       <ol class="tmr-steps">${DCX_TMR.map((t,k)=>`<li class="${k<sub?"on":k===sub?"cur":""}"><i></i><span>${t.nm}</span></li>`).join("")}</ol></div>`;if(S.dcxErr&&!TMR_ASKS.some(t=>q.ks.includes(t.k)&&t.req&&!t.req(l)))S.dcxErr="";
@@ -5515,8 +5533,10 @@ function dcxView(){
       <div class="dox-body${anim?" anim":""}">${band}<span class="dox-cue" aria-hidden="true">${s.id==="e3"?DCX_TMR[sub].ic:S.dcxEveScr&&s.id==="e4"?"🌆":STEP_CUE[s.id]||""}</span><h1 class="dox-title">${title}</h1>${sb?`<p class="dox-sub">${sb}</p>`:""}${body}${S.dcxErr?`<p class="dox-err" role="alert">${esc(S.dcxErr)}</p>`:""}</div>
       <div class="dox-foot">${foot}</div></div></div>`}
 function dcxClick(b){const a=b.dataset.dcx,x=curCtx(),l=x.log;S.dcxErr="";
-  if(a==="list"){S.dcxList=!S.dcxList;S.open={...(S.open||{}),evening:S.dcxList};return render()}
-  if(a==="open"){S.dcx=true;S.dox=false;S.dcxAnim=true;S.dcxLast=null;S.dcxAt=null;S.dcxEveScr=false;try{const v=JSON.parse(localStorage.getItem(dcxKey())||"null");S.dcxSub=v&&v.dk===x.dk?v.sub||0:0}catch(e){S.dcxSub=0}dcxSave();render();setTimeout(()=>{S.dcxAnim=false},700);return}
+  if(a==="list"){if(dcLegacy(l)){S.dcxList=!S.dcxList;S.open={...(S.open||{}),evening:S.dcxList};return render()}
+    S.dcxList=false;S.dcx=true;S.dcxRev=true;S.dcxAt=0;S.dcxSub=0;S.dcxEveScr=false;S.dcxNudge=null;S.dox=false;S.dcxAnim=true;S.dcxLast=null;window.scrollTo(0,0);render();setTimeout(()=>{S.dcxAnim=false},700);return}
+  if(a==="revdone"||(a==="close"&&S.dcxRev)){S.dcx=false;S.dcxRev=false;S.dcxAt=null;toast("Changes saved");window.scrollTo(0,0);return render()}
+  if(a==="open"){S.dcx=true;S.dox=false;S.dcxAnim=true;S.dcxLast=null;S.dcxAt=null;S.dcxEveScr=false;S.dcxRev=false;try{const v=JSON.parse(localStorage.getItem(dcxKey())||"null");S.dcxSub=v&&v.dk===x.dk?v.sub||0:0}catch(e){S.dcxSub=0}dcxSave();render();setTimeout(()=>{S.dcxAnim=false},700);return}
   if(a==="closeday"||(a==="close"&&S.dcxEveScr)){if(!l.dc_state){S.dcxEveScr=false;S.dcxErr="Rate your state first";return render()}
     edit("e4",nowHHMM());S.dcxNudge=null;S.dcxEveScr=false;S.dcx=false;try{localStorage.removeItem(dcxKey())}catch(e){}toast("Day closed. Enjoy your evening");window.scrollTo(0,0);return render()}
   if(a==="close"){S.dcx=false;toast("Your place is saved. Carry on any time");return render()}
