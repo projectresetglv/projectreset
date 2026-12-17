@@ -1204,6 +1204,8 @@ body.dox-on .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top,0px))}
 .dox-dash{display:flex;gap:6px;justify-content:center}
 .dox-dash i{width:46px;height:4px;border-radius:4px;background:var(--surface-2)}
 .dox-dash i.on{background:var(--lime)}
+.dox-dash i.cur{background:var(--ink)}
+.dox-back{font-weight:700}
 .dox-body{flex:1;display:flex;flex-direction:column;gap:12px}
 .dox-body.anim .dox-title,.dox-body.anim .dox-sub,.dox-body.anim .dox-cue{animation:immRise .6s cubic-bezier(.2,.8,.2,1) both}
 .dox-body.anim .dox-sub{animation-delay:.08s}
@@ -5447,52 +5449,58 @@ function alarmHtml(w,attr,id){return `<div class="dox-card slx-alarm"><input cla
 // Days closed before this order (e3 done, no e0) count as closed.
 const DC_STEPS=["e0","e1","e2","e3","e4"].map(id=>({id}));
 const dcDone=l=>!!(l&&(l.e4||(l.e3&&!l.e0)));
+// The step on screen: the first one not done yet, unless they've gone back to an earlier one to change it
+function dcxAt(l){const fr=DC_STEPS.findIndex(s=>!l[s.id]);return S.dcxAt!=null&&fr>=0&&S.dcxAt<fr?S.dcxAt:fr}
+function dcxGo(l,k){const fr=DC_STEPS.findIndex(s=>!l[s.id]);S.dcxAt=k>=fr?null:k;S.dcxNudge=null;S.dcxErr="";dcxSave();window.scrollTo(0,0);return render()}
 function dcxSave(){try{localStorage.setItem(dcxKey(),JSON.stringify({dk:curCtx().dk,sub:S.dcxSub||0}))}catch(e){}}
 function dcxView(){
-  const x=curCtx(),l=x.log,i=DC_STEPS.findIndex(s=>!l[s.id]);if(i<0||dcDone(l)){S.dcx=false;return ""}
-  const s=DC_STEPS[i],n=i+1,sub=Math.min(S.dcxSub||0,DCX_TMR.length-1),key=s.id+(s.id==="e3"?sub:""),anim=S.dcxLast!==key;S.dcxLast=key;
+  const x=curCtx(),l=x.log,front=DC_STEPS.findIndex(s=>!l[s.id]);if(front<0||dcDone(l)){S.dcx=false;S.dcxAt=null;return ""}
+  const i=dcxAt(l),rev=i<front,s=DC_STEPS[i],n=i+1,sub=Math.min(S.dcxSub||0,DCX_TMR.length-1),key=s.id+(s.id==="e3"?sub:""),anim=S.dcxLast!==key;S.dcxLast=key;
   let title="",sb="",body="",foot="",kick=`Day Close · Step ${n} of ${DC_STEPS.length}`;
   if(s.id==="e0"){title="Your main stress is done.";sb="Once work, or the most stressful part of your day, is over, tick it off. Your evening's still yours: train, see people, get things done. You're just winding down from the hardest part.";
     body=`<span class="dox-lbl">What was it today? (optional)</span><div class="opts dc-what">${["Work","Study","Looking after others","Something else"].map(w=>`<button class="chip" data-dcx="stresswhat" data-v="${w}" aria-pressed="${l.stress_what===w}">${w}</button>`).join("")}</div>
-      <button class="dc-tick" data-dcx="stressdone"><span class="dc-box" aria-hidden="true">${TICK}</span><span><b>My main stress for today is done</b><small>Tap to tick it off & close the day</small></span></button>`;foot=""}
+      <button class="dc-tick" data-dcx="stressdone"><span class="dc-box" aria-hidden="true">${TICK}</span><span><b>${l.e0?"Main stress done":"My main stress for today is done"}</b><small>${l.e0?"Ticked off at "+esc(l.e0):"Tap to tick it off & close the day"}</small></span></button>`;foot=rev?`<button class="dox-go" data-dcx="fwd">Next</button>`:""}
   else if(s.id==="e4"){const v=Number(l.dc_state)||0,dn=oxyOf(l).filter(o=>o.from==="dc");if(S.dcxErr&&v)S.dcxErr="";title="Bring it down.";sb="Check where you are, then pick something to start winding down your evening.";
     body=`<span class="dox-lbl">Rate your state, 1 to 10</span>${nsScale(v,n=>`data-dcx="dcstate" data-v="${n}"`)}
       ${v?`${dn.length?`<div class="dox-ok">${TICK} ${esc(dn.map(o=>o.item+(o.secs?" · "+durTxt(o.secs):"")+" at "+o.at).join(", "))}</div>`:""}
       <span class="dox-lbl dn-lbl">${dn.length?"Want another? Swipe through":"Swipe through & tap Start on one"}</span>${oxCardRow(OXYGEN.find(G=>G.g==="down"),oxyOf(l),it=>`data-dcx="downgo" data-v="${esc(it)}"`,"dcx-down")}
       ${S.dcxNudge==="e4"&&!dn.length?`<div class="dox-soft" role="status"><b>Start bringing it down</b><span>Even a few minutes helps your evening. You can skip it for now if you need to.</span></div>`:""}`:""}`;
     foot=`<button class="dox-go" data-dcx="dcfinish">${S.dcxNudge==="e4"&&!dn.length?"Skip for now":"Finish Day Close"}</button>`}
-  else if(s.id==="e1"){title="Close the day.";sb="Update your numbers, then look back over your day.";body=EVENING[0].asks.map(a=>askHtml(a,l,x.wk,false)).join("");foot=`<button class="dox-go" data-step="e1">Next</button>`}
-  else if(s.id==="e2"){title="Put the day down.";sb="Review your to-do list, then summarise your day, or mark it done if you journal elsewhere.";body=EVENING[1].asks.map(a=>askHtml(a,l,x.wk,false)).join("");foot=`<button class="dox-go" data-step="e2">Next</button>`}
+  else if(s.id==="e1"){title="Close the day.";sb="Update your numbers, then look back over your day.";body=EVENING[0].asks.map(a=>askHtml(a,l,x.wk,false)).join("");foot=`<button class="dox-go" ${rev?'data-dcx="fwd"':'data-step="e1"'}>Next</button>`}
+  else if(s.id==="e2"){title="Put the day down.";sb="Review your to-do list, then summarise your day, or mark it done if you journal elsewhere.";body=EVENING[1].asks.map(a=>askHtml(a,l,x.wk,false)).join("");foot=`<button class="dox-go" ${rev?'data-dcx="fwd"':'data-step="e2"'}>Next</button>`}
   else if(s.id==="e3"){const q=DCX_TMR[sub];title=q.t;sb=q.s;kick=`Day Close · 4 of ${DC_STEPS.length} · Tomorrow ${sub+1} of ${DCX_TMR.length}`;if(S.dcxErr&&!TMR_ASKS.some(t=>q.ks.includes(t.k)&&t.req&&!t.req(l)))S.dcxErr="";
     body=q.alarm?alarmHtml(l.tmr_wake,'data-dcx="wq"',"dcx-wake"):TMR_ASKS.filter(a=>q.ks.includes(a.k)).map(a=>askHtml(a,l,x.wk,false)).join("");
     const nd=TMR_ASKS.find(t=>q.ks.includes(t.k)&&t.nudge&&!t.nudge(l)),nudged=nd&&S.dcxNudge===sub;
     if(nudged)body+=`<div class="dox-soft" role="status"><b>${esc(nd.nudgeMsg(l))}</b><span>We really want you to plan your meals the night before: it's what makes tomorrow easy. You can skip it for now if you need to.</span></div>`;
-    foot=`<button class="dox-go" data-dcx="tnext">${nudged?"Skip for now":sub<DCX_TMR.length-1?"Next":"Finish Day Close"}</button>${sub?`<button class="link" data-dcx="tback">Back</button>`:""}`}
+    foot=`<button class="dox-go" data-dcx="tnext">${nudged?"Skip for now":"Next"}</button>`}
   else{const done=oxyOf(l).filter(o=>o.from==="pm"),v=Number(l.pm_state)||0;title="Be present.";sb="Phone away 📵 Bring it down for the rest of your evening.";
     body=`${askHtml({k:"_music",type:"music",m:"down"},l,x.wk,false)}
       ${done.length?`<div class="dox-ok">${TICK} ${esc(done.map(o=>o.item+(o.secs?" · "+durTxt(o.secs):"")+" at "+o.at).join(", "))}</div>`:`<label class="dox-field">What will you do to bring it down?${doxPick("dcx-eve","down",S.dcxEve||PREFS().eveChoice)}</label>
         <div class="dox-foot" style="padding:0"><button class="dox-go" data-dcx="evestart">Start</button><button class="link" data-dcx="evedone">Already done it? Log it</button></div>`}
       ${done.length?`<span class="dox-lbl">Rate your zone before bed, 1 to 10</span>${doxZone(v,"pmzone")}`:""}`;
     foot=done.length?`<button class="dox-go" data-dcx="finish">Finish Day Close</button>`:""}
+  if(i>0||(s.id==="e3"&&sub>0))foot+=`<button class="link dox-back" data-dcx="back">‹ Back</button>`;
   const inC=S.dcxAnim?" in":"";S.dcxAnim=false;
   return `<div class="dox st-${s.id==="e4"?"down":"centre"}${inC}" data-sk="dcx-${key}" role="dialog" aria-modal="true" aria-label="Day Close">
     <div class="dox-bg" aria-hidden="true"><span class="imm-blob b1"></span><span class="imm-blob b2"></span></div>
     <div class="dox-in"><div class="dox-top"><button class="imm-x" data-dcx="close" aria-label="Close & save my place">×</button><span class="dox-kick">${kick}</span><span style="width:42px"></span></div>
-      <div class="dox-dash" aria-hidden="true">${DC_STEPS.map((q,k)=>`<i class="${k<=i?"on":""}"></i>`).join("")}</div>
+      <div class="dox-dash" aria-hidden="true">${DC_STEPS.map((q,k)=>`<i class="${k<=Math.max(i,front)?"on":""}${rev&&k===i?" cur":""}"></i>`).join("")}</div>
       <div class="dox-body${anim?" anim":""}"><span class="dox-cue" aria-hidden="true">${STEP_CUE[s.id]||""}</span><h1 class="dox-title">${title}</h1>${sb?`<p class="dox-sub">${sb}</p>`:""}${body}${S.dcxErr?`<p class="dox-err" role="alert">${esc(S.dcxErr)}</p>`:""}</div>
       <div class="dox-foot">${foot}</div></div></div>`}
 function dcxClick(b){const a=b.dataset.dcx,x=curCtx(),l=x.log;S.dcxErr="";
   if(a==="list"){S.dcxList=!S.dcxList;S.open={...(S.open||{}),evening:S.dcxList};return render()}
-  if(a==="open"){S.dcx=true;S.dox=false;S.dcxAnim=true;S.dcxLast=null;try{const v=JSON.parse(localStorage.getItem(dcxKey())||"null");S.dcxSub=v&&v.dk===x.dk?v.sub||0:0}catch(e){S.dcxSub=0}dcxSave();render();setTimeout(()=>{S.dcxAnim=false},700);return}
+  if(a==="open"){S.dcx=true;S.dox=false;S.dcxAnim=true;S.dcxLast=null;S.dcxAt=null;try{const v=JSON.parse(localStorage.getItem(dcxKey())||"null");S.dcxSub=v&&v.dk===x.dk?v.sub||0:0}catch(e){S.dcxSub=0}dcxSave();render();setTimeout(()=>{S.dcxAnim=false},700);return}
   if(a==="close"){S.dcx=false;toast("Your place is saved. Carry on any time");return render()}
-  if(a==="tback"){S.dcxSub=Math.max(0,(S.dcxSub||0)-1);S.dcxNudge=null;dcxSave();return render()}
+  if(a==="back"||a==="tback"){const i=dcxAt(l);if(DC_STEPS[i].id==="e3"&&(S.dcxSub||0)>0){S.dcxSub--;return dcxGo(l,i)}
+    if(i<=0)return render();if(DC_STEPS[i-1].id==="e3")S.dcxSub=DCX_TMR.length-1;return dcxGo(l,i-1)}
+  if(a==="fwd"){const k=dcxAt(l)+1;if(DC_STEPS[k]&&DC_STEPS[k].id==="e3")S.dcxSub=0;return dcxGo(l,k)}
   if(a==="wq"){edit("tmr_wake",b.dataset.v);return render()}
   if(a==="tnext"){const q=DCX_TMR[S.dcxSub||0];if(q.alarm){const el=root.querySelector("#dcx-wake");if(el&&el.value)edit("tmr_wake",el.value)}const l2=curCtx().log,miss=TMR_ASKS.filter(t=>q.ks.includes(t.k)&&t.req&&!t.req(l2));if(miss.length){const m=miss[0].reqMsg;S.dcxErr=typeof m==="function"?m(l):m;return render()}
     const nd=TMR_ASKS.find(t=>q.ks.includes(t.k)&&t.nudge&&!t.nudge(l2));if(nd&&S.dcxNudge!==(S.dcxSub||0)){S.dcxNudge=S.dcxSub||0;return render()}S.dcxNudge=null;
     if((S.dcxSub||0)<DCX_TMR.length-1){S.dcxSub=(S.dcxSub||0)+1;dcxSave();window.scrollTo(0,0);return render()}
-    edit("e3",nowHHMM());edit("e3_part","");S.dcxSub=0;S.dcxNudge=null;dcxSave();toast("Tomorrow is set");window.scrollTo(0,0);return render()}
+    const first=!l2.e3;if(first){edit("e3",nowHHMM());edit("e3_part","")}S.dcxSub=0;if(first)toast("Tomorrow is set");return dcxGo(curCtx().log,DC_STEPS.findIndex(s=>s.id==="e4"))}
   if(a==="stresswhat"){edit("stress_what",l.stress_what===b.dataset.v?"":b.dataset.v);return render()}
-  if(a==="stressdone"){edit("e0",nowHHMM());toast("Main stress done. Now close the day");window.scrollTo(0,0);return render()}
+  if(a==="stressdone"){if(l.e0)return dcxGo(l,dcxAt(l)+1);edit("e0",nowHHMM());toast("Main stress done. Now close the day");window.scrollTo(0,0);return render()}
   if(a==="dcstate"){const v=Number(b.dataset.v);edit("dc_state",v);S.dcxErr="";render();nsShowDown();return}
   if(a==="downgo"){S.dcxNudge=null;return immOpen(b.dataset.v,"down",{from:"dc",dox:"dcxdown"})}
   if(a==="dcfinish"){if(!l.dc_state){S.dcxErr="Rate your state first";return render()}
