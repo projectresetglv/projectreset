@@ -1391,6 +1391,26 @@ body.dox-on .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top,0px))}
 .mb-or{font-weight:700;color:var(--fg);margin:2px 0 -2px}
 .mb-back{align-self:flex-start;font-weight:700}
 .dox.stx{z-index:65}
+.dsf{display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:20px;background:#fff;border:1.5px solid var(--line)}
+.dsf-h{display:flex;justify-content:space-between;align-items:baseline}
+.dsf-h b{font-family:var(--display);font-style:italic;font-weight:900;text-transform:uppercase;font-size:20px;line-height:1}
+.dsf-h span{font-size:12px;font-weight:700;color:var(--muted)}
+.dsf-more{align-self:flex-start;font-size:13px;font-weight:700}
+.dsf-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;position:relative}
+.dsf-list::before{content:"";position:absolute;left:61px;top:14px;bottom:14px;width:2px;background:var(--line)}
+.dsf-r{display:grid;grid-template-columns:44px 32px 1fr;gap:6px;align-items:center;padding:5px 0;position:relative}
+.dsf-t{font-size:13px;font-weight:800;color:var(--fg)}
+.dsf-ic{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:15px;background:var(--surface);border:2px solid #fff;box-shadow:0 0 0 1.5px var(--line);z-index:1;font-weight:800}
+.dsf-r.k-meal .dsf-ic{background:var(--lime);color:var(--ink)}
+.dsf-ic svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dsf-r.k-wake .dsf-ic,.dsf-r.k-open .dsf-ic,.dsf-r.k-close .dsf-ic,.dsf-r.k-sleep .dsf-ic{background:var(--night)}
+.dsf-r.k-walk .dsf-ic,.dsf-r.k-train .dsf-ic{background:var(--lime)}
+.dsf-r.g-up .dsf-ic{background:#f8e4d4;color:#8a3d12}.dsf-r.g-centre .dsf-ic{background:#fbe6cc;color:#8a4b0a}.dsf-r.g-down .dsf-ic{background:#dfeaf3;color:#244e6b}
+.dsf-x{display:flex;flex-direction:column;min-width:0}
+.dsf-x b{font-size:14px;line-height:1.25}
+.dsf-x small{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pst-sl{font-weight:700;color:var(--green-ink)!important}
+.dsf-none{margin:0;font-size:13px;color:var(--muted)}
 .slx-alarm{align-items:stretch}
 .slx-time{font-size:34px;font-weight:800;text-align:center;height:64px}
 .slx-q{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.slx-q .dox-opt{text-align:center;padding:10px 2px;font-size:14px}
@@ -4120,7 +4140,7 @@ function todayView(){
   const allDone=st.evening==="done",nSteps=ML+evLen(log),nDone=stepsDone(log,"morning")+stepsDone(log,"evening"),pct=Math.round(nDone/(dn===0?evLen(log):nSteps)*100);
   return `<div class="stack">
     ${c.test&&dn===today?`<div class="demo-bar"><span><b>Test account</b> · ${dayLabel(dn)}</span><span style="display:flex;gap:6px;flex-wrap:wrap"><button class="chip" data-act="test-next" ${dn>=PROGRAMME_DAYS?"disabled":""}>Next day &rsaquo;</button><button class="chip" data-act="test-restart">${S.restartArm?"Tap again to wipe & restart":"Restart at Day Zero"}</button></span></div>`:""}
-    ${DOX()&&dn>0?pstHead(x,pct):`<div class="dayhead">
+    ${DOX()&&dn>0?pstHead(x,pct)+daySoFarHtml(x):`<div class="dayhead">
       <div><div class="eyebrow">${dn===0?"Setup day":"Week "+(Math.floor((dn-1)/7)+1)} · ${fmtLong(date)}${dn===today?" · Today":""}</div>
       <h1 class="display dayno">${dayLabel(dn)}<small class="num">/ ${PROGRAMME_DAYS}</small></h1></div>
       <div class="ringwrap"><div class="ring" role="img" aria-label="${pct}% of today's steps done">${ring(pct)}<b class="num">${pct}%</b></div><div class="nnsum"><b class="num">${dn===0?stepsDone(log,"evening"):nDone}</b> of ${dn===0?evLen(log):nSteps} steps</div></div>
@@ -5641,6 +5661,19 @@ function mlxCard(x,st){const l=x.log,fe=l.food_entries||[],M=S.mlx&&S.mlx.dk===x
 // Top of The Reset (full-screen layout): activity rings for steps, protein & water, like an Apple Watch.
 // They sweep in when the page opens, grow from where they were when a number changes, & glow at the target.
 const PST_COL={steps:"#a9e80c",protein:"#3f9a1c",water:"#17a3a0"};
+// Your day so far: everything they've logged today, in time order
+function daySoFarHtml(x){const l=x.log,it=[],isT=x.dn===x.today;
+  if(l.woke_at)it.push({t:l.woke_at,k:"wake",ic:"⏰",l:"Woke up",d:l.slept_mins?"Slept "+sleptFmt(l.slept_mins):""});
+  if(l.m4)it.push({t:l.m4,k:"open",ic:"☀️",l:"Day Open done",d:""});
+  oxyOf(l).forEach(o=>{const walk=o.item===MLX_WALK,st=OX_STATES[o.g]||{};it.push({t:o.at,k:walk?"walk":"oxy",g:o.g,ic:walk?"🚶":"",l:walk?"Walk after a meal":o.item,d:[o.secs?durTxt(o.secs):"",walk?"":st.name,o.from==="am"?"Day Open":o.from==="pm"?"Before sleep":""].filter(Boolean).join(" · ")})});
+  (l.food_entries||[]).forEach(f=>it.push({t:f.at,k:"meal",ic:ICO.meals,l:f.name||"Meal",d:[(f.items||[]).slice(0,3).join(", "),(Number(f.protein)||0)+"g protein"].filter(Boolean).join(" · ")}));
+  if(l.train_done)it.push({t:String(l.train_done),k:"train",ic:"🏋️",l:"Workout"+((l.train_plan||{}).what?": "+l.train_plan.what:""),d:""});
+  if(l.e3)it.push({t:l.e3,k:"close",ic:"📅",l:"Day Close done",d:l.tmr_wake?"Alarm "+l.tmr_wake:""});
+  if(l.e5)it.push({t:l.e5,k:"sleep",ic:"🌙",l:"Went to sleep",d:""});
+  const rows=it.filter(i=>/^\d{1,2}:\d{2}/.test(i.t||"")).sort((a,b)=>a.t.padStart(5,"0").localeCompare(b.t.padStart(5,"0"))),all=S.dsfAll||rows.length<=6,shown=all?rows:rows.slice(-6);
+  return `<section class="dsf"><div class="dsf-h"><b>${isT?"Your day so far":"Your day"}</b>${rows.length?`<span>${rows.length} logged</span>`:""}</div>
+    ${rows.length?`${!all?`<button class="link dsf-more" data-dsf="1">Show all ${rows.length}</button>`:rows.length>6?`<button class="link dsf-more" data-dsf="0">Show the latest only</button>`:""}<ol class="dsf-list">${shown.map(i=>`<li class="dsf-r k-${i.k}${i.g?" g-"+i.g:""}"><span class="dsf-t num">${esc(i.t)}</span><span class="dsf-ic" aria-hidden="true">${i.ic||oxyArrow(i.g)}</span><span class="dsf-x"><b>${esc(i.l)}</b>${i.d?`<small>${esc(i.d)}</small>`:""}</span></li>`).join("")}</ol>`
+    :`<p class="dsf-none">Nothing logged yet. Your day builds up here as you go.</p>`}</section>`}
 function pstHead(x,pct){const {dn,date,today,log,wk}=x,prot=Math.max(proteinOf(log.food_entries||[]),Number(log.protein)||0);
   const M=[["steps","Steps",Number(log.steps)||0,Number(wk.steps)||0,v=>Math.round(v).toLocaleString("en-GB"),""],["protein","Protein",prot,Number(wk.protein)||0,v=>Math.round(v),"g"],["water","Water",Number(log.water)||0,Number(wk.water)||0,v=>Number(v).toLocaleString("en-GB",{maximumFractionDigits:2}),"L"]];
   // The app draws a few times as it loads: anything in the first moments counts as opening, so the sweep isn't lost
@@ -5652,7 +5685,7 @@ function pstHead(x,pct){const {dn,date,today,log,wk}=x,prot=Math.max(proteinOf(l
   requestAnimationFrame(()=>pstCount(pv));
   return `<div class="pst"><div class="eyebrow">Week ${Math.floor((dn-1)/7)+1} · ${fmtLong(date)}${dn===today?" · Today":""}</div><h1 class="display pst-day">${dayLabel(dn)}</h1>
     <div class="pst-card">${M.map(([k,lbl,v,t,f,u],i)=>`<button class="pst-one" data-tab="tracker" aria-label="${lbl}: ${f(v)}${u}${t?" of "+f(t)+u:""}. Update in the Tracker"><span class="pst-ring1">${ring(k,v,t,i)}<span class="pst-in"><b class="pst-n" data-pstk="${k}" data-v="${v}">${f(v)}</b>${u?`<small>${u}</small>`:""}</span></span><span class="pst-l"><i style="background:${PST_COL[k]}"></i>${lbl}</span><span class="pst-of">${t?"of "+f(t)+u:"No target set"}</span><small class="pst-st${t>0&&v>=t?" hit":""}">${t>0?(v>=t?"Target hit ✓":Math.max(0,100-Math.round(v/t*100))+"% left"):""}</small></button>`).join("")}</div>
-    <div class="pst-f"><div class="pst-dc"><span>Day complete</span><span class="pst-dcb"><i style="width:${pct}%"></i></span><b>${pct}%</b></div><div class="pst-w"><small>Wake</small><b>${log.woke_at?esc(log.woke_at):"--:--"}</b></div>${log.slept_mins?`<div class="pst-w"><small>Slept</small><b>${sleptFmt(log.slept_mins)}</b></div>`:""}</div></div>`}
+    <div class="pst-f"><div class="pst-dc"><span>Day complete</span><span class="pst-dcb"><i style="width:${pct}%"></i></span><b>${pct}%</b></div><div class="pst-w"><small>Wake</small><b>${log.woke_at?esc(log.woke_at):"--:--"}</b>${log.slept_mins?`<small class="pst-sl">Slept ${sleptFmt(log.slept_mins)}</small>`:""}</div></div></div>`}
 // Numbers count up to where they are now (from 0 when the page opens, or from what they were)
 function pstCount(prev){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;const els=root.querySelectorAll(".pst-n");els.forEach(el=>{const k=el.dataset.pstk,to=Number(el.dataset.v)||0,from=prev[k]!=null?Number(prev[k]):0;if(from===to)return;
   const dec=k==="water",t0=performance.now(),dur=900,fmt=v=>k==="steps"?Math.round(v).toLocaleString("en-GB"):dec?(Math.round(v*100)/100).toLocaleString("en-GB",{maximumFractionDigits:2}):String(Math.round(v));
@@ -5744,6 +5777,7 @@ root.addEventListener("click",e=>{
   if(b.dataset.mlx)return mlxClick(b);
   if(b.dataset.mb)return mbClick(b);
   if(b.dataset.slx)return slxClick(b);
+  if(b.dataset.dsf!=null){S.dsfAll=b.dataset.dsf==="1";return render()}
   if(b.dataset.stx)return stxClick(b);
   if(b.dataset.mbslot){const i=Number(b.dataset.mbslot),cur=slotOf(S.planDraft&&S.planDraft.meals[i]);return mbOpen({mode:"slot",slot:i,items:cur.items?[...cur.items]:[],protein:cur.items?(cur.protein??""):"",favToo:!cur.items})}
   if((S.dox||S.dcx||S.mlxOpen)&&(b.dataset.tab||b.dataset.guidepage||b.dataset.logmeal1||b.dataset.go)){S.dox=false;S.dcx=false;S.mlxOpen=false}
