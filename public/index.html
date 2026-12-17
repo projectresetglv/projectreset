@@ -1409,7 +1409,12 @@ body.dox-on .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top,0px))}
 .dsf-x{display:flex;flex-direction:column;min-width:0}
 .dsf-x b{font-size:14px;line-height:1.25}
 .dsf-x small{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pst-sl{font-weight:700;color:var(--green-ink)!important}
+.pst-sleep{display:grid;grid-template-columns:1fr auto 1fr 1.15fr;align-items:center;gap:8px;margin-top:10px;padding:10px 12px;border-radius:14px;background:var(--surface)}
+.pst-sleep small{display:block;font-size:11.5px;font-weight:700;color:var(--muted)}
+.pst-sleep b{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.pst-arr{color:var(--muted);font-weight:800}
+.pst-tot{border-left:1px solid var(--line);padding-left:12px;text-align:right}
+.pst-sleep.has .pst-tot b{color:var(--green-ink)}
 .dsf-none{margin:0;font-size:13px;color:var(--muted)}
 .slx-alarm{align-items:stretch}
 .slx-time{font-size:34px;font-weight:800;text-align:center;height:64px}
@@ -5497,7 +5502,9 @@ const slxEdit=(k,v)=>{const d=slxDay();if(d)saveEdit(d.c.id,d.dk,k,v)};
 const sleptFmt=m=>`${Math.floor(m/60)}h ${String(m%60).padStart(2,"0")}m`;
 const bedBy=(w,h)=>hhmm(mins(w)-h*60);
 const sleepUntil=w=>{const now=new Date(),n=now.getHours()*60+now.getMinutes();return sleptFmt(((mins(w)-n)%1440+1440)%1440)};
-function sleptMinsOf(x){const p=x.prev||{},l=x.log||{};if(!p.sleep_at||!l.woke_at)return 0;const s=new Date(p.sleep_at),[h,mi]=String(l.woke_at).split(":").map(Number),w=new Date(x.date);w.setHours(h,mi,0,0);const m=Math.round((w-s)/60000);return m>=60&&m<=18*60?m:0}
+function sleepStartOf(x){const p=x.prev||{};if(p.sleep_at)return new Date(p.sleep_at);if(!p.e5)return null;const [h,mi]=String(p.e5).split(":").map(Number),d=new Date(x.date);if(h>=12)d.setDate(d.getDate()-1);d.setHours(h,mi,0,0);return d}
+function sleptMinsOf(x){const l=x.log||{},s=sleepStartOf(x);if(!s||!l.woke_at)return 0;const [h,mi]=String(l.woke_at).split(":").map(Number),w=new Date(x.date);w.setHours(h,mi,0,0);const m=Math.round((w-s)/60000);return m>=60&&m<=18*60?m:0}
+const sleptOf=x=>Number((x.log||{}).slept_mins)||sleptMinsOf(x);
 function slxOx(d){return [...oxyOf(d.log),...(d.last?oxyOf(curCtx().log).filter(o=>o.from==="pm"):[])].filter(o=>o.from==="pm")}
 function slxView(){const d=slxDay();if(!d){S.slx=false;return ""}const l=d.log,st=S.slxStep||0,inC=S.xAnim?" in":"";S.xAnim=false;
   const done=slxOx(d),v=Number(l.pm_state)||0,w=l.tmr_wake||"";let cue,title,sub,body="",foot="";
@@ -5663,7 +5670,7 @@ function mlxCard(x,st){const l=x.log,fe=l.food_entries||[],M=S.mlx&&S.mlx.dk===x
 const PST_COL={steps:"#a9e80c",protein:"#3f9a1c",water:"#17a3a0"};
 // Your day so far: everything they've logged today, in time order
 function daySoFarHtml(x){const l=x.log,it=[],isT=x.dn===x.today;
-  if(l.woke_at)it.push({t:l.woke_at,k:"wake",ic:"⏰",l:"Woke up",d:l.slept_mins?"Slept "+sleptFmt(l.slept_mins):""});
+  if(l.woke_at)it.push({t:l.woke_at,k:"wake",ic:"⏰",l:"Woke up",d:sleptOf(x)?"Slept "+sleptFmt(sleptOf(x)):""});
   if(l.m4)it.push({t:l.m4,k:"open",ic:"☀️",l:"Day Open done",d:""});
   oxyOf(l).forEach(o=>{const walk=o.item===MLX_WALK,st=OX_STATES[o.g]||{};it.push({t:o.at,k:walk?"walk":"oxy",g:o.g,ic:walk?"🚶":"",l:walk?"Walk after a meal":o.item,d:[o.secs?durTxt(o.secs):"",walk?"":st.name,o.from==="am"?"Day Open":o.from==="pm"?"Before sleep":""].filter(Boolean).join(" · ")})});
   (l.food_entries||[]).forEach(f=>it.push({t:f.at,k:"meal",ic:ICO.meals,l:f.name||"Meal",d:[(f.items||[]).slice(0,3).join(", "),(Number(f.protein)||0)+"g protein"].filter(Boolean).join(" · ")}));
@@ -5685,7 +5692,8 @@ function pstHead(x,pct){const {dn,date,today,log,wk}=x,prot=Math.max(proteinOf(l
   requestAnimationFrame(()=>pstCount(pv));
   return `<div class="pst"><div class="eyebrow">Week ${Math.floor((dn-1)/7)+1} · ${fmtLong(date)}${dn===today?" · Today":""}</div><h1 class="display pst-day">${dayLabel(dn)}</h1>
     <div class="pst-card">${M.map(([k,lbl,v,t,f,u],i)=>`<button class="pst-one" data-tab="tracker" aria-label="${lbl}: ${f(v)}${u}${t?" of "+f(t)+u:""}. Update in the Tracker"><span class="pst-ring1">${ring(k,v,t,i)}<span class="pst-in"><b class="pst-n" data-pstk="${k}" data-v="${v}">${f(v)}</b>${u?`<small>${u}</small>`:""}</span></span><span class="pst-l"><i style="background:${PST_COL[k]}"></i>${lbl}</span><span class="pst-of">${t?"of "+f(t)+u:"No target set"}</span><small class="pst-st${t>0&&v>=t?" hit":""}">${t>0?(v>=t?"Target hit ✓":Math.max(0,100-Math.round(v/t*100))+"% left"):""}</small></button>`).join("")}</div>
-    <div class="pst-f"><div class="pst-dc"><span>Day complete</span><span class="pst-dcb"><i style="width:${pct}%"></i></span><b>${pct}%</b></div><div class="pst-w"><small>Wake</small><b>${log.woke_at?esc(log.woke_at):"--:--"}</b>${log.slept_mins?`<small class="pst-sl">Slept ${sleptFmt(log.slept_mins)}</small>`:""}</div></div></div>`}
+    <div class="pst-f"><div class="pst-dc"><span>Day complete</span><span class="pst-dcb"><i style="width:${pct}%"></i></span><b>${pct}%</b></div></div>
+    ${(()=>{const asl=(x.prev||{}).e5||"",sm=sleptOf(x);return `<div class="pst-sleep${sm?" has":""}"><div><small>🌙 Asleep</small><b>${asl?esc(asl):"--:--"}</b></div><span class="pst-arr" aria-hidden="true">→</span><div><small>⏰ Woke</small><b>${log.woke_at?esc(log.woke_at):"--:--"}</b></div><div class="pst-tot"><small>Slept</small><b>${sm?sleptFmt(sm):"–"}</b></div></div>`})()}</div>`}
 // Numbers count up to where they are now (from 0 when the page opens, or from what they were)
 function pstCount(prev){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;const els=root.querySelectorAll(".pst-n");els.forEach(el=>{const k=el.dataset.pstk,to=Number(el.dataset.v)||0,from=prev[k]!=null?Number(prev[k]):0;if(from===to)return;
   const dec=k==="water",t0=performance.now(),dur=900,fmt=v=>k==="steps"?Math.round(v).toLocaleString("en-GB"):dec?(Math.round(v*100)/100).toLocaleString("en-GB",{maximumFractionDigits:2}):String(Math.round(v));
