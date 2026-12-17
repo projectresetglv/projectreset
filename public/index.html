@@ -932,6 +932,33 @@ body.has-bnav .col{max-width:560px}
 .dc-chg{align-self:flex-start;font-weight:700}
 .mlx-prep{display:flex;flex-wrap:wrap;gap:6px}
 .mlx-prep span{font-size:13.5px;font-weight:700;padding:6px 11px;border-radius:999px;background:var(--lime);color:var(--ink);border:1px solid var(--ink)}
+.ch-head{display:flex;align-items:center;gap:8px;margin:6px 0 -2px;text-align:left}
+.ch-head b{font-family:var(--display);font-style:italic;font-weight:900;text-transform:uppercase;font-size:18px;flex:1}
+.ch-ic{width:30px;height:30px;border-radius:10px;background:var(--lime);border:1.5px solid var(--ink);display:grid;place-items:center;font-size:15px}
+.ch-n{min-width:24px;height:24px;padding:0 7px;border-radius:999px;background:var(--night);color:var(--lime);font-size:12px;font-weight:800;display:grid;place-items:center}
+.ch-list{display:flex;flex-direction:column;gap:10px}
+.ch-hero{position:relative;display:flex;flex-direction:column;gap:12px;width:100%;text-align:left;padding:18px 16px 16px;border-radius:22px;border:0;cursor:pointer;color:var(--on-night);
+  background:radial-gradient(130% 90% at 100% 0%,color-mix(in srgb,var(--lime) 30%,transparent),transparent 55%),var(--night);box-shadow:0 18px 40px -20px var(--lime);transition:transform .12s ease}
+.ch-hero:active,.ch-card:active,.ch-else:active{transform:scale(.98)}
+.ch-pill{align-self:flex-start;font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;background:var(--lime);color:var(--ink);padding:3px 10px;border-radius:999px}
+.ch-hero-top{display:flex;align-items:center;gap:14px}
+.ch-hero .ch-t b{font-family:var(--display);font-style:italic;font-weight:900;text-transform:uppercase;font-size:26px;line-height:.95;color:#fff}
+.ch-hero .ch-t small{color:rgba(255,255,255,.72)}
+.ch-plate{flex:0 0 58px;width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 50% 45%,#fff 0 58%,#eef3e6 59%);border:2px solid var(--lime);box-shadow:0 6px 14px -8px rgba(0,0,0,.45);display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:0 1px;overflow:hidden}
+.ch-plate i{font-style:normal;font-size:18px;line-height:1.15;width:21px;text-align:center}
+.ch-plate.big{flex-basis:84px;width:84px;height:84px;border-width:3px}.ch-plate.big i{font-size:26px;width:30px}
+.ch-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.ch-t b{font-size:17px;line-height:1.15}.ch-t small{font-size:12.5px;color:var(--muted);line-height:1.3}
+.ch-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:3px}
+.ch-c{font-size:11.5px;font-weight:800;padding:4px 9px;border-radius:999px;white-space:nowrap}
+.ch-c.p{background:var(--lime);color:var(--ink)}.ch-c.f{background:#ffe3ea;color:#a3213f}.ch-c.v{background:#e2f4d6;color:#2b6a10}.ch-c.n{background:var(--surface);color:var(--muted)}
+.ch-hero .ch-c.f{background:rgba(255,120,150,.2);color:#ffb6c6}.ch-hero .ch-c.v{background:rgba(140,220,100,.18);color:#bff0a0}.ch-hero .ch-c.n{background:rgba(255,255,255,.12);color:rgba(255,255,255,.75)}
+.ch-cta{align-self:stretch;text-align:center;font-weight:900;font-style:italic;text-transform:uppercase;font-family:var(--display);font-size:17px;padding:11px;border-radius:999px;background:var(--lime);color:var(--ink)}
+.ch-card{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 12px 12px 12px;border-radius:20px;border:1.5px solid var(--line);color:var(--fg);cursor:pointer;
+  background:linear-gradient(100deg,color-mix(in srgb,var(--lime) 14%,#fff) 0,#fff 42%);box-shadow:0 10px 24px -20px rgba(0,0,0,.5);transition:transform .12s ease}
+.ch-go{flex:none;width:30px;height:30px;border-radius:50%;background:var(--night);color:var(--lime);display:grid;place-items:center;font-size:18px;font-weight:800}
+.ch-else{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px;border-radius:20px;border:1.5px dashed var(--ink);background:#fff;color:var(--fg);cursor:pointer;margin-top:4px}
+.ch-plus{flex:0 0 58px;width:58px;height:58px;border-radius:50%;background:var(--surface);display:grid;place-items:center;font-size:30px;font-weight:300;color:var(--ink)}
 .mlx-opts{display:flex;flex-direction:column;gap:8px;margin-bottom:6px}
 .mlx-opt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:12px 12px 12px 14px;border-radius:16px;border:1.5px solid var(--ink);background:#fff;color:var(--fg);cursor:pointer}
 .mlx-opt:active{transform:scale(.98)}
@@ -5821,9 +5848,11 @@ function mlxView(){
   else if(M.stage==="eat"&&!M.src){const rs=plannedMeals(x).map((r,k)=>({...r,k})).filter(r=>!r.done),fv=favsOf().filter(f=>!rs.some(r=>r.fav===f.id)),grid=mlxGrid(x);
     title="Choose your food.";sub=grid?"Tap everything that's in it.":"Pick what you're having. Next you'll see exactly what to prep.";
     body=grid?`${rs.length||fv.length?`<button class="link mb-back" data-mlx="nogrid">‹ Back to my meals</button>`:""}${foodGridHtml(M.items,'data-mlx="tile"')}${foodOwnHtml(M.items,'data-mlx="tile"',"mlx-own",'data-mlx="fown"')}`
-      :`${rs.length?`<span class="dox-lbl">Planned for today</span><div class="mlx-opts">${rs.map((r,j)=>mlxOpt(r.m,`data-mlx="chplan" data-i="${r.k}"`,j===0?"Next up":"Planned")).join("")}</div>`:""}
-        ${fv.length?`<span class="dox-lbl">Your meals</span><div class="mlx-opts">${fv.map(f=>mlxOpt(f,`data-mlx="chfav" data-id="${esc(f.id)}"`,"")).join("")}</div>`:""}
-        <button class="mlx-else" data-mlx="grid"><span><b>Something else?</b><small>Tap what's in it</small></span><span aria-hidden="true">›</span></button>`;
+      :`${rs.length?`<div class="ch-head"><span class="ch-ic" aria-hidden="true">📅</span><b>Planned for today</b><span class="ch-n">${rs.length}</span></div>
+          <div class="ch-list">${rs.map((r,j)=>mlxOpt(r.m,`data-mlx="chplan" data-i="${r.k}"`,j===0)).join("")}</div>`:""}
+        ${fv.length?`<div class="ch-head"><span class="ch-ic" aria-hidden="true">⭐</span><b>Your meals</b><span class="ch-n">${fv.length}</span></div>
+          <div class="ch-list">${fv.map(f=>mlxOpt(f,`data-mlx="chfav" data-id="${esc(f.id)}"`,false)).join("")}</div>`:""}
+        <button class="ch-else" data-mlx="grid"><span class="ch-plus" aria-hidden="true">+</span><span class="ch-t"><b>Something else?</b><small>Tap what's in it from your food list</small></span><span class="ch-go" aria-hidden="true">›</span></button>`;
     foot=grid?`${S.mlxErr?`<p class="dox-err" role="alert">${esc(S.mlxErr)}</p>`:""}<div class="mb-sum"><b>${M.items.length?M.items.length+" picked":"Nothing picked yet"}</b><small>${M.items.length?esc(M.items.join(", ")):"Tap what's in your meal"}</small></div><button class="dox-go" data-mlx="chown">Continue</button>`:""}
   else if(M.stage==="eat"){const m=mlxMeal(x)||{name:nm,items:[],from:""},its=m.items||[],c=itemFv(its),hasP=m.protein!=null&&m.protein!=="";title="Prep & eat.";sub="See exactly what you're preparing, then eat with your phone down.";
     body=`<div class="dox-card mlx-plan"><span class="dox-lbl">${esc(m.from)}</span><b>${esc(m.name)}</b>
@@ -5863,7 +5892,13 @@ function mlxMeal(x){const M=S.mlx;if(M.src==="plan"){const r=plannedMeals(x)[M.p
 const mlxProtFav=x=>{const m=mlxMeal(x);return m&&m.fav&&noProt(favById(m.fav))?m.fav:""};
 const itemFv=its=>({f:(its||[]).filter(isFruit).length,v:(its||[]).filter(isVeg).length});
 const mlxGrid=x=>{const M=S.mlx;return !M.src&&(!!M.grid||(!plannedMeals(x).some(r=>!r.done)&&!favsOf().length))};
-function mlxOpt(m,attr,tag){const c=itemFv(m.items),has=m.protein!=null&&m.protein!=="";return `<button class="mlx-opt" ${attr}><span class="mlx-opt-t">${tag?`<small>${tag}</small>`:""}<b>${esc(m.name||"Your meal")}</b><span>${esc((m.items||[]).join(", "))}</span>${c.f||c.v?`<span class="mlx-fv">${c.f?`${c.f} fruit`:""}${c.f&&c.v?" · ":""}${c.v?`${c.v} veg`:""}</span>`:""}</span><span class="mlx-opt-m">${has?`<b>${Number(m.protein)}g</b><small>protein</small>`:`<small>Protein when you log</small>`}</span><span class="mlx-opt-go" aria-hidden="true">›</span></button>`}
+// A meal to choose: an emoji plate, its name & what's in it, & chips for protein, fruit & veg. The next planned meal is the big one
+function mlxOpt(m,attr,hero){const c=itemFv(m.items),has=m.protein!=null&&m.protein!=="",its=m.items||[];
+  const chips=`<span class="ch-chips">${has?`<span class="ch-c p">💪 ${Number(m.protein)}g protein</span>`:`<span class="ch-c n">Protein when you log</span>`}${c.f?`<span class="ch-c f">🍓 ${c.f} fruit</span>`:""}${c.v?`<span class="ch-c v">🥦 ${c.v} veg</span>`:""}</span>`;
+  if(hero)return `<button class="ch-hero" ${attr}><span class="ch-pill">Next up</span>
+      <span class="ch-hero-top"><span class="ch-plate big" aria-hidden="true">${emStrip(its,4)}</span><span class="ch-t"><b>${esc(m.name||"Your meal")}</b><small>${esc(its.join(", "))}</small></span></span>
+      ${chips}<span class="ch-cta">Prep this meal <span aria-hidden="true">›</span></span></button>`;
+  return `<button class="ch-card" ${attr}><span class="ch-plate" aria-hidden="true">${emStrip(its,4)}</span><span class="ch-t"><b>${esc(m.name||"Your meal")}</b><small>${esc(its.join(", "))}</small>${chips}</span><span class="ch-go" aria-hidden="true">›</span></button>`}
 // Prep & eat: the planned meal with what to prep, or pick what you're having (favourites or foods). Protein comes after eating
 function mlxMealHtml(x){const M=S.mlx,rs=plannedMeals(x),pi=rs.findIndex(r=>!r.done),r=pi>=0?rs[pi]:null,fv=favsOf();
   if(r&&!M.pick){const its=r.m.items||[];return `<div class="dox-card mlx-plan"><span class="dox-lbl">Your planned meal</span><b>${esc(r.m.name||"Meal "+(r.slot+1))}</b>${r.m.protein!=null&&r.m.protein!==""?`<span>${Number(r.m.protein)}g protein</span>`:""}
