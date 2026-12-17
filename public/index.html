@@ -5853,10 +5853,10 @@ const sleptOf=x=>Number((x.log||{}).slept_mins)||sleptMinsOf(x);
 function slxOx(d){return [...oxyOf(d.log),...(d.last?oxyOf(curCtx().log).filter(o=>o.from==="pm"):[])].filter(o=>o.from==="pm")}
 function slxView(){const d=slxDay();if(!d){S.slx=false;return ""}const l=d.log,inC=S.xAnim?" in":"";S.xAnim=false;
   const w=l.tmr_wake||"";let cue,title,sub,body="",foot="";
-  if(!l.e5){cue="🌙";title="Ready to sleep.";sub="Phone down, lights off. Tap I'm going to sleep & your full body scan starts.";
-    body=w?`<div class="slx-sum"><div><small>Alarm set for</small><b>${esc(w)}</b></div><div><small>Sleep now & you'll get</small><b>${sleepUntil(w)}</b></div></div>
+  if(!l.e5){cue="🌙";title="Ready to sleep.";sub="Rate your state, check your alarm, then tap I'm going to sleep & your full body scan starts.";
+    body=`<span class="dox-lbl">Where are you now? Rate your state, 1 to 10</span>${nsScale(Number(l.pm_state)||0,n=>`data-slx="state" data-v="${n}"`)}`+(w?`<div class="slx-sum"><div><small>Alarm set for</small><b>${esc(w)}</b></div><div><small>Sleep now & you'll get</small><b>${sleepUntil(w)}</b></div></div>
       ${S.slxAlarm?alarmHtml(w,'data-slx="wq"',"slx-wake"):`<button class="link slx-chg" data-slx="chalarm">Change my alarm</button>`}`
-      :`<p class="dox-note">No alarm set in Day Close. Set it here.</p>${alarmHtml("",'data-slx="wq"',"slx-wake")}`;
+      :`<p class="dox-note">No alarm set in Day Close. Set it here.</p>${alarmHtml("",'data-slx="wq"',"slx-wake")}`);
     body+=`<div class="eve-row"><span class="eve-ic" aria-hidden="true">🎧</span><div><b>Then your full body scan</b><span>A guided audio to switch your body off & take you to sleep. Headphones in if you like.</span></div></div>`;
     foot=`<button class="dox-go slx-go" data-slx="sleep">🌙 I'm going to sleep</button>`}
   else{cue="🌙";title="Sleep well.";sub=`You went to sleep at ${esc(l.e5)}. Your day is done.`;
@@ -5872,7 +5872,8 @@ function slxClick(b){const a=b.dataset.slx,d=slxDay();S.slxErr="";if(!d)return;c
   if(a==="close"){S.slx=false;return render()}
   if(a==="chalarm"){S.slxAlarm=true;return render()}
   if(a==="wq"){put("tmr_wake",b.dataset.v);return render()}
-  if(a==="sleep"){const el=root.querySelector("#slx-wake");if(el&&el.value)put("tmr_wake",el.value);if(!(el&&el.value)&&!l.tmr_wake){S.slxErr="Set your alarm first";return render()}
+  if(a==="state"){put("pm_state",Number(b.dataset.v));put("pm_state_at",nowHHMM());return render()}
+  if(a==="sleep"){if(!l.pm_state){S.slxErr="Rate your state first";window.scrollTo(0,0);return render()}const el=root.querySelector("#slx-wake");if(el&&el.value)put("tmr_wake",el.value);if(!(el&&el.value)&&!l.tmr_wake){S.slxErr="Set your alarm first";return render()}
     const t=nowHHMM();put("e5",t);put("e5_part","");put("sleep_at",new Date().toISOString());put("body_scan",t);S.slx=false;S.slxAlarm=false;window.scrollTo(0,0);render();return scanOpen(d)}
   if(a==="scan"){if(!l.body_scan)put("body_scan",nowHHMM());S.slx=false;render();return scanOpen(d)}
   if(a==="undo"){put("e5","");put("sleep_at","");put("body_scan","");return render()}}
