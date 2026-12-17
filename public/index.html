@@ -915,6 +915,17 @@ body.has-bnav .col{max-width:560px}
 .ex-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:178px;text-align:left;padding:14px;border-radius:20px;border:0;color:var(--on-night);cursor:pointer;background:radial-gradient(120% 90% at 85% 110%,color-mix(in srgb,var(--lime) 50%,transparent) 0%,transparent 60%),linear-gradient(160deg,#0b0b0b 0%,#121212 50%,#1d2a06 85%,#3d5c08 115%);box-shadow:0 14px 28px -20px rgba(0,0,0,.6);transition:transform .12s ease}
 .ex-card:active{transform:scale(.97)}
 .ex-card.wide{grid-column:1/-1;min-height:128px}
+.wko-card.hero{background:linear-gradient(160deg,#fff 55%,var(--lime-dim))}
+.wko-card.done-ish{background:var(--night);color:var(--on-night);border:0}
+.wko-top{display:flex;gap:12px;align-items:center}
+.wko-ic{flex:none;width:46px;height:46px;border-radius:14px;background:var(--lime);color:var(--ink);display:grid;place-items:center}
+.wko-ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.wko-card.done-ish .eyebrow{color:var(--lime)}
+.wko-t{display:block;font-family:var(--display);font-style:italic;font-weight:900;text-transform:uppercase;font-size:24px;line-height:1;margin:2px 0}
+.wko-s{font-size:13px;opacity:.8}
+.wko-act{display:flex;flex-wrap:wrap;gap:6px 16px}.wko-card.done-ish .link{color:var(--lime)}
+.tm-fromplan{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:14px;background:var(--lime);color:var(--ink);font-size:13.5px;margin-bottom:6px}
+.tm-fromplan .link{color:var(--ink);font-weight:800}
 .pl-cal{display:flex;flex-direction:column;gap:10px;margin:0 -6px}
 .pl-mon{font-family:var(--display);font-style:italic;font-weight:900;text-transform:uppercase;font-size:20px;padding:0 6px}
 .pl-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
@@ -3567,7 +3578,7 @@ function trainingView(){
   return `<div class="stack">
     <div class="tab-head"><div><h1 class="display">Workout</h1><p class="muted">Every bit of effort driven by glycogen-fuelled muscle, with no energy wasted on your nervous system. Tick each step as you go.</p></div></div>
     ${x&&x.dn>0?dayNav(x):""}
-    ${x&&x.dn>0&&x.log.train_plan&&x.log.train_plan.on?`<div class="golink lime"><div><b>${x.log.train_plan.on==="yes"?`Planned: ${esc(x.log.train_plan.what||"Training")}${x.log.train_plan.time?" at "+esc(x.log.train_plan.time):""}`:"Planned: Rest day"}</b><span>From your plan. Change it in Subconscious, Plan ahead.</span></div></div>`:""}
+    ${x&&x.dn>0&&x.log.train_plan&&x.log.train_plan.on?`<div class="golink lime"><div><b>${x.log.train_plan.on==="yes"?`Planned: ${esc(x.log.train_plan.what||"Training")}${x.log.train_plan.time?" at "+esc(x.log.train_plan.time):""}`:"Planned: Rest day"}</b><span>From your plan. Change it in Plan your days on Explore.</span></div></div>`:""}
     ${musicCue("train")}
     <div class="wk-key"><span class="tone-up">Arousal inducing: Stimulate</span><span class="tone-centre">Centring: Maintain balance</span><span class="tone-down">Arousal reducing: Calm</span></div>
     ${x&&x.dn>0?workoutCard(x):`<p class="muted">Workout logging starts on Day 1.</p>`}
@@ -4264,7 +4275,7 @@ function todayView(){
     ${DOX()&&dn>0&&dn===today&&slxDay()&&slxDay().last?slxCard(x):""}
     ${DOX()&&dn>0&&dn===today?doxOpenCard(x,st):pblock("morning",1,st.morning,stepsView("morning",x),log)}
     ${st.morning==="done"&&!S.open.morning&&dn>0&&!allDone&&!(DOX()&&dn===today)?`<div class="signoff"><b>Your day is open.</b><span>Now go and live it. Use the tabs when you need to and keep the Tracker updated. Open Day Close when your day is done.</span></div>`:""}
-    ${DOX()&&dn>0&&dn===today?mlxCard(x,st):dn>0&&st.morning==="done"&&!allDone?quietDay(x):""}
+    ${DOX()&&dn>0&&dn===today?mlxCard(x,st)+wkoCard(x):dn>0&&st.morning==="done"&&!allDone?quietDay(x):""}
     ${(()=>{const nx=AS_SLOTS.find(([sl,lb,d])=>d===dn+1&&d>0);return dn===today&&nx&&!assessOf(c.id)[nx[0]]&&st.evening!=="done"?`<div class="ck-heads"><span class="eyebrow">Heads up</span><b>Tomorrow is check-in day</b><span>It's your Week ${nx[2]/7} check-in: Your steps and screen time, 20 quick questions and three in your own words. About 5 minutes, any time tomorrow. Have your step count and screen time handy.</span></div>`:""})()}
     ${DOX()&&dn>0&&dn===today?dcxCard(x,st)+slxCard(x,true):""}
     ${DOX()&&dn>0&&dn===today?"":pblock("evening",dn===0?0:2,st.evening,stepsView("evening",x),log,dn===0?{name:"Setup day",goal:"Get ready for Day 1",intro:"Plan your food for tomorrow, plan your morning, then bring it down tonight. Three steps."}:null)}
@@ -4392,7 +4403,7 @@ function askHtml(a,log,wk,locked){
         ${mode==="favs"?`${tf.length?`<span class="tm-lbl">Tomorrow's meals</span>${tmCards(tmrRows(log),true,dis,log)}`:""}
           <span class="tm-lbl">Tap a meal to add it as Meal ${tf.length+1}${tf.length<MIN_MEALS?` · ${MIN_MEALS-tf.length} more to go`:""}</span><div class="tm-pick">${favs.map(f=>{const n=tf.filter(x=>x===f.id).length;return `<button class="tm-fav" data-tfadd="${f.id}" ${dis}><span class="mfav-em" aria-hidden="true">${emStrip(f.items)}</span><span class="tm-t"><b>${esc(f.name)}</b><small>${esc((f.items||[]).join(", "))}</small><small class="tm-p">${protTxt(f)}${n?` · <span class="tm-in">${TICK} ${n>1?"Added ×"+n:"Added"}</span>`:""}</small></span><span class="tm-add" aria-hidden="true">+</span></button>`}).join("")}</div>`:""}
         <div class="opts"><button class="link" data-guidepage="meals" data-gomseg="favs" ${dis}>${favs.length?"Add more favourites":"Create favourites"}</button><button class="link" data-guidepage="meals" data-gomseg="plans" ${dis}>${plans.length?"Build another meal plan":"Build a meal plan"}</button></div></div>${shopHtml(log,dis)}`}
-    case"tmrworkout":{const w=tmrTrainOf(log);return `<div class="ask"><span class="ask-h">Is tomorrow a training day?</span>${w.ahead?`<small class="tm-ahead">${TICK} From your plan ahead. Change it here if things have moved.</small>`:""}<div class="opts tm-tr"><button class="chip" data-tmrtrain="yes" aria-pressed="${w.on==="yes"}" ${dis}>🏋️ Training day</button><button class="chip" data-tmrtrain="no" aria-pressed="${w.on==="no"}" ${dis}>🌙 Rest day</button></div>
+    case"tmrworkout":{const w=tmrTrainOf(log);return `<div class="ask"><span class="ask-h">Is tomorrow a training day?</span>${w.ahead?`<small class="tm-ahead">${TICK} From Plan your days. Change it here if things have moved.</small>`:""}<div class="opts tm-tr"><button class="chip" data-tmrtrain="yes" aria-pressed="${w.on==="yes"}" ${dis}>🏋️ Training day</button><button class="chip" data-tmrtrain="no" aria-pressed="${w.on==="no"}" ${dis}>🌙 Rest day</button></div>
       ${w.on==="yes"?`<small class="muted" style="font-weight:600">You'll tick your pre-workout & post-workout meals next.</small>`:""}
       ${w.on==="yes"?`<div class="nums"><label class="ask" for="tw-what"><span>What are you training?</span><input class="input" id="tw-what" data-tmrw="what" value="${esc(w.what||"")}" placeholder="e.g. Legs" ${dis}></label><label class="ask" for="tw-time"><span>What time are you training?</span><input class="input" type="time" id="tw-time" data-tmrw="time" value="${esc(w.time||"")}" ${dis}></label></div>`:""}</div>`}
     case"startstate":{const v=Number(log.am_state2);if(!v)return "";
@@ -5544,12 +5555,18 @@ function doxCard2(){const all=!(DATA.settings&&DATA.settings.dox==="test"),arm=S
 /* ---------- Full-screen Day Close: the same steps & questions as the list, one at a time ----------
    Uses the same switch as full-screen Day Open. Tomorrow's questions are split into short screens. */
 const dcxKey=()=>"pr_dcx_"+(DATA&&DATA.me?DATA.me.id:"");
+// Screens already answered elsewhere (training planned in Plan your days) are skipped. "Change" on the food screen brings it back.
+const tmrSkip=(l,k)=>!S.dcxShowTrain&&!!DCX_TMR[k].skip&&DCX_TMR[k].skip(l);
+const tmrNext=(l,k)=>{for(let j=k+1;j<DCX_TMR.length;j++)if(!tmrSkip(l,j))return j;return -1};
+const tmrPrev=(l,k)=>{for(let j=k-1;j>=0;j--)if(!tmrSkip(l,j))return j;return -1};
+const tmrList=l=>DCX_TMR.map((q,k)=>k).filter(k=>!tmrSkip(l,k));
 // Plan tomorrow, in this order. ic is the small icon on each screen.
 const DCX_TMR=[
   {t:"Set your alarm.",s:"What time do you need to be up tomorrow? Then you know when to be asleep.",ks:["tmr_wake"],alarm:true,ic:"⏰",nm:"Alarm"},
   {t:"Your intention.",s:"One line to carry into tomorrow.",ks:["intentions"],ic:"🎯",nm:"Intention"},
   {t:"Your first move.",s:"What gets you up: how you'll get your heart rate up when you wake.",ks:["tmr_up"],ic:"⚡",nm:"First move"},
-  {t:"Tomorrow's training.",s:"Training day or rest day? If you're training, what & what time. It sets up tomorrow's meals.",ks:["_tmrwk"],ic:"🏋️",nm:"Training"},
+  {t:"Tomorrow's training.",s:"Training day or rest day? If you're training, what & what time. It sets up tomorrow's meals.",ks:["_tmrwk"],ic:"🏋️",nm:"Training",
+    skip:l=>{const w=tmrTrainOf(l);return !!w.ahead&&(w.on==="no"||(w.on==="yes"&&!!w.time))}},
   {t:"Tomorrow's food.",s:"Plan every meal. If you eat something different, you can swap it when you log it.",ks:["_tmrmeals"],ic:"🍽️",nm:"Food"},
   {t:"Tomorrow's to-dos.",s:"Bring over what you didn't get done today, then add anything new.",ks:["_copytodos","tmr_todos"],ic:"📝",nm:"To-dos"}];
 // The alarm screen (Day Close, & Sleep only if it was never set): big time box, quick picks & when to be asleep
@@ -5569,7 +5586,8 @@ function dcxGo(l,k){const fr=dcxFront(l);S.dcxAt=k>=fr?null:k;S.dcxEveScr=false;
 function dcxSave(){try{localStorage.setItem(dcxKey(),JSON.stringify({dk:curCtx().dk,sub:S.dcxSub||0}))}catch(e){}}
 function dcxView(){
   const x=curCtx(),l=x.log,front=dcxFront(l),rv=S.dcxRev&&dcDone(l)&&!dcLegacy(l);if(!rv&&(front>=DC_STEPS.length||dcDone(l))){S.dcx=false;S.dcxAt=null;S.dcxRev=false;return ""}
-  const i=dcxAt(l),rev=i<front,s=DC_STEPS[i],n=i+1,sub=Math.min(S.dcxSub||0,DCX_TMR.length-1),key=s.id+(s.id==="e3"?sub:"")+(S.dcxEveScr?"eve":""),anim=S.dcxLast!==key;S.dcxLast=key;
+  const i=dcxAt(l),rev=i<front,s=DC_STEPS[i],n=i+1;let sub=Math.min(S.dcxSub||0,DCX_TMR.length-1);if(s.id==="e3"&&tmrSkip(l,sub)){const nx=tmrNext(l,sub);sub=nx>=0?nx:Math.max(0,tmrPrev(l,sub));S.dcxSub=sub}
+  const key=s.id+(s.id==="e3"?sub:"")+(S.dcxEveScr?"eve":""),anim=S.dcxLast!==key;S.dcxLast=key;
   let title="",sb="",body="",foot="",band="",kick=`${rv?"Changing Day Close":"Day Close"} · Step ${n} of ${DC_STEPS.length}`;
   if(s.id==="e0"){title="Your main stress is done.";sb="Once work, or the most stressful part of your day, is over, tick it off. Your evening's still yours: train, see people, get things done. You're just winding down from the hardest part.";
     body=`<span class="dox-lbl">What was it today? (optional)</span><div class="opts dc-what">${["Work","Study","Looking after others","Something else"].map(w=>`<button class="chip" data-dcx="stresswhat" data-v="${w}" aria-pressed="${l.stress_what===w}">${w}</button>`).join("")}</div>
@@ -5593,10 +5611,12 @@ function dcxView(){
   else if(s.id==="e1"){title="Close the day.";sb="Update your numbers, then look back over your day.";body=EVENING[0].asks.map(a=>askHtml(a,l,x.wk,false)).join("");foot=`<button class="dox-go" ${rev?'data-dcx="fwd"':'data-step="e1"'}>Next</button>`}
   else if(s.id==="e2"){title="Put the day down.";sb="Review your to-do list, then summarise your day, or mark it done if you journal elsewhere.";body=EVENING[1].asks.map(a=>askHtml(a,l,x.wk,false)).join("");foot=`<button class="dox-go" ${rev?'data-dcx="fwd"':'data-step="e2"'}>Next</button>`}
   else if(s.id==="e3"){const q=DCX_TMR[sub];title=q.t;sb=q.s;kick=`${rv?"Changing Day Close":"Day Close"} · Step 4 of ${DC_STEPS.length}`;
-    band=`<div class="tmr-band${sub?"":" first"}"><div class="tmr-band-top"><span class="tmr-band-k">🌅 Plan tomorrow</span><span class="tmr-band-n">${sub+1} of ${DCX_TMR.length}</span></div>
+    const tl=tmrList(l),pos=Math.max(0,tl.indexOf(sub));
+    band=`<div class="tmr-band${sub?"":" first"}"><div class="tmr-band-top"><span class="tmr-band-k">🌅 Plan tomorrow</span><span class="tmr-band-n">${pos+1} of ${tl.length}</span></div>
       ${sub?"":`<p>Today's done. Now set tomorrow up, so you wake up knowing exactly what to do.</p>`}
-      <ol class="tmr-steps">${DCX_TMR.map((t,k)=>`<li class="${k<sub?"on":k===sub?"cur":""}"><i></i><span>${t.nm}</span></li>`).join("")}</ol></div>`;if(S.dcxErr&&!TMR_ASKS.some(t=>q.ks.includes(t.k)&&t.req&&!t.req(l)))S.dcxErr="";
-    body=q.alarm?alarmHtml(l.tmr_wake,'data-dcx="wq"',"dcx-wake"):q.ks.map(k=>TMR_ASKS.find(a=>a.k===k)).filter(Boolean).map(a=>askHtml(a,l,x.wk,false)).join("");
+      <ol class="tmr-steps" style="grid-template-columns:repeat(${tl.length},1fr)">${tl.map(k=>`<li class="${k<sub?"on":k===sub?"cur":""}"><i></i><span>${DCX_TMR[k].nm}</span></li>`).join("")}</ol></div>`;if(S.dcxErr&&!TMR_ASKS.some(t=>q.ks.includes(t.k)&&t.req&&!t.req(l)))S.dcxErr="";
+    const trK=DCX_TMR.findIndex(t=>t.nm==="Training"),trW=tmrTrainOf(l),fromPlan=q.ks.includes("_tmrmeals")&&tmrSkip(l,trK)?`<div class="tm-fromplan"><span>${TICK} <b>${trW.on==="yes"?`Training tomorrow: ${esc(trW.what||"Training")}${trW.time?" at "+esc(trW.time):""}`:"Rest day tomorrow"}</b> · from Plan your days</span><button class="link" data-dcx="showtrain">Change</button></div>`:"";
+    body=fromPlan+(q.alarm?alarmHtml(l.tmr_wake,'data-dcx="wq"',"dcx-wake"):q.ks.map(k=>TMR_ASKS.find(a=>a.k===k)).filter(Boolean).map(a=>askHtml(a,l,x.wk,false)).join(""));
     const nd=TMR_ASKS.find(t=>q.ks.includes(t.k)&&t.nudge&&!t.nudge(l)),nudged=nd&&S.dcxNudge===sub;
     if(nudged)body+=`<div class="dox-soft" role="status"><b>${esc(nd.nudgeMsg(l))}</b><span>We really want you to plan your meals the night before: it's what makes tomorrow easy. You can skip it for now if you need to.</span></div>`;
     foot=`<button class="dox-go" data-dcx="tnext">${nudged?"Skip for now":"Next"}</button>`}
@@ -5616,20 +5636,21 @@ function dcxView(){
       <div class="dox-foot">${foot}</div></div></div>`}
 function dcxClick(b){const a=b.dataset.dcx,x=curCtx(),l=x.log;S.dcxErr="";
   if(a==="list"){if(dcLegacy(l)){S.dcxList=!S.dcxList;S.open={...(S.open||{}),evening:S.dcxList};return render()}
-    S.dcxList=false;S.dcx=true;S.dcxRev=true;S.dcxAt=0;S.dcxSub=0;S.dcxEveScr=false;S.dcxNudge=null;S.dox=false;S.dcxAnim=true;S.dcxLast=null;window.scrollTo(0,0);render();setTimeout(()=>{S.dcxAnim=false},700);return}
+    S.dcxList=false;S.dcx=true;S.dcxRev=true;S.dcxAt=0;S.dcxSub=0;S.dcxShowTrain=false;S.dcxEveScr=false;S.dcxNudge=null;S.dox=false;S.dcxAnim=true;S.dcxLast=null;window.scrollTo(0,0);render();setTimeout(()=>{S.dcxAnim=false},700);return}
   if(a==="revdone"||(a==="close"&&S.dcxRev)){S.dcx=false;S.dcxRev=false;S.dcxAt=null;toast("Changes saved");window.scrollTo(0,0);return render()}
-  if(a==="open"){S.dcx=true;S.dox=false;S.dcxAnim=true;S.dcxLast=null;S.dcxAt=null;S.dcxEveScr=false;S.dcxRev=false;try{const v=JSON.parse(localStorage.getItem(dcxKey())||"null");S.dcxSub=v&&v.dk===x.dk?v.sub||0:0}catch(e){S.dcxSub=0}dcxSave();render();setTimeout(()=>{S.dcxAnim=false},700);return}
+  if(a==="open"){S.dcx=true;S.dox=false;S.dcxAnim=true;S.dcxLast=null;S.dcxAt=null;S.dcxEveScr=false;S.dcxRev=false;S.dcxShowTrain=false;try{const v=JSON.parse(localStorage.getItem(dcxKey())||"null");S.dcxSub=v&&v.dk===x.dk?v.sub||0:0}catch(e){S.dcxSub=0}dcxSave();render();setTimeout(()=>{S.dcxAnim=false},700);return}
   if(a==="closeday"||(a==="close"&&S.dcxEveScr)){if(!l.dc_state){S.dcxEveScr=false;S.dcxErr="Rate your state first";return render()}
     edit("e4",nowHHMM());S.dcxNudge=null;S.dcxEveScr=false;S.dcx=false;try{localStorage.removeItem(dcxKey())}catch(e){}toast("Day closed. Enjoy your evening");window.scrollTo(0,0);return render()}
   if(a==="close"){S.dcx=false;toast("Your place is saved. Carry on any time");return render()}
   if((a==="back"||a==="tback")&&S.dcxEveScr){S.dcxEveScr=false;S.dcxNudge=oxyOf(l).some(o=>o.from==="dc")?null:"e4";window.scrollTo(0,0);return render()}
-  if(a==="back"||a==="tback"){const i=dcxAt(l);if(DC_STEPS[i].id==="e3"&&(S.dcxSub||0)>0){S.dcxSub--;return dcxGo(l,i)}
+  if(a==="showtrain"){S.dcxShowTrain=true;S.dcxSub=DCX_TMR.findIndex(t=>t.nm==="Training");S.dcxNudge=null;window.scrollTo(0,0);return render()}
+  if(a==="back"||a==="tback"){const i=dcxAt(l),pv=tmrPrev(l,S.dcxSub||0);if(DC_STEPS[i].id==="e3"&&pv>=0){S.dcxSub=pv;return dcxGo(l,i)}
     if(i<=0)return render();if(DC_STEPS[i-1].id==="e3")S.dcxSub=DCX_TMR.length-1;return dcxGo(l,i-1)}
   if(a==="fwd"){const k=dcxAt(l)+1;if(DC_STEPS[k]&&DC_STEPS[k].id==="e3")S.dcxSub=0;return dcxGo(l,k)}
   if(a==="wq"){edit("tmr_wake",b.dataset.v);return render()}
   if(a==="tnext"){const q=DCX_TMR[S.dcxSub||0];if(q.alarm){const el=root.querySelector("#dcx-wake");if(el&&el.value)edit("tmr_wake",el.value)}const l2=curCtx().log,miss=TMR_ASKS.filter(t=>q.ks.includes(t.k)&&t.req&&!t.req(l2));if(miss.length){const m=miss[0].reqMsg;S.dcxErr=typeof m==="function"?m(l2):m;return render()}
     const nd=TMR_ASKS.find(t=>q.ks.includes(t.k)&&t.nudge&&!t.nudge(l2));if(nd&&S.dcxNudge!==(S.dcxSub||0)){S.dcxNudge=S.dcxSub||0;return render()}S.dcxNudge=null;
-    if((S.dcxSub||0)<DCX_TMR.length-1){S.dcxSub=(S.dcxSub||0)+1;dcxSave();window.scrollTo(0,0);return render()}
+    const nx=tmrNext(l2,S.dcxSub||0);if(nx>=0){S.dcxSub=nx;dcxSave();window.scrollTo(0,0);return render()}
     const gap=DCX_TMR.findIndex(q2=>TMR_ASKS.some(t=>q2.ks.includes(t.k)&&t.req&&!t.req(l2)));
     if(gap>=0){const t=TMR_ASKS.find(t=>DCX_TMR[gap].ks.includes(t.k)&&t.req&&!t.req(l2)),m=t.reqMsg;S.dcxSub=gap;S.dcxErr=typeof m==="function"?m(l2):m;dcxSave();window.scrollTo(0,0);return render()}
     const first=!l2.e3;if(first){edit("e3",nowHHMM());edit("e3_part","")}S.dcxSub=0;if(first)toast("Tomorrow's planned");return dcxGo(curCtx().log,DC_STEPS.findIndex(s=>s.id==="e4"))}
@@ -5839,6 +5860,16 @@ function mlxImmDone(kind,e){S.tab="today";
   if(kind.startsWith("mlxwalk:")){const eid=kind.slice(8);if(eid)mlxSetWalk(eid,{at:e.at,secs:e.secs||0,oid:e.id});const n=S.mlx&&S.mlx.eid===eid?S.mlx.n:0;
     if(n)return mlxClose(`Meal ${n} logged · walked ${e.secs?durTxt(e.secs):""}`.trim());toast("Walk logged"+(e.secs?" · "+durTxt(e.secs):""));return render()}
   render()}
+// Under the meals on The Reset, only on a training day (planned in Plan your days, or last night in Day Close)
+const todayTrain=x=>{const l=x.log,tp=l.train_plan;return tp&&tp.on?tp:(x.prev&&x.prev.tmr_workout&&x.prev.tmr_workout.on?x.prev.tmr_workout:{})};
+function wkoCard(x){const l=x.log,tp=todayTrain(x);if(tp.on!=="yes")return "";
+  const what=esc(tp.what||l.workout_name||"Your session"),steps=WORKOUT.reduce((a,ph)=>a+ph.steps.length,0),n=WORKOUT.reduce((a,ph)=>a+wkDone(l,ph),0);
+  if(l.train_done)return `<section class="dox-start wko-card done-ish"><div class="wko-top"><span class="wko-ic" aria-hidden="true">${ICO.dumbbell}</span><div><span class="eyebrow">Your workout · Done</span><b class="wko-t">${what}</b><span class="wko-s">Trained at ${esc(l.train_done)}${n&&!l.train_quick?` · ${n} of ${steps} steps`:""}</span></div></div>
+    <div class="wko-act"><button class="link" data-tab="training">See your workout ›</button>${l.train_quick?`<button class="link" data-wklog="undo">Logged by mistake? Undo</button>`:""}</div></section>`;
+  return `<section class="dox-start hero wko-card"><span class="eyebrow">Your workout · Training day</span><h2 class="display dox-h">${what}.</h2>
+    <p class="muted" style="margin:0;font-size:14px">${tp.time?`Planned for <b>${esc(tp.time)}</b>. `:""}${n?`${n} of ${steps} steps ticked so far.`:"Before, the session itself, then come down. Tick each step as you go."}</p>
+    <button class="dox-go" data-tab="training">${n?"Carry on with my workout":"Start workout"}</button>
+    <button class="link" data-wklog="done" style="align-self:flex-start">Already trained? Log your workout</button></section>`}
 // The middle of the Process page: your meals, each tracked full screen
 function mlxCard(x,st){const l=x.log,fe=l.food_entries||[],M=S.mlx&&S.mlx.dk===x.dk?S.mlx:null,n=fe.length+1;
   const rows=fe.map((f,i)=>{const w=f.walk,wt=w&&typeof w==="object"?`walked ${w.secs?durTxt(w.secs):""}`.trim():w==="none"?"no walk":i===0?"":w==="later"?"walk to do":"";
@@ -6227,6 +6258,8 @@ root.addEventListener("click",e=>{
   if(b.dataset.trainstart){edit("train_start",nowHHMM());S.wopen=true;return render()}
   if(b.dataset.wopen){S.wopen=!S.wopen;return render()}
   if(b.dataset.trainafter){edit("tmr_train_after",Number(b.dataset.trainafter));return render()}
+  if(b.dataset.wklog){const l=curCtx().log;if(b.dataset.wklog==="undo"){edit("train_done","");edit("train_quick","");toast("Workout un-logged");return render()}
+    const tp=todayTrain(curCtx());edit("train_done",nowHHMM());edit("train_quick",true);if(!l.workout_name&&tp.what)edit("workout_name",tp.what);toast("Workout logged");return render()}
   if(b.dataset.traintick){const l=curCtx().log,t=l.train_done?"":nowHHMM();edit("train_skip","");edit("train_pre",t);edit("train_wo",t);edit("train_base",t);edit("train_done",t);if(!l.train_start&&!l.train_done)edit("train_start",nowHHMM());S.wopen=false;return render()}
   if(b.dataset.plancopy){const l=curCtx().log,src=copySource(l),plan=planFoodsOf(l),times=(l.plan_times||[]).slice();while(times.length<MAX_MEALS)times.push("");
     const put=(i,m)=>{plan[i]=JSON.parse(JSON.stringify(m.foods||{}));if(m.time)times[i]=m.time};
