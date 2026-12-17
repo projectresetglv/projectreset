@@ -930,6 +930,10 @@ body.has-bnav .col{max-width:560px}
 .dox-start .dc-sum b{font-size:32px}.dox-start .dc-sum small{font-size:12px}
 .dox .dc-today>b{font-size:34px}
 .dc-chg{align-self:flex-start;font-weight:700}
+.mlx-prep{display:flex;flex-wrap:wrap;gap:6px}
+.mlx-prep span{font-size:13.5px;font-weight:700;padding:6px 11px;border-radius:999px;background:var(--lime);color:var(--ink);border:1px solid var(--ink)}
+.mlx-calm{background:var(--night);color:var(--on-night);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;text-align:left}
+.mlx-calm b{font-size:16px;color:var(--lime)}.mlx-calm p{margin:0;font-size:14px;line-height:1.45;opacity:.9}.mlx-calm small{font-size:12.5px;opacity:.7}
 .tmr-steps{gap:3px}.tmr-steps span{font-size:9px;letter-spacing:-.01em;text-overflow:clip}
 .tmr-band{padding-left:12px;padding-right:12px}
 .dc-card.due{background:linear-gradient(160deg,#fff 30%,var(--lime))}
@@ -5785,15 +5789,21 @@ function mlxStart(){const l=curCtx().log;S.mlx={stage:"state",n:(l.food_entries|
 function mlxEntry(){const l=curCtx().log;return S.mlx&&S.mlx.eid?(l.food_entries||[]).find(f=>f.id===S.mlx.eid):null}
 function mlxView(){
   const x=curCtx(),l=x.log,M=S.mlx;if(!M){S.mlxOpen=false;return ""}
-  const pk=M.stage==="log"&&mlxPicking(x),nm="Meal "+M.n,v=Number(M.zone)||0,fresh=!M.rerate||M.rated,steps=["state","eat","log","water","move"],i=steps.indexOf(M.stage),anim=S.mlxLast!==M.stage;S.mlxLast=M.stage;
+  if(M.stage==="log"&&M.planI==null&&!(M.items||[]).length)M.stage="eat";
+  // Four steps: state, prep & eat (your planned meal or what you're having, then eat), water, walk. "log" only asks the protein if it isn't known
+  const pk=M.stage==="eat"&&mlxPicking(x),nm="Meal "+M.n,v=Number(M.zone)||0,fresh=!M.rerate||M.rated,steps=["state","eat","water","move"],i=Math.max(0,steps.indexOf(M.stage==="log"?"eat":M.stage)),anim=S.mlxLast!==M.stage;S.mlxLast=M.stage;
   let title="",sub="",body="",foot="",cue="🍽️",tint="down";
   if(M.stage==="state"){cue="🧘";title="Check your state.";sub="Rate your zone, 1 to 10. Under 6 and you're good to eat.";
     body=`${M.rerate?`<div class="rerate-note">${TICK} ${esc(M.rerate)}. Now rate where you are again.</div>`:""}${doxZone(fresh?v:0,"mlxzone").replace(/data-dox=/g,"data-mlx=")}`;
     if(fresh&&v>=6){const E=EAT_LVL[Math.min(10,v)].map(downHere);body+=`<div class="golink eat-lvl lvl-${Math.min(v,9)}"><div><b>${E[0]}</b><span>You're at ${v}. ${esc(E[1])}</span></div></div><span class="dox-lbl dn-lbl">Bring it down: swipe through & tap Start on one</span>${oxCardRow(OXYGEN.find(G=>G.g==="down"),oxyOf(l),it=>`data-mlx="downgo" data-v="${esc(it)}"`,"mlx-down")}`;
       foot=`<button class="link" data-mlx="anyway">Eat anyway</button>`}
     else if(fresh&&v){body+=`<div class="dox-ok">${TICK} You're good to eat.</div>`;foot=`<button class="dox-go" data-mlx="toeat">I'm ready to eat</button>`}}
-  else if(M.stage==="eat"){title="Eat with attention.";sub="Notice the flavour, texture & aroma. Put your phone down while you eat.";body=`<p class="dox-note">Come back when you've finished.</p>`;foot=`<button class="dox-go" data-mlx="eaten">I've finished eating</button>`}
-  else if(M.stage==="log"){title="Log "+nm+".";sub="What did you eat?";body=mlxFoodHtml(x);if(mlxPicking(x)){sub="Tap everything that was in it.";foot=`${foodSumHtml(M.items,M.protein,S.mlxErr)}<button class="dox-go" data-mlx="logmeal">Log ${nm}</button>`}}
+  else if(M.stage==="eat"){const pick=mlxPicking(x);title="Prep & eat.";sub=pick?"What are you having? Tap a favourite, or what's in it.":"Here's what you planned. Prep it, then eat it with your phone down.";
+    body=mlxMealHtml(x)+`<div class="mlx-calm"><b>📵 Phone down. Stress low.</b><p>While you prepare & eat your meal, stay in your conscious mind & your parasympathetic (rest & digest) state. Don't let back in anything you've just cleared from your subconscious. Allow this time for yourself: to digest & utilise the food for your sole intention, with your nervous system in your control.</p><small>Come back & tap below once you've finished.</small></div>`;
+    foot=`${pick?`${S.mlxErr?`<p class="dox-err" role="alert">${esc(S.mlxErr)}</p>`:""}<div class="mb-sum"><b>${M.fav&&M.name?esc(M.name):M.items.length?M.items.length+" picked":"Nothing picked yet"}</b><small>${M.items.length?esc(M.items.join(", ")):"Tap a favourite or what's in it"}</small></div>`:""}<button class="dox-go" data-mlx="eaten">I've finished eating</button>`}
+  else if(M.stage==="log"){const r=M.planI!=null&&!M.pick?plannedMeals(x)[M.planI]:null,its=r?r.m.items||[]:M.items;title="Log the protein.";sub="How much protein was in "+(r?esc(r.m.name||nm):"your meal")+"?";
+    body=`<div class="dox-card"><span class="dox-lbl">${nm}</span><b>${esc(r?r.m.name||nm:M.name||nm)}</b><span>${esc(its.join(", "))}</span></div>${protPickHtml(M.protein,'data-mlx="pq"',"mlx-prot",true)}`;
+    foot=`<button class="dox-go" data-mlx="logprot">Log ${nm}</button>`}
   else if(M.stage==="water"){const w=Number(l.water)||0,t=Number(x.wk.water)||0,pc=t?Math.min(100,Math.round(w/t*100)):0;cue="💧";tint="centre";title="Water update.";sub="How much have you drunk since your last update?";
     body=`<div class="dox-card mlx-water"><span class="dox-lbl">Today so far</span><b class="mlx-wv">${w.toLocaleString("en-GB",{maximumFractionDigits:2})}L${t?` <span>of ${t}L</span>`:""}</b>${t?`<span class="pst-dcb"><i style="width:${pc}%;background:${PST_COL.water}"></i></span>`:""}</div>
       <div class="mlx-wadd">${[250,500,750,1000].map(ml=>`<button class="dox-opt" data-mlx="water" data-v="${ml}">+ ${ml<1000?ml+"ml":"1L"}</button>`).join("")}</div>
@@ -5806,10 +5816,16 @@ function mlxView(){
   const inC=S.mlxAnim?" in":"";S.mlxAnim=false;
   return `<div class="dox st-${tint}${inC}" data-sk="mlx-${M.stage}${pk?"-pick":""}" role="dialog" aria-modal="true" aria-label="${nm}">
     <div class="dox-bg" aria-hidden="true"><span class="imm-blob b1"></span><span class="imm-blob b2"></span></div>
-    <div class="dox-in"><div class="dox-top"><button class="imm-x" data-mlx="close" aria-label="Close & save my place">×</button><span class="dox-kick">${nm} · Step ${i+1} of 5</span><span style="width:42px"></span></div>
+    <div class="dox-in"><div class="dox-top"><button class="imm-x" data-mlx="close" aria-label="Close & save my place">×</button><span class="dox-kick">${nm} · Step ${i+1} of ${steps.length}</span><span style="width:42px"></span></div>
       <div class="dox-dash" aria-hidden="true">${steps.map((q,k)=>`<i class="${k<=i?"on":""}"></i>`).join("")}</div>
       <div class="dox-body${anim?" anim":""}"><span class="dox-cue" aria-hidden="true">${cue}</span><h1 class="dox-title">${title}</h1>${sub?`<p class="dox-sub">${sub}</p>`:""}${body}${S.mlxErr&&!pk?`<p class="dox-err" role="alert">${esc(S.mlxErr)}</p>`:""}</div>
-      <div class="dox-foot${pk?" mb-foot":""}">${foot}${i>0?`<button class="link mlx-back" data-mlx="back">‹ ${["","Back: rate again","Back","Back: change what I logged","Back to water"][i]}</button>`:""}</div></div></div>`}
+      <div class="dox-foot${pk?" mb-foot":""}">${foot}${i>0||M.stage==="log"?`<button class="link mlx-back" data-mlx="back">‹ ${M.stage==="log"?"Back to my meal":["","Back: rate again","Back: change my meal","Back to water"][i]}</button>`:""}</div></div></div>`}
+// Prep & eat: the planned meal with what to prep, or pick what you're having (favourites or foods). Protein comes after eating
+function mlxMealHtml(x){const M=S.mlx,rs=plannedMeals(x),pi=rs.findIndex(r=>!r.done),r=pi>=0?rs[pi]:null,fv=favsOf();
+  if(r&&!M.pick){const its=r.m.items||[];return `<div class="dox-card mlx-plan"><span class="dox-lbl">Your planned meal</span><b>${esc(r.m.name||"Meal "+(r.slot+1))}</b>${r.m.protein!=null&&r.m.protein!==""?`<span>${Number(r.m.protein)}g protein</span>`:""}
+      ${its.length?`<span class="dox-lbl" style="margin-top:6px">What to prep</span><div class="mlx-prep">${its.map(i=>`<span>${esc(i)}</span>`).join("")}</div>`:""}</div><button class="link" data-mlx="pick">Eating something different?</button>`}
+  return `${r?`<button class="link mb-back" data-mlx="unpick">‹ Back to my planned meal</button>`:""}${favTilesHtml(fv,'data-mlx="fav"',M.fav)}
+    ${fv.length?`<p class="dox-note mb-or">Or tap what's in it</p>`:""}${foodGridHtml(M.items,'data-mlx="tile"')}${foodOwnHtml(M.items,'data-mlx="tile"',"mlx-own",'data-mlx="fown"')}`}
 // The next planned meal in one tap, or pick favourites or foods from the list
 function mlxFoodHtml(x){const M=S.mlx,rs=plannedMeals(x),pi=rs.findIndex(r=>!r.done),r=pi>=0?rs[pi]:null,cats=FOOD_CATS.filter(c=>c.items&&c.items.length),fv=favsOf();
   if(r&&!M.pick)return `<div class="dox-card"><span class="dox-lbl">Your planned meal</span><b>${esc(r.m.name||"Meal "+(r.slot+1))}</b><span>${esc((r.m.items||[]).join(", "))}${r.m.protein!=null&&r.m.protein!==""?` · ${Number(r.m.protein)}g protein`:""}</span>
@@ -5834,15 +5850,24 @@ function mlxClick(b){const a=b.dataset.mlx,x=curCtx(),l=x.log,M=S.mlx;S.mlxErr="
   if(a==="downstart"){M.down=doxVal("#mlx-down");mlxSave();return immOpen(M.down,"down",{from:"tab",dox:"mlxdown"})}
   if(a==="downgo"){M.down=b.dataset.v;S.oxyFace=null;mlxSave();return immOpen(M.down,"down",{from:"tab",dox:"mlxdown"})}
   if(a==="anyway"||a==="toeat"){M.stage="eat";mlxSave();window.scrollTo(0,0);return render()}
-  if(a==="eaten"){M.fin=nowHHMM();M.stage="log";mlxSave();window.scrollTo(0,0);return render()}
+  if(a==="eaten"){const rs=plannedMeals(x),pi=rs.findIndex(r=>!r.done),r=pi>=0&&!mlxPicking(x)?rs[pi]:null;
+    if(!r){mlxRead();const own=doxVal("#mlx-own").trim();if(own&&!M.items.includes(own))M.items.push(own);if(!M.items.length){S.mlxErr="Tap what you're having first";return render()}}
+    M.fin=nowHHMM();M.planI=r?pi:null;
+    if(r&&r.m.protein!=null&&r.m.protein!==""){S.eatState=Number(M.zone)||"";const before=new Set((l.food_entries||[]).map(f=>f.id));logPlanned(r);const e=(curCtx().log.food_entries||[]).find(f=>!before.has(f.id));return mlxLogged(e?e.id:"",Number(r.m.protein))}
+    if(!r&&M.protein!==""&&M.protein!=null)return mlxClick({dataset:{mlx:"logmeal"}});
+    M.protein="";M.stage="log";mlxSave();window.scrollTo(0,0);return render()}
+  if(a==="logprot"){mlxRead();if(M.protein===""||M.protein==null){S.mlxErr="Add the protein: tap 20g to 60g or type it";return render()}
+    if(M.planI!=null&&!M.pick){const r=plannedMeals(x)[M.planI];if(r){S.eatState=Number(M.zone)||"";const before=new Set((l.food_entries||[]).map(f=>f.id));logPlanned({...r,m:{...r.m,protein:Number(M.protein)}});const e=(curCtx().log.food_entries||[]).find(f=>!before.has(f.id));return mlxLogged(e?e.id:"",Number(M.protein))}}
+    return mlxClick({dataset:{mlx:"logmeal"}})}
   if(a==="water"||a==="waterown"){const ml=a==="water"?Number(b.dataset.v):Math.round(Number(doxVal("#mlx-wml"))||0);if(!ml||ml<0||ml>3000){S.mlxErr="Add an amount in ml, up to 3,000";return render()}
     const nw=Math.round(((Number(l.water)||0)+ml/1000)*100)/100;edit("water",nw);M.wadd=(M.wadd||0)+ml;S.mlxErr="";mlxSave();return render()}
   if(a==="towalk"){M.stage="move";mlxSave();window.scrollTo(0,0);return render()}
   if(a==="wundo"){const nw=Math.max(0,Math.round(((Number(l.water)||0)-(M.wadd||0)/1000)*100)/100);edit("water",nw);M.wadd=0;mlxSave();return render()}
   // Back a step. Going back from water to the log screen un-logs the meal & puts its foods back, so logging again replaces it
   if(a==="back"){const st=["state","eat","log","water","move"],k=st.indexOf(M.stage);if(k<=0)return render();S.mlxErr="";
+    if(M.stage==="log"){M.stage="eat";mlxSave();window.scrollTo(0,0);return render()}
     if(M.stage==="water"&&M.eid){const e=(l.food_entries||[]).find(f=>f.id===M.eid);if(e){const list=(l.food_entries||[]).filter(f=>f.id!==M.eid);edit("food_entries",list);edit("protein",proteinOf(list));M.items=[...(e.items||[])];M.protein=e.protein??"";M.fav=e.fav||"";M.pick=e.plan==null;toast(`Meal ${M.n} taken off. Change it & log it again`)}M.eid=null}
-    M.stage=st[k-1];mlxSave();window.scrollTo(0,0);return render()}
+    M.stage=M.stage==="water"?"eat":st[k-1];mlxSave();window.scrollTo(0,0);return render()}
   if(a==="pick"){M.pick=true;mlxSave();return render()}
   if(a==="unpick"){M.pick=false;mlxSave();return render()}
   if(a==="fav"){const f=favsOf().find(f=>f.id===b.dataset.id);if(f){M.items=[...(f.items||[])];M.protein=f.protein??"";M.fav=f.id;M.name=f.name}mlxSave();return render()}
