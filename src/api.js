@@ -987,6 +987,7 @@ export async function onRequest(context) {
         let p; try { p = JSON.parse(u.prefs) || {}; } catch (e) { continue; }
         if (p.shareFavs === false || !Array.isArray(p.favs)) continue;
         for (const f of p.favs) {
+          if (f && f.share === false) continue; // kept private when it was saved
           const name = norm(f && f.name), items = (Array.isArray(f && f.items) ? f.items : []).map(norm).filter(Boolean).slice(0, 20);
           if (!name || !items.length) continue;
           const key = name.toLowerCase() + "|" + items.map(x => x.toLowerCase()).sort().join(",");
