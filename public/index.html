@@ -1451,6 +1451,17 @@ body.dox-on .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top,0px))}
 .slx-sum small{font-size:12px;opacity:.75}.slx-sum b{font-family:var(--display);font-style:italic;font-weight:900;font-size:32px;color:var(--lime);line-height:1}
 .slx-go{background:var(--night)!important;color:var(--lime)!important;border-color:var(--night)!important}
 .slx-card{background:linear-gradient(160deg,#fff 0%,#dfeaf3 100%)}
+.slx-chg{align-self:center}
+.dox.scan{background:var(--night);color:#fff}
+.dox.scan .dox-title{color:#fff}.dox.scan .dox-kick{color:rgba(255,255,255,.65)}
+.dox.scan .dox-sub,.dox.scan .scan-tip{color:rgba(255,255,255,.72)}
+.dox.scan .imm-x{background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}
+.dox.scan .link{color:rgba(255,255,255,.75)}
+.dox.scan .slx-sum div{background:#171a17;border:1px solid rgba(255,255,255,.08)}
+.scan-vid{position:relative;width:100%;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:#000;border:1.5px solid rgba(255,255,255,.14)}
+.scan-vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.scan-tip{font-size:13.5px;line-height:1.45;text-align:center;margin:0}
+.scan-yt{align-self:center;font-size:13px;font-weight:700;color:var(--lime);text-decoration:underline}
 .dox.nss{z-index:70}
 .ns{display:flex;flex-direction:column;gap:8px}
 .ns-row{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
@@ -2654,7 +2665,7 @@ function render(){
   if(S.nsAll&&S.session.role==="client")root.insertAdjacentHTML("beforeend",nsSheet());
   root.querySelectorAll(".dox[data-sk]").forEach(o=>{const y=ovKeep[o.dataset.sk];if(y)o.scrollTop=y});
   root.querySelectorAll("[data-keepx]").forEach(o=>{const v=xKeep[o.dataset.keepx];if(v)o.scrollLeft=v});
-  document.body.classList.toggle("dox-on",!!root.querySelector(".dox"));
+  document.body.classList.toggle("dox-on",!!root.querySelector(".dox")||!!document.getElementById("scanLayer"));
   if(!IMM&&S.session.role==="client")immResume();
   // Scroll so the next thing to do starts just below the sticky header
   if(S.scrollTo||S.scrollSel){const el=S.scrollSel?root.querySelector(S.scrollSel):document.getElementById("blk-"+S.scrollTo);S.scrollTo=null;S.scrollSel=null;
@@ -5496,7 +5507,7 @@ function dcxView(){
     body=`<div class="eve-list">
       <div class="eve-row"><span class="eve-ic" aria-hidden="true">✨</span><div><b>The evening's yours</b><span>You can still do whatever you need to do: train, eat, see people, get things done.</span></div></div>
       <div class="eve-row"><span class="eve-ic" aria-hidden="true">🌗</span><div><b>Winding back up?</b><span>Come back onto the app & bring yourself down: Explore, then Conscious Choices, then Turn It Down.</span></div></div>
-      <div class="eve-row"><span class="eve-ic" aria-hidden="true">😴</span><div><b>Ready for bed?</b><span>Go to the Sleep section on The Reset tab. Bring it down, then tick off going to sleep.</span></div></div></div>`;
+      <div class="eve-row"><span class="eve-ic" aria-hidden="true">😴</span><div><b>Ready for bed?</b><span>Go to the Sleep section on The Reset tab. Tap I'm going to sleep & your full body scan starts.</span></div></div></div>`;
     foot=`<button class="dox-go" data-dcx="closeday">Close my day & go into my evening</button>`}
   else if(s.id==="e4"&&rv){const v=Number(l.dc_state)||0,dn=oxyOf(l).filter(o=>o.from==="dc");title="Bring it down.";sb="Change your state rating if you need to.";
     body=`<span class="dox-lbl">Your state, 1 to 10</span>${nsScale(v,n=>`data-dcx="dcstate" data-v="${n}"`)}${dn.length?`<div class="dox-ok">${TICK} ${esc(dn.map(o=>o.item+(o.secs?" · "+durTxt(o.secs):"")+" at "+o.at).join(", "))}</div>`:""}
@@ -5592,37 +5603,53 @@ function sleepStartOf(x){const p=x.prev||{};if(p.sleep_at)return new Date(p.slee
 function sleptMinsOf(x){const l=x.log||{},s=sleepStartOf(x);if(!s||!l.woke_at)return 0;const [h,mi]=String(l.woke_at).split(":").map(Number),w=new Date(x.date);w.setHours(h,mi,0,0);const m=Math.round((w-s)/60000);return m>=60&&m<=18*60?m:0}
 const sleptOf=x=>Number((x.log||{}).slept_mins)||sleptMinsOf(x);
 function slxOx(d){return [...oxyOf(d.log),...(d.last?oxyOf(curCtx().log).filter(o=>o.from==="pm"):[])].filter(o=>o.from==="pm")}
-function slxView(){const d=slxDay();if(!d){S.slx=false;return ""}const l=d.log,st=S.slxStep||0,inC=S.xAnim?" in":"";S.xAnim=false;
-  const done=slxOx(d),v=Number(l.pm_state)||0,w=l.tmr_wake||"";let cue,title,sub,body="",foot="";
-  if(st===0){cue="📵";title="Bring it down.";sub="Phone away. Pick something calming & tap Start.";
-    body=`${askHtml({k:"_music",type:"music",m:"down"},l,curCtx().wk,false)}
-      ${done.length?`<div class="dox-ok">${TICK} ${esc(done.map(o=>o.item+(o.secs?" · "+durTxt(o.secs):"")+" at "+o.at).join(", "))}</div><span class="dox-lbl">Now, where are you? Rate your state</span>${nsScale(v,n=>`data-slx="pm" data-v="${n}"`)}`:""}
-      <span class="dox-lbl dn-lbl">${done.length?"Want another? Swipe through":"Swipe through & tap Start on one"}</span>${oxCardRow(OXYGEN.find(G=>G.g==="down"),done,it=>`data-slx="downgo" data-v="${esc(it)}"`,"slx-down")}
-      ${S.slxNudge&&!done.length?`<div class="dox-soft" role="status"><b>Bring it down before bed</b><span>It's what gets you ready for sleep. You can skip it tonight if you need to.</span></div>`:""}`;
-    foot=`<button class="dox-go" data-slx="next">${S.slxNudge&&!done.length?"Skip for tonight":"Next"}</button>`}
-  else{cue="🌙";title=l.e5?"Sleep well.":"Going to sleep.";sub=l.e5?`You ticked it off at ${esc(l.e5)}. Your day is done.`:"Phone down, lights off. Tick it off & your day is done.";
-    body=w?`<div class="slx-sum"><div><small>Alarm</small><b>${esc(w)}</b></div><div><small>${l.e5?"Alarm in":"Sleep now & you'll get"}</small><b>${sleepUntil(w)}</b></div></div>`:`<p class="dox-note">No alarm set in Day Close. Set it here.</p>${alarmHtml("",'data-slx="wq"',"slx-wake")}`;
-    foot=l.e5?`<button class="dox-go" data-slx="close">Close</button><button class="link" data-slx="undo">Not asleep yet? Undo</button>`:`<button class="dox-go slx-go" data-slx="sleep">🌙 I'm going to sleep</button><button class="link" data-slx="back">‹ Back</button>`}
-  return `<div class="dox st-down slx${inC}" data-sk="slx-${st}" role="dialog" aria-modal="true" aria-label="Sleep">
+function slxView(){const d=slxDay();if(!d){S.slx=false;return ""}const l=d.log,inC=S.xAnim?" in":"";S.xAnim=false;
+  const w=l.tmr_wake||"";let cue,title,sub,body="",foot="";
+  if(!l.e5){cue="🌙";title="Ready to sleep.";sub="Phone down, lights off. Tap I'm going to sleep & your full body scan starts.";
+    body=w?`<div class="slx-sum"><div><small>Alarm set for</small><b>${esc(w)}</b></div><div><small>Sleep now & you'll get</small><b>${sleepUntil(w)}</b></div></div>
+      ${S.slxAlarm?alarmHtml(w,'data-slx="wq"',"slx-wake"):`<button class="link slx-chg" data-slx="chalarm">Change my alarm</button>`}`
+      :`<p class="dox-note">No alarm set in Day Close. Set it here.</p>${alarmHtml("",'data-slx="wq"',"slx-wake")}`;
+    body+=`<div class="eve-row"><span class="eve-ic" aria-hidden="true">🎧</span><div><b>Then your full body scan</b><span>A guided audio to switch your body off & take you to sleep. Headphones in if you like.</span></div></div>`;
+    foot=`<button class="dox-go slx-go" data-slx="sleep">🌙 I'm going to sleep</button>`}
+  else{cue="🌙";title="Sleep well.";sub=`You went to sleep at ${esc(l.e5)}. Your day is done.`;
+    body=w?`<div class="slx-sum"><div><small>Alarm</small><b>${esc(w)}</b></div><div><small>Alarm in</small><b>${sleepUntil(w)}</b></div></div>`:"";
+    foot=`<button class="dox-go slx-go" data-slx="scan">🎧 Play the full body scan</button><button class="dox-go" data-slx="close">Close</button><button class="link" data-slx="undo">Not asleep yet? Undo</button>`}
+  return `<div class="dox st-down slx${inC}" data-sk="slx" role="dialog" aria-modal="true" aria-label="Sleep">
     <div class="dox-bg" aria-hidden="true"><span class="imm-blob b1"></span><span class="imm-blob b2"></span></div>
-    <div class="dox-in"><div class="dox-top"><button class="imm-x" data-slx="close" aria-label="Close & save my place">×</button><span class="dox-kick">Sleep${d.last?" · last night":""} · Step ${st+1} of 2</span><span style="width:42px"></span></div>
-      <div class="dox-dash" aria-hidden="true">${[0,1].map(k=>`<i class="${k<=st?"on":""}"></i>`).join("")}</div>
+    <div class="dox-in"><div class="dox-top"><button class="imm-x" data-slx="close" aria-label="Close">×</button><span class="dox-kick">Sleep${d.last?" · last night":""}</span><span style="width:42px"></span></div>
       <div class="dox-body anim"><span class="dox-cue" aria-hidden="true">${cue}</span><h1 class="dox-title">${title}</h1><p class="dox-sub">${sub}</p>${body}${S.slxErr?`<p class="dox-err" role="alert">${esc(S.slxErr)}</p>`:""}</div>
       <div class="dox-foot">${foot}</div></div></div>`}
 function slxClick(b){const a=b.dataset.slx,d=slxDay();S.slxErr="";if(!d)return;const l=d.log,put=(k,v)=>saveEdit(d.c.id,d.dk,k,v);
-  if(a==="open"||a==="list"){S.slx=true;S.dox=false;S.dcx=false;S.mlxOpen=false;S.slxNudge=false;S.slxStep=a==="list"?0:l.e5||slxOx(d).length?1:0;S.xAnim=true;window.scrollTo(0,0);return render()}
+  if(a==="open"||a==="list"){S.slx=true;S.dox=false;S.dcx=false;S.mlxOpen=false;S.slxAlarm=false;S.xAnim=true;window.scrollTo(0,0);return render()}
   if(a==="close"){S.slx=false;return render()}
+  if(a==="chalarm"){S.slxAlarm=true;return render()}
   if(a==="wq"){put("tmr_wake",b.dataset.v);return render()}
-  if(a==="back"){S.slxStep=Math.max(0,(S.slxStep||0)-1);S.slxNudge=false;return render()}
-  if(a==="next"){if(!slxOx(d).length&&!S.slxNudge){S.slxNudge=true;return render()}S.slxNudge=false;S.slxStep=1;return render()}
-  if(a==="downgo"){S.slxNudge=false;return immOpen(b.dataset.v,"down",{from:"pm",dox:"slx"})}
-  if(a==="pm"){put("pm_state",Number(b.dataset.v));return render()}
-  if(a==="sleep"){const el=root.querySelector("#slx-wake");if(el&&el.value)put("tmr_wake",el.value);put("e5",nowHHMM());put("e5_part","");put("sleep_at",new Date().toISOString());S.slx=false;toast("Sleep well. Your day is done");window.scrollTo(0,0);return render()}
-  if(a==="undo"){put("e5","");put("sleep_at","");return render()}}
+  if(a==="sleep"){const el=root.querySelector("#slx-wake");if(el&&el.value)put("tmr_wake",el.value);if(!(el&&el.value)&&!l.tmr_wake){S.slxErr="Set your alarm first";return render()}
+    const t=nowHHMM();put("e5",t);put("e5_part","");put("sleep_at",new Date().toISOString());put("body_scan",t);S.slx=false;S.slxAlarm=false;window.scrollTo(0,0);render();return scanOpen(d)}
+  if(a==="scan"){if(!l.body_scan)put("body_scan",nowHHMM());S.slx=false;render();return scanOpen(d)}
+  if(a==="undo"){put("e5","");put("sleep_at","");put("body_scan","");return render()}}
+// The full body scan: a dark screen of its own, outside the app's redraws so the audio never restarts. The screen stays on while it's open.
+const SCAN_VID="i7xGF8F28zo";let scanLock=null;
+async function scanWake(on){try{if(on&&"wakeLock" in navigator&&!scanLock){scanLock=await navigator.wakeLock.request("screen");scanLock.addEventListener("release",()=>{scanLock=null})}else if(!on&&scanLock){const k=scanLock;scanLock=null;await k.release()}}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&document.getElementById("scanLayer"))scanWake(true)});
+function scanClose(){const el=document.getElementById("scanLayer");if(el)el.remove();scanWake(false);document.body.classList.toggle("dox-on",!!root.querySelector(".dox"))}
+function scanOpen(d){scanClose();const l=(DATA.logs[d.c.id]||{})[d.dk]||d.log,w=l.tmr_wake||"",el=document.createElement("div");
+  el.id="scanLayer";el.className="dox scan in";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-label","Full body scan");
+  el.innerHTML=`<div class="dox-in"><div class="dox-top"><button class="imm-x" data-scan="close" aria-label="Close">×</button><span class="dox-kick">Sleep · Full body scan</span><span style="width:42px"></span></div>
+    <div class="dox-body anim"><span class="dox-cue" aria-hidden="true">🎧</span><h1 class="dox-title">Full body scan.</h1><p class="dox-sub">Lie down, get comfortable & press play. Let it take you to sleep.</p>
+      <div class="scan-vid"><iframe src="https://www.youtube-nocookie.com/embed/${SCAN_VID}?autoplay=1&playsinline=1&rel=0&modestbranding=1" title="Full body scan" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+      <p class="scan-tip">Keep this screen open: it stays on while the audio plays. Turn your brightness right down & put your phone face down.</p>
+      ${w?`<div class="slx-sum"><div><small>Alarm</small><b>${esc(w)}</b></div><div><small>Sleep now & you'll get</small><b>${sleepUntil(w)}</b></div></div>`:""}
+      <a class="scan-yt" href="https://www.youtube.com/watch?v=${SCAN_VID}" target="_blank" rel="noopener">Not playing? Open it in YouTube</a></div>
+    <div class="dox-foot"><button class="dox-go" data-scan="close">Goodnight</button><button class="link" data-scan="undo">Not going to sleep yet? Undo</button></div></div>`;
+  el.addEventListener("click",e=>{const b=e.target.closest("[data-scan]");if(!b)return;
+    if(b.dataset.scan==="close"){scanClose();toast("Sleep well. Your day is done");return}
+    if(b.dataset.scan==="undo"){["e5","sleep_at","body_scan"].forEach(k=>saveEdit(d.c.id,d.dk,k,""));scanClose();S.slx=true;S.xAnim=true;render()}});
+  document.body.appendChild(el);document.body.classList.add("dox-on");scanWake(true)}
 function slxCard(x,todayOnly){const d=slxDay(todayOnly),l=d.log;
-  if(l.e5)return doneCard("sl"+d.dk,"Sleep",l.e5,[l.tmr_wake?"Alarm "+l.tmr_wake:"",l.pm_state?"State "+l.pm_state:""].filter(Boolean),"data-slx");
-  if(!dcDone(l))return `<section class="dox-start later"><span class="eyebrow">Sleep</span><b>After Day Close.</b><span class="muted" style="font-size:13px">Bring it down, then tick off going to sleep.</span></section>`;
-  return `<section class="dox-start hero slx-card"><span class="eyebrow">Sleep${d.last?" · last night":""}</span><h2 class="display dox-h">Get ready for sleep.</h2><p class="muted" style="margin:0">Bring it down, then tick off going to sleep.${l.tmr_wake?` Your alarm's set for ${esc(l.tmr_wake)}: be asleep by ${bedBy(l.tmr_wake,8)} for 8 hours.`:""}</p><button class="dox-go" data-slx="open">${slxOx(d).length?"Continue":"Start Sleep"}</button></section>`}
+  if(l.e5)return doneCard("sl"+d.dk,"Sleep",l.e5,[l.tmr_wake?"Alarm "+l.tmr_wake:"",l.body_scan?"Body scan":"",l.pm_state?"State "+l.pm_state:""].filter(Boolean),"data-slx");
+  if(!dcDone(l))return `<section class="dox-start later"><span class="eyebrow">Sleep</span><b>After Day Close.</b><span class="muted" style="font-size:13px">See your alarm, tap I'm going to sleep, then your full body scan.</span></section>`;
+  return `<section class="dox-start hero slx-card"><span class="eyebrow">Sleep${d.last?" · last night":""}</span><h2 class="display dox-h">Ready to sleep?</h2><p class="muted" style="margin:0">Tap I'm going to sleep, then listen to your full body scan.${l.tmr_wake?` Your alarm's set for ${esc(l.tmr_wake)}: be asleep by ${bedBy(l.tmr_wake,8)} for 8 hours.`:""}</p><button class="dox-go" data-slx="open">I'm ready to sleep</button></section>`}
 /* ---------- Full-screen meal: check your state, bring it down if needed, log the meal, then walk ----------
    Logs into food_entries (the same record the Meals tab, protein, community & coach view use). The walk is a
    timed entry (from "meal") & is noted on the meal. Same switch as full-screen Day Open & Day Close. */
@@ -5763,7 +5790,7 @@ function daySoFarHtml(x){const l=x.log,it=[],isT=x.dn===x.today;
   if(l.train_done)it.push({t:String(l.train_done),k:"train",ic:"🏋️",l:"Workout"+((l.train_plan||{}).what?": "+l.train_plan.what:""),d:""});
   if(l.e0)it.push({t:l.e0,k:"open",ic:"✅",l:"Main stress done",d:l.stress_what||""});
   if(dcDone(l))it.push({t:l.e4||l.e3,k:"close",ic:"📅",l:"Day Close done",d:l.tmr_wake?"Alarm "+l.tmr_wake:""});
-  if(l.e5)it.push({t:l.e5,k:"sleep",ic:"🌙",l:"Went to sleep",d:""});
+  if(l.e5)it.push({t:l.e5,k:"sleep",ic:"🌙",l:"Went to sleep",d:l.body_scan?"Full body scan":""});
   const rows=it.filter(i=>/^\d{1,2}:\d{2}/.test(i.t||"")).sort((a,b)=>a.t.padStart(5,"0").localeCompare(b.t.padStart(5,"0"))),all=S.dsfAll||rows.length<=6,shown=all?rows:rows.slice(-6);
   return `<section class="dsf"><div class="dsf-h"><b>${isT?"Your day so far":"Your day"}</b>${rows.length?`<span>${rows.length} logged</span>`:""}</div>
     ${rows.length?`${!all?`<button class="link dsf-more" data-dsf="1">Show all ${rows.length}</button>`:rows.length>6?`<button class="link dsf-more" data-dsf="0">Show the latest only</button>`:""}<ol class="dsf-list">${shown.map(i=>`<li class="dsf-r k-${i.k}${i.g?" g-"+i.g:""}"><span class="dsf-t num">${esc(i.t)}</span><span class="dsf-ic" aria-hidden="true">${i.ic||oxyArrow(i.g)}</span><span class="dsf-x"><b>${esc(i.l)}</b>${i.d?`<small>${esc(i.d)}</small>`:""}</span></li>`).join("")}</ol>`
