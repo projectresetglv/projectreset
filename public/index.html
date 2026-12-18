@@ -1824,6 +1824,24 @@ body.imm-on{overflow:hidden}
 .sp-meas{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.sp-meas div{background:var(--surface);border-radius:12px;padding:10px}.sp-meas small{display:block;color:var(--muted);font-weight:700}
 .sp-pair{margin-bottom:12px}.sp-pair div{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sp-pair img{width:100%;border-radius:10px;border:1px solid var(--line)}
 .imm-set{display:flex;flex-direction:column;align-items:center;gap:8px}
+.pace{position:relative;width:min(72vw,300px);aspect-ratio:1;display:grid;place-items:center;margin:6px 0}
+.pace-orb{position:absolute;inset:6%;border-radius:50%;background:var(--imm-tint);border:2px solid var(--fg);transform:scale(.55);transition-property:transform;transition-timing-function:ease-in-out}
+.pace-read{position:relative;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px}
+.pace-read b{font-family:var(--display);font-style:italic;font-weight:900;font-size:32px;text-transform:uppercase;line-height:1}
+.pace-read span{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
+.pace-time{margin:0;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.pace-rhythm{display:flex;flex-direction:column;align-items:center;gap:6px}.pace-rhythm small{font-weight:700;color:var(--muted)}
+.pace-rhythm div{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.pace-rhythm span{background:#fff;border:1.5px solid var(--line);border-radius:99px;padding:5px 10px;font-size:13px;font-weight:600}
+@media (prefers-reduced-motion:reduce){.pace-orb{transition:none!important;transform:scale(.8)!important}}
+.imm-int{align-self:stretch;display:flex;flex-direction:column;gap:10px;text-align:left}
+.int-steps{margin:0;padding-left:20px;font-size:14px;line-height:1.5}.int-steps.pre{align-self:stretch;text-align:left}
+.int-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:42vh;overflow:auto}
+.int-row{display:flex;align-items:center;gap:6px;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:8px 10px}
+.int-row.done .int-t{text-decoration:line-through;color:var(--muted)}.int-t{flex:1;font-weight:600;font-size:14px;overflow-wrap:anywhere}
+.int-tick{flex:none;width:28px;height:28px;border-radius:8px;border:2px solid var(--fg);background:#fff;font-weight:900;cursor:pointer}.int-row.done .int-tick{background:var(--lime)}
+.int-mini{flex:none;font:700 12px var(--body);padding:5px 8px;border-radius:99px;border:1.5px solid var(--line);background:#fff;cursor:pointer;color:var(--fg)}
+.int-mini[aria-pressed="true"]{background:var(--ink);color:var(--lime);border-color:var(--ink)}
+.int-add{display:flex;gap:8px}.int-add .input{flex:1;min-width:0}
 .rdy{gap:6px}.rdy-row{display:flex;justify-content:space-between;gap:10px;font-size:14px;border-top:1px solid var(--line);padding-top:6px}
 .rdy-row span{color:var(--muted)}.rdy-row b{text-align:right}.rdy-note{font-size:12.5px;color:var(--muted)}
 .imm-prev{align-self:stretch;background:#fff;border:1.5px solid var(--fg);border-radius:16px;padding:10px 14px;font-size:13.5px}
@@ -4390,7 +4408,17 @@ function immSave(){try{if(IMM&&IMM.phase==="run")localStorage.setItem(immKey(),J
 async function immWake(on){try{if(on&&"wakeLock" in navigator&&!immLock){immLock=await navigator.wakeLock.request("screen");immLock.addEventListener("release",()=>{immLock=null})}else if(!on&&immLock){const l=immLock;immLock=null;await l.release()}}catch(e){}}
 function immChime(){try{navigator.vibrate&&navigator.vibrate([220,120,220])}catch(e){}
   try{const a=immAudio;if(!a)return;[0,.32].forEach((d,i)=>{const o=a.createOscillator(),g=a.createGain();o.type="sine";o.frequency.value=i?880:660;g.gain.setValueAtTime(0,a.currentTime+d);g.gain.linearRampToValueAtTime(.18,a.currentTime+d+.03);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+d+.9);o.connect(g).connect(a.destination);o.start(a.currentTime+d);o.stop(a.currentTime+d+1)})}catch(e){}}
-function immOpen(item,g,o){if(IMM)return;o=o||{};IMM={item,g,phase:"ready",target:0,start:0,arm:false,from:o.from||"tab",dox:o.dox||"",before:Number(o.before)||0,hydAt:"",err:""};immMount()}
+// Pace format: a breathing guide that grows & shrinks with the cue words. These rhythms are Claude's suggestions (Choices content sheet,
+// column "Claude's suggestion") until Ellis approves his own: change the seconds & cue words here. [cue, seconds, in|out|hold|top]
+const PACE={
+  "Focus breath work":{parts:[["In",4,"in"],["Hold",4,"hold"],["Out",4,"out"],["Hold",4,"hold"]],mins:5},
+  "Calming breath work":{parts:[["In",4,"in"],["Slowly out",6,"out"]],mins:5},
+  "Physiological sigh":{parts:[["In",2,"in"],["Top up",1,"top"],["Long out",6,"out"]],mins:2},
+  "Belly breathing":{parts:[["Belly in",4,"in"],["Slowly out",6,"out"]],mins:5}};
+// Interact format: the task happens in the app while the timer runs
+const INTERACT={"To-do list review":{kind:"todo",mins:5,steps:["Add anything that's on your mind","Tick off what's done","Pick your one next task","Move anything that can wait to tomorrow, or delete it"]}};
+const immPace=x=>PACE[x.item],immInt=x=>INTERACT[x.item];
+function immOpen(item,g,o){if(IMM)return;o=o||{};const F=PACE[item]||INTERACT[item];IMM={item,g,phase:"ready",target:F?F.mins:0,start:0,arm:false,from:o.from||"tab",dox:o.dox||"",before:Number(o.before)||0,hydAt:"",err:""};immMount()}
 // V4.1: before Start on any of the catalogue Choices they confirm 250 to 500 mL of water. It logs the time only, never the water tracker.
 const immCat=x=>!!oxCode(x.item);
 const lastHydAt=()=>{const t=oxyOf(curCtx().log).map(o=>o.water_at||"").filter(Boolean).sort();return t[t.length-1]||""};
@@ -4402,7 +4430,7 @@ function immResume(){if(IMM||!DATA||DATA.me.role!=="client")return;let v=null;tr
   if((Date.now()-IMM.start)/1000>=IMM_MAX){immMount();immEnd(true);return}
   IMM.hit=IMM.target>0&&(Date.now()-IMM.start)/1000>=IMM.target*60;immMount();immRun()}
 function immMount(){
-  if(!immEl){immEl=document.createElement("div");immEl.id="imm";immEl.setAttribute("role","dialog");immEl.setAttribute("aria-modal","true");document.body.appendChild(immEl);immEl.addEventListener("click",immClick)}
+  if(!immEl){immEl=document.createElement("div");immEl.id="imm";immEl.setAttribute("role","dialog");immEl.setAttribute("aria-modal","true");document.body.appendChild(immEl);immEl.addEventListener("click",immClick);immEl.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="imm-tdin"){e.preventDefault();immTodo("tdadd")}})}
   immEl.className="imm st-"+(IMM.g||"down");immEl.setAttribute("aria-label",IMM.item);
   immEl.innerHTML=`<div class="imm-bg"><span class="imm-blob b1"></span><span class="imm-blob b2"></span></div><div class="imm-in" id="imm-in"></div>`;
   document.body.classList.add("imm-on");immDraw();requestAnimationFrame(()=>requestAnimationFrame(()=>immEl&&immEl.classList.add("in")))}
@@ -4415,28 +4443,48 @@ function immDraw(){if(!IMM||!immEl)return;const st=OX_STATES[IMM.g]||OX_STATES.d
   if(x.phase==="ready")box.innerHTML=`${top}${head}
     <details class="imm-prev"><summary>What it is & why</summary><p><b>What:</b> ${esc(gd.what)}</p>${(gd.how||[]).length?`<p><b>How:</b> ${esc([].concat(gd.how).join(" "))}</p>`:""}<p><b>Why:</b> ${esc(gd.why)}</p></details>
     ${ring(x.target?"Your timer":"Ready when you are")}
+    ${immPace(x)?`<div class="pace-rhythm"><small>The rhythm</small><div>${immPace(x).parts.map(([c,n])=>`<span>${esc(c)} <b>${n}</b></span>`).join("")}</div></div>`:""}
+    ${immInt(x)?`<ol class="int-steps pre">${immInt(x).steps.map(t=>`<li>${esc(t)}</li>`).join("")}</ol>`:""}
     ${immCat(x)?`<button class="imm-hyd${x.hydAt?" on":""}" data-imm="hyd" aria-pressed="${!!x.hydAt}"><span class="imm-tick" aria-hidden="true">${x.hydAt?"✓":""}</span><span><b>Hydrate.</b> Drink 250 to 500 mL of water before you begin. Tick once you've had it.${lh&&!x.hydAt?`<small>You last confirmed at ${esc(lh)}. If that still counts, tick to confirm again.</small>`:""}</span></button>`:""}
     ${x.err?`<p class="imm-err" role="alert">${esc(x.err)}</p>`:""}
     <div class="imm-set"><small>Set a timer</small><div class="opts">${IMM_TARGETS.map(m=>`<button class="chip" data-immt="${m}" aria-pressed="${x.target===m}">${m?m+" min":"No limit"}</button>`).join("")}</div></div>
     <button class="imm-go" data-imm="start">Start</button>
     <p class="imm-note"><b>One thing at a time,</b> with full focused attention. Up to 90 minutes.</p>
     <button class="link" data-imm="quick">Already done it? Log it without the timer</button>`;
-  else if(x.phase==="run")box.innerHTML=`${top}${head}${ring("")}
-    <button class="imm-go end" data-imm="end">End &amp; log it</button>
+  else if(x.phase==="run")box.innerHTML=`${top}${head}${immPace(x)?`<div class="pace" aria-live="polite"><span class="pace-orb" id="pace-orb"></span><div class="pace-read"><b id="pace-cue">${esc(immPace(x).parts[0][0])}</b><span id="pace-n">${immPace(x).parts[0][1]}</span></div></div><p class="pace-time"><span id="imm-time"></span> <span id="imm-sub"></span></p>`:immInt(x)?`${immIntHtml(x)}<p class="pace-time"><span id="imm-time"></span> <span id="imm-sub"></span></p>`:ring("")}
+    <button class="imm-go end" data-imm="end">${immInt(x)?"Done":"End &amp; log it"}</button>
     ${x.arm?`<p class="imm-note"><b>Stop without logging?</b> Tap × again to throw this one away.</p>`:`<p class="imm-note">Started ${esc(hhmmOf(x.start))}. Your screen stays on while the timer runs.</p>`}`;
   else box.innerHTML=`<div class="imm-done" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
     <div class="imm-sum"><span>${esc(x.item)}</span><b>${x.secs?esc(durTxt(x.secs)):"Logged"}</b><span>${x.secs?`${esc(x.at)} to ${esc(x.end)}${x.auto?" · stopped at 90 minutes":""}`:"at "+esc(x.at)}</span></div>
     ${immCat(x)?`<div class="imm-q"><small>What changed? Rate your state now, 1 to 10${x.before?` (you were at ${x.before})`:""}. Optional.</small><div class="imm-scale">${Array.from({length:10},(_,i)=>`<button class="z-${zoneOf(i+1)[0]}" data-imm="after" data-v="${i+1}" aria-pressed="${x.after===i+1}">${i+1}</button>`).join("")}</div></div>
     <div class="imm-q"><b>Ready for your next intention?</b><div class="opts">${IMM_READY.map(([k,l])=>`<button class="chip" data-imm="ready" data-v="${k}" aria-pressed="${x.ready===k}">${l}</button>`).join("")}</div>${x.ready?`<p class="imm-note">${esc(IMM_READY_NOTE[x.ready])}</p>`:""}</div>`:`<p class="imm-note">Logged for today.</p>`}
     <button class="imm-go" data-imm="done">${x.ready||!immCat(x)?"Close":"Close for now"}</button>`;
-  if(x.phase==="run")immTickNow()}
+  if(x.phase==="run"){x.pi=-1;immTickNow()}}
+// The to-do list inside the player: tick, add, star your one next task, move to tomorrow or delete
+function immIntHtml(x){const L=todosOf(curCtx().log,"todos");
+  return `<div class="imm-int"><ol class="int-steps">${immInt(x).steps.map(t=>`<li>${esc(t)}</li>`).join("")}</ol>
+    <ul class="int-list">${L.length?L.map(t=>`<li class="int-row${t.done?" done":""}"><button class="int-tick" data-imm="tdtick" data-id="${t.id}" aria-pressed="${!!t.done}" aria-label="Tick ${esc(t.t)}">${t.done?"✓":""}</button><span class="int-t">${esc(t.t)}</span>
+      ${t.done?"":`<button class="int-mini" data-imm="tdnext" data-id="${t.id}" aria-pressed="${!!t.next}">${t.next?"★ Next":"Next"}</button><button class="int-mini" data-imm="tdlater" data-id="${t.id}">Tomorrow</button>`}<button class="int-mini" data-imm="tddel" data-id="${t.id}" aria-label="Delete ${esc(t.t)}">×</button></li>`).join(""):`<li class="muted" style="font-size:14px">Nothing on your list yet. Add what's on your mind.</li>`}</ul>
+    <div class="int-add"><input class="input" id="imm-tdin" placeholder="Add a task" autocomplete="off" aria-label="New task"><button class="btn" data-imm="tdadd">Add</button></div></div>`}
+function immTodo(a,id){const l=curCtx().log,L=todosOf(l,"todos"),t=L.find(z=>z.id===id);
+  if(a==="tdadd"){const inp=immEl.querySelector("#imm-tdin"),v=inp&&inp.value.trim();if(!v){if(inp)inp.focus();return}edit("todos",[...L,{id:uid(),t:v.slice(0,140),done:""}]);immDraw();const n=immEl.querySelector("#imm-tdin");if(n)n.focus();return}
+  if(!t)return;
+  if(a==="tdtick")edit("todos",L.map(z=>z.id===id?{...z,done:z.done?"":nowHHMM(),next:z.done?z.next:false}:z));
+  if(a==="tdnext")edit("todos",L.map(z=>({...z,next:z.id===id?!t.next:false})));
+  if(a==="tdlater"){edit("tmr_todos",[...todosOf(l,"tmr_todos"),{...t,id:uid(),done:"",next:false}]);edit("todos",L.filter(z=>z.id!==id));toast("Moved to tomorrow")}
+  if(a==="tddel")edit("todos",L.filter(z=>z.id!==id));
+  immDraw()}
 function immTickNow(){if(!IMM||IMM.phase!=="run"||!immEl)return;const secs=(Date.now()-IMM.start)/1000,tEl=immEl.querySelector("#imm-time"),sub=immEl.querySelector("#imm-sub"),prg=immEl.querySelector("#imm-prg"),C=2*Math.PI*46;
   if(secs>=IMM_MAX)return immEnd(true);
   const tgt=IMM.target*60;
   if(tgt&&!IMM.hit&&secs>=tgt){IMM.hit=true;immChime();const r=immEl.querySelector(".imm-ring");if(r)r.classList.add("hit")}
   if(tEl)tEl.textContent=clockTxt(tgt&&!IMM.hit?tgt-secs+.999:secs);
   if(sub)sub.textContent=!tgt?"In it now":IMM.hit?"Time's up. End it when you're ready":"to go";
-  if(prg)prg.style.strokeDashoffset=String(C*(1-(tgt?Math.min(1,secs/tgt):(secs%60)/60)))}
+  if(prg)prg.style.strokeDashoffset=String(C*(1-(tgt?Math.min(1,secs/tgt):(secs%60)/60)));
+  const P=immPace(IMM);if(P){const cyc=P.parts.reduce((s2,q)=>s2+q[1],0);let t=secs%cyc,i=0;while(i<P.parts.length-1&&t>=P.parts[i][1]){t-=P.parts[i][1];i++}
+    const [cue,len,kind]=P.parts[i],n=Math.max(1,Math.ceil(len-t)),orb=immEl.querySelector("#pace-orb"),cEl=immEl.querySelector("#pace-cue"),nEl=immEl.querySelector("#pace-n");
+    if(nEl)nEl.textContent=n;if(IMM.pi!==i){IMM.pi=i;if(cEl)cEl.textContent=cue;
+      if(orb&&kind!=="hold"){const left=Math.max(.3,len-t);orb.style.transitionDuration=left+"s";orb.style.transform="scale("+(kind==="out"?.55:kind==="top"?1.08:1)+")"}}}}
 function immRun(){clearInterval(immTick);immTick=setInterval(immTickNow,250);immWake(true)}
 function immEnd(auto){if(!IMM)return;const end=auto?IMM.start+IMM_MAX*1000:Date.now(),secs=Math.max(1,Math.round((end-IMM.start)/1000)),nid=uid(),at=hhmmOf(IMM.start),en=hhmmOf(end);
   clearInterval(immTick);immTick=null;immWake(false);
@@ -4446,6 +4494,7 @@ function immRec(o){const x=IMM||{};if(x.dox)o.ret=String(x.dox).split(":")[0];if
 function immPatch(k,v){const x=IMM;if(!x||!x.nid)return;x[k]=v;if(immEl)immEl.classList.add("settled");edit("oxygen",oxyOf(curCtx().log).map(o=>o.id===x.nid?{...o,[k]:v}:o));immDraw()}
 function immClick(e){const b=e.target.closest("[data-imm],[data-immt]");if(!b||!IMM)return;
   if(b.dataset.immt!=null){IMM.target=Number(b.dataset.immt)||0;return immDraw()}
+  if(/^td(add|tick|next|later|del)$/.test(b.dataset.imm))return immTodo(b.dataset.imm,b.dataset.id);
   const a=b.dataset.imm;
   if(a==="close")return immUnmount();
   if(a==="hyd"){IMM.hydAt=IMM.hydAt?"":nowHHMM();IMM.err="";return immDraw()}
@@ -5322,7 +5371,7 @@ const priBtn=id=>{const v=(S.newPri||{})[id]||"";return `<button type="button" c
 function todoHtml(k,log,tick,dis){
   const PR={hard:0,high:1},srt=a=>[...a].sort((a,b)=>((PR[a.pri]??2)-(PR[b.pri]??2))||(a.time||"99").localeCompare(b.time||"99"));
   const all=todosOf(log,k),loose=srt(all.filter(t=>!t.g)),gnames=[...new Set([...all.filter(t=>t.g).map(t=>t.g),...((S.newGroups||{})[k]||[])])];
-  const row=it=>`<li class="todo-row${it.done?" done":""}">${tick?`<button class="item-tick" data-todotick="${k}|${it.id}" aria-pressed="${!!it.done}" aria-label="Tick ${esc(it.t)}"><span class="tick">${it.done?TICK:""}</span></button>`:""}<span class="todo-t">${it.pri==="hard"?`<span class="pri hard">Hard thing</span>`:it.pri==="high"?`<span class="pri high">Important</span>`:""}${esc(it.t)}</span>${dis?"":`<button class="pri-cycle" data-todopri="${k}|${it.id}" aria-label="Change importance of ${esc(it.t)}" title="Change importance">★</button>`}${it.done?`<span class="stamp">${esc(it.done)}</span>`:""}${dis?"":`<button class="x" data-todorm="${k}|${it.id}" aria-label="Remove ${esc(it.t)}">×</button>`}</li>`;
+  const row=it=>`<li class="todo-row${it.done?" done":""}">${tick?`<button class="item-tick" data-todotick="${k}|${it.id}" aria-pressed="${!!it.done}" aria-label="Tick ${esc(it.t)}"><span class="tick">${it.done?TICK:""}</span></button>`:""}<span class="todo-t">${it.next&&!it.done?`<span class="pri high">★ Next</span>`:""}${it.pri==="hard"?`<span class="pri hard">Hard thing</span>`:it.pri==="high"?`<span class="pri high">Important</span>`:""}${esc(it.t)}</span>${dis?"":`<button class="pri-cycle" data-todopri="${k}|${it.id}" aria-label="Change importance of ${esc(it.t)}" title="Change importance">★</button>`}${it.done?`<span class="stamp">${esc(it.done)}</span>`:""}${dis?"":`<button class="x" data-todorm="${k}|${it.id}" aria-label="Remove ${esc(it.t)}">×</button>`}</li>`;
   const addRow=(id,g)=>dis?"":`<div class="todo-add"><input class="input" id="${id}" placeholder="${g?"Add to "+esc(g):"Add a task"}" autocomplete="off" aria-label="New task">${priBtn(id+"-p")}<button class="btn" data-todoadd="${k}" data-inp="${id}" ${g?`data-g="${esc(g)}"`:""}>Add</button></div>`;
   return `<div class="todo">${loose.length?`<ul class="todo-list">${loose.map(row).join("")}</ul>`:gnames.length?"":`<p class="muted" style="font-size:13px;margin:0">Nothing on it yet.</p>`}
   ${addRow("todo-"+k,"")}
