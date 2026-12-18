@@ -2308,11 +2308,18 @@ const MUSIC={
 };
 const musicCue=k=>MUSIC[k]?`<div class="music-cue"><span aria-hidden="true">🎵</span><span><b>${esc(MUSIC[k][0])}</b>${esc(MUSIC[k][1])}</span></div>`:"";
 // Oxygen (Ellis, 23/11): a library of real-world sensory experiences, by the state they take you into
-const OXYGEN=[
-  {g:"up",name:"Turn It Up",d:"Intense sensory immersion: Switch up.",items:["Cardio (outdoor based)","Gym workout","Bodyweight workout","Fitness class","Hyrox","CrossFit","Cold therapy","Interval training","Inspirational video content"]},
-  {g:"down",name:"Turn It Down",d:"Calming sensory immersion: Bring it down.",items:["Soup, broth, a warm drink or a fruit snack","Relaxing reading","Subconscious clearing walk","Calming breath work","Sensory grounding","Sleep, or eyes shut lying down","Screen free time out","Yoga","Therapeutic relaxation and bodywork","Social bonding and physical connection","Meditation and mindfulness","Nature and sound immersion","Therapy","Single sense immersion","Outdoor panoramic vision or closed eye relaxation","Physiological sigh","Non sleep deep rest (NSDR)","Heat therapy (sauna)","Slow walking and visual flow","Cooking and food prep","Moonlight and night sky immersion"]},
-  {g:"centre",name:"Control",d:"Controlled sensory immersion: Hold your centre.",items:["Proprioception work and coordination","Educational reading or study","Logic and problem solving","Balance and body awareness drill","To-do list review","Walking brainstorm","Journalling","Sunlight and outdoor daylight","Focus breath work"]}
-];
+// Conscious Choices V4.1: 41 stable codes, 6 Up / 9 Control / 26 Down. D22 & D23 are on hold, so not shown.
+// Interval training & Inspirational video content are hidden; Hyrox & CrossFit are one Choice (U04); Walking brainstorm is now Focused walking (C07).
+const OX_CAT=[
+  ["up","Turn It Up","Intense sensory immersion: Switch up.",[["U01","Gym workout"],["U02","Bodyweight workout"],["U03","Fitness class"],["U04","HYROX or CrossFit"],["U05","Cold therapy"],["U06","Cardio (outdoor based)"]]],
+  ["down","Turn It Down","Calming sensory immersion: Bring it down.",[["D01","Soup, broth, a warm drink or a fruit snack"],["D02","Calming breath work"],["D03","Relaxing reading"],["D04","Subconscious clearing walk"],["D05","Sensory grounding"],["D06","Sleep, or eyes shut lying down"],["D07","Screen free time out"],["D08","Yoga"],["D09","Therapeutic relaxation and bodywork"],["D10","Social bonding and physical connection"],["D11","Meditation and mindfulness"],["D12","Nature and sound immersion"],["D13","Therapy"],["D14","Single sense immersion"],["D15","Outdoor panoramic vision or closed eye relaxation"],["D16","Physiological sigh"],["D17","Non sleep deep rest (NSDR)"],["D18","Heat therapy (sauna)"],["D19","Slow walking and visual flow"],["D20","Cooking and food prep"],["D21","Moonlight and night sky immersion"],["D24","Lacrosse ball foot rollout"],["D25","Body scan meditation"],["D26","Belly breathing"]]],
+  ["centre","Control","Controlled sensory immersion: Hold your centre.",[["C01","Balance and body awareness drill"],["C02","To-do list review"],["C03","Focus breath work"],["C04","Proprioception work and coordination"],["C05","Educational reading or study"],["C06","Logic and problem solving"],["C07","Focused walking"],["C08","Journalling"],["C09","Sunlight and outdoor daylight"]]]];
+const OXYGEN=OX_CAT.map(([g,name,d,L])=>({g,name,d,items:L.map(r=>r[1])}));
+const OX_CODE=Object.fromEntries(OX_CAT.flatMap(c=>c[3].map(([k,n])=>[n,k])));
+// Older names still in people's logs & plans, read as today's Choice
+const OX_ALIAS={"Hyrox":"HYROX or CrossFit","CrossFit":"HYROX or CrossFit","Walking brainstorm":"Focused walking"};
+const oxName=n=>OX_ALIAS[n]||n;
+const oxCode=n=>OX_CODE[oxName(n)]||"";
 // Ellis's copy for each state. Every activity opens its state's What / How / Why until it has its own (OX_GUIDE).
 const OX_STATES={
   up:{name:"Turn It Up",level:"High arousal",band:"Sympathetic",sub:"Activation and physical demand. High breath rate.",title:"High arousal: Intense sensory immersion",tag:"Feel the demand and build the tension.",
@@ -2333,9 +2340,9 @@ const OX_DEFAULT_GUIDE={
 };
 const OX_GUIDE={};
 const oxGuide=(it,g)=>OX_GUIDE[it]||OX_DEFAULT_GUIDE[g]||{what:OX_STATES[g].what,how:[OX_STATES[g].how],why:OX_STATES[g].why};
-const OX_EMOJI={"Cardio (outdoor based)":"🏃","Gym workout":"🏋️","Bodyweight workout":"🤸","Fitness class":"🎽","Hyrox":"🏁","CrossFit":"💪","Cold therapy":"🧊","Interval training":"⏱️","Inspirational video content":"🎬",
-  "Soup, broth, a warm drink or a fruit snack":"🍵","Relaxing reading":"📖","Subconscious clearing walk":"🚶","Calming breath work":"🌬️","Sensory grounding":"🌿","Sleep, or eyes shut lying down":"😴","Screen free time out":"📵","Yoga":"🧘","Therapeutic relaxation and bodywork":"💆","Social bonding and physical connection":"🤗","Meditation and mindfulness":"🕯️","Nature and sound immersion":"🌳","Therapy":"💬","Single sense immersion":"👂","Outdoor panoramic vision or closed eye relaxation":"🌄","Physiological sigh":"💨","Non sleep deep rest (NSDR)":"🛌","Heat therapy (sauna)":"🧖","Slow walking and visual flow":"👣","Cooking and food prep":"🍳","Moonlight and night sky immersion":"🌙",
-  "Proprioception work and coordination":"🤹","Educational reading or study":"📚","Logic and problem solving":"🧩","Balance and body awareness drill":"🦩","To-do list review":"📝","Walking brainstorm":"💡","Journalling":"✍️","Sunlight and outdoor daylight":"☀️","Focus breath work":"🎯"};
+const OX_EMOJI={"Cardio (outdoor based)":"🏃","Gym workout":"🏋️","Bodyweight workout":"🤸","Fitness class":"🎽","HYROX or CrossFit":"🏁","Hyrox":"🏁","CrossFit":"💪","Cold therapy":"🧊","Interval training":"⏱️","Inspirational video content":"🎬",
+  "Soup, broth, a warm drink or a fruit snack":"🍵","Relaxing reading":"📖","Subconscious clearing walk":"🚶","Calming breath work":"🌬️","Sensory grounding":"🌿","Sleep, or eyes shut lying down":"😴","Screen free time out":"📵","Yoga":"🧘","Therapeutic relaxation and bodywork":"💆","Social bonding and physical connection":"🤗","Meditation and mindfulness":"🕯️","Nature and sound immersion":"🌳","Therapy":"💬","Single sense immersion":"👂","Outdoor panoramic vision or closed eye relaxation":"🌄","Physiological sigh":"💨","Non sleep deep rest (NSDR)":"🛌","Heat therapy (sauna)":"🧖","Slow walking and visual flow":"👣","Cooking and food prep":"🍳","Moonlight and night sky immersion":"🌙","Lacrosse ball foot rollout":"🦶","Body scan meditation":"🫧","Belly breathing":"🫁",
+  "Proprioception work and coordination":"🤹","Educational reading or study":"📚","Logic and problem solving":"🧩","Balance and body awareness drill":"🦩","To-do list review":"📝","Focused walking":"💡","Walking brainstorm":"💡","Journalling":"✍️","Sunlight and outdoor daylight":"☀️","Focus breath work":"🎯"};
 const OX_RESP=[["up","Switched up"],["centre","Centred"],["down","Settled"]];
 // Anything the client types in themselves, not on Ellis's lists
 const ALL_OXY=()=>OXYGEN.flatMap(G=>G.items);
@@ -2583,6 +2590,7 @@ const PKEY=cid=>"pr_pending_"+cid;
 const pendingGet=cid=>{try{return JSON.parse(localStorage.getItem(PKEY(cid))||"{}")||{}}catch(e){return {}}};
 const pendingSet=(cid,o)=>{try{Object.keys(o).length?localStorage.setItem(PKEY(cid),JSON.stringify(o)):localStorage.removeItem(PKEY(cid))}catch(e){}};
 function saveEdit(cid,date,k,v){
+  if(k==="oxygen"&&Array.isArray(v))v=v.map(o=>o&&o.item&&!o.code&&oxCode(o.item)?{...o,code:oxCode(o.item)}:o);
   const L=DATA.logs[cid]=DATA.logs[cid]||{};L[date]={...(L[date]||{}),[k]:v};
   const pd=pendingGet(cid);pd[date]=L[date];pendingSet(cid,pd);
   dirty.add(date);clearTimeout(saveT);saveT=setTimeout(flush,600);
@@ -3621,7 +3629,7 @@ function trackerView(){
     ${[["Fruit",isFruit,ICO.fruit,"Have fruit at least 3 times a day."],["Veg",isVeg,ICO.veg,"Have veg at least 3 times a day."]].map(([nm,fn,ic,tip])=>{const ek="extra_"+nm.toLowerCase(),ex=Number(log[ek])||0,n=Math.min(3,(log.food_entries||[]).filter(f=>(f.items||[]).some(fn)).length+(log.snacks||[]).filter(f=>(f.items||[]).some(fn)).length+ex),hit=n>=3;return `<section class="trk${hit?" hit":""}"><div class="trk-h"><span class="trk-ic" aria-hidden="true">${ic}</span><b>${nm}</b><span class="trk-v num">${n}<small> / 3</small></span></div>
       <div class="fruit-dots">${[0,1,2].map(k=>`<span class="${k<n?"on":""}"></span>`).join("")}</div><small class="muted" style="font-weight:600">${hit?`${TICK} ${nm} 3 times today`:`${tip} In a meal or as a snack.`}</small>
       <div class="extra-row"><span class="muted">Had some on its own?</span><button class="chip" data-gosnack="1">+ Log a snack</button>${ex?`<button class="link" data-extraminus="${ek}">Undo an extra</button>`:""}</div></section>`}).join("")}
-    ${(()=>{const ox=oxyOf(log),pl=(x.prev.tmr_up||[]).filter(it=>!ox.some(o=>o.item===it&&o.g==="up")),src={am:"Day Open",am2:"Day Open",pm:"Before sleep",dc:"Day Close",tab:SUB_NAME(),meal:"Meals"};
+    ${(()=>{const ox=oxyOf(log),pl=(x.prev.tmr_up||[]).map(oxName).filter(it=>!ox.some(o=>o.item===it&&o.g==="up")),src={am:"Day Open",am2:"Day Open",pm:"Before sleep",dc:"Day Close",tab:SUB_NAME(),meal:"Meals"};
       return `<section class="card"><div class="sec-head"><h2 class="sec-title" style="font-size:20px">${SUB_NAME()}</h2><span class="muted num">${ox.length} logged</span></div>
       <p class="muted" style="font-size:13px;margin:-2px 0 8px">Your sensory experiences today: When, which state you chose, and how your body responded.</p>
       ${ox.length||pl.length?`<div class="meal-log">${pl.map(it=>`<div class="ml-row"><div class="ml-top"><b>↑ ${esc(it)}</b><span class="ml-pro">Planned, not done yet</span></div></div>`).join("")}${ox.map(o=>`<div class="ml-row"><div class="ml-top"><b>${oxyArrow(o.g)} ${esc(o.item)}</b><span class="ml-pro ok">${TICK} Done ${esc(o.at)}</span></div><small class="muted">${(OX_STATES[o.g]||{}).name||""}${o.resp?" · Response: "+oxyArrow(o.resp)+" "+(OX_RESP.find(r=>r[0]===o.resp)||[,""])[1]:""}${src[o.from]?" · Logged in "+src[o.from]:""}</small></div>`).join("")}</div>`:`<p class="muted" style="font-size:13px;margin:0">Nothing yet.</p>`}
@@ -3893,10 +3901,10 @@ function subconsciousView(){
     ${last&&S.oxyResp===last.id?`<div class="ox-resp"><b>How did your body respond?</b><div class="opts">${OX_RESP.map(([k,l])=>`<button class="chip" data-oxyresp="${last.id}|${k}" aria-pressed="${last.resp===k}">${oxyArrow(k)} ${l}</button>`).join("")}</div></div>`:last&&last.resp?`<small class="ox-resp-done">Response: ${oxyArrow(last.resp)} ${esc((OX_RESP.find(r=>r[0]===last.resp)||[,""])[1])}</small>`:""}</div>`}).join("")}</div>`;
   const order=["up","centre","down"].map(g=>OXYGEN.find(G=>G.g===g)),dx=DOX();
   // Full-screen layout: each task on its own card, swiped sideways, with Start, What & Why
-  const cards=G=>{const resp=ox.find(o=>o.id===S.oxyResp&&o.g===G.g&&G.items.includes(o.item));
+  const cards=G=>{const resp=ox.find(o=>o.id===S.oxyResp&&o.g===G.g&&G.items.includes(oxName(o.item)));
     return `${oxCardRow(G,ox,on?it=>`data-oxystart="${esc(it)}" data-oxyg="${G.g}"`:null,"oxc-"+G.g)}
     ${resp?`<div class="ox-resp oxc-resp"><b>How did your body respond to ${esc(resp.item.toLowerCase())}?</b><div class="opts">${OX_RESP.map(([k,l])=>`<button class="chip" data-oxyresp="${resp.id}|${k}" aria-pressed="${resp.resp===k}">${oxyArrow(k)} ${l}</button>`).join("")}</div></div>`:""}`};
-  const stCard=G=>{const st=OX_STATES[G.g],st2=OX_STATES[G.g],nd=new Set(ox.filter(o=>o.g===G.g&&G.items.includes(o.item)).map(o=>o.item)).size;
+  const stCard=G=>{const st=OX_STATES[G.g],st2=OX_STATES[G.g],nd=new Set(ox.filter(o=>o.g===G.g&&G.items.includes(oxName(o.item))).map(o=>oxName(o.item))).size;
     return `<button class="ccs st-${G.g}" data-oxystate="${G.g}"><span class="ccs-top"><span class="ccs-arrow" aria-hidden="true">${oxyArrow(G.g)}</span><span class="ccs-band">${esc(st.band)}${st.level?" · "+esc(st.level):""}</span>${nd?`<span class="ccs-done">${TICK} ${nd} done today</span>`:""}</span>
       <b class="ccs-t">${esc(st2.name)}</b><span class="ccs-t2">${esc(st.title.replace(/^[^:]*:\s*/,""))}</span><span class="ccs-sub">${esc(st.sub)} ${esc(st.tag)}</span><span class="ccs-d">${esc(st.d)}</span>
       <span class="ccs-go">See the ${G.items.length} choices <span aria-hidden="true">›</span></span></button>`};
@@ -4532,7 +4540,7 @@ function askHtml(a,log,wk,locked){
       <li><b>Fruit</b> at least 3 times a day, and <b>veg</b> at least 3 times a day, in a meal or as a snack. If you feel like you need carbs outside of training, have fruit.</li>
       <li><b>Water</b> with every meal.</li></ul></div>`;
     case"note":return `<small class="muted" style="font-weight:600">${esc(a.text)}</small>`;
-    case"oxyplan":{const G=OXYGEN.find(o=>o.g===a.g),cur=Array.isArray(log[a.k])?log[a.k]:[],own=cur.filter(x=>!G.items.includes(x));return `<div class="ask"><span class="ask-h">${a.label}</span><div class="opts">${[...G.items,...own].map(it=>`<button class="chip" data-oxyplan="${a.k}" data-item="${esc(it)}" aria-pressed="${cur.includes(it)}" ${dis}>${cur.includes(it)?TICK+" ":""}${esc(it)}</button>`).join("")}</div><small class="muted" style="font-weight:600">Doing something else? Type it in</small>${dis?"":ownForm("plan",a.k,a.g,"",a.g==="up"?"e.g. Swim, skipping, bike ride":"e.g. Listening to music, a bath, reading")}</div>`}
+    case"oxyplan":{const G=OXYGEN.find(o=>o.g===a.g),cur=Array.isArray(log[a.k])?log[a.k]:[],own=cur.filter(x=>!G.items.includes(oxName(x)));return `<div class="ask"><span class="ask-h">${a.label}</span><div class="opts">${[...G.items,...own].map(it=>`<button class="chip" data-oxyplan="${a.k}" data-item="${esc(it)}" aria-pressed="${cur.includes(it)}" ${dis}>${cur.includes(it)?TICK+" ":""}${esc(it)}</button>`).join("")}</div><small class="muted" style="font-weight:600">Doing something else? Type it in</small>${dis?"":ownForm("plan",a.k,a.g,"",a.g==="up"?"e.g. Swim, skipping, bike ride":"e.g. Listening to music, a bath, reading")}</div>`}
     case"foodpick":{const cur=Array.isArray(log[a.k])?log[a.k]:[];return `<div class="ask"><span class="ask-h">${a.label}${cur.length?` <span class="muted num">${cur.length}</span>`:""}</span><small class="muted" style="font-weight:500">${esc(a.text)}</small>
       ${FOOD_ROWS.map(r=>{const c=FOOD_CATS.find(f=>f.k===r.k);return c?`<div class="fp-g"><b>${esc(r.name)}</b><div class="opts">${c.items.map(it=>`<button class="chip" data-foodpick="${a.k}" data-item="${esc(it)}" aria-pressed="${cur.includes(it)}" ${dis}>${cur.includes(it)?TICK+" ":""}${esc(it)}</button>`).join("")}</div></div>`:""}).join("")}</div>`}
     case"logmeal1":{const f=(log.food_entries||[])[0],nx=f?null:plannedMeals(curCtx()).findIndex(r=>!r.done),pr=nx!=null&&nx>=0?plannedMeals(curCtx())[nx]:null;
@@ -5600,7 +5608,7 @@ const doxZone=(v,act)=>nsScale(v,n=>`data-dox="${act}" data-v="${n}"`);
 const downHere=t=>subTxt(String(t).replace(/ from Turn It Down in Subconscious/g," below"));
 const doxPick=(id,g,sel)=>`<select class="input dox-sel" id="${id}" aria-label="Choose one">${(OXYGEN.find(G=>G.g===g)||{items:[]}).items.map(it=>`<option${it===sel?" selected":""}>${esc(it)}</option>`).join("")}</select>`;
 // The action planned last night (or the first one they pick)
-function doxActItem(x){const pl=Array.isArray(x.prev.tmr_up)?x.prev.tmr_up:[];return S.doxAct||pl[0]||doxVal("#dox-act")||(OXYGEN.find(G=>G.g==="up")||{items:[""]}).items[0]}
+function doxActItem(x){const pl=Array.isArray(x.prev.tmr_up)?x.prev.tmr_up.map(oxName):[];return S.doxAct||pl[0]||doxVal("#dox-act")||(OXYGEN.find(G=>G.g==="up")||{items:[""]}).items[0]}
 // Day Open's step on screen: the first not done, unless they've gone back. S.doxRev: reopened from "See or change my answers"
 const doxFront=l=>{const k=MORNING.findIndex(s=>!l[s.id]);return k<0?ML:k};
 function doxAt(l){const fr=doxFront(l);return S.doxAt!=null&&S.doxAt<fr?S.doxAt:Math.min(fr,ML-1)}
@@ -5615,7 +5623,7 @@ function doxView(){
     body=`${pr.intentions?doxCard("Your intention for today",esc(pr.intentions)):""}${pr.tmr_wake||pr.e5?`<p class="dox-note">${pr.e5?`You went to sleep at ${esc(pr.e5)}`:""}${pr.e5&&pr.tmr_wake?" · ":""}${pr.tmr_wake?`Alarm set for ${esc(pr.tmr_wake)}`:""}</p>`:""}
       ${S.doxWake?`<label class="dox-field">What time did you get out of bed?<input class="input" type="time" id="dox-wake" value="${esc(l.woke_at||nowHHMM())}"></label>`:""}`;
     foot=S.doxWake?`<button class="dox-go" data-dox="wakeset">Save my wake time</button><button class="link" data-dox="wakeedit">Cancel</button>`:`<button class="dox-go" data-dox="awake">I'm awake</button><button class="link" data-dox="wakeedit">Got up earlier? Add the time</button>`}
-  else if(s.id==="m2"){const pl=Array.isArray(pr.tmr_up)?pr.tmr_up:[],done=oxyOf(l).filter(o=>o.from==="am"),sel=doxActItem(x);title="Switch the system on.";sub="Get your heart rate up.";
+  else if(s.id==="m2"){const pl=Array.isArray(pr.tmr_up)?pr.tmr_up.map(oxName):[],done=oxyOf(l).filter(o=>o.from==="am"),sel=doxActItem(x);title="Switch the system on.";sub="Get your heart rate up.";
     body=done.length?`<div class="dox-ok">${TICK} ${esc(done.map(o=>o.item+(o.secs?" · "+durTxt(o.secs):"")+" at "+o.at).join(", "))}</div>`
       :`${pl.length?`<span class="dox-lbl">Planned last night</span><div class="dox-opts">${pl.map(it=>`<button class="dox-opt" data-dox="act" data-v="${esc(it)}" aria-pressed="${it===sel}">${esc(it)}</button>`).join("")}</div>`:`<label class="dox-field">Your action${doxPick("dox-act","up",sel)}</label>`}
         ${askHtml({k:"_music",type:"music",m:"up"},l,x.wk,false)}`;
@@ -6065,7 +6073,7 @@ function mlxClick(b){const a=b.dataset.mlx,x=curCtx(),l=x.log,M=S.mlx;S.mlxErr="
   if(a==="nowalk"){if(M.eid)mlxSetWalk(M.eid,"none");return mlxClose(`Meal ${M.n} logged`)}}
 // Back from the full-screen timer
 /* ---------- After a walk: log your steps (full-screen layout). Updates the steps ring at the top of The Reset ---------- */
-const STEP_ITEMS=["Walk after a meal","Subconscious clearing walk","Walking brainstorm","Slow walking and visual flow","Sunlight and outdoor daylight","Cardio (outdoor based)"];
+const STEP_ITEMS=["Walk after a meal","Subconscious clearing walk","Focused walking","Walking brainstorm","Slow walking and visual flow","Sunlight and outdoor daylight","Cardio (outdoor based)"];
 const isStepTask=it=>!!it&&(STEP_ITEMS.includes(it)||/\b(walk|walks|walking|walked|hike|hiking|jog|jogging|run|running|steps)\b/i.test(it));
 function stxAsk(item,secs){if(!DOX()||!isStepTask(item))return;const x=curCtx();if(!x||x.dn<1||x.dn!==x.today)return;S.stx={item,secs:secs||0,v:""};S.stxErr="";S.xAnim=true}
 const stepsFmt=n=>Number(n||0).toLocaleString("en-GB");
