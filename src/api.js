@@ -144,7 +144,7 @@ const TEAM_MAX = 50, TEAMS_EACH = 5, CODE_CH = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
 const teamCode = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), b => CODE_CH[b % CODE_CH.length]).join("");
 const teamName = v => String(v || "").replace(/\s+/g, " ").trim().slice(0, 40);
 const SLOTS = ["start", "d7", "d14", "d21"];
-const PHOTO_KINDS = ["clothed", "front", "side", "back", "steps", "screentime"];
+const PHOTO_KINDS = ["clothed", "front", "side", "back", "face", "steps", "screentime"];
 
 let schemaReady = false;
 async function ensureSchema(db) {
@@ -334,7 +334,7 @@ async function extrasFor(db, userId) {
 }
 async function saveAssessment(db, userId, slot, data) {
   const text = JSON.stringify(data || {});
-  if (text.length > 30000) throw new Error("too large");
+  if (text.length > 60000) throw new Error("too large");
   await db.prepare("INSERT INTO assessments (user_id, slot, data, created_at) VALUES (?, ?, ?, ?) ON CONFLICT(user_id, slot) DO UPDATE SET data = excluded.data, created_at = excluded.created_at")
     .bind(userId, slot, text, new Date().toISOString()).run();
 }

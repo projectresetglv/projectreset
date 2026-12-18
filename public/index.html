@@ -1770,6 +1770,59 @@ body.imm-on{overflow:hidden}
 .imm-read{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
 .imm-read b{font-family:var(--display);font-style:italic;font-weight:900;font-size:clamp(52px,16vw,76px);line-height:.9;font-variant-numeric:tabular-nums}
 .imm-read span{font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);max-width:160px}
+/* Your Starting Point V2 */
+.sp-wrap{display:flex;justify-content:center}
+.sp-card{width:100%;max-width:640px;display:flex;flex-direction:column;gap:16px;padding:18px 0 40px}
+.sp-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.sp-count{font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.sp-bar{height:6px;border-radius:99px;background:var(--surface-2);overflow:hidden}.sp-bar i{display:block;height:100%;background:var(--lime);border-right:1.5px solid var(--ink);transition:width .3s}
+.sp-body{display:flex;flex-direction:column;gap:14px}
+.sp-title{font-family:var(--display);font-style:italic;font-weight:900;text-transform:uppercase;font-size:clamp(30px,8vw,46px);line-height:.95;margin:0}
+.sp-sub{margin:0;color:var(--muted);font-size:15px;line-height:1.45}
+.sp-big{font-family:var(--display);font-style:italic;font-weight:900;text-transform:uppercase;font-size:24px;line-height:1;margin:0;background:var(--ink);color:var(--lime);padding:16px;border-radius:16px}
+.sp-body p{margin:0;line-height:1.5}
+.sp-ex{color:var(--muted);font-weight:500;font-style:italic}
+.sp-note{font-size:14px;line-height:1.45}
+.sp-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.sp-chips small{font-weight:700;color:var(--muted);margin-right:2px}
+.sp-chips .chip{background:#fff;border:1.5px solid var(--line);font-weight:600;padding:8px 12px;font-size:13.5px;text-align:left}
+.sp-chips .chip[aria-pressed="true"],.sp-li[aria-pressed="true"]{background:var(--ink);color:var(--lime);border-color:var(--ink)}
+.sp-tick{display:flex;gap:10px;align-items:flex-start;font-size:14px;font-weight:600;cursor:pointer}.sp-tick input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:var(--ink)}
+.sp-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sp-unit{display:flex;align-items:center;gap:8px}.sp-unit span{font-weight:700;color:var(--muted)}
+.sp-half{display:inline-flex}
+.sp-copy{background:var(--surface);border:1.5px dashed var(--ink);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px}.sp-copy p{font-weight:500;font-size:13.5px}
+.sp-exp{display:flex;flex-direction:column;gap:6px;padding:10px 0;border-top:1px solid var(--line)}
+.sp-p14{display:flex;flex-direction:column;gap:10px}.sp-day{border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}.sp-day.on{border-color:var(--ink)}
+.sp-dayh{display:flex;justify-content:space-between;align-items:center}.sp-sess{display:flex;flex-direction:column;gap:8px;padding-top:8px;border-top:1px dashed var(--line)}
+.sp-chips .chip.sp-n{min-width:34px;text-align:center;padding:7px 0}.sp-mini{width:90px;padding:7px 10px}.sp-inl{display:flex;gap:8px;align-items:center;font-size:13px;font-weight:700}
+.sp-rhead{display:flex;flex-direction:column;gap:2px}.sp-rhead span{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--green-ink)}.sp-rhead b{font-size:14px}
+.sp-scale{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.sp-scale button{padding:16px 0;border-radius:14px;border:1.5px solid var(--ink);background:#fff;font:900 22px var(--body);cursor:pointer}
+.sp-scale button[aria-pressed="true"]{background:var(--lime)}
+.sp-anch{display:flex;flex-direction:column;gap:6px;font-size:13.5px;color:var(--muted)}.sp-anch b{color:var(--ink);display:inline-block;min-width:22px}
+.sp-list{display:flex;flex-direction:column;gap:6px}.sp-li{text-align:left;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font:600 14px var(--body);cursor:pointer}
+.sp-timer{display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px;border-radius:18px;background:var(--surface);border:1.5px solid var(--line)}
+.sp-timer b{font-family:var(--display);font-style:italic;font-weight:900;font-size:56px;line-height:1}.sp-timer span{font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase}
+.sp-timer.run{background:var(--ink);color:var(--lime)}
+.sp-cues{background:var(--surface);border-radius:14px;padding:12px 14px;font-size:13.5px}.sp-cues ul{margin:4px 0 8px;padding-left:18px}
+.sp-rev{display:flex;flex-direction:column;gap:4px}.sp-revr{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#fff;font:600 13.5px var(--body);text-align:left;cursor:pointer}
+.sp-revr.miss{border-color:#b42318}.sp-revr.miss b{color:#b42318}
+.sp-recs{display:flex;flex-direction:column;border:1.5px solid var(--ink);border-radius:14px;overflow:hidden}
+.sp-rec{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:10px 12px;border-top:1px solid var(--line)}.sp-rec:first-child{border-top:0}
+.sp-rec span{font-size:13.5px;color:var(--muted)}.sp-rec b{text-align:right}.sp-rec small{grid-column:1/-1;font-size:11.5px;color:var(--muted)}
+.sp-cue{margin:0;padding-left:18px;color:var(--muted);font-size:14px;line-height:1.45}
+.sp-orig{background:var(--surface);border-left:4px solid var(--lime);border-radius:10px;padding:10px 12px}.sp-orig span{font-size:12px;font-weight:800;text-transform:uppercase;color:var(--muted)}.sp-orig p{margin:4px 0 0}
+.sp-acct{display:flex;flex-direction:column;gap:12px;padding:14px;border:1.5px solid var(--line);border-radius:16px}
+.sp-foot{display:flex;gap:10px;position:sticky;bottom:0;padding:10px 0 calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%)}
+.sp-foot .btn{min-height:52px}.sp-foot .btn.primary{flex:1}
+.spx{display:flex;flex-direction:column;font-size:13.5px}
+.spx-row{display:grid;gap:6px;align-items:center;padding:8px 2px;border-top:1px solid var(--line)}
+.spx-row i{font-style:normal;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;font-size:13px;overflow-wrap:anywhere}.spx-row b{text-align:center}
+.spx-h{border-top:0;position:sticky;top:0;background:var(--bg)}.spx-h i,.spx-h b{font-size:11px;text-transform:uppercase;color:var(--muted)}
+.spx-sec{font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--green-ink);padding:12px 2px 4px;border-top:1.5px solid var(--ink)}
+.sp-cm{display:block;color:var(--muted);font-style:italic;font-weight:500}
+.sp-small{font-size:12.5px;margin-top:8px}
+.sp-meas{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.sp-meas div{background:var(--surface);border-radius:12px;padding:10px}.sp-meas small{display:block;color:var(--muted);font-weight:700}
+.sp-pair{margin-bottom:12px}.sp-pair div{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sp-pair img{width:100%;border-radius:10px;border:1px solid var(--line)}
 .imm-set{display:flex;flex-direction:column;align-items:center;gap:8px}
 .rdy{gap:6px}.rdy-row{display:flex;justify-content:space-between;gap:10px;font-size:14px;border-top:1px solid var(--line);padding-top:6px}
 .rdy-row span{color:var(--muted)}.rdy-row b{text-align:right}.rdy-note{font-size:12.5px;color:var(--muted)}
@@ -2847,8 +2900,8 @@ function render(){
 
 /* ---------- onboarding ---------- */
 // Photos: resized in the browser, then stored with the client's account
-const PHOTO_KINDS={clothed:"Clothed",front:"Front, in underwear",side:"Side",back:"Back",steps:"Steps, last 7 days",screentime:"Social media screen time"};
-const BODY_SHOTS=["clothed","front","side","back"];
+const PHOTO_KINDS={clothed:"Clothed",front:"Front, in underwear",side:"Side",back:"Back",face:"Face",steps:"Steps, last 7 days",screentime:"Social media screen time"};
+const BODY_SHOTS=["clothed","front","side","back","face"];
 let PHOTO_BUF={}; // kind -> resized data URL, for the form that's open
 async function shrink(file,max=1600){
   const url=URL.createObjectURL(file);
@@ -2966,6 +3019,375 @@ const WEEK_QS=[
   {k:"changes",label:"Have you noticed any unexpected changes in your body or mind that you would like to share?"}
 ];
 const AS_SLOTS=[["start","Before",0],["d7","Day 7",7],["d14","Day 14",14],["d21","Day 21",21]];
+/* ---------- Your Starting Point V2 (approved 17 Dec 2026) ----------
+   The onboarding assessment, the Day 7, 14 & 21 check-ins & the private results that follow them.
+   Wording, options & anchors are the approved V2 wording. No overall or weighted score: each item is compared with itself only.
+   SP_V2=false brings back the old one-page onboarding form & check-in. Old keys (name, weight_lb, holdback, intention...) are kept in the form too. */
+const SP_V2=true;
+const SP_CH=["Who you are","How you live","Your physical starting point","How your body responds","How you think & feel","What holds you back","Why you are here"];
+const SP_OTHER="Other — please specify";
+const SP_PROMPT="Estimate the protein I consumed yesterday from the food and drinks below, including all serving times and approximate portions. Give me an estimated protein amount for each serving and a reasonable low-to-high range for my total protein for the day, in grams. State any important assumptions or missing quantities. Ask me to clarify what you cannot reasonably estimate. Do not set a nutrition target or suggest changes to what I ate. Here is my full day: [paste your food list].";
+const SP_TRAIN=["Gym / resistance training","CrossFit","HYROX","Running","Cycling","Swimming","Combat sports","Team sports","Fitness classes","Other","I do not currently train"];
+const SP_NOTRAIN="I do not currently train";
+const spTrains=a=>(a.train_types||[]).filter(t=>t!==SP_NOTRAIN);
+// The P cards: chapter, id, title, intro & fields
+const SP_P=[
+  {ch:0,id:"P01",t:"Personal details",d:"Confirm your details.",f:[
+    {k:"name",type:"text",label:"Full name",req:1,ex:"James Smith",ac:"name"},
+    {k:"sex",type:"one",label:"Sex",req:1,opts:["Male","Female"]},
+    {k:"email",type:"email",label:"Email address",req:1,ex:"james@email.com",ac:"email"},
+    {k:"phone",type:"tel",label:"Phone number",req:1,ex:"07700 900123",ac:"tel"},
+    {k:"dob",type:"date",label:"Date of birth",req:1}]},
+  {ch:0,id:"P02",t:"Your working day",f:[
+    {k:"occupation",type:"text",label:"Occupation",req:1,ex:"Electrician, office manager, full-time parent"},
+    {k:"work_activity",type:"one",label:"How physically active is your typical working day?",hint:"Consider activity outside intentional exercise.",req:1,opts:["Predominantly seated","Predominantly standing","Regularly walking or moving","Physically demanding or manual work","Mixed or varies considerably"]},
+    {k:"work_schedule",type:"one",label:"What does your typical working schedule look like?",opts:["Regular daytime working hours","Early morning shifts","Evening shifts","Night shifts","Rotating or changing shifts","Flexible working hours or self-employed","Not currently working","Other"]}]},
+  {ch:0,id:"P03",t:"Your responsibilities",f:[
+    {k:"dependants",type:"one",label:"How many dependants do you have?",hint:"Include children, adults or anyone else who regularly depends on your care.",req:1,opts:["0","1","2","3","4","5+"]},
+    {k:"responsibilities",type:"textarea",label:"Tell us more about your day-to-day responsibilities.",hint:"Include ages where applicable and how your responsibilities affect stress, time restraints & ability to look after yourself.",ex:"I have two children aged 5 and 9, manage the school runs and work full-time."}]},
+  {ch:0,id:"P04",t:"Who are you?",f:[
+    {k:"who",type:"textarea",label:"What matters most to you in life? What do you recognise as your strengths, and how would you describe yourself as a person?",hint:"A few sentences are enough.",req:1,ex:"My family matters most to me. I am dedicated to my work and good at looking after other people, but I can neglect myself."}]},
+  {ch:1,id:"P06",t:"Where does your time go?",d:"For numerical lifestyle baselines, think about the previous seven days rather than your ideal day.",f:[
+    {k:"time_go",type:"many",label:"Outside work, where does most of your time typically go?",hint:"Select all relevant options.",req:1,opts:["Caring for dependants / family commitments","Household responsibilities","Commuting or travel","Social media / scrolling","Television, gaming or other screen-based leisure","Exercise, training or walking","Socialising / time with family or friends","Hobbies, learning or personal projects","Rest & time to myself","Other — specify"],other:"Other — specify"},
+    {k:"time_go_ctx",type:"text",label:"Short context (optional)"}]},
+  {ch:1,id:"P07",t:"Sleep & wake routine",f:[
+    {k:"wake",type:"time",label:"Average wake-up time",req:1,ex:"07:30"},
+    {k:"bed",type:"time",label:"Average bedtime",req:1,ex:"23:00"},
+    {k:"sleep_mins",type:"hm",label:"Average sleep duration",hint:"Hours & minutes actually asleep, not time in bed.",ex:"6h 30m",req:1,unsure:"I'm unsure"}]},
+  {ch:1,id:"P08",t:"Average daily step count",d:"Upload a screenshot showing your average daily steps over the previous seven days. If no previous step-count data exists, provide your best estimate.",f:[
+    {k:"steps_avg",type:"number",label:"Average daily steps",req:1,min:0,max:60000,ex:"6,500"},
+    {k:"steps_est",type:"tick",label:"I don't have step history: this is my best estimate"},
+    {type:"photo",kind:"steps",label:"Screenshot of your average daily steps",req:a=>!a.steps_est,hint:"iPhone: Health → Browse → Activity → Steps → Week (W). Screenshot the daily average and date range. Android & watches: use the equivalent weekly steps report."}]},
+  {ch:1,id:"P09",t:"Nutrition & hydration habits",f:[
+    {k:"water_l",type:"number",label:"Average daily water intake (litres)",min:0,max:10,step:0.1,ex:"1.5 litres",unsure:"I'm unsure",req:1},
+    {type:"note",html:a=>`<b>Approximately how much protein did you consume yesterday?</b>`},
+    {k:"food_recall",type:"textarea",label:"Step 1 — Recall your entire day.",req:1,rows:6,hint:"List everything you ate & drank yesterday, including snacks, and include the time of each serving, approximate portion, and brand/product where known. Include simple units such as grams, slices, cups or handfuls if easier.",ex:"07:30 — 2 eggs, 2 slices of toast; 12:30 — chicken sandwich; 16:00 — Greek yoghurt, 150g; 19:00 — beef mince & rice"},
+    {type:"copy",label:"Step 2 — Estimate your protein.",hint:"Copy your food list into ChatGPT with the prompt below if you do not already have a reliable calculation for that exact day. If you use a food log that already has the total, use that instead.",text:SP_PROMPT},
+    {type:"note",html:a=>`<b>Step 3 — Enter the result.</b> <span class="muted">Example: estimated 90–110g for yesterday (illustrative, not a recommended intake).</span>`},
+    {k:"prot_lo",type:"number",label:"Lowest estimate (g)",min:0,max:600,show:a=>!a.prot_na&&!a.prot_total,half:1},
+    {k:"prot_hi",type:"number",label:"Highest estimate (g)",min:0,max:600,show:a=>!a.prot_na&&!a.prot_total,half:1},
+    {k:"prot_total",type:"number",label:"Or a reliable recorded total (g)",min:0,max:600,show:a=>!a.prot_na&&!(a.prot_lo||a.prot_hi)},
+    {k:"prot_na",type:"tick",label:"I can't estimate it: mark the estimate unavailable"},
+    {k:"food_typical",type:"one",label:"Was yesterday a typical day of eating for you?",opts:["Yes","No","Unsure"]},
+    {k:"meals_day",type:"one",label:"How many meals do you typically consume each day?",req:1,opts:["1 meal","2 meals","3 meals","4 meals","5 meals","6 or more meals","I have no consistent eating pattern"]}],
+   check:a=>a.prot_na||a.prot_total!==""&&a.prot_total!=null||(a.prot_lo!==""&&a.prot_lo!=null&&a.prot_hi!==""&&a.prot_hi!=null)?(Number(a.prot_hi)&&Number(a.prot_lo)>Number(a.prot_hi)?"Your lowest estimate is higher than your highest":""):"Enter your protein range or total, or tick that it's unavailable"},
+  {ch:1,id:"P10",t:"Social media screen time",d:"Provide your average daily social media usage over the previous seven days, excluding other phone usage.",f:[
+    {k:"social_mins",type:"hm",label:"Average daily social media time",req:1,ex:"3h 45m"},
+    {k:"social_est",type:"tick",label:"I don't have screen time history: this is my estimate"},
+    {type:"photo",kind:"screentime",label:"Screenshot of your social media screen time",req:a=>!a.social_est,hint:"iPhone: Settings → Screen Time → See All App & Website Activity → Week. Find the Social category and your social apps, leave out anything that isn't social media, then screenshot the usage and date range. Android: Digital Wellbeing."}]},
+  {ch:1,id:"P11",t:"Food preferences",f:[
+    {k:"allergy",type:"many",label:"Do you have any food allergies or intolerances?",req:1,opts:["No","Food allergies","Food intolerances"],excl:["No"]},
+    {k:"allergy_detail",type:"text",label:"Please specify",req:1,ex:"Peanuts, lactose, shellfish",show:a=>(a.allergy||[]).some(x=>x!=="No")},
+    {k:"diet",type:"many",label:"Do you follow any specific dietary requirements?",req:1,opts:["No specific dietary requirements","Vegetarian","Vegan","Pescatarian","Halal","Kosher",SP_OTHER],excl:["No specific dietary requirements"],other:SP_OTHER},
+    {k:"dislikes",type:"text",label:"Foods you particularly dislike (optional)",ex:"Eggs, mushrooms, tuna"}]},
+  {ch:2,id:"P12",t:"Physical measurements & photographs",f:[
+    {k:"weight_lb",type:"number",label:"Current bodyweight (lbs)",req:1,min:70,max:600,step:0.1,ex:"185.5 lbs",hint:"Where possible, measure first thing in the morning after using the toilet and before food or drink."},
+    {k:"height",type:"height",label:"Height",req:1,ex:"5 ft 11 in"},
+    {k:"waist",type:"number",label:"Relaxed waist measurement (inches, optional)",min:15,max:80,step:0.25,ex:"34.5 inches",hint:"Measure around the waist at belly button height whilst standing relaxed."},
+    {type:"note",html:a=>`<b>Starting photographs (all optional)</b><br><span class="muted">Use consistent lighting, positioning and clothing for later comparison. Physique photographs can be taken in underwear or swimwear. Photographs are private & will never be shared publicly unless you choose to share them later, with separate permission.</span>`},
+    {type:"photo",kind:"clothed",label:"Clothed"},{type:"photo",kind:"front",label:"Front physique"},{type:"photo",kind:"side",label:"Side physique"},{type:"photo",kind:"back",label:"Back physique"},
+    {type:"photo",kind:"face",label:"Front-facing face",hint:"Face the camera directly, with a relaxed neutral expression, in natural or neutral light. No filters or edits. You'll take the same photo on Day 21 to compare skin, complexion, redness, puffiness & facial tension."}]},
+  {ch:2,id:"P13",t:"Your training profile",f:[
+    {k:"train_types",type:"many",label:"What types of exercise or training do you currently participate in?",req:1,opts:SP_TRAIN,excl:[SP_NOTRAIN]},
+    {k:"train_freq",type:"one",label:"How many times do you typically train each week?",opts:["0","1","2","3","4","5","6","7","8 or more"],req:1,show:a=>spTrains(a).length>0},
+    {k:"train_dur",type:"one",label:"Typical session duration",opts:["Under 30 minutes","30–45 minutes","45–60 minutes","60–90 minutes","90–120 minutes","Over 120 minutes"],req:1,show:a=>spTrains(a).length>0},
+    {k:"train_exp",type:"exp",label:"Your experience for each type",show:a=>spTrains(a).length>0},
+    {k:"train_pref",type:"many",label:"Preferred time to train",opts:["Early morning","Morning","Lunchtime","Afternoon","Evening","No preference"],excl:["No preference"]}]},
+  {ch:2,id:"P14",t:"Your previous seven days of training",d:"Select the days you trained and quickly log each session.",f:[{k:"p14",type:"p14"}],
+   check:a=>{const p=a.p14||{};if(p.none||p.unknown)return "";const s=Object.values(p.days||{}).flat();if(!s.length)return "Add a session, or choose No training completed or Unable to recall";return s.some(x=>!x.type||!x.mins||!x.effort)?"Each session needs a type, its minutes & your effort":""}},
+  {ch:5,id:"P15",t:"Recognise your barriers & weaknesses",f:[
+    {k:"barriers",type:"many",label:"What do you believe currently holds you back?",hint:"Select the barriers you recognise in your day-to-day life.",opts:["Lack of time","Lack of energy","Poor sleep","Stress or overwhelm","Lack of structure","Lack of motivation","Difficulty staying focused","Impulsive decisions","Food cravings","Lack of knowledge","Lack of confidence","Physical limitations","Work or family commitments","Other people's actions or circumstances outside my control","I tend to blame other people when I do not make progress","I often focus on what has happened to me rather than what I can do about it","I wait for other people or my circumstances to change before I take action","I feel there is little I can do to change my situation",SP_OTHER],other:SP_OTHER},
+    {k:"weaknesses",type:"many",label:"Where do you recognise weaknesses in yourself?",hint:"Consider behaviours, habits & responses that prevent you from becoming the person you want to be.",opts:["I make decisions based on how I feel in the moment","I struggle to keep promises to myself","I seek immediate gratification over long-term progress","I avoid things that make me uncomfortable","I procrastinate or make excuses","I struggle to control my impulses","I allow stress to dictate my behaviour","I give up when things do not go to plan","I prioritise other people at the expense of myself","I rely on motivation rather than consistent action","I struggle to accept responsibility for my decisions","I compare myself to others","I lack confidence in my own ability",SP_OTHER],other:SP_OTHER}]},
+  {ch:5,id:"P16",t:"What holds you back?",f:[
+    {k:"holdback",type:"textarea",label:"What weaknesses, habits or self-sabotaging behaviours repeatedly prevent you from reaching your full potential?",req:1,hint:"Build on your selections if helpful, rather than repeating them. Describe your toxic trait when it comes to self-sabotage, and what has prevented you from progressing further so far.",ex:"I have made progress, but I regularly stay up scrolling and then find it harder to make decisions that support my goals the following day."}]},
+  {ch:5,id:"P17",t:"What do you need to accept?",f:[
+    {k:"accept",type:"textarea",label:"What have you previously avoided acknowledging about yourself that you now need to address in order to move forward?",req:1,ex:"I need to accept that I can make decisions that align with my intentions even when circumstances are imperfect."}]},
+  {ch:6,id:"P18",t:"What do you want to achieve?",f:[
+    {k:"goals",type:"many",label:"What would you most like to achieve during Project Reset?",hint:"For now, focus specifically on what you would like to improve over the next 21 days. Choose as many as you like.",req:1,opts:["Improve my daily energy","Improve my sleep & recovery","Improve my focus & productivity","Gain more control over my decisions","Reduce stress & overwhelm","Improve my relationship with food","Become more physically active","Improve my physique","Establish a consistent daily routine","Build confidence & self-trust","Better regulate my state & shift between activation and relaxation","Improve my ability to handle everyday stress without feeling overwhelmed","Recover more easily after stressful situations","Feel calmer & less overstimulated by my environment","Feel more present & connected to my senses","Reduce racing thoughts & mental clutter","Become less distracted & maintain attention on what matters","Improve my impulse control & reduce the need for constant stimulation","Find it easier to start tasks & follow through to completion","Manage my emotional responses more effectively","Improve my ability to organise my time & manage daily responsibilities","Better manage ADHD-related difficulties in everyday life (where applicable)",SP_OTHER],other:SP_OTHER},
+    {k:"physique_goal",type:"textarea",label:"What are your long-term physique goals?",hint:"Describe what you ultimately want to achieve with your physique, beyond the next 21 days.",req:1,ex:"Build muscle, feel confident in my appearance and maintain a physique I am proud of."}]},
+  {ch:6,id:"P19",t:"What is your true intention?",f:[
+    {k:"intention",type:"textarea",label:"Why does achieving these changes genuinely matter to you, and who do you want to become?",hint:"In your own words.",req:1,ex:"I want to regain control of my decisions, trust myself again and become someone my children can look up to."}]}
+];
+// The 24 response scores: identical wording at the start & on Days 7, 14 & 21
+const SP_NA="Not applicable / unable to judge",SP_PNA="Prefer not to answer",SP_UJ="Unable to judge";
+const SP_R=[
+  ["R01","Energy & physical readiness","Morning readiness","How ready have you felt to get out of bed and begin your day upon waking?","Consider how physically and mentally ready you feel immediately upon waking.","Exhausted, heavy & wanting to stay in bed.","Awake, recovered & ready to move."],
+  ["R02","Energy & physical readiness","Daily energy","How consistent has your energy been throughout the day?","Consider energy fluctuations, crashes and periods of lethargy.","Frequent energy crashes, lethargy & unpredictable fluctuations.","Consistent, reliable energy throughout the day."],
+  ["R03","Energy & physical readiness","Sleep quality","How restorative has your sleep been?","Consider how well you sleep, how often your sleep is disrupted and how recovered you feel afterwards.","Poor, disrupted sleep that leaves me feeling unrested.","Consistently restorative sleep that leaves me feeling recovered."],
+  ["R04","Energy & physical readiness","Physical recovery","How well has your body been recovering from physical activity?","Consider muscular soreness, joint comfort, physical fatigue and feelings of heaviness.","Physically beaten up, fatigued & struggling to recover.","Recovering extremely well & physically ready for further activity."],
+  ["R05","Energy & physical readiness","Desire to move","How naturally have you wanted to move your body throughout the day?","Consider your desire to walk, exercise or simply be physically active.","Movement feels like an effort & something I would rather avoid.","I naturally want to move & be physically active."],
+  ["R06","Physiological wellbeing","Hunger","How predictable and appropriate have your hunger signals been?","Consider whether hunger occurs naturally and at appropriate times, rather than being absent, extreme or unpredictable.","Absent, extreme or unpredictable hunger.","Clear, predictable & appropriate hunger signals."],
+  ["R07","Physiological wellbeing","Use of food for energy","How effectively has food provided you with energy for your next task or activity?","Consider how you feel after eating and whether meals help you feel physically and mentally prepared for what comes next.","I notice no benefit from eating or feel more tired afterwards.","I consistently feel that food provides useful energy for my next activity."],
+  ["R08","Physiological wellbeing","Cravings","How much control have you had over your food cravings?","Consider whether cravings dictate your decisions or whether you can enjoy food without feeling controlled by it.","Cravings regularly control my food decisions.","I can enjoy food without feeling controlled by cravings."],
+  ["R09","Physiological wellbeing","Digestion","How comfortable and predictable has your digestion been?","Consider bloating, reflux, stomach discomfort, bowel regularity and excessive fullness.","Frequently uncomfortable, disrupted or unpredictable digestion.","Comfortable, regular & predictable digestion."],
+  ["R10","Physiological wellbeing","Nutrition consistency","How easily have you been able to remain consistent with your nutrition?","Consider the effort required to make food decisions that align with your intentions.","Remaining consistent feels like a constant battle.","Consistent nutrition feels natural & manageable."],
+  ["R11","Physiological wellbeing","Sexual drive & responsiveness","How would you describe your sexual drive and responsiveness?","Answer relative to what feels normal and healthy for you personally.","Unusually low or absent for me.","Strong, healthy & normal for me.",[SP_PNA],1],
+  ["R12","Nervous system regulation & stress","Evening calm","How easily have you been able to relax and mentally switch off in the evening?","Consider your ability to feel calm regardless of whether everything has been completed.","Wired, anxious & feeling as though the day never ends.","Calm, relaxed & able to switch off regardless of outstanding tasks."],
+  ["R13","Nervous system regulation & stress","Physical tension","How free from unnecessary physical tension have you felt?","Consider tension in your jaw, neck, shoulders, chest, stomach and lower back.","Constant or frequent unnecessary physical tension.","Physically relaxed when appropriate, without unnecessary tension."],
+  ["R14","Nervous system regulation & stress","Stress resistance","How well have you been able to remain composed when faced with everyday stress?","Think about your immediate response to workload, responsibilities, interruptions or unexpected challenges. This is about how you respond when stress occurs, not how much stress you experience.","Everyday challenges often overwhelm me or strongly disrupt how I respond.","I can generally remain composed & respond deliberately during challenging situations.",[SP_NA]],
+  ["R15","Nervous system regulation & stress","Stress recovery","How effectively have you been able to recover after experiencing stress?","Consider how quickly you return to your normal eating, movement, training and daily behaviours following a stressful event.","Stressful events derail my behaviour for the remainder of the day.","I recover from stress & continue with my normal behaviours."],
+  ["R16","Thinking, feeling & connection","Mental clarity & concentration","How clearly have you been able to think and maintain focus?","Consider mental fog, distractions and your ability to focus on a task when you intend to.","My thoughts regularly feel unclear or scattered & it is difficult to focus.","My thinking feels clear & I can sustain focus on the task at hand."],
+  ["R17","Thinking, feeling & connection","Emotional wellbeing","How manageable have your emotional responses felt throughout the day?","Consider how you experience your emotions and respond to situations, rather than whether you feel positive all the time.","My emotions frequently feel overwhelming or dictate the remainder of my day.","I can experience my emotions & respond in a way that feels manageable."],
+  ["R18","Thinking, feeling & connection","Connection with family & others","How present and connected have you felt with the people who matter to you?","Consider your ability to be mentally present in meaningful interactions with family, friends or other important people.","I regularly feel distracted, disconnected or unable to be present.","I feel present & meaningfully connected when spending time with others.",[SP_NA,SP_PNA]],
+  ["R19","Behaviour & mindset","Impulse control & conscious decisions","How effectively have you been able to control your impulses rather than chase immediate gratification?","Consider your ability to pause before acting on an urge, emotion or desire for quick stimulation (often called dopamine chasing). Think about impulsive scrolling, checking notifications, switching tasks, unplanned spending or seeking constant entertainment when you intended to do something else.","I regularly chase immediate rewards & act on urges without considering the outcome.","I can recognise an urge, pause & deliberately choose an action that supports my intentions."],
+  ["R20","Behaviour & mindset","Response to setbacks","How effectively have you been able to move forward after making a decision that did not align with your intentions?","Consider what happens after missing a task, making an unplanned food choice or experiencing a setback.","One mistake often derails the remainder of my day.","I accept what happened & immediately return to my next intended action."],
+  ["R21","Behaviour & mindset","Control over time & daily routine","How much control have you felt over how you use your time and structure your day?","Consider whether your daily routine and use of available time support your intentions alongside your responsibilities.","My time feels unpredictable or consumed by things I did not intend to prioritise.","I have a reliable structure & use my available time in ways that support my intentions."],
+  ["R22","Behaviour & mindset","Self-trust","How confident are you in your ability to maintain the behaviours required to achieve your goals?","Consider whether you trust yourself to continue following through consistently.","I do not trust myself to maintain the required behaviours.","I trust myself to consistently follow through."],
+  ["R23","Conscious presence & sensory connection","Conscious presence","How easily have you been able to stay present in the moment?","Consider whether you can give your full attention to what you are doing rather than finding yourself replaying the past, thinking about what comes next or operating on autopilot. Notice whether you can return your attention when your mind wanders.","My mind is often elsewhere & I struggle to bring my attention back to the present.","I can give my full attention to the moment & deliberately return to it when my mind wanders."],
+  ["R24","Conscious presence & sensory connection","Sensory connection & energy response","How easily have you been able to connect with one of your senses and feel a noticeable change in your energy?","Think about how your body and mind respond when you fully connect with a sensory experience — for example, stepping outside into daylight and looking at your surroundings (not directly at the sun), feeling fresh air on your skin, listening to a piece of music or taking in a familiar smell. Can you deliberately use that experience to feel more energised, alert, calm or present?","I rarely notice a change in how I feel when I deliberately connect with a sense.","I can deliberately connect with a sense & feel a clear, noticeable change in my energy or state.",[SP_UJ]]
+].map(([id,cat,t,q,d,lo,hi,na,opt])=>({id,cat,t,q,d,lo,hi,na:na||[],opt:!!opt,ch:Number(id.slice(1))<=11?3:4}));
+const SP_A2=["I struggled to connect","My mind kept wandering and I struggled to return","My mind wandered but I could return to it","I remained focused for most of the experience","I felt fully immersed in it","Unable to complete / prefer to skip"];
+const SP_SENSES=["Sight","Hearing","Touch","Smell","Taste","Other accessible sensory experience"];
+const SP_W={k:"w",t:"What have you noticed about yourself this week?",cues:["What has felt physically easier or more difficult?","Which healthy behaviours are beginning to feel more automatic, or still require effort?","What unexpected changes have you noticed in your body, energy, sleep, digestion, sexual wellbeing, thinking, emotions, presence, sensory connection or connection with others?"],ex:"Getting out of bed feels easier and I now walk after lunch without thinking about it. I also feel more present with my family, although my sleep is still inconsistent."};
+const SP_F=[
+  {k:"f1",t:"What has changed physically?",d:"Consider what you can see in your physique and what your body can do now: appearance (including visible facial/skin changes if a facial photograph was taken), how clothes fit, posture, strength, stamina, mobility and everyday activities.",ex:"My clothes fit differently, and I can climb the stairs without feeling as tired."},
+  {k:"f2",t:"How has your body responded?",d:"Consider your relationship with food, hunger, cravings, digestion, energy, willingness to move and exercise, sleep, physical recovery, stress response, physical tension and sexual wellbeing.",ex:"My hunger is more predictable, I feel more inclined to move, and I find it easier to switch off in the evening."},
+  {k:"f3",t:"What have you proven to yourself?",d:"Read your original barriers, weaknesses, self-sabotage and acceptance. What now takes less thought or effort, where do you feel more in control, and what are you no longer willing to accept from yourself? Which behaviours still require attention?",ex:"I know I can follow through even when I do not feel motivated. I no longer want to let one missed task dictate the rest of my day.",orig:["barriers","weaknesses","holdback","accept"]},
+  {k:"f4",t:"Who are you becoming?",d:"Read your original true intention. Has it changed or become clearer? What would you most like to improve next?",ex:"My intention has become clearer: I want to remain present with my family and keep building the routine I have established.",orig:["intention","goals"]}
+];
+const SP_ORIG_LBL={barriers:"What you said holds you back",weaknesses:"Weaknesses you recognised",holdback:"Your self-sabotage",accept:"What you needed to accept",intention:"Your true intention",goals:"Your goals for the 21 days"};
+const SP_SLOT_DAY={d7:7,d14:14,d21:21};
+const SP_PHOTOS=["clothed","front","side","back","face"];
+
+// The screens, in order, for the onboarding ("onb") or a check-in ("d7", "d14", "d21")
+function spScreens(mode,a){
+  const L=[],P=id=>SP_P.find(p=>p.id===id),card=id=>L.push({kind:"card",ch:P(id).ch,p:P(id)});
+  const R=()=>{L.push({kind:"rintro",ch:3});SP_R.forEach((r,i)=>{if(r.id==="R12")L.push({kind:"chapter",ch:4});L.push({kind:"r",ch:r.ch,r,n:i+1})});
+    L.push({kind:"a01",ch:4},{kind:"a02",ch:4});if(a.a02&&a.a02!==SP_A2[5])L.push({kind:"a03",ch:4});L.push({kind:"review",ch:4})};
+  if(mode==="onb"){L.push({kind:"intro",ch:-1});
+    [0,1,2].forEach(c=>{L.push({kind:"chapter",ch:c});SP_P.filter(p=>p.ch===c).forEach(p=>card(p.id))});
+    L.push({kind:"chapter",ch:3});R();
+    [5,6].forEach(c=>{L.push({kind:"chapter",ch:c});SP_P.filter(p=>p.ch===c).forEach(p=>card(p.id))});
+    L.push({kind:"account",ch:-1});return L}
+  L.push({kind:"wintro",ch:-1},{kind:"records",ch:-1});R();L.push({kind:"wv2",ch:-1});
+  if(mode==="d21"){L.push({kind:"measures",ch:-1});SP_F.forEach(f=>L.push({kind:"final",ch:-1,f}))}
+  L.push({kind:"send",ch:-1});return L}
+const spKey=mode=>"pr_sp_"+(mode==="onb"?"onb":((DATA&&DATA.me&&DATA.me.id)||"")+"_"+mode);
+function spStart(mode){let saved=null;try{saved=JSON.parse(localStorage.getItem(spKey(mode))||"null")}catch(e){}
+  const a=saved&&saved.a||{};if(mode==="onb"&&S.inviteData){if(S.inviteData.name&&!a.name)a.name=S.inviteData.name;if(S.inviteData.email&&!a.email)a.email=S.inviteData.email}
+  S.sp={mode,i:saved&&saved.i||0,a,err:"",ret:null};return S.sp}
+function spSave(){const P=S.sp;if(!P)return;try{localStorage.setItem(spKey(P.mode),JSON.stringify({i:P.i,a:P.a}))}catch(e){}}
+const spEmpty=v=>v==null||v===""||Array.isArray(v)&&!v.length;
+const spShown=(f,a)=>!f.show||f.show(a);
+function spMissing(sc,a){
+  if(sc.kind==="card"){const p=sc.p,miss=[];
+    p.f.forEach(f=>{if(!spShown(f,a))return;const rq=typeof f.req==="function"?f.req(a):f.req;if(!rq)return;
+      if(f.type==="photo"){if(!PHOTO_BUF[f.kind]&&!(a._ph||{})[f.kind])miss.push(f.label.toLowerCase());return}
+      if(f.type==="height"){if(!a.height_ft)miss.push("your height");return}
+      if(f.unsure&&a[f.k+"_unsure"])return;
+      if(spEmpty(a[f.k]))miss.push(f.label.replace(/\?$/,"").replace(/ \(.*\)$/,"").toLowerCase());
+      if(f.other&&(a[f.k]||[]).includes(f.other)&&!String(a[f.k+"_other"]||"").trim())miss.push("what your other one is")});
+    if(p.id==="P01"&&a.email&&!/^\S+@\S+\.\S+$/.test(a.email))miss.push("a valid email");
+    if(p.id==="P13"&&spTrains(a).some(t=>!(a.train_exp||{})[t]))miss.push("your experience for each type");
+    const c=p.check?p.check(a):"";return miss.length?"Please fill in: "+miss.join(", ")+".":c}
+  if(sc.kind==="r"&&spEmpty(a[sc.r.id])&&!sc.r.opt)return "Tap a number from 1 to 10"+(sc.r.na.length?", or "+sc.r.na.join(" or ").toLowerCase():"");
+  if(sc.kind==="a01"&&!a.a01)return "Choose the number closest to where you are now, or Not sure / mixed sensations";
+  if(sc.kind==="a02"&&!a.a02)return "Choose how it went, or Unable to complete / prefer to skip";
+  if(sc.kind==="review"){const m=SP_R.filter(r=>!r.opt&&spEmpty(a[r.id]));return m.length?"Still to answer: "+m.map(r=>r.id).join(", "):""}
+  if(sc.kind==="records"){const R=spRecords(S.sp.mode),m=[];if(!R.steps.n&&spEmpty(a.steps_avg))m.push("your average steps");if(!R.sleep.n&&spEmpty(a.sleep_mins)&&!a.sleep_mins_unsure)m.push("your average actual sleep, or I'm unsure");
+    if(spEmpty(a.social_mins))m.push("your social media time");if(!a.social_est&&!PHOTO_BUF.screentime)m.push("a screenshot of your social media time, or tick that it's an estimate");return m.length?"Please fill in: "+m.join(", ")+".":""}
+  if(sc.kind==="wv2"&&!String(a.w||"").trim())return "Write a few sentences. “I haven't noticed a change yet” is fine.";
+  if(sc.kind==="measures"&&spEmpty(a.weight_lb))return "Add your bodyweight";
+  if(sc.kind==="final"&&!String(a[sc.f.k]||"").trim())return "Write a short, honest answer. No change, or things getting harder, is fine to say.";
+  return ""}
+
+/* ---- drawing ---- */
+const spHm=m=>{m=Number(m)||0;return Math.floor(m/60)+"h "+pad(m%60)+"m"};
+function spField(f,a){if(!spShown(f,a))return "";
+  const rq=typeof f.req==="function"?f.req(a):f.req,lab=`${esc(f.label||"")}${rq?' <span class="req">*</span>':""}`,hint=f.hint?`<small class="muted">${esc(f.hint)}</small>`:"",ex=f.ex?`<small class="sp-ex">Example: ${esc(f.ex)}</small>`:"",id="sp-"+(f.k||f.kind||"x");
+  const v=a[f.k]==null?"":a[f.k],uns=f.unsure?`<label class="sp-tick"><input type="checkbox" data-spk="${f.k}_unsure" ${a[f.k+"_unsure"]?"checked":""}><span>${esc(f.unsure)}</span></label>`:"";
+  switch(f.type){
+    case"note":return `<p class="sp-note">${f.html(a)}</p>`;
+    case"copy":return `<div class="field"><span>${esc(f.label)}</span>${hint}<div class="sp-copy"><p>${esc(f.text)}</p><button type="button" class="btn" data-sp="copy">Copy the prompt</button></div></div>`;
+    case"tick":return `<label class="sp-tick"><input type="checkbox" data-spk="${f.k}" ${v?"checked":""}><span>${esc(f.label)}</span></label>`;
+    case"textarea":return `<label class="field" for="${id}"><span>${lab}</span>${hint}<textarea class="input" id="${id}" data-spk="${f.k}" rows="${f.rows||4}" placeholder="${esc(f.ex||"")}">${esc(v)}</textarea></label>`;
+    case"one":return `<div class="field"><span>${lab}</span>${hint}<div class="sp-chips" role="group">${f.opts.map(o=>`<button type="button" class="chip" data-sp="one" data-k="${f.k}" data-v="${esc(o)}" aria-pressed="${v===o}">${esc(o)}</button>`).join("")}</div></div>`;
+    case"many":{const cur=Array.isArray(v)?v:[];return `<div class="field"><span>${lab}</span>${hint}<div class="sp-chips" role="group">${f.opts.map(o=>`<button type="button" class="chip" data-sp="many" data-k="${f.k}" data-v="${esc(o)}" aria-pressed="${cur.includes(o)}">${esc(o)}</button>`).join("")}</div>
+      ${f.other&&cur.includes(f.other)?`<input class="input" data-spk="${f.k}_other" value="${esc(a[f.k+"_other"]||"")}" placeholder="Please specify">`:""}</div>`}
+    case"height":return `<div class="field"><span>${lab}</span><div class="sp-two"><label class="sp-unit"><input class="input" type="number" inputmode="numeric" min="3" max="8" data-spk="height_ft" value="${esc(a.height_ft||"")}"><span>ft</span></label><label class="sp-unit"><input class="input" type="number" inputmode="numeric" min="0" max="11" data-spk="height_in" value="${esc(a.height_in==null?"":a.height_in)}"><span>in</span></label></div>${ex}</div>`;
+    case"hm":{const m=Number(v)||0,dis=a[f.k+"_unsure"]?"disabled":"";return `<div class="field"><span>${lab}</span>${hint}<div class="sp-two"><label class="sp-unit"><input class="input" type="number" inputmode="numeric" min="0" max="24" data-sphm="${f.k}" data-part="h" value="${v===""?"":Math.floor(m/60)}" ${dis}><span>hours</span></label><label class="sp-unit"><input class="input" type="number" inputmode="numeric" min="0" max="59" data-sphm="${f.k}" data-part="m" value="${v===""?"":m%60}" ${dis}><span>mins</span></label></div>${ex}${uns}</div>`}
+    case"photo":{const have=PHOTO_BUF[f.kind];return `<div class="field photo-field"><span>${esc(f.label)}${rq?' <span class="req">*</span>':' <span class="muted">(optional)</span>'}</span>${hint}
+      <div class="photo-row"><div class="photo-pv" id="pv-${f.kind}" aria-hidden="true">${have?`<img src="${have}" alt="">`:CAMERA}</div><label class="chip upload" for="ph-${f.kind}"><span id="pl-${f.kind}">${have?"Change photo":"Add photo"}</span><input type="file" id="ph-${f.kind}" data-photo="${f.kind}" accept="image/*"></label></div></div>`}
+    case"exp":{const ex2=a.train_exp||{};return `<div class="field"><span>${lab} <span class="req">*</span></span>${spTrains(a).map(t=>`<div class="sp-exp"><b>${esc(t)}</b><div class="sp-chips">${["Completely new","Beginner","Intermediate","Advanced","Competitive athlete"].map(o=>`<button type="button" class="chip" data-sp="exp" data-t="${esc(t)}" data-v="${o}" aria-pressed="${ex2[t]===o}">${o}</button>`).join("")}</div></div>`).join("")}</div>`}
+    case"p14":return spP14(a);
+    default:return `<label class="field${f.half?" sp-half":""}" for="${id}"><span>${lab}</span>${hint}<input class="input" id="${id}" type="${f.type}" data-spk="${f.k}" value="${esc(v)}" ${f.ac?`autocomplete="${f.ac}"`:""} ${f.type==="number"?`inputmode="decimal" ${f.min!=null?`min="${f.min}"`:""} ${f.max!=null?`max="${f.max}"`:""} step="${f.step||1}"`:""} ${a[f.k+"_unsure"]?"disabled":""} placeholder="${esc(f.ex||"")}">${uns}</label>`}}
+// P14: the last seven days, newest first. Approximate time only for the last 48 hours.
+function spP14(a){const p=a.p14||{days:{}},types=[...spTrains(a).filter(t=>t!=="Other"),"Walking","Other"],dis=p.none||p.unknown;
+  const days=[...Array(7)].map((_,k)=>addDays(TODAY,-(k+1)));
+  return `<div class="sp-p14">${dis?"":days.map((d,k)=>{const dk=ymd(d),ss=(p.days||{})[dk]||[];return `<div class="sp-day${ss.length?" on":""}"><div class="sp-dayh"><b>${d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})}</b><button type="button" class="chip" data-sp="p14add" data-d="${dk}">+ Session</button></div>
+    ${ss.map((s,j)=>`<div class="sp-sess"><div class="sp-chips">${types.map(t=>`<button type="button" class="chip" data-sp="p14" data-d="${dk}" data-j="${j}" data-f="type" data-v="${esc(t)}" aria-pressed="${s.type===t}">${esc(t)}</button>`).join("")}</div>
+      <div class="sp-chips"><small>Minutes</small>${[20,30,45,60,90].map(m=>`<button type="button" class="chip" data-sp="p14" data-d="${dk}" data-j="${j}" data-f="mins" data-v="${m}" aria-pressed="${s.mins===m}">${m}</button>`).join("")}<input class="input sp-mini" type="number" inputmode="numeric" min="1" max="600" placeholder="Other" data-sp14="${dk}|${j}|mins" value="${[20,30,45,60,90].includes(s.mins)?"":esc(s.mins||"")}"></div>
+      <div class="sp-chips"><small>Effort 1–10</small>${[...Array(10)].map((_,n)=>`<button type="button" class="chip sp-n" data-sp="p14" data-d="${dk}" data-j="${j}" data-f="effort" data-v="${n+1}" aria-pressed="${s.effort===n+1}">${n+1}</button>`).join("")}</div>
+      ${k<2?`<label class="sp-inl">Approximate time<input class="input sp-mini" type="time" data-sp14="${dk}|${j}|at" value="${esc(s.at||"")}"></label>`:""}
+      <button type="button" class="link" data-sp="p14del" data-d="${dk}" data-j="${j}">Remove</button></div>`).join("")}</div>`}).join("")}
+    <div class="sp-chips"><button type="button" class="chip" data-sp="p14none" aria-pressed="${!!p.none}">No training completed</button><button type="button" class="chip" data-sp="p14unk" aria-pressed="${!!p.unknown}">Unable to recall</button></div></div>`}
+// The weekly records, from the app's own logs over the seven days before today. Missing days are left out, never counted as zero.
+function spRecords(mode){const c=me(),lg=(DATA.logs||{})[c.id]||{},days=[...Array(7)].map((_,k)=>ymd(addDays(TODAY,-(k+1)))).reverse();
+  const col=f=>days.map(d=>lg[d]?f(lg[d]):null).filter(v=>v!=null&&v!==""&&!(typeof v==="number"&&isNaN(v)));
+  const av=arr=>arr.length?arr.reduce((x,y)=>x+y,0)/arr.length:null,tm=arr=>{if(!arr.length)return null;const m=arr.map(t=>{const [h,mi]=String(t).split(":").map(Number);let x=h*60+mi;return x<12*60&&arr.some(z=>Number(String(z).split(":")[0])>=18)?x+1440:x});const r=Math.round(av(m))%1440;return pad(Math.floor(r/60))+":"+pad(r%60)};
+  const steps=col(l=>Number(l.steps)||null),water=col(l=>Number(l.water)||null),prot=col(l=>Math.max(proteinOf(l.food_entries||[]),Number(l.protein)||0)||null),meals=col(l=>(l.food_entries||[]).length||null),
+    wake=col(l=>l.woke_at||null),bed=days.map((d,k)=>{const l=lg[d]||{};return l.sleep_at||l.e5||null}).filter(Boolean),sleep=col(l=>Number(l.sleep_actual)>0?Number(l.sleep_actual):null),
+    train=days.flatMap(d=>{const l=lg[d]||{},up=oxyOf(l).filter(o=>/^U0[1-6]$/.test(o.code||oxCode(o.item)));return [...up.map(o=>({d,what:oxName(o.item),mins:o.secs?Math.round(o.secs/60):null})),...(l.train_done&&!up.length?[{d,what:l.workout_name||"Workout",mins:null}]:[])]});
+  return{from:days[0],to:days[6],steps:{n:steps.length,v:av(steps)},water:{n:water.length,v:av(water)},prot:{n:prot.length,v:av(prot)},meals:{n:meals.length,v:av(meals)},wake:{n:wake.length,v:tm(wake)},bed:{n:bed.length,v:tm(bed)},sleep:{n:sleep.length,v:av(sleep)},train}}
+function spRecordsHtml(a,mode){const R=spRecords(mode),cov=n=>`<small>${n} of 7 days</small>`,row=(l,x,f)=>`<div class="sp-rec"><span>${l}</span><b>${x.n?f(x.v):'<span class="muted">Not logged</span>'}</b>${cov(x.n)}</div>`;
+  return `<div class="sp-recs">${row("Steps a day",R.steps,v=>Math.round(v).toLocaleString("en-GB"))}${row("Water a day",R.water,v=>v.toFixed(1)+" L")}${row("Protein a day",R.prot,v=>Math.round(v)+"g")}${row("Meals a day",R.meals,v=>v.toFixed(1))}${row("Up at",R.wake,v=>v)}${row("Bedtime",R.bed,v=>v)}${row("Actual sleep",R.sleep,v=>spHm(v))}
+    <div class="sp-rec"><span>Training</span><b>${R.train.length?R.train.length+" session"+(R.train.length>1?"s":""):'<span class="muted">None logged</span>'}</b><small>${esc([...new Set(R.train.map(t=>t.what))].join(", "))}</small></div></div>
+    ${R.steps.n?"":spField({k:"steps_avg",type:"number",label:"No steps logged: your average daily steps",req:1,min:0,max:60000,ex:"6,500"},a)}
+    ${R.sleep.n?"":spField({k:"sleep_mins",type:"hm",label:"No actual sleep logged: your average sleep, actually asleep",req:1,unsure:"I'm unsure"},a)}
+    <p class="sp-note"><b>Social media screen time.</b> <span class="muted">Your average daily social media use over the last seven days, excluding other phone use.</span></p>
+    ${spField({k:"social_mins",type:"hm",label:"Average daily social media time",req:1,ex:"3h 45m"},a)}${spField({k:"social_est",type:"tick",label:"I don't have screen time history: this is my estimate"},a)}
+    ${spField({type:"photo",kind:"screentime",label:"Screenshot of your social media screen time",req:x=>!x.social_est,hint:"iPhone: Settings → Screen Time → See All App & Website Activity → Week. Android: Digital Wellbeing."},a)}`}
+function spScale(a,k){const v=a[k]||0,raw=nsScale(typeof v==="number"?v:0,n=>`data-sp="ns" data-k="${k}" data-v="${n}"`).replace(/data-nsall="\d+"/g,`data-sp="nsmore"`),L=typeof v==="number"&&v?NS_SCALE.find(x=>x.n===v):null;
+  return raw+(!L&&S.sp.nsMore?`<div class="sp-cues">${NS_SCALE.map(x=>`<p><b>${x.n}. ${esc(x.name)}</b>${x.tag?" · "+esc(x.tag):""}</p>`).join("")}</div>`:"")+(L&&S.sp.nsMore?`<div class="sp-cues"><b>${esc(L.name)}${L.tag?" · "+esc(L.tag):""}</b><span class="dox-lbl">Body</span><ul>${L.body.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><span class="dox-lbl">Mind</span><ul>${L.mind.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>${L.ex?`<span class="dox-lbl">Everyday example</span><ul>${[].concat(L.ex).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}</div>`:"")+
+    `<div class="sp-chips"><button type="button" class="chip" data-sp="ns" data-k="${k}" data-v="unsure" aria-pressed="${v==="unsure"}">Not sure / mixed sensations</button></div>`}
+function spOrig(k,form){const v=form[k],o=form[k+"_other"];if(spEmpty(v))return "";const t=Array.isArray(v)?v.map(x=>x===SP_OTHER&&o?o:x).join(" · "):v;return `<div class="sp-orig"><span>${esc(SP_ORIG_LBL[k])}</span><p>${esc(t)}</p></div>`}
+function spView(){const P=S.sp,a=P.a,L=spScreens(P.mode,a);if(P.i>=L.length)P.i=L.length-1;const sc=L[P.i],n=P.i+1,pct=Math.round(n/L.length*100);
+  const onb=P.mode==="onb",wk=onb?0:SP_SLOT_DAY[P.mode]/7;
+  let title="",sub="",body="",next="Next",back=P.i>0;
+  const chTag=sc.ch>=0?`<span class="eyebrow">Chapter 0${sc.ch+1} · ${esc(SP_CH[sc.ch])}</span>`:"";
+  if(sc.kind==="intro"){title="Your starting point.";sub="Awareness. Acceptance. Change.";body=`<p class="sp-big">You cannot change what you are not aware of.</p><p>Before we change how you live, we need to understand how you currently live, think, feel & respond.</p><p>This is your starting point. Be honest with yourself rather than answering as the person you think you should be. Throughout the next 21 days, you will revisit your responses and recognise changes you may not otherwise notice.</p><p class="muted">Seven short chapters, about 20 to 30 minutes. Your answers save on this device as you go, so you can stop & come back.</p>`;next="Start"}
+  else if(sc.kind==="chapter"){title=SP_CH[sc.ch]+".";body=sc.ch===1?`<p>For numerical lifestyle baselines, think about the previous seven days rather than your ideal day.</p>`:sc.ch===4?`<p>Keep going: the same 1 to 10 scale, now on how you think & feel.</p>`:sc.ch===3?`<p>The next 24 questions are about your previous seven days.</p>`:"";next="Continue"}
+  else if(sc.kind==="card"){title=sc.p.t+".";sub=sc.p.d||"";body=sc.p.f.map(f=>spField(f,a)).join("")}
+  else if(sc.kind==="rintro"){title="How your body responds.";body=`<p>Answer based on your previous seven days. Select a number from 1 to 10 for each question. There is no right or wrong response. A higher number represents a more favourable response to that specific question.</p><p class="muted">One question per screen. You can add a comment to any of them, go back, & check them all before you send.</p>`;next="Begin"}
+  else if(sc.kind==="r"){const r=sc.r,v=a[r.id];title=r.q;sub=r.d;
+    body=`<div class="sp-rhead"><span>${esc(r.cat)}</span><b>${sc.n} of 24 · ${esc(r.t)}${r.opt?" (optional)":""}</b></div>
+      <div class="sp-scale" role="group" aria-label="${esc(r.t)}, 1 to 10">${[...Array(10)].map((_,k)=>`<button type="button" data-sp="r" data-k="${r.id}" data-v="${k+1}" aria-pressed="${v===k+1}">${k+1}</button>`).join("")}</div>
+      <div class="sp-anch"><span><b>1</b> ${esc(r.lo)}</span><span><b>10</b> ${esc(r.hi)}</span></div>
+      ${r.na.length?`<div class="sp-chips">${r.na.map(o=>`<button type="button" class="chip" data-sp="r" data-k="${r.id}" data-v="${esc(o)}" aria-pressed="${v===o}">${esc(o)}</button>`).join("")}</div>`:""}
+      ${(a._c||{})[r.id]!=null||P.cOpen===r.id?`<label class="field"><span>Your comment <span class="muted">(optional)</span></span><textarea class="input" rows="2" data-spc="${r.id}">${esc((a._c||{})[r.id]||"")}</textarea></label>`:`<button type="button" class="link" data-sp="comment" data-k="${r.id}">Add a comment</button>`}`;
+    if(P.ret!=null)next="Back to the check"}
+  else if(sc.kind==="a01"||sc.kind==="a03"){const k=sc.kind;title="Where are you now?";sub=k==="a01"?"Pause for a moment & notice your energy, physical sensations, thoughts and awareness. Choose the number that best describes your current state.":"After that 30 seconds, notice whether anything changed, stayed similar or became clearer. There's no right direction.";
+    body=`<div class="sp-rhead"><span>Rate your state</span><b>${k==="a01"?"Right now":"Again, now"}${k==="a03"?" (optional)":""}</b></div>${spScale(a,k)}<p class="sp-note muted">This is a snapshot of right now, kept separate from your progress scores. Higher doesn't mean better.</p>`}
+  else if(sc.kind==="a02"){title="The presence & senses experience.";sub="Take 30 seconds to focus on one accessible sense. Choose something around you — a sound, an object to look at or the texture of something you are touching. Give that one experience your attention. If your mind wanders, notice it & bring your attention back.";
+    const t=P.a2t;body=`<div class="sp-timer${t&&t.left>0?" run":""}"><b id="sp-a2t">${t?(t.left>0?t.left:"Done"):"30"}</b><span>${t?(t.left>0?"seconds":"Now answer below"):"seconds"}</span>${t&&t.left>0?"":`<button type="button" class="btn primary" data-sp="a2go">${t?"Do it again":"Start 30 seconds"}</button>`}</div>
+      <div class="field"><span>How easily were you able to remain present with that one sensory experience? <span class="req">*</span></span><div class="sp-list">${SP_A2.map(o=>`<button type="button" class="sp-li" data-sp="one" data-k="a02" data-v="${esc(o)}" aria-pressed="${a.a02===o}">${esc(o)}</button>`).join("")}</div></div>
+      <div class="field"><span>Which sense did you choose? <span class="muted">(optional)</span></span><div class="sp-chips">${SP_SENSES.map(o=>`<button type="button" class="chip" data-sp="one" data-k="a02_sense" data-v="${esc(o)}" aria-pressed="${a.a02_sense===o}">${esc(o)}</button>`).join("")}</div></div>
+      <label class="field"><span>What did you notice? <span class="muted">(optional)</span></span><textarea class="input" rows="2" data-spk="a02_note" placeholder="I focused on the sound of birds; I noticed my thoughts moving to work and brought them back to the sound.">${esc(a.a02_note||"")}</textarea></label>`}
+  else if(sc.kind==="review"){title="Check your answers.";sub="Tap any question to change it. Nothing is compared until you've sent it.";
+    body=`<div class="sp-rev">${SP_R.map(r=>{const v=a[r.id];return `<button type="button" class="sp-revr${spEmpty(v)&&!r.opt?" miss":""}" data-sp="goto" data-k="${r.id}"><span>${r.id.slice(1)}. ${esc(r.t)}</span><b>${spEmpty(v)?(r.opt?"Skipped":"Not answered"):esc(String(v))}</b></button>`}).join("")}</div>`}
+  else if(sc.kind==="wintro"){title=`Week ${wk} check-in.`;sub=`Day ${SP_SLOT_DAY[P.mode]}`;body=`<p>Answer based on your previous seven days. First, check what the app already has for your week. Then the same 24 questions as your starting point, the short presence & senses experience, and one reflection${P.mode==="d21"?". Today also has your final measurements, optional photos & four final reflections":""}.</p><p class="muted">Your earlier answers stay hidden until you send this. About ${P.mode==="d21"?"15 to 25":"5 to 8"} minutes.</p>`;next="Start"}
+  else if(sc.kind==="records"){title="Your last seven days.";sub=`From what you've logged, ${fmtShort(new Date(spRecords(P.mode).from))} to ${fmtShort(new Date(spRecords(P.mode).to))}. Days you didn't log are left out, not counted as zero.`;body=spRecordsHtml(a,P.mode)}
+  else if(sc.kind==="wv2"){title=SP_W.t;body=`<ul class="sp-cue">${SP_W.cues.map(c=>`<li>${esc(c)}</li>`).join("")}</ul><label class="field"><span>Your answer <span class="req">*</span></span><small class="muted">A few sentences are enough. “I haven't noticed a change yet” is fine.</small><textarea class="input" rows="6" data-spk="w" placeholder="${esc(SP_W.ex)}">${esc(a.w||"")}</textarea></label>`}
+  else if(sc.kind==="measures"){title="Your final measurements.";sub="Same scales & conditions as your start, where you can.";
+    body=[{k:"weight_lb",type:"number",label:"Current bodyweight (lbs)",req:1,min:70,max:600,step:0.1,hint:"First thing in the morning after using the toilet and before food or drink, if you can."},{k:"waist",type:"number",label:"Relaxed waist measurement (inches, optional)",min:15,max:80,step:0.25,hint:"Around the waist at belly button height, standing relaxed."},{type:"note",html:()=>`<b>Final photographs (all optional)</b><br><span class="muted">The same views, light & position as your starting photos. Private, never shared.</span>`},...SP_PHOTOS.map(k=>({type:"photo",kind:k,label:PHOTO_KINDS[k]}))].map(f=>spField(f,a)).join("")}
+  else if(sc.kind==="final"){const f=sc.f,form=(me()||{}).form||{};title=f.t;sub=f.d;body=`${(f.orig||[]).map(k=>spOrig(k,form)).join("")}<label class="field"><span>Your answer <span class="req">*</span></span><small class="muted">Short & honest is fine, including no change or things getting harder.</small><textarea class="input" rows="6" data-spk="${f.k}" placeholder="${esc(f.ex)}">${esc(a[f.k]||"")}</textarea></label>`}
+  else if(sc.kind==="send"){title="Ready to send.";body=`<p>Once you send it, you'll see how each answer compares with your starting point${P.mode==="d7"?"":" & your last check-in"}.</p>`;next="Send my check-in"}
+  else if(sc.kind==="account"){title="Your starting point is complete.";sub="Your responses are saved. The next step is to put your intentions into action.";
+    body=`<section class="sp-acct"><span class="dox-lbl">Optional · Community & leaderboard</span><p class="muted">Once you start, there's a community score that adds up what everyone achieves together, like steps walked & meals logged. Your numbers count towards it without your name. There's also a leaderboard you can choose to join, showing how you're getting on with steps, protein & water. You can change your mind any time from your profile.</p>
+      <label class="consent" for="onb-lb"><input type="checkbox" id="onb-lb" data-spk="_lb" ${a._lb?"checked":""}><span><b>Join the leaderboard</b><br><span class="muted">Others see your username & picture (or your first name & initial), your steps, protein & water, & a profile of your day.</span></span></label>
+      <div class="prof-row"><span class="lb-av" id="onb-av" style="background:var(--surface-2);color:var(--muted)">${AVATAR_BUF?`<img src="${AVATAR_BUF}" alt="">`:CAMERA}</span><label class="chip upload" for="onb-avf"><span id="onb-avl">${AVATAR_BUF?"Change picture":"Add a picture"}</span><input type="file" id="onb-avf" data-avatarpick="1" accept="image/*"></label></div>
+      <label class="field" for="onb-un"><span>Username <span class="muted">(optional)</span></span><input class="input" id="onb-un" data-spk="_un" value="${esc(a._un||"")}" maxlength="20" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="e.g. steps_queen"><small class="muted">3 to 20 letters, numbers, full stops or underscores.</small></label></section>
+      <section class="sp-acct"><span class="dox-lbl">Your login</span>
+      <label class="field" for="onb-pw">Password (8+ characters) <span class="req">*</span><input class="input" id="onb-pw" type="password" autocomplete="new-password" data-sppw="1" value="${esc(P.pw1||"")}"></label>
+      <label class="field" for="onb-pw2">Confirm password <span class="req">*</span><input class="input" id="onb-pw2" type="password" autocomplete="new-password" data-sppw="2" value="${esc(P.pw2||"")}"></label>
+      <label class="consent"><input type="checkbox" id="onb-cons" ${a._cons?"checked":""} data-spk="_cons"><span>I agree to Ellis Vine (GrowLikeVines) storing my answers, photos, health information and daily logs to coach me through Project Reset, as set out in the <a href="/privacy" target="_blank" rel="noopener">privacy policy</a>. <span class="req">*</span></span></label></section>`;next="Send to Ellis"}
+  const head=`<div class="sp-top">${onb&&P.i===0?`<button type="button" class="chip" data-act="onb-back">&lsaquo; Log in</button>`:!onb?`<button type="button" class="chip" data-sp="exit">&lsaquo; Save & leave</button>`:`<span></span>`}<span class="sp-count">${onb?"Your starting point":"Week "+wk+" check-in"} · ${pct}%</span></div><div class="sp-bar"><i style="width:${pct}%"></i></div>`;
+  return `<div class="${onb?"login wrap":""} sp-wrap"><div class="sp-card">${head}<div class="sp-body" data-sk="sp">${chTag}<h1 class="sp-title">${esc(title)}</h1>${sub?`<p class="sp-sub">${esc(sub)}</p>`:""}${body}</div>
+    ${P.err?`<p class="onb-err" role="alert">${esc(P.err)}</p>`:""}<div class="sp-foot">${back?`<button type="button" class="btn" data-sp="back">&lsaquo; Back</button>`:""}<button type="button" class="btn primary" data-sp="next" ${P.busy?"disabled":""}>${P.busy?"Sending…":next}</button></div></div></div>`}
+
+/* ---- answering ---- */
+let spA2Timer=null;
+function spInput(e){const t=e.target,P=S.sp;if(!P)return false;
+  if(t.dataset.spk){const k=t.dataset.spk;P.a[k]=t.type==="checkbox"?t.checked:t.value;if(t.type==="checkbox"&&(k.endsWith("_unsure")||k.endsWith("_est")||k==="prot_na")){P.err="";spSave();render();return true}spSave();return true}
+  if(t.dataset.sphm){const k=t.dataset.sphm,box=t.closest(".sp-two"),h=Number(box.querySelector('[data-part="h"]').value)||0,m=Number(box.querySelector('[data-part="m"]').value)||0,blank=box.querySelector('[data-part="h"]').value===""&&box.querySelector('[data-part="m"]').value==="";P.a[k]=blank?"":h*60+m;spSave();return true}
+  if(t.dataset.sppw){P["pw"+t.dataset.sppw]=t.value;return true}
+  if(t.dataset.spc){P.a._c=P.a._c||{};P.a._c[t.dataset.spc]=t.value;spSave();return true}
+  if(t.dataset.sp14){const [d,j,f]=t.dataset.sp14.split("|"),s=((P.a.p14||{}).days||{})[d];if(s&&s[j]){s[j][f]=f==="mins"?(Number(t.value)||""):t.value;spSave()}return true}
+  return false}
+function spClick(b){const P=S.sp,a=P.a,act=b.dataset.sp,L=spScreens(P.mode,a),sc=L[P.i];
+  if(act==="one"){a[b.dataset.k]=a[b.dataset.k]===b.dataset.v&&b.dataset.k!=="a02"?"":b.dataset.v;P.err="";spSave();return render()}
+  if(act==="many"){const f=sc.p&&sc.p.f.find(x=>x.k===b.dataset.k),v=b.dataset.v;let cur=Array.isArray(a[b.dataset.k])?[...a[b.dataset.k]]:[];
+    if(cur.includes(v))cur=cur.filter(x=>x!==v);else{if(f&&f.excl&&f.excl.includes(v))cur=[v];else cur=[...cur.filter(x=>!(f&&f.excl||[]).includes(x)),v]}
+    a[b.dataset.k]=cur;P.err="";spSave();return render()}
+  if(act==="exp"){a.train_exp={...(a.train_exp||{}),[b.dataset.t]:b.dataset.v};spSave();return render()}
+  if(act==="p14add"){const p=a.p14=a.p14||{days:{}};p.days=p.days||{};(p.days[b.dataset.d]=p.days[b.dataset.d]||[]).push({type:spTrains(a)[0]||"",mins:"",effort:""});p.none=false;p.unknown=false;spSave();return render()}
+  if(act==="p14"){const s=a.p14.days[b.dataset.d][b.dataset.j],f=b.dataset.f;s[f]=f==="type"?b.dataset.v:Number(b.dataset.v);P.err="";spSave();return render()}
+  if(act==="p14del"){const p=a.p14.days;p[b.dataset.d].splice(Number(b.dataset.j),1);if(!p[b.dataset.d].length)delete p[b.dataset.d];spSave();return render()}
+  if(act==="p14none"||act==="p14unk"){const p=a.p14=a.p14||{days:{}},k=act==="p14none"?"none":"unknown";p[k]=!p[k];if(p[k]){p.days={};p[k==="none"?"unknown":"none"]=false}P.err="";spSave();return render()}
+  if(act==="copy"){const txt=SP_PROMPT.replace("[paste your food list]",String(a.food_recall||"").trim()||"[paste your food list]");
+    (navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast(a.food_recall?"Copied, with your food list":"Prompt copied"),()=>toast("Couldn't copy: press & hold the text to copy it"));return}
+  if(act==="r"){const k=b.dataset.k,v=/^\d+$/.test(b.dataset.v)?Number(b.dataset.v):b.dataset.v;a[k]=a[k]===v&&SP_R.find(r=>r.id===k).opt?"":v;P.err="";spSave();render();
+    if(typeof v==="number"&&P.cOpen!==k&&(a._c||{})[k]==null){clearTimeout(P.adv);P.adv=setTimeout(()=>{const cur=S.sp===P&&spScreens(P.mode,P.a)[P.i];if(cur&&cur.kind==="r"&&cur.r.id===k&&P.cOpen!==k)spNext()},320)}return}
+  if(act==="comment"){P.cOpen=b.dataset.k;render();const t=root.querySelector(`[data-spc="${b.dataset.k}"]`);if(t)t.focus();return}
+  if(act==="ns"){const v=b.dataset.v==="unsure"?"unsure":Number(b.dataset.v);a[b.dataset.k]=v;a[b.dataset.k+"_at"]=new Date().toISOString();P.err="";spSave();return render()}
+  if(act==="nsmore"){P.nsMore=!P.nsMore;return render()}
+  if(act==="a2go"){clearInterval(spA2Timer);P.a2t={left:30};render();spA2Timer=setInterval(()=>{if(!S.sp||!S.sp.a2t){clearInterval(spA2Timer);return}const T=S.sp.a2t;T.left--;const el=root.querySelector("#sp-a2t");if(T.left<=0){clearInterval(spA2Timer);try{navigator.vibrate&&navigator.vibrate(200)}catch(e){}render()}else if(el)el.textContent=T.left},1000);return}
+  if(act==="goto"){const j=L.findIndex(x=>x.r&&x.r.id===b.dataset.k);if(j>=0){P.ret=P.i;P.i=j;P.err="";spSave();window.scrollTo(0,0);return render()}return}
+  if(act==="back"){clearTimeout(P.adv);P.err="";if(P.ret!=null){P.i=P.ret;P.ret=null}else P.i=Math.max(0,P.i-1);P.cOpen=null;spSave();window.scrollTo(0,0);return render()}
+  if(act==="next")return spNext();
+  if(act==="exit"){S.sp=null;S.checkin=null;PHOTO_BUF={};window.scrollTo(0,0);return render()}}
+function spNext(){const P=S.sp,a=P.a,L=spScreens(P.mode,a),sc=L[P.i];clearTimeout(P.adv);
+  if(sc.kind==="account")return spSendOnb();
+  if(sc.kind==="send")return spSendWeek();
+  const m=spMissing(sc,a);if(m){P.err=m;render();const e=root.querySelector(".onb-err");if(e)e.scrollIntoView({block:"center"});return}
+  P.err="";P.cOpen=null;P.nsMore=false;if(sc.kind==="a02")P.a2t=null;
+  if(P.ret!=null){P.i=P.ret;P.ret=null}else P.i=Math.min(L.length-1,P.i+1);spSave();window.scrollTo(0,0);render()}
+
+/* ---- sending ---- */
+// The approved answers, plus the old keys so everything that already reads the form (targets, the coach's view) keeps working
+function spForm(a){const f={v:2};SP_P.forEach(p=>p.f.forEach(x=>{if(x.k&&x.type!=="photo"&&a[x.k]!==undefined)f[x.k]=a[x.k];if(x.k&&a[x.k+"_other"])f[x.k+"_other"]=a[x.k+"_other"];if(x.unsure&&a[x.k+"_unsure"])f[x.k+"_unsure"]=true}));
+  ["steps_est","social_est","prot_na"].forEach(k=>{if(a[k])f[k]=true});
+  const ft=Number(a.height_ft)||"",inch=a.height_in===""||a.height_in==null?(ft?0:""):Number(a.height_in);f.height_ft=ft;f.height_in=inch;f.height=ft?`${ft}ft ${inch||0}in`:"";
+  ["weight_lb","waist","steps_avg","prot_lo","prot_hi","prot_total"].forEach(k=>{if(f[k]!==""&&f[k]!=null)f[k]=Number(f[k])});
+  f.food_date=ymd(addDays(TODAY,-1));f.p14_at=new Date().toISOString();
+  Object.assign(f,{water:a.water_l_unsure?"":Number(a.water_l)||"",avoid:[a.allergy_detail,a.dislikes].filter(Boolean).join(". "),train_time:(a.train_pref||[])[0]||"",kids:a.dependants==="0"?"None":[a.dependants,a.responsibilities].filter(Boolean).join(": ")});
+  return f}
+function spAssess(a,mode){const scores={},c={};SP_R.forEach(r=>{if(!spEmpty(a[r.id]))scores[r.id]=a[r.id];const t=String((a._c||{})[r.id]||"").trim();if(t)c[r.id]=t});
+  const out={v:2,scores,comments:c,state:{a01:a.a01||"",a01_at:a.a01_at||"",a02:a.a02||"",a02_sense:a.a02_sense||"",a02_note:a.a02_note||"",a03:a.a03||"",a03_at:a.a03_at||""}};
+  if(mode==="onb"){out.ditl={steps_avg:Number(a.steps_avg)||"",steps_est:!!a.steps_est,water:a.water_l_unsure?"":Number(a.water_l)||"",wake:a.wake||"",bed:a.bed||"",sleep_mins:a.sleep_mins_unsure?"unsure":a.sleep_mins,social_mins:a.social_mins,social_est:!!a.social_est,prot_lo:a.prot_lo,prot_hi:a.prot_hi,prot_total:a.prot_total,prot_na:!!a.prot_na};return out}
+  const R=spRecords(mode);out.ditl={from:R.from,to:R.to,steps_avg:R.steps.n?Math.round(R.steps.v):Number(a.steps_avg)||"",steps_n:R.steps.n,water:R.water.n?Math.round(R.water.v*10)/10:"",water_n:R.water.n,prot:R.prot.n?Math.round(R.prot.v):"",prot_n:R.prot.n,meals:R.meals.n?Math.round(R.meals.v*10)/10:"",meals_n:R.meals.n,
+    wake:R.wake.v||"",wake_n:R.wake.n,bed:R.bed.v||"",bed_n:R.bed.n,sleep_mins:R.sleep.n?Math.round(R.sleep.v):a.sleep_mins_unsure?"unsure":a.sleep_mins,sleep_n:R.sleep.n,train:R.train.length,social_mins:a.social_mins,social_est:!!a.social_est};
+  out.written={w:String(a.w||"").trim()};
+  if(mode==="d21"){out.final={};SP_F.forEach(f=>out.final[f.k]=String(a[f.k]||"").trim());out.measures={weight_lb:Number(a.weight_lb)||"",waist:Number(a.waist)||""}}
+  return out}
+function spSendOnb(){const P=S.sp,a=P.a,pw=P.pw1||(root.querySelector("#onb-pw")||{}).value||"",pw2=P.pw2||(root.querySelector("#onb-pw2")||{}).value||"",miss=[],un=String(a._un||"").trim();
+  const L=spScreens("onb",a),bad=L.findIndex(sc=>sc.kind!=="account"&&spMissing(sc,a));if(bad>=0){P.i=bad;P.err=spMissing(L[bad],a);spSave();window.scrollTo(0,0);return render()}
+  if(pw.length<8)miss.push("a password of 8+ characters");else if(pw!==pw2)miss.push("matching passwords");if(!a._cons)miss.push("the consent box");if(!UN_OK(un))miss.push("a username of 3 to 20 letters, numbers, full stops or underscores (or leave it empty)");
+  if(miss.length){P.err="Please fill in: "+miss.join(", ")+".";return render()}
+  P.busy=true;P.err="";render();const form=spForm(a);
+  api("/signup",{method:"POST",body:{name:form.name,email:form.email,password:pw,consent:true,invite:S.invite,username:un,leaderboard:!!a._lb,form,assessment:spAssess(a,"onb")}})
+    .then(()=>{const av=AVATAR_BUF;AVATAR_BUF=null;return (av?api("/profile",{method:"POST",body:{avatar:av}}).then(()=>[],()=>["Profile picture"]):Promise.resolve([])).then(f0=>uploadPhotos("start").then(f=>[...f0,...f]))})
+    .then(failed=>{try{localStorage.removeItem(spKey("onb"))}catch(e){}S.sp=null;toast(failed.length?"Sent. "+failed.join(", ")+" didn't upload: Add it on the next screen":"Sent to Ellis");return afterLogin()})
+    .catch(x=>{P.busy=false;P.err=x.message;render()})}
+function spSendWeek(){const P=S.sp,a=P.a,slot=P.mode,L=spScreens(slot,a),bad=L.findIndex(sc=>sc.kind!=="send"&&spMissing(sc,a));if(bad>=0){P.i=bad;P.err=spMissing(L[bad],a);spSave();window.scrollTo(0,0);return render()}
+  P.busy=true;P.err="";render();
+  uploadPhotos(slot).then(failed=>api("/assessments/"+slot,{method:"PUT",body:{data:spAssess(a,slot)}}).then(()=>failed))
+    .then(failed=>{try{localStorage.removeItem(spKey(slot))}catch(e){}S.sp=null;S.checkin=null;S.spRes=slot;toast(failed.length?"Sent, but "+failed.join(", ")+" didn't upload":"Check-in sent");return boot()}).then(()=>window.scrollTo(0,0))
+    .catch(x=>{P.busy=false;P.err=x.message;render()})}
+
+/* ---- results: shown to the client after they send, & to Ellis ---- */
+const spV=v=>v==null||v===""?"–":v==="unsure"?"?":v===SP_PNA?"Skip":v===SP_NA||v===SP_UJ?"N/A":String(v);
+function spDelta(a,b){if(typeof a!=="number"||typeof b!=="number")return "";const d=b-a;return `<span class="delta ${d>0?"up":d<0?"down":""}">${d>0?"+":""}${d}</span>`}
+function spResultsHtml(uid,upto,form,all){const A=assessOf(uid),slots=AS_SLOTS.filter(([s])=>A[s]&&A[s].v===2).filter(([,,d])=>d<=SP_SLOT_DAY[upto]||upto==="start"),cur=slots[slots.length-1];if(!cur)return `<p class="muted">Nothing to compare yet.</p>`;
+  const base=slots[0],prev=slots.length>2?slots[slots.length-2]:null,cols=all?slots:[base,prev,cur].filter((x,i,arr)=>x&&arr.indexOf(x)===i);
+  const sc=s=>(A[s[0]].scores||{}),st=s=>(A[s[0]].state||{}),dt=s=>(A[s[0]].ditl||{});
+  const gc=`grid-template-columns:minmax(0,1fr) repeat(${cols.length},46px)${cols.length>1?" 50px":""}`,row=(lbl,vals,dl,cls)=>`<div class="spx-row${cls?" "+cls:""}" style="${gc}"><span>${lbl}</span>${vals.map(v=>`<i>${esc(v)}</i>`).join("")}${cols.length>1?`<b>${dl||""}</b>`:""}</div>`,sec=t=>`<div class="spx-sec">${esc(t)}</div>`;
+  const tbl=`<div class="spx">${row("",cols.map(c=>c[0]==="start"?"Start":c[1]),cols.length>1?"Change":"","spx-h")}
+    ${SP_R.map((r,i)=>`${i===0||SP_R[i-1].cat!==r.cat?sec(r.cat):""}${row(`${r.id.slice(1)}. ${esc(r.t)}${(A[cur[0]].comments||{})[r.id]?`<small class="sp-cm">“${esc(A[cur[0]].comments[r.id])}”</small>`:""}`,cols.map(c=>spV(sc(c)[r.id])),spDelta(sc(base)[r.id],sc(cur)[r.id]))}`).join("")}
+    ${sec("Rate your state (a snapshot, not a score)")}${row("Before the 30 seconds",cols.map(c=>spV(st(c).a01)))}${row("After the 30 seconds",cols.map(c=>spV(st(c).a03)))}
+    ${sec("Your week in numbers")}
+    ${[["Steps a day",d=>d.steps_avg?Number(d.steps_avg).toLocaleString("en-GB")+(d.steps_est?"*":""):""],["Water a day",d=>d.water?d.water+"L":""],["Protein",d=>d.prot?d.prot+"g":d.prot_total?d.prot_total+"g":d.prot_lo?d.prot_lo+"–"+d.prot_hi+"g":""],["Up at",d=>d.wake||""],["Bedtime",d=>d.bed||""],["Actual sleep",d=>d.sleep_mins==="unsure"?"?":d.sleep_mins?spHm(d.sleep_mins).replace(/ (\d+)m$/,"$1"):""],["Social media a day",d=>d.social_mins!==""&&d.social_mins!=null?spHm(d.social_mins).replace(/ (\d+)m$/,"$1")+(d.social_est?"*":""):""]]
+      .map(([l,f])=>row(l,cols.map(c=>f(dt(c))||"–"))).join("")}
+  </div><p class="muted sp-small">Each answer is only compared with itself. There's no overall score, and a change in a number isn't automatically better or worse. * an estimate. Skip: prefer not to answer. N/A: not applicable or unable to judge. Your starting protein is yesterday's estimate; later weeks are your logged daily average.</p>`;
+  const wr=slots.filter(s=>s[0]!=="start").map(s=>{const W=A[s[0]].written||{},F=A[s[0]].final||{};return `${W.w?`<div class="onb-ans"><span class="eyebrow">${s[1]} · What you noticed</span><p>${esc(W.w)}</p></div>`:""}${SP_F.filter(f=>F[f.k]).map(f=>`<div class="onb-ans"><span class="eyebrow">${s[1]} · ${esc(f.t)}</span><p>${esc(F[f.k])}</p></div>`).join("")}`}).join("");
+  let fin="";if(cur[0]==="d21"){const M=A.d21.measures||{},f0=form||{};fin=`<div class="sp-meas"><div><small>Bodyweight</small><b>${esc(spV(f0.weight_lb))} → ${esc(spV(M.weight_lb))} lbs</b></div><div><small>Relaxed waist</small><b>${esc(spV(f0.waist))} → ${esc(spV(M.waist))} in</b></div></div>
+    ${SP_PHOTOS.map(k=>{const a0=photosOf(uid,"start").find(p=>p.kind===k),a1=photosOf(uid,"d21").find(p=>p.kind===k);return a0&&a1?`<div class="sp-pair"><span class="eyebrow">${esc(PHOTO_KINDS[k])}</span><div><img src="${photoUrl(a0.id)}" alt="Start" loading="lazy"><img src="${photoUrl(a1.id)}" alt="Day 21" loading="lazy"></div></div>`:""}).join("")}
+    ${["barriers","weaknesses","holdback","accept","intention"].map(k=>spOrig(k,f0)).join("")}`}
+  return fin+tbl+wr}
+function spResView(slot){const c=me(),lbl=(AS_SLOTS.find(s=>s[0]===slot)||[])[1]||"";
+  return `<div class="stack"><div><button class="chip" data-sp="resclose">&lsaquo; Back</button></div>
+    <div><span class="eyebrow">${slot==="d21"?"Your final report":"Your check-in · "+esc(lbl)}</span><h1 class="display" style="font-size:clamp(40px,9vw,60px)">${slot==="d21"?"21 days.":"What's changed."}</h1>
+    <p class="muted">${slot==="d21"?"Your starting point next to where you are now: your answers, your numbers, your photos & your own words. Private to you & Ellis.":"Your starting point next to your latest answers. Private to you & Ellis."}</p></div>
+    <section class="card">${spResultsHtml(c.id,slot,c.form)}</section></div>`}
+// Ellis's view of a V2 onboarding
+function spAnswersHtml(c){const a=c.form||{},val=(k,x)=>{const v=a[k];if(spEmpty(v)&&!(x&&x.unsure&&a[k+"_unsure"]))return '<span class="muted">Not answered</span>';
+  if(x&&x.unsure&&a[k+"_unsure"])return esc(x.unsure);if(x&&x.type==="hm")return esc(spHm(v));if(Array.isArray(v))return esc(v.map(y=>(y===SP_OTHER||y==="Other — specify")&&a[k+"_other"]?"Other: "+a[k+"_other"]:y).join(" · "));if(k==="train_exp")return esc(Object.entries(v).map(([t,e])=>t+": "+e).join(" · "));return esc(String(v))};
+  return SP_P.map(p=>{const rows=p.f.filter(x=>x.k&&x.type!=="tick"&&x.k!=="name").map(x=>{if(x.type==="height")return `<div><dt>Height</dt><dd>${esc(a.height||"")||'<span class="muted">Not answered</span>'}</dd></div>`;
+      if(x.type==="p14"){const P=a.p14||{};return `<div><dt>Training, last 7 days</dt><dd>${P.none?"No training completed":P.unknown?"Unable to recall":esc(Object.entries(P.days||{}).sort().map(([d,ss])=>ss.map(s=>`${fmtShort(new Date(d))}: ${s.type}, ${s.mins} min, effort ${s.effort}${s.at?" at "+s.at:""}`).join("; ")).join(" · "))||"–"}</dd></div>`}
+      return `<div><dt>${esc(x.label.replace(/ \(optional\)$/,""))}</dt><dd>${val(x.k,x)}${x.k==="steps_avg"&&a.steps_est?" (estimate)":""}${x.k==="social_mins"&&a.social_est?" (estimate)":""}${x.k==="prot_total"&&a.prot_na?"Estimate unavailable":""}</dd></div>`}).join("");
+    const ph=p.id==="P12"?photoStrip(c.id,"start",SP_PHOTOS):p.id==="P08"?photoStrip(c.id,"start",["steps"]):p.id==="P10"?photoStrip(c.id,"start",["screentime"]):"";
+    return `<div class="onb-ans"><span class="eyebrow">${p.id} · ${esc(p.t)}</span><dl>${rows}</dl>${ph}</div>`}).join("")}
+
 function assessFields(){
   let n=0;
   return ASSESS.map(([h,qs])=>`<section class="card onb-sec"><span class="eyebrow">${esc(h)}</span>
@@ -2989,6 +3411,7 @@ function onbField(f){
   return `<label class="field" for="${id}">${lab}${hint}<input class="input" id="${id}" name="${f.k}" type="${f.type}" ${S.inviteData&&(f.k==="name"||f.k==="email")&&S.inviteData[f.k]?`value="${esc(S.inviteData[f.k])}"`:""} ${f.min!=null?`min="${f.min}"`:""} ${f.max!=null?`max="${f.max}"`:""} ${f.step?`step="${f.step}"`:""} ${f.ac?`autocomplete="${f.ac}"`:""} ${f.type==="number"?'inputmode="decimal"':""}></label>`;
 }
 function onboardView(){
+  if(SP_V2&&!(S.inviteOnly&&!S.inviteData)){if(!S.sp||S.sp.mode!=="onb")spStart("onb");return spView()}
   PHOTO_BUF={};AVATAR_BUF=null;
   if(S.inviteOnly&&!S.inviteData)return `<div class="login wrap"><div class="onb-card">
     <div><span class="eyebrow">Welcome to Project Reset</span><h1 class="display" style="font-size:clamp(40px,9vw,60px)">Your onboarding</h1>
@@ -3210,10 +3633,11 @@ function checkinCard(c){
   const late=clientDayNum(c)>due.day;
   return `<section class="pblock open active ck-task" id="blk-checkin">
     <header class="pb-head"><span class="pb-num">!</span><div><span class="eyebrow">Today · Week ${due.week} check-in</span><h2 class="display pb-title">Check-in</h2>
-    <p class="muted" style="font-size:13px">${late?`Your ${due.label} check-in still needs doing.`:`It's ${due.label}.`} Do your Morning as normal, and send Ellis your weekly check-in whenever suits you today: Your steps and screen time, the same 20 questions you answered before starting, and three short questions. About 5 minutes.</p></div></header>
+    <p class="muted" style="font-size:13px">${late?`Your ${due.label} check-in still needs doing.`:`It's ${due.label}.`} Do your Day Open as normal, and do your check-in whenever suits you today: ${SP_V2?`a look at your week's numbers, the same 24 questions as your starting point, a 30-second presence exercise & one reflection${due.slot==="d21"?", then your final measurements, optional photos & four final reflections. About 15 to 25 minutes":". About 5 to 8 minutes"}`:"Your steps and screen time, the same 20 questions you answered before starting, and three short questions. About 5 minutes"}.</p></div></header>
     <button class="btn primary" data-act="ck-open" data-slot="${due.slot}" style="min-height:52px">Start your check-in</button></section>`;
 }
 function weeklyView(slot){
+  if(SP_V2){if(!S.sp||S.sp.mode!==slot)spStart(slot);return spView()}
   const S0=AS_SLOTS.find(x=>x[0]===slot),wk=S0[2]/7;
   return `<div class="stack">
     <div><button class="chip" data-act="ck-close">&lsaquo; Back to today</button></div>
@@ -3239,6 +3663,7 @@ function photoStrip(uid,slot,kinds){
 function answersHtml(c){
   const a=c.form||{},val=v=>Array.isArray(v)?(v.length?v.join(", "):""):v===""||v==null?"":String(v);
   const dl=(fs)=>`<dl>${fs.map(q=>`<div><dt>${esc(q.label)}</dt><dd>${val(a[q.k])?esc(val(a[q.k])):'<span class="muted">Not answered</span>'}</dd></div>`).join("")}</dl>`;
+  if(a.v===2)return spAnswersHtml(c);
   if(isLegacy(a))return ONB_LEGACY.map(([h,fs])=>`<div class="onb-ans"><span class="eyebrow">${h}</span>${dl(fs)}</div>`).join("");
   const unit={weight_lb:" lbs",waist:" in",water:" L"};
   return ONB.map(([h,,fs])=>{
@@ -3249,6 +3674,7 @@ function answersHtml(c){
 }
 const avgOf=arr=>{const n=arr.filter(v=>typeof v==="number");return n.length?n.reduce((x,y)=>x+y,0)/n.length:null};
 function assessTable(c){
+  {const A2=assessOf(c.id),v2=AS_SLOTS.filter(([s])=>A2[s]&&A2[s].v===2);if(v2.length)return spResultsHtml(c.id,v2[v2.length-1][0],c.form,true)}
   const A=assessOf(c.id),slots=AS_SLOTS.filter(([s])=>A[s]);
   if(!slots.length)return `<p class="muted" style="font-size:13px">No assessment yet.</p>`;
   const first=A[slots[0][0]].scores||{},last=A[slots[slots.length-1][0]].scores||{};
@@ -3272,7 +3698,8 @@ function checkinsCard(c){
   const A=assessOf(c.id),weekly=AS_SLOTS.slice(1).filter(([s])=>A[s]),due=dueCheckin(c);
   return `<section class="card stack" style="gap:14px"><div class="sec-head"><h2 class="sec-title" style="font-size:20px">Assessments & check-ins</h2><span class="muted" style="font-size:12px">${due?`${due.label} check-in due, not sent yet`:weekly.length?`Last sent ${fmtShort(new Date(A[weekly[weekly.length-1][0]].at))}`:"Before starting, then Day 7, 14 and 21"}</span></div>
     ${assessTable(c)}
-    ${weekly.map(([s,l])=>{const w=A[s].written||{};return `<div class="onb-ans"><span class="eyebrow">${l} · sent ${esc(fmtWhen(A[s].at))}</span>
+    ${weekly.filter(([s])=>A[s].v===2).map(([s,l])=>{const ps=photoStrip(c.id,s);return ps?`<div class="onb-ans"><span class="eyebrow">${l} · sent ${esc(fmtWhen(A[s].at))}</span>${ps}</div>`:""}).join("")}
+    ${weekly.filter(([s])=>A[s].v!==2).map(([s,l])=>{const w=A[s].written||{};return `<div class="onb-ans"><span class="eyebrow">${l} · sent ${esc(fmtWhen(A[s].at))}</span>
       <dl>${WEEK_QS.map(q=>`<div><dt>${esc(q.label)}</dt><dd>${w[q.k]?esc(w[q.k]):'<span class="muted">Not answered</span>'}</dd></div>`).join("")}</dl>${photoStrip(c.id,s)}</div>`}).join("")}
   </section>`;
 }
@@ -4342,6 +4769,7 @@ function clientView(){
   if(S.tab==="account")return accountView();
   {const m=me();if(preLaunch(m))return countdownView(m);if(m.status!=="active")return waitingView(m);if(!introDone(m))return `<div class="stack">${introView(m)}</div>`}
   if(S.checkin&&S.tab==="today")return weeklyView(S.checkin);
+  if(S.spRes&&S.tab==="today")return spResView(S.spRes);
   if(S.tab==="community")return communityView();
   if(S.tab==="member")return memberView();
   if(S.tab==="team")return teamView();
@@ -5261,6 +5689,7 @@ function progressView(c){
       <div class="tile"><small>Evening done, 7 days</small><b class="num">${st.eve7}%</b></div>
       <div class="tile"><small>Water with meals</small><b class="num">${st.proc7==null?"–":st.proc7+"%"}</b></div>
     </div>
+    ${(()=>{const A=assessOf(c.id),done=AS_SLOTS.slice(1).filter(([s])=>A[s]&&A[s].v===2);return done.length?`<section class="card stack" style="gap:10px"><h2 class="sec-title" style="font-size:20px;margin:0">Your check-ins</h2><p class="muted" style="font-size:13px;margin:0">Each one next to your starting point. Private to you & Ellis.</p><div class="sp-chips">${done.map(([s,l])=>`<button class="chip" data-sp="res" data-slot="${s}">${s==="d21"?"Your final report":l}</button>`).join("")}</div></section>`:""})()}
     <section class="card">${heatmap(st)}</section>
     ${trendCharts(st)}
     ${billingNote()}
@@ -6289,6 +6718,7 @@ root.addEventListener("click",e=>{
   const b=e.target.closest("button,[data-client],[data-member]");if(!b)return;
   for(const t in timers)clearTimeout(timers[t]); // a tap means typing is finished; its value was saved on change
   const act=b.dataset.act;
+  if(b.dataset.sp){const a=b.dataset.sp;if(a==="resclose"){S.spRes=null;render();window.scrollTo(0,0);return}if(a==="res"){S.spRes=b.dataset.slot;S.tab="today";render();window.scrollTo(0,0);return}if(S.sp)return spClick(b)}
   if(b.dataset.pmcat){S.pmCat=b.dataset.pmcat;return render()}
   if(b.dataset.sleepact){const m=Number(b.dataset.sleepact);edit("sleep_actual",m);if(m>0)toast("Saved: you slept about "+sleptFmt(m));return render()}
   if(b.dataset.dox)return doxClick(b);
@@ -6609,6 +7039,7 @@ root.addEventListener("click",e=>{
 root.addEventListener("keydown",e=>{if(e.target.id==="mpInput"&&e.key==="Enter"){e.preventDefault();const bt=root.querySelector("[data-mpadd]");if(bt)bt.click();return}if(e.target.id==="tmrInput"&&e.key==="Enter"){e.preventDefault();const bt=root.querySelector("[data-tadd]");if(bt)bt.click();return}const tr=e.target.closest("tr[data-client]");if(tr&&(e.key==="Enter"||e.key===" ")){e.preventDefault();tr.click()}});
 let timers={};
 root.addEventListener("input",e=>{
+  if(S.sp&&spInput(e))return;
   if(e.target.dataset&&e.target.dataset.promo){promoInput(e.target);return}
   if(e.target.id==="meal-protein"){S.mealProtein=e.target.value;return}
   if(e.target.dataset.tmrw){const l=curCtx().log;tmrSetTrain({...tmrTrainOf(l),[e.target.dataset.tmrw]:e.target.value});if(S.dcxErr&&e.target.dataset.tmrw==="time"&&e.target.value){S.dcxErr="";render()}return}
