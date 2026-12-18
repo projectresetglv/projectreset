@@ -953,6 +953,12 @@ body.has-bnav .col{max-width:560px}
 .dox-start .dc-sum b{font-size:32px}.dox-start .dc-sum small{font-size:12px}
 .dox .dc-today>b{font-size:34px}
 .dc-chg{align-self:flex-start;font-weight:700}
+.eat-ready{display:flex;flex-direction:column;gap:3px;padding:14px 16px;border-radius:18px;background:var(--night);color:var(--on-night);text-align:left}
+.eat-ready b{font-size:17px;color:var(--lime)}.eat-ready span{font-size:13.5px;opacity:.85}
+.pm-find{display:flex;flex-direction:column;gap:10px}.pm-seg{display:flex;gap:6px;flex-wrap:wrap}
+.pm-seg .chip[aria-pressed="true"]{background:var(--ink);color:var(--lime);border-color:var(--ink)}
+.slp-ask{display:flex;flex-direction:column;gap:8px;margin-top:8px;padding:10px 12px;border-radius:14px;background:var(--surface)}
+.slp-ask>span{font-size:13.5px;font-weight:700}.slp-chips{display:flex;flex-wrap:wrap;gap:6px}.slp-chips .chip{padding:6px 10px;font-size:13px}
 .mlx-prep{display:flex;flex-wrap:wrap;gap:6px}
 .mlx-prep span{font-size:13.5px;font-weight:700;padding:6px 11px;border-radius:999px;background:var(--lime);color:var(--ink);border:1px solid var(--ink)}
 .ch-head{display:flex;align-items:center;gap:8px;margin:6px 0 -2px;text-align:left}
@@ -2210,6 +2216,13 @@ function nsScale(v,attr,opts){opts=opts||{};v=Number(v)||0;const L=v?nsOf(v):nul
     ${L?`<button class="ns-card l${v}" data-nsall="${v}" aria-label="${v}: ${esc(L.name)}. More about this level"><span class="ns-num l${v}">${v}</span><span class="ns-cb"><b>${esc(L.name)}${L.tag?` <small>· ${esc(L.tag)}</small>`:""}</b><span class="ns-brief">${esc(NS_BRIEF[v]||"")}</span></span><span class="ns-go" aria-hidden="true">›</span></button>`
     :`<p class="ns-hint">Tap the number closest to how you feel right now. <button class="link" data-nsall="1">See all 10 levels</button></p>`}</div>`}
 // After a rating of 6 or more, glide down to the bring-it-down message & the cards
+// Before a meal there's no number that clears you to eat: they rate their state, then say whether they're ready to eat with full attention.
+// Not yet → any suitable Choice from Turn It Up, Control or Turn It Down, then rate again.
+const EAT_READY_Q=`<div class="eat-ready"><b>Are you ready to eat with your full attention?</b><span>Settled, present & not rushing. Only you can tell.</span></div>`;
+function preMealChoices(attr,keep){const cur=S.pmCat||"down",G=OXYGEN.find(g=>g.g===cur)||OXYGEN[0];
+  return `<div class="pm-find"><span class="dox-lbl">Find a Conscious Choice</span><div class="pm-seg">${["up","centre","down"].map(k=>OXYGEN.find(g=>g.g===k)).filter(Boolean).map(g=>`<button class="chip" data-pmcat="${g.g}" aria-pressed="${g.g===cur}">${esc(g.name)}</button>`).join("")}</div>
+    ${oxCardRow(G,oxyOf(curCtx().log),it=>attr(it,G.g),keep+"-"+G.g)}<p class="dox-note">Once you've done one, you'll rate your state again.</p></div>`}
+function showSel(sel){setTimeout(()=>{const e=root.querySelector(sel);if(e)e.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"})},60)}
 function nsShowDown(){setTimeout(()=>{const e=root.querySelector(".dox .eat-lvl, .dox .dn-lbl");if(e)e.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"})},60)}
 function nsListHtml(){return `<div class="nss-list">${NS_SCALE.map(x=>`<details class="nss-l l${x.n}"${S.nsOpen===x.n?" open":""}><summary><span class="ns-num l${x.n}">${x.n}</span><span><b>${esc(x.name)}</b>${x.tag?`<small>${esc(x.tag)}</small>`:""}<em>${esc(NS_BRIEF[x.n]||"")}</em></span></summary>
       <div class="nss-b"><span class="ns-k">In your body</span><ul>${x.body.map(t=>`<li>${esc(t)}</li>`).join("")}</ul><span class="ns-k">In your mind</span><ul>${x.mind.map(t=>`<li>${esc(t)}</li>`).join("")}</ul><p class="ns-ex"><b>Example:</b> ${esc(x.ex)}</p></div></details>`).join("")}</div>`}
@@ -3041,7 +3054,7 @@ const INTRO_NOTES={
     ["No meal plan. No counting.","Eat anything from your approved food list, as much as you need. 3 to 7 meals a day, whatever suits your day."],
     ["The one thing to hit: Protein",["Get protein in every meal.","Log each meal in Meals with how much protein was in it. That's how your protein for the day adds up towards your target."]],
     ["How to build a meal",["<b>Carbs</b> only when you're about to use them: The meal before you train and the meal after. Your evening meal too, if you want.","<b>Fats</b> fill the gaps in your other meals. We wouldn't normally put carbs and fats in the same meal.","<b>Fruit</b> at least 3 times a day, in a meal or as a snack. Need carbs outside of training? Have fruit.","<b>Veg</b> at least 3 times a day, in a meal or as a snack.","<b>Water</b> with every meal."]],
-    ["Eat in rest and digest","Your body digests properly when you're calm. Before Meal 1 you'll rate where you are, 1 to 10. Under 6 and you're good to eat. 6 or above, bring it down first. Then go for a short walk after every meal."],
+    ["Eat in rest and digest","Your body digests properly when you're calm. Before Meal 1 you'll rate where you are, 1 to 10, then ask yourself if you're ready to eat with your full attention. If not, do a Conscious Choice first. Then go for a short walk after every meal."],
     ["Make it easy on yourself",["<b>Favourites:</b> Save the meals you eat on repeat, with their protein, and log them in one tap.","<b>Meal plans:</b> Optional. Put a day of meals together for a training day or a rest day.","<b>Plan tomorrow tonight:</b> In Day Close, pick what you'll eat tomorrow. It'll be waiting for you in the morning."]]],
   workout:[
     ["Train how you like","When and what you train is up to you. What makes it count is how you get into it and how you come out of it. Every bit of effort driven by glycogen-fuelled muscle, with no energy wasted on your nervous system."],
@@ -3738,7 +3751,7 @@ function daysView(){
 const RULES=[
   ["Expectations",["No coffee in the morning, unless you're lifting first thing.","No phone until you've started your day.","Do your Day Open first thing and your Day Close every evening, for all 21 days."]],
   ["The non-negotiables",["Hit your steps, protein and water every day, rain or shine."]],
-  ["Food",["Eat anything from your approved list, as much as you need. 3 to 7 meals a day.","Protein in every meal.","Carbs only around training: The meal before and after. Your evening meal too, if you want.","Fats fill the gaps. We wouldn't normally put carbs and fats in the same meal.","Fruit at least 3 times a day, and veg at least 3 times a day: In a meal or as a snack, whenever you want.","Water with every meal.","Eat in rest and digest: Under 6 on the scale. Walk after every meal."]],
+  ["Food",["Eat anything from your approved list, as much as you need. 3 to 7 meals a day.","Protein in every meal.","Carbs only around training: The meal before and after. Your evening meal too, if you want.","Fats fill the gaps. We wouldn't normally put carbs and fats in the same meal.","Fruit at least 3 times a day, and veg at least 3 times a day: In a meal or as a snack, whenever you want.","Water with every meal.","Eat in rest and digest: Only eat when you're ready to give your meal your full attention. Walk after every meal."]],
   ["Your states",["↑ Sympathetic (7 to 10): Fight or flight. Switched on.","→ Centred (4 to 6): Balanced. Where you want to be for your day.","↓ Parasympathetic (1 to 3): Rest and digest. For eating, recovering and sleep."]],
   ["Your soundtracks",["Know the music that switches you on, the music that keeps you focused, and the music that drives your training.","Lift it in the morning, keep it steady while you work, drive it in the gym, and slow it right down in the evening."]],
   ["Every day",["Day Open first thing: Wake, switch on, Meal 1, your to-do list.","Day Close when your active day is done: Look back, clear your head, plan tomorrow, be present.","Phone away for the evening 📵"]]
@@ -4067,7 +4080,7 @@ function shopHtml(log,dis){const items=shopItems(log);if(!items.length)return ""
     ${groups.map(([g,l])=>`<div class="shop-g"><small>${esc(g)}</small><div class="opts">${l.map(n=>`<button class="chip" data-shop="${esc(n)}" aria-pressed="${done.includes(n)}" ${dis}>${done.includes(n)?TICK+" ":""}${esc(n)}</button>`).join("")}</div></div>`).join("")}
     <button class="link" data-shopcopy2="1" style="align-self:flex-start">Copy the list</button></div>`}
 function logPlanned(r){const l=curCtx().log,list=[...(l.food_entries||[]),{id:uid(),name:r.m.name||"Meal "+(r.slot+1),items:r.m.items,t:r.m.items.join(", "),at:nowHHMM(),protein:Number(r.m.protein)||0,fav:r.fav,plan:r.plan,slot:r.slot,state:mealState()}];edit("food_entries",list);edit("protein",proteinOf(list));return list}
-// Before eating, rate your zone 1 to 10 (the Process's Meal 1 rule): under 6 you're good to eat, 6 or above bring it down first
+// Before eating, rate your state 1 to 10, then answer: are you ready to eat with your full attention? (no number clears you to eat)
 const EAT_LVL={6:["Nearly there","Take a few minutes to bring it down before you eat. A few slow breaths could be all it takes."],
   7:["Bring it down before you eat","Your body isn't ready to digest properly yet. Pick something from Turn It Down in Subconscious and do it first."],
   8:["You need to bring it down first","You're too switched on to digest. Don't eat yet: Do something from Turn It Down in Subconscious, then rate again."],
@@ -4083,11 +4096,11 @@ function eatAskHtml(){
   const v=Number(S.eatRate)||0,z=zoneOf(v);
   return `<section class="card eat-ask" id="eat-ask"><div class="ask${S.eatRerate?" rerate":""}">${S.eatRerate?`<div class="rerate-note">${TICK} ${esc(S.eatRerate)}. Now rate where you are again.</div>`:""}
     <span class="eyebrow">Before you eat</span><span class="ask-h">Rate your zone, 1 to 10${infoBtn("arousal","arousal")}</span>${infoBox("arousal")}
-    <small class="muted" style="font-weight:500">Under 6 and you're good to eat. 6 or above, bring it down first.</small>
+    <small class="muted" style="font-weight:500">Then ask yourself if you're ready to eat with your full attention.</small>
     <div class="rating arousal" role="group" aria-label="Rate your zone before you eat">${Array.from({length:10},(_,i)=>`<button class="z-${zoneOf(i+1)[0]}" data-eatrate="${i+1}" aria-pressed="${v===i+1}">${i+1}</button>`).join("")}</div>
     <div class="zones">${ZONES.map(q=>`<div class="zone z-${q[0]}${z&&z[0]===q[0]?" on":""}" style="grid-column:span ${q[3]}"><b>${q[1]}</b><span>${q[2]}</span></div>`).join("")}</div></div>
-    ${v>=6?eatLvlHtml(v,"meal"):""}
-    <div class="opts">${v>=6?`<button class="link" data-eatanyway="1">Log it anyway</button>`:""}<button class="link" data-eatcancel="1">Cancel</button></div></section>`;
+    ${v?`${EAT_READY_Q}<div class="opts"><button class="btn primary" data-eatanyway="1">Yes, I'm ready to eat</button><button class="btn" data-guidepage="subconscious" data-scrollto="oxy-down" data-rerate="meal">Not yet: find a Conscious Choice</button></div>`:""}
+    <div class="opts"><button class="link" data-eatcancel="1">Cancel</button></div></section>`;
 }
 // Carry on to the meal once they've rated (or chosen to log it anyway)
 function eatGo(){const ask=S.eatAsk;S.eatState=Number(S.eatRate)||"";S.eatAsk=null;S.eatRate=null;S.eatRerate=null;
@@ -4447,7 +4460,7 @@ function askHtml(a,log,wk,locked){
   switch(a.type){
     case"rating":if(a.arousal){const z=zoneOf(v),aim=ZONES.find(q=>q[0]===a.aim);
       return `<div class="ask${S.rerateFlash===a.k?" rerate":""}" id="ask-${a.k}">${S.rerateFlash===a.k?`<div class="rerate-note">${TICK} ${esc(S.rerateItem||"Logged")}. Now rate where you are again.</div>`:""}<span class="ask-h">${a.label}${infoBtn("arousal","arousal")}</span>${infoBox("arousal")}
-        ${a.eat&&a.k==="am_state"?`<small class="muted" style="font-weight:500">Under 6 and you're good to eat. 6 or above, bring it down first.</small>`:a.eat?`<small class="muted" style="font-weight:500">Aim for centred, 4 to 6, to start your day.</small>`:aim?`<small class="muted" style="font-weight:500">Aim for the <b>${aim[1]}</b> zone ${a.aimText||(a.aim==="calm"?"by now: Winding down for sleep.":"here: Balanced and ready for the day.")}</small>`:`<small class="muted" style="font-weight:500">No right answer. Just notice where you are.</small>`}
+        ${a.eat&&a.k==="am_state"?`<small class="muted" style="font-weight:500">Then ask yourself if you're ready to eat with your full attention.</small>`:a.eat?`<small class="muted" style="font-weight:500">Aim for centred, 4 to 6, to start your day.</small>`:aim?`<small class="muted" style="font-weight:500">Aim for the <b>${aim[1]}</b> zone ${a.aimText||(a.aim==="calm"?"by now: Winding down for sleep.":"here: Balanced and ready for the day.")}</small>`:`<small class="muted" style="font-weight:500">No right answer. Just notice where you are.</small>`}
         ${nsScale(v,n=>`data-ask="${a.k}" data-val="${n}" data-num="1"`,{label:a.label,dis})}
         ${z&&!a.eat&&aim&&z[0]!==aim[0]?`<div class="train-place"><span>${aim&&z[0]!==aim[0]?` Aim for the ${aim[1]} zone: ${a.nudge?a.nudge:a.aim==="calm"?"try a low arousal task, dim the lights, slow nasal breathing.":z[0]==="wired"?"slow your breathing and take a few calm minutes before you start the day.":"get outside, move and get some bright light."}`:""}</span></div>`:""}</div>`}
       return `<div class="ask"><span>${a.label}</span><div class="rating" role="group" aria-label="${esc(a.label)}">${Array.from({length:10},(_,i)=>`<button data-ask="${a.k}" data-val="${i+1}" data-num="1" aria-pressed="${Number(v)===i+1}" ${dis}>${i+1}</button>`).join("")}</div></div>`;
@@ -4546,8 +4559,7 @@ function askHtml(a,log,wk,locked){
       const [cls,h,t,go,btn]=v>=7?["lvl-8","Bring it back to centre",subTxt("You're in a sympathetic state. Do something from Turn It Down in Subconscious to get back to centre, then start your day."),"oxy-down","Bring it down"]:v>=4?["ok","Hold it there","You're centred: Right where you want to be. Do something from Centred in Subconscious to keep it there.","oxy-centre","Centred options"]:["lvl-6","Bring yourself up to centre","You're in rest and digest: Great for eating, but you want to be centred to start your day. Do something from Centred in Subconscious.","oxy-centre","Get centred"];
       return `<div class="golink eat-lvl ${cls}"><div><b>${h}</b><span>You're at ${v}. ${t}</span></div><button class="btn primary" data-guidepage="subconscious" data-scrollto="${go}" data-rerate="am_state2" ${dis}>${btn}</button></div>`}
     case"eatready":{const v=Number(log.am_state);if(!v)return "";
-      if(v<6)return `<div class="train-place ok"><span>${TICK} You're good to eat.</span></div>`;
-      return eatLvlHtml(v,"am_state",dis)}
+      return `<div class="golink eat-lvl ok"><div><b>Are you ready to eat with your full attention?</b><span>If yes, go ahead. If not yet, do a Conscious Choice first, then rate again.</span></div><button class="btn" data-guidepage="subconscious" data-scrollto="oxy-down" data-rerate="am_state" ${dis}>Not yet</button></div>`}
     case"dayoverview":{const ox=oxyOf(log),food=log.food_entries||[],wks=wkSummaryRows(log);
       const row=(t,at,sub)=>`<div class="rv"><span>${t}${sub?`<small class="muted" style="display:block;font-weight:500">${sub}</small>`:""}</span><span class="num muted">${esc(at||"")}</span></div>`;
       return `<div class="overview">
@@ -5597,7 +5609,7 @@ function doxView(){
   const i=doxAt(l),rev=i<front,s=MORNING[i],n=i+1,tint=["up","up","down","centre"][i],anim=S.doxLast!==s.id;S.doxLast=s.id;
   let title="",sub="",body="",foot="",pk=false;
   if(s.id==="m1"&&rev){title="Wake up.";sub="Change the time you got out of bed if you need to.";
-    body=`<label class="dox-field">What time did you get out of bed?<input class="input" type="time" id="dox-wake" value="${esc(l.woke_at||"")}"></label>${l.slept_mins?`<p class="dox-note">You slept ${sleptFmt(l.slept_mins)}</p>`:""}`;
+    body=`<label class="dox-field">What time did you get out of bed?<input class="input" type="time" id="dox-wake" value="${esc(l.woke_at||"")}"></label>${l.slept_mins?`<p class="dox-note">Time in bed: ${sleptFmt(l.slept_mins)}${l.sleep_actual>0?` · you slept about ${sleptFmt(l.sleep_actual)}`:""}</p>`:""}`;
     foot=`<button class="dox-go" data-dox="fwd">Next</button>`}
   else if(s.id==="m1"){title="Wake up.";sub="Do something hard upon waking.";
     body=`${pr.intentions?doxCard("Your intention for today",esc(pr.intentions)):""}${pr.tmr_wake||pr.e5?`<p class="dox-note">${pr.e5?`You went to sleep at ${esc(pr.e5)}`:""}${pr.e5&&pr.tmr_wake?" · ":""}${pr.tmr_wake?`Alarm set for ${esc(pr.tmr_wake)}`:""}</p>`:""}
@@ -5608,11 +5620,11 @@ function doxView(){
       :`${pl.length?`<span class="dox-lbl">Planned last night</span><div class="dox-opts">${pl.map(it=>`<button class="dox-opt" data-dox="act" data-v="${esc(it)}" aria-pressed="${it===sel}">${esc(it)}</button>`).join("")}</div>`:`<label class="dox-field">Your action${doxPick("dox-act","up",sel)}</label>`}
         ${askHtml({k:"_music",type:"music",m:"up"},l,x.wk,false)}`;
     foot=done.length?`<button class="dox-go" ${rev?'data-dox="fwd"':'data-step="m2"'}>Next</button>`:`<button class="dox-go" data-dox="actstart">Start my action</button><button class="link" data-dox="actdone">Already done it? Log it</button>`}
-  else if(s.id==="m3"){const v=Number(l.am_state)||0,fresh=!S.doxRerate||S.doxRated,f=(l.food_entries||[])[0];title="Meal 1.";sub="Before you eat, rate your zone. You want to be in rest & digest.";
+  else if(s.id==="m3"){const v=Number(l.am_state)||0,fresh=!S.doxRerate||S.doxRated,f=(l.food_entries||[])[0],go=S.doxAnyway||rev||!!f;title="Meal 1.";sub="Before you eat, rate your state. You want to feel settled, in rest & digest.";
     body=`${S.doxRerate?`<div class="rerate-note">${TICK} ${esc(S.doxRerate)}. Now rate where you are again.</div>`:""}${doxZone(fresh?v:0,"zone")}`;
-    if(fresh&&v>=6){const M=EAT_LVL[Math.min(10,v)].map(downHere);body+=`<div class="golink eat-lvl lvl-${Math.min(v,9)}"><div><b>${M[0]}</b><span>You're at ${v}. ${esc(M[1])}</span></div></div><span class="dox-lbl dn-lbl">Bring it down: swipe through & tap Start on one</span>${oxCardRow(OXYGEN.find(G=>G.g==="down"),oxyOf(l),it=>`data-dox="downgo" data-v="${esc(it)}"`,"dox-down")}`;
-      foot=`<button class="link" data-dox="eatanyway">Eat anyway</button>`}
-    if(fresh&&v&&(v<6||S.doxAnyway||rev)){body+=v<6?`<div class="dox-ok">${TICK} You're good to eat.</div>`:"";
+    if(fresh&&v&&!go){body+=EAT_READY_Q+(S.doxNotYet?preMealChoices((it,g)=>`data-dox="downgo" data-v="${esc(it)}" data-g="${g}"`,"dox-pm"):"");
+      foot=`<button class="dox-go" data-dox="eatanyway">Yes, I'm ready to eat</button>${S.doxNotYet?"":`<button class="link" data-dox="notyet">Not yet: find a Conscious Choice</button>`}`}
+    if(fresh&&v&&go){
       if(f){body+=doxCard("Meal 1 logged at "+esc(f.at),`${esc(f.t||f.name||"")} · ${Number(f.protein)||0}g protein`);foot=`<button class="dox-go" ${rev?'data-dox="fwd"':'data-step="m3"'}>Next</button>`}
       else{body+=doxFoodHtml(x);foot="";if(doxPicking(x)){const F=S.doxFood||{items:[],protein:""};pk=true;foot=`${foodSumHtml(F.items,F.protein,S.doxErr)}<button class="dox-go" data-dox="logmeal">Log Meal 1</button>`}}}}
   else{title="Your subconscious.";sub="Set your Day Close time, review your to-do list, then you're done.";const dct=dcTimeOf(x);
@@ -5648,17 +5660,18 @@ function doxClick(b){const a=b.dataset.dox,x=curCtx(),l=x.log;S.doxErr="";
     const k=i+1;S.doxAt=k>=doxFront(curCtx().log)?null:k;window.scrollTo(0,0);return render()}
   if(a==="open"){S.dox=true;S.doxAnim=true;S.doxLast=null;S.doxAt=null;S.doxRev=false;try{localStorage.setItem(doxKey(),x.dk)}catch(e){}render();setTimeout(()=>{S.doxAnim=false},700);return}
   if(a==="close"){S.dox=false;try{localStorage.removeItem(doxKey())}catch(e){}toast("Your place is saved. Carry on any time");return render()}
-  if(a==="awake"){if(!l.woke_at)edit("woke_at",nowHHMM());edit("m1",nowHHMM());edit("m1_part","");const sm=sleptMinsOf(curCtx());if(sm)edit("slept_mins",sm);toast("Morning. Up at "+curCtx().log.woke_at+(sm?" · You slept "+sleptFmt(sm):""));return render()}
+  if(a==="awake"){if(!l.woke_at)edit("woke_at",nowHHMM());edit("m1",nowHHMM());edit("m1_part","");const sm=sleptMinsOf(curCtx());if(sm)edit("slept_mins",sm);toast("Morning. Up at "+curCtx().log.woke_at+(sm?" · In bed "+sleptFmt(sm):""));return render()}
   if(a==="wakeedit"){S.doxWake=!S.doxWake;return render()}
   if(a==="wakeset"){const v=doxVal("#dox-wake");if(!v){S.doxErr="Add the time you got out of bed";return render()}edit("woke_at",v);edit("m1",nowHHMM());edit("m1_part","");S.doxWake=false;const sm=sleptMinsOf(curCtx());if(sm)edit("slept_mins",sm);toast("Up at "+v+(sm?" · You slept "+sleptFmt(sm):""));return render()}
   if(a==="act"){S.doxAct=b.dataset.v;return render()}
   if(a==="actstart"){const it=doxActItem(x);S.doxAct=it;return immOpen(it,"up",{from:"am",dox:"act"})}
   if(a==="actdone"){const it=doxActItem(x);stxAsk(it,0);edit("oxygen",[...oxyOf(l),{id:uid(),item:it,g:"up",from:"am",at:nowHHMM()}]);edit("m2",nowHHMM());edit("m2_part","");toast(it+" logged");return render()}
-  if(a==="zone"){const v=Number(b.dataset.v);edit("am_state",v);S.doxRated=true;S.doxAnyway=false;render();if(v>=6)nsShowDown();return}
+  if(a==="zone"){const v=Number(b.dataset.v);edit("am_state",v);S.doxRated=true;S.doxAnyway=false;S.doxNotYet=false;render();showSel(".dox .eat-ready");return}
+  if(a==="notyet"){S.doxNotYet=true;render();showSel(".dox .pm-find");return}
   if(a==="pmzone"){edit("pm_state",Number(b.dataset.v));return render()}
-  if(a==="eatanyway"){S.doxAnyway=true;return render()}
+  if(a==="eatanyway"){S.doxAnyway=true;S.doxNotYet=false;edit("am_ready",nowHHMM());return render()}
   if(a==="downstart"){const it=doxVal("#dox-down");S.doxDown=it;return immOpen(it,"down",{from:"tab",dox:"down"})}
-  if(a==="downgo"){const it=b.dataset.v;S.doxDown=it;S.oxyFace=null;return immOpen(it,"down",{from:"tab",dox:"down"})}
+  if(a==="downgo"){const it=b.dataset.v;S.doxDown=it;S.oxyFace=null;return immOpen(it,b.dataset.g||"down",{from:"meal",dox:"down"})}
   if(a==="pick"){S.doxPick=true;S.doxFood=S.doxFood||{items:[],protein:""};return render()}
   if(a==="unpick"){S.doxPick=false;return render()}
   if(a==="fav"){const f=favsOf().find(f=>f.id===b.dataset.id);if(f)S.doxFood={items:[...(f.items||[])],protein:f.protein??"",fav:f.id,name:f.name};return render()}
@@ -5682,7 +5695,7 @@ function doxImmDone(kind,e){stxAsk(e.item,e.secs);if(String(kind).startsWith("ml
   if(kind==="eve"){S.dcx=true;S.dox=false;toast(e.item+" logged"+(e.secs?" · "+durTxt(e.secs):""));return render()}
   S.dox=true;
   if(kind==="act"){if(!l.m2)edit("m2",nowHHMM());edit("m2_part","");toast(e.item+" logged"+(e.secs?" · "+durTxt(e.secs):""))}
-  if(kind==="down"){S.doxRerate=e.item+" logged at "+e.at;S.doxRated=false;S.doxAnyway=false}
+  if(kind==="down"){S.doxRerate=e.item+" logged at "+e.at;S.doxRated=false;S.doxAnyway=false;S.doxNotYet=false}
   render()}
 // Ellis's switch: test accounts first, then everyone
 function doxCard2(){const all=!(DATA.settings&&DATA.settings.dox==="test"),arm=S.doxArm;
@@ -5817,7 +5830,7 @@ function dcxClick(b){const a=b.dataset.dcx,x=curCtx(),l=x.log;S.dcxErr="";
 
 
 // The Process page with full screen switched on: one card each for Day Open & Day Close, no step lists
-function doxBits(l){const am=oxyOf(l).filter(o=>o.from==="am"),f=(l.food_entries||[])[0];return [l.woke_at?"Up at "+l.woke_at:"",l.slept_mins?"Slept "+sleptFmt(l.slept_mins):"",...am.map(o=>o.item),f?"Meal 1 · "+(Number(f.protein)||0)+"g protein":"",l.am_state2?"Zone "+l.am_state2:""].filter(Boolean)}
+function doxBits(l){const am=oxyOf(l).filter(o=>o.from==="am"),f=(l.food_entries||[])[0];return [l.woke_at?"Up at "+l.woke_at:"",l.sleep_actual>0?"Slept "+sleptFmt(l.sleep_actual):l.slept_mins?"In bed "+sleptFmt(l.slept_mins):"",...am.map(o=>o.item),f?"Meal 1 · "+(Number(f.protein)||0)+"g protein":"",l.am_state2?"Zone "+l.am_state2:""].filter(Boolean)}
 // A finished section: green tick, bold black text, a lime finish & a little pop the first time it's seen
 function dnPop(k){S.dnT=S.dnT||{};const t=S.dnT[k]||(S.dnT[k]=Date.now());return Date.now()-t<1200?" pop":""}
 function doneCard(k,label,at,bits,attr){return `<section class="dox-start done${dnPop(k)}"><div class="dn-row"><span class="dn-badge">${TICK}</span><div class="dn-txt"><span class="eyebrow">${label} · Complete</span><b class="display dn-h">Done.</b>${at?`<span class="dn-when">Finished at <b>${esc(at)}</b></span>`:""}</div></div>${bits.length?`<div class="dn-chips">${bits.map(b=>`<span>${esc(b)}</span>`).join("")}</div>`:""}<button class="link dn-link" ${attr}="list">See or change my answers</button></section>`}
@@ -5913,11 +5926,10 @@ function mlxView(){
   // Four steps: state, prep & eat (your planned meal or what you're having, then eat), water, walk. "log" only asks the protein if it isn't known
   const pk=M.stage==="eat"&&mlxGrid(x),nm="Meal "+M.n,v=Number(M.zone)||0,fresh=!M.rerate||M.rated,steps=["state","eat","water","move"],i=Math.max(0,steps.indexOf(M.stage==="log"?"eat":M.stage)),anim=S.mlxLast!==M.stage;S.mlxLast=M.stage;
   let title="",sub="",body="",foot="",cue="🍽️",tint="down";
-  if(M.stage==="state"){cue="🧘";title="Check your state.";sub="Rate your zone, 1 to 10. Under 6 and you're good to eat.";
+  if(M.stage==="state"){cue="🧘";title="Check your state.";sub="Rate your state, 1 to 10. Before you eat, you want to feel settled, in rest & digest.";
     body=`${M.rerate?`<div class="rerate-note">${TICK} ${esc(M.rerate)}. Now rate where you are again.</div>`:""}${doxZone(fresh?v:0,"mlxzone").replace(/data-dox=/g,"data-mlx=")}`;
-    if(fresh&&v>=6){const E=EAT_LVL[Math.min(10,v)].map(downHere);body+=`<div class="golink eat-lvl lvl-${Math.min(v,9)}"><div><b>${E[0]}</b><span>You're at ${v}. ${esc(E[1])}</span></div></div><span class="dox-lbl dn-lbl">Bring it down: swipe through & tap Start on one</span>${oxCardRow(OXYGEN.find(G=>G.g==="down"),oxyOf(l),it=>`data-mlx="downgo" data-v="${esc(it)}"`,"mlx-down")}`;
-      foot=`<button class="link" data-mlx="anyway">Eat anyway</button>`}
-    else if(fresh&&v){body+=`<div class="dox-ok">${TICK} You're good to eat.</div>`;foot=`<button class="dox-go" data-mlx="toeat">I'm ready to eat</button>`}}
+    if(fresh&&v){body+=EAT_READY_Q+(M.notyet?preMealChoices((it,g)=>`data-mlx="downgo" data-v="${esc(it)}" data-g="${g}"`,"mlx-pm"):"");
+      foot=`<button class="dox-go" data-mlx="toeat">Yes, I'm ready to eat</button>${M.notyet?"":`<button class="link" data-mlx="notyet">Not yet: find a Conscious Choice</button>`}`}}
   else if(M.stage==="eat"&&!M.src){const rs=plannedMeals(x).map((r,k)=>({...r,k})).filter(r=>!r.done),fv=favsOf().filter(f=>!rs.some(r=>r.fav===f.id)),grid=mlxGrid(x);
     title="Choose your food.";sub=grid?"Tap everything that's in it.":"Pick what you're having. Next you'll see exactly what to prep.";
     body=grid?`${rs.length||fv.length?`<button class="link mb-back" data-mlx="nogrid">‹ Back to my meals</button>`:""}${foodGridHtml(M.items,'data-mlx="tile"')}${foodOwnHtml(M.items,'data-mlx="tile"',"mlx-own",'data-mlx="fown"')}`
@@ -5998,10 +6010,11 @@ function mlxClick(b){const a=b.dataset.mlx,x=curCtx(),l=x.log,M=S.mlx;S.mlxErr="
   if(a==="walk"){return immOpen(MLX_WALK,"centre",{from:"meal",dox:"mlxwalk:"+b.dataset.id})}
   if(!M)return render();
   if(a==="close"){S.mlxOpen=false;toast("Your place is saved. Carry on any time");return render()}
-  if(a==="mlxzone"){M.zone=Number(b.dataset.v);M.rated=true;mlxSave();render();if(M.zone>=6)nsShowDown();return}
+  if(a==="mlxzone"){M.zone=Number(b.dataset.v);M.rated=true;M.notyet=false;mlxSave();render();showSel(".dox .eat-ready");return}
+  if(a==="notyet"){M.notyet=true;mlxSave();render();showSel(".dox .pm-find");return}
   if(a==="downstart"){M.down=doxVal("#mlx-down");mlxSave();return immOpen(M.down,"down",{from:"tab",dox:"mlxdown"})}
-  if(a==="downgo"){M.down=b.dataset.v;S.oxyFace=null;mlxSave();return immOpen(M.down,"down",{from:"tab",dox:"mlxdown"})}
-  if(a==="anyway"||a==="toeat"){M.stage="eat";mlxSave();window.scrollTo(0,0);return render()}
+  if(a==="downgo"){M.down=b.dataset.v;M.notyet=false;S.oxyFace=null;mlxSave();return immOpen(M.down,b.dataset.g||"down",{from:"meal",dox:"mlxdown"})}
+  if(a==="anyway"||a==="toeat"){M.stage="eat";M.ready=nowHHMM();M.notyet=false;mlxSave();window.scrollTo(0,0);return render()}
   if(a==="grid"){M.grid=true;mlxSave();window.scrollTo(0,0);return render()}
   if(a==="nogrid"){M.grid=false;mlxSave();return render()}
   if(a==="chplan"){const r=plannedMeals(x)[Number(b.dataset.i)];if(!r)return render();M.src="plan";M.planI=Number(b.dataset.i);M.items=[...(r.m.items||[])];M.name=r.m.name||"";M.protein=r.m.protein!=null?r.m.protein:"";M.fav=r.fav||"";M.save=undefined;mlxSave();window.scrollTo(0,0);return render()}
@@ -6107,7 +6120,7 @@ function mlxCard(x,st){const l=x.log,fe=l.food_entries||[],M=S.mlx&&S.mlx.dk===x
 const PST_COL={steps:"#a9e80c",protein:"#3f9a1c",water:"#17a3a0"};
 // Your day so far: everything they've logged today, in time order
 function daySoFarHtml(x){const l=x.log,it=[],isT=x.dn===x.today;
-  if(l.woke_at)it.push({t:l.woke_at,k:"wake",ic:"⏰",l:"Woke up",d:sleptOf(x)?"Slept "+sleptFmt(sleptOf(x)):""});
+  if(l.woke_at)it.push({t:l.woke_at,k:"wake",ic:"⏰",l:"Woke up",d:l.sleep_actual>0?"Slept about "+sleptFmt(l.sleep_actual):sleptOf(x)?"In bed "+sleptFmt(sleptOf(x)):""});
   if(l.m4)it.push({t:l.m4,k:"open",ic:"☀️",l:"Day Open done",d:""});
   oxyOf(l).forEach(o=>{const walk=o.item===MLX_WALK,st=OX_STATES[o.g]||{};it.push({t:o.at,k:walk?"walk":"oxy",g:o.g,ic:walk?"🚶":"",l:walk?"Walk after a meal":o.item,d:[o.secs?durTxt(o.secs):"",walk?"":st.name,o.from==="am"?"Day Open":o.from==="pm"?"Before sleep":o.from==="dc"?"Day Close":""].filter(Boolean).join(" · ")})});
   (l.food_entries||[]).forEach(f=>it.push({t:f.at,k:"meal",ic:ICO.meals,l:f.name||"Meal",d:[(f.items||[]).slice(0,3).join(", "),(Number(f.protein)||0)+"g protein"].filter(Boolean).join(" · ")}));
@@ -6131,7 +6144,8 @@ function pstHead(x,pct){const {dn,date,today,log,wk}=x,prot=Math.max(proteinOf(l
   return `<div class="pst"><div class="eyebrow">Week ${Math.floor((dn-1)/7)+1} · ${fmtLong(date)}${dn===today?" · Today":""}</div><h1 class="display pst-day">${dayLabel(dn)}</h1>
     <div class="pst-card">${M.map(([k,lbl,v,t,f,u],i)=>`<button class="pst-one" data-tab="tracker" aria-label="${lbl}: ${f(v)}${u}${t?" of "+f(t)+u:""}. Update in the Tracker"><span class="pst-ring1">${ring(k,v,t,i)}<span class="pst-in"><b class="pst-n" data-pstk="${k}" data-v="${v}">${f(v)}</b>${u?`<small>${u}</small>`:""}</span></span><span class="pst-l"><i style="background:${PST_COL[k]}"></i>${lbl}</span><span class="pst-of">${t?"of "+f(t)+u:"No target set"}</span><small class="pst-st${t>0&&v>=t?" hit":""}">${t>0?(v>=t?"Target hit ✓":Math.max(0,100-Math.round(v/t*100))+"% left"):""}</small></button>`).join("")}</div>
     <div class="pst-f"><div class="pst-dc"><span>Day complete</span><span class="pst-dcb"><i style="width:${pct}%"></i></span><b>${pct}%</b></div></div>
-    ${(()=>{const asl=(x.prev||{}).e5||"",sm=sleptOf(x);return `<div class="pst-sleep${sm?" has":""}"><div><small>🌙 Asleep</small><b>${asl?esc(asl):"--:--"}</b></div><span class="pst-arr" aria-hidden="true">→</span><div><small>⏰ Woke</small><b>${log.woke_at?esc(log.woke_at):"--:--"}</b></div><div class="pst-tot"><small>Slept</small><b>${sm?sleptFmt(sm):"–"}</b></div></div>`})()}</div>`}
+    ${(()=>{const asl=(x.prev||{}).e5||"",sm=sleptOf(x),act=Number(log.sleep_actual)||0;return `<div class="pst-sleep${sm||act>0?" has":""}"><div><small>🌙 In bed</small><b>${asl?esc(asl):"--:--"}</b></div><span class="pst-arr" aria-hidden="true">→</span><div><small>⏰ Up</small><b>${log.woke_at?esc(log.woke_at):"--:--"}</b></div><div class="pst-tot"><small>${act>0?"Slept":"In bed"}</small><b>${act>0?sleptFmt(act):sm?sleptFmt(sm):"–"}</b></div></div>
+      ${sm&&!act&&!S.viewDay?`<div class="slp-ask"><span>Roughly how long did you actually sleep?</span><div class="slp-chips">${[300,330,360,390,420,450,480,510,540].map(m=>`<button class="chip" data-sleepact="${m}">${Math.floor(m/60)+(m%60?"½":"")+"h"}</button>`).join("")}<button class="chip" data-sleepact="-1">Not sure</button></div></div>`:""}`})()}</div>`}
 // Numbers count up to where they are now (from 0 when the page opens, or from what they were)
 function pstCount(prev){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;const els=root.querySelectorAll(".pst-n");els.forEach(el=>{const k=el.dataset.pstk,to=Number(el.dataset.v)||0,from=prev[k]!=null?Number(prev[k]):0;if(from===to)return;
   const dec=k==="water",t0=performance.now(),dur=900,fmt=v=>k==="steps"?Math.round(v).toLocaleString("en-GB"):dec?(Math.round(v*100)/100).toLocaleString("en-GB",{maximumFractionDigits:2}):String(Math.round(v));
@@ -6218,6 +6232,8 @@ root.addEventListener("click",e=>{
   const b=e.target.closest("button,[data-client],[data-member]");if(!b)return;
   for(const t in timers)clearTimeout(timers[t]); // a tap means typing is finished; its value was saved on change
   const act=b.dataset.act;
+  if(b.dataset.pmcat){S.pmCat=b.dataset.pmcat;return render()}
+  if(b.dataset.sleepact){const m=Number(b.dataset.sleepact);edit("sleep_actual",m);if(m>0)toast("Saved: you slept about "+sleptFmt(m));return render()}
   if(b.dataset.dox)return doxClick(b);
   if(b.dataset.dcx)return dcxClick(b);
   if(b.dataset.mlx)return mlxClick(b);
@@ -6445,7 +6461,7 @@ root.addEventListener("click",e=>{
     const pl={id:pd.id||uid(),name,count:pd.count,kind:pd.kind,after:pd.after||0,meals:pd.meals.slice(0,pd.count),...(pd.from?{from:pd.from,ev:2}:{})};setPrefs(pr=>{pr.mplans=pr.mplans||[];const i=pr.mplans.findIndex(x=>x.id===pl.id);if(i>=0)pr.mplans[i]=pl;else pr.mplans.push(pl)});S.planDraft=null;toast("Meal plan saved");if(S.guideFrom&&S.guideFrom.mkplan){const y=S.guideFrom.y;S.guideFrom=null;S.tab="today";edit("tmr_mmode","plan");edit("tmr_mplan",pl.id);render();window.scrollTo(0,y);return}return render()}
   if(b.dataset.planuse){if(curCtx().dn<1){toast("Plans start on Day 1");return}edit("mplan",b.dataset.planuse);S.mseg=DOX()?"plans":"today";toast("Following this plan today");window.scrollTo(0,0);return render()}
   if(b.dataset.mnew){if(eatAskNeeded())return openEatAsk({kind:"new"});S.mealDraft=[];S.mealOther=false;return render()}
-  if(b.dataset.eatrate){const v=Number(b.dataset.eatrate);S.eatRate=v;S.eatRerate=null;if(v<6){toast("You're good to eat");return eatGo()}return render()}
+  if(b.dataset.eatrate){const v=Number(b.dataset.eatrate);S.eatRate=v;S.eatRerate=null;return render()}
   if(b.dataset.eatanyway)return eatGo();
   if(b.dataset.eatcancel){S.eatAsk=null;S.eatRate=null;S.eatRerate=null;return render()}
   if(b.dataset.mcancel){S.eatState=null;S.mealRow=null;S.mealDraft=null;S.mealOther=false;S.mealFrom=null;S.mealProtein=null;return render()}
