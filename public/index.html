@@ -1824,6 +1824,30 @@ body.imm-on{overflow:hidden}
 .sp-meas{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.sp-meas div{background:var(--surface);border-radius:12px;padding:10px}.sp-meas small{display:block;color:var(--muted);font-weight:700}
 .sp-pair{margin-bottom:12px}.sp-pair div{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sp-pair img{width:100%;border-radius:10px;border:1px solid var(--line)}
 .imm-set{display:flex;flex-direction:column;align-items:center;gap:8px}
+.fx-sec{align-self:stretch;display:flex;flex-direction:column;gap:8px;text-align:left}
+.fx-lbl{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.fx-prots{display:flex;flex-direction:column;gap:6px}
+.fx-prot{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:#fff;font:500 14px var(--body);color:var(--fg);cursor:pointer}
+.fx-prot span{display:flex;flex-direction:column;gap:2px}.fx-prot small{color:var(--muted);font-size:12.5px}
+.fx-prot i{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-style:normal;font-weight:900;font-size:13px}
+.fx-prot[aria-checked="true"]{border-color:var(--ink);background:var(--lime-dim)}.fx-prot[aria-checked="true"] i{background:var(--lime);border-color:var(--ink)}
+.fx-durs{display:flex;flex-wrap:wrap;gap:6px}.fx-durs .chip{background:#fff;border:1.5px solid var(--line)}.fx-durs .chip[aria-pressed="true"]{background:var(--ink);color:var(--lime);border-color:var(--ink)}
+.fx-row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:#fff}
+.fx-row>span:nth-child(2){flex:1;display:flex;flex-direction:column;gap:2px;font-size:14px}.fx-row small{color:var(--muted);font-size:12.5px}
+.fx-ic{flex:none;width:34px;height:34px;border-radius:10px;background:var(--surface);display:grid;place-items:center;font-size:15px}
+.fx-soon{flex:none;font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;padding:5px 9px;border-radius:99px;background:var(--surface-2);color:var(--muted)}
+.fx-on{flex:none;font-size:12px;font-weight:800;padding:5px 10px;border-radius:99px;background:var(--lime);border:1.5px solid var(--ink)}
+.fx-tg{flex:none;font:700 12.5px var(--body);padding:6px 10px;border-radius:99px;border:1.5px solid var(--ink);background:#fff;cursor:pointer;color:var(--fg)}.fx-tg[aria-pressed="true"]{background:var(--ink);color:var(--lime)}
+.fx-vid{align-self:stretch;aspect-ratio:16/9;border-radius:16px;overflow:hidden;border:1.5px solid var(--ink);background:#000}.fx-vid iframe{width:100%;height:100%;border:0}
+.fx-prepc{align-self:stretch;display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:18px;background:#fff;border:1.5px solid var(--ink);text-align:left}
+.fx-prepc p{margin:0;font-size:16px;line-height:1.5}.fx-sum{display:flex;flex-wrap:wrap;gap:6px}.fx-sum span{font-size:12.5px;font-weight:700;padding:5px 10px;border-radius:99px;background:var(--surface)}
+.fx-bar{align-self:stretch;display:flex;flex-direction:column;gap:8px}
+.fx-prog{position:relative;height:8px;border-radius:99px;background:var(--surface-2);overflow:visible}.fx-prog i{display:block;height:100%;width:0;border-radius:99px;background:var(--lime);border:1px solid var(--ink);transition:width .3s linear}
+.fx-prog b{position:absolute;top:-3px;width:2px;height:14px;background:var(--fg);opacity:.35}
+.fx-times{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}.fx-times #fx-ph{color:var(--fg)}
+.fx-cap{margin:0;min-height:1.4em;text-align:center;font-size:15px;font-weight:600}
+.fx-ctl{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center}
+.fx-btn{font:700 13px var(--body);padding:8px 12px;border-radius:99px;border:1.5px solid var(--ink);background:#fff;color:var(--fg);cursor:pointer}.fx-btn[aria-pressed="true"]{background:var(--ink);color:var(--lime)}
 .pace{position:relative;width:min(72vw,300px);aspect-ratio:1;display:grid;place-items:center;margin:6px 0}
 .pace-orb{position:absolute;inset:6%;border-radius:50%;background:var(--imm-tint);border:2px solid var(--fg);transform:scale(.55);transition-property:transform;transition-timing-function:ease-in-out}
 .pace-read{position:relative;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px}
@@ -4404,7 +4428,7 @@ var IMM=null,immTick=null,immLock=null,immAudio=null,immEl=null;
 const immKey=()=>"pr_imm_"+(DATA&&DATA.me?DATA.me.id:"");
 const hhmmOf=ms=>{const d=new Date(ms);return pad(d.getHours())+":"+pad(d.getMinutes())};
 const clockTxt=s=>{s=Math.max(0,Math.floor(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),r=s%60;return (h?h+":"+pad(m):pad(m))+":"+pad(r)};
-function immSave(){try{if(IMM&&IMM.phase==="run")localStorage.setItem(immKey(),JSON.stringify({item:IMM.item,g:IMM.g,start:IMM.start,target:IMM.target,from:IMM.from,dox:IMM.dox,before:IMM.before,hydAt:IMM.hydAt}));else localStorage.removeItem(immKey())}catch(e){}}
+function immSave(){try{if(IMM&&IMM.phase==="run")localStorage.setItem(immKey(),JSON.stringify({item:IMM.item,g:IMM.g,start:IMM.start,target:IMM.target,from:IMM.from,dox:IMM.dox,before:IMM.before,hydAt:IMM.hydAt,prot:IMM.prot,voice:IMM.voice,music:IMM.music,pausedAt:IMM.pausedAt,pausedTotal:IMM.pausedTotal}));else localStorage.removeItem(immKey())}catch(e){}}
 async function immWake(on){try{if(on&&"wakeLock" in navigator&&!immLock){immLock=await navigator.wakeLock.request("screen");immLock.addEventListener("release",()=>{immLock=null})}else if(!on&&immLock){const l=immLock;immLock=null;await l.release()}}catch(e){}}
 function immChime(){try{navigator.vibrate&&navigator.vibrate([220,120,220])}catch(e){}
   try{const a=immAudio;if(!a)return;[0,.32].forEach((d,i)=>{const o=a.createOscillator(),g=a.createGain();o.type="sine";o.frequency.value=i?880:660;g.gain.setValueAtTime(0,a.currentTime+d);g.gain.linearRampToValueAtTime(.18,a.currentTime+d+.03);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+d+.9);o.connect(g).connect(a.destination);o.start(a.currentTime+d);o.stop(a.currentTime+d+1)})}catch(e){}}
@@ -4417,8 +4441,32 @@ const PACE={
   "Belly breathing":{parts:[["Belly in",4,"in"],["Slowly out",6,"out"]],mins:5}};
 // Interact format: the task happens in the app while the timer runs
 const INTERACT={"To-do list review":{kind:"todo",mins:5,steps:["Add anything that's on your mind","Tick off what's done","Pick your one next task","Move anything that can wait to tomorrow, or delete it"]}};
-const immPace=x=>PACE[x.item],immInt=x=>INTERACT[x.item];
-function immOpen(item,g,o){if(IMM)return;o=o||{};const F=PACE[item]||INTERACT[item];IMM={item,g,phase:"ready",target:F?F.mins:0,start:0,arm:false,from:o.from||"tab",dox:o.dox||"",before:Number(o.before)||0,hydAt:"",err:""};immMount()}
+/* One reusable Choice experience for every Choice (Ellis's 19 Dec journey):
+   Hydrate → Choose a protocol → Select duration → Intro video → Get in position → Immersive experience (voice + music) → Complete, reassess & return.
+   Content slots per Choice go in CHOICE_FX as they're approved (the Choices content sheet). All optional:
+     protocols:[{id, name, desc, prep, pace:[[cue,seconds,in|out|hold|top]], mins:[5,10,20], video:"YouTube id", music:"audio url",
+                 cues:[{at, text, src}]}]   at: a fraction of the chosen duration (0 to 1) so cues stretch with it, or seconds if over 1
+   With nothing here a Choice gets one Core practice protocol, its own on-screen guide & "Coming soon" for the media. */
+const CHOICE_FX={};
+// Box breathing & Extended exhale offered on the breathing Choices, as in Ellis's mock-up. Claude's suggested rhythms until approved.
+const FX_EXTRA_PACE=[["box","Box breathing",[["In",4,"in"],["Hold",4,"hold"],["Out",4,"out"],["Hold",4,"hold"]]],["exhale","Extended exhale",[["In",4,"in"],["Out",8,"out"]]]];
+// Where each stage of the experience starts, as a share of the chosen duration, until recorded cues set their own timing
+const FX_PHASES=[[0,"Opening cue"],[.1,"Guided phases"],[.6,"Sensory & technique cues"],[.9,"Integration & close"]];
+const paceTxt=parts=>parts.map(([c,n])=>c+" "+n).join(" · ");
+function fxProtocols(item){const F=CHOICE_FX[item];if(F&&(F.protocols||[]).length)return F.protocols;
+  const P=PACE[item],I=INTERACT[item],sigh=item==="Physiological sigh",core={id:"core",name:"Core practice",desc:P?paceTxt(P.parts):I?"Your to-do list, step by step":"",pace:P?P.parts:null,mins:sigh?[1,2,5]:[5,10,20]};
+  const L=[core];if(P&&!sigh)FX_EXTRA_PACE.forEach(([id,name,parts])=>{if(JSON.stringify(parts)!==JSON.stringify(P.parts))L.push({id,name,desc:paceTxt(parts),pace:parts,mins:[5,10,20]})});return L}
+const fxProt=x=>{const L=fxProtocols(x.item);return L.find(q=>q.id===x.prot)||L[0]};
+const immPace=x=>{const q=fxProt(x);return q&&q.pace?{parts:q.pace}:null},immInt=x=>INTERACT[x.item];
+const fxPrep=x=>fxProt(x).prep||(immPace(x)?"Sit or lie comfortably. Shoulders down, jaw loose, breathing through your nose.":immInt(x)?"Sit somewhere you won't be interrupted, with nothing else open.":"Set yourself up so you can give this your full attention: phone on Do Not Disturb, everything else put away.");
+const fxVoiced=q=>(q.cues||[]).some(c=>c.src);
+// Time spent in the experience, leaving out pauses
+const immSecs=x=>Math.max(0,((x.pausedAt||Date.now())-x.start-(x.pausedTotal||0))/1000);
+var immMusic=null;
+function fxMusic(on){try{const q=IMM&&fxProt(IMM);if(on&&q&&q.music&&IMM.music!==false){if(!immMusic){immMusic=new Audio(q.music);immMusic.loop=true;immMusic.volume=.55}immMusic.play().catch(()=>{})}else if(immMusic){immMusic.pause();if(on===null){immMusic=null}}}catch(e){}}
+function fxCue(c){if(!IMM)return;IMM.cap=c.text||"";const el=immEl&&immEl.querySelector("#fx-cap");if(el)el.textContent=IMM.cap;
+  if(c.src&&IMM.voice!==false){try{const a=new Audio(c.src);a.volume=1;a.play().catch(()=>{})}catch(e){}}}
+function immOpen(item,g,o){if(IMM)return;o=o||{};const F=PACE[item]||INTERACT[item],R=((PREFS().fx||{})[oxCode(item)||item])||{};IMM={item,g,phase:"ready",target:R.t!=null?Number(R.t):F?F.mins:0,prot:R.p||"",watch:R.w!==false,voice:true,music:true,pausedAt:0,pausedTotal:0,cuei:0,cap:"",start:0,arm:false,from:o.from||"tab",dox:o.dox||"",before:Number(o.before)||0,hydAt:"",err:""};immMount()}
 // V4.1: before Start on any of the catalogue Choices they confirm 250 to 500 mL of water. It logs the time only, never the water tracker.
 const immCat=x=>!!oxCode(x.item);
 const lastHydAt=()=>{const t=oxyOf(curCtx().log).map(o=>o.water_at||"").filter(Boolean).sort();return t[t.length-1]||""};
@@ -4426,40 +4474,59 @@ const IMM_READY=[["yes","Yes, I'm ready"],["notyet","Not yet"],["worse","I feel 
 const IMM_READY_NOTE={yes:"Good. Take that into whatever's next.",notyet:"That's fine. Try another Choice that suits you, or leave it there for now.",worse:"Thanks for being honest. Stop here & keep things gentle. Next time, try something different."};
 // A timer that was running when the app closed carries on when it opens again
 function immResume(){if(IMM||!DATA||DATA.me.role!=="client")return;let v=null;try{v=JSON.parse(localStorage.getItem(immKey())||"null")}catch(e){}
-  if(!v||!v.item||!v.start)return;S.tab=v.dox?"today":"subconscious";IMM={item:v.item,g:v.g,phase:"run",target:Number(v.target)||0,start:v.start,arm:false,hit:false,from:v.from||"tab",dox:v.dox||"",before:Number(v.before)||0,hydAt:v.hydAt||""};
-  if((Date.now()-IMM.start)/1000>=IMM_MAX){immMount();immEnd(true);return}
-  IMM.hit=IMM.target>0&&(Date.now()-IMM.start)/1000>=IMM.target*60;immMount();immRun()}
+  if(!v||!v.item||!v.start)return;S.tab=v.dox?"today":"subconscious";IMM={item:v.item,g:v.g,phase:"run",target:Number(v.target)||0,start:v.start,arm:false,hit:false,from:v.from||"tab",dox:v.dox||"",before:Number(v.before)||0,hydAt:v.hydAt||"",prot:v.prot||"",voice:v.voice!==false,music:v.music!==false,pausedAt:Number(v.pausedAt)||0,pausedTotal:Number(v.pausedTotal)||0,cap:""};
+  const sec0=immSecs(IMM);IMM.cuei=(fxProt(IMM).cues||[]).filter(c=>fxCueAt(c,IMM)<=sec0).length;
+  if(sec0>=IMM_MAX){immMount();immEnd(true);return}
+  IMM.hit=IMM.target>0&&sec0>=IMM.target*60;immMount();immRun()}
+const fxCueAt=(c,x)=>{const a=Number(c.at)||0,dur=(x.target||((fxProt(x).mins||[5])[0]))*60;return a<=1?a*dur:a};
 function immMount(){
   if(!immEl){immEl=document.createElement("div");immEl.id="imm";immEl.setAttribute("role","dialog");immEl.setAttribute("aria-modal","true");document.body.appendChild(immEl);immEl.addEventListener("click",immClick);immEl.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="imm-tdin"){e.preventDefault();immTodo("tdadd")}})}
   immEl.className="imm st-"+(IMM.g||"down");immEl.setAttribute("aria-label",IMM.item);
   immEl.innerHTML=`<div class="imm-bg"><span class="imm-blob b1"></span><span class="imm-blob b2"></span></div><div class="imm-in" id="imm-in"></div>`;
   document.body.classList.add("imm-on");immDraw();requestAnimationFrame(()=>requestAnimationFrame(()=>immEl&&immEl.classList.add("in")))}
-function immUnmount(){clearInterval(immTick);immTick=null;immWake(false);const el=immEl;immEl=null;IMM=null;document.body.classList.remove("imm-on");if(!el)return;el.classList.add("out");el.classList.remove("in");setTimeout(()=>el.remove(),320)}
+function immUnmount(){fxMusic(null);clearInterval(immTick);immTick=null;immWake(false);const el=immEl;immEl=null;IMM=null;document.body.classList.remove("imm-on");if(!el)return;el.classList.add("out");el.classList.remove("in");setTimeout(()=>el.remove(),320)}
 function immDraw(){if(!IMM||!immEl)return;const st=OX_STATES[IMM.g]||OX_STATES.down,x=IMM,box=immEl.querySelector("#imm-in");immEl.classList.toggle("run",x.phase==="run");immEl.classList.toggle("fin",x.phase==="done");
   const top=`<div class="imm-top"><button class="imm-x" data-imm="${x.phase==="run"?"cancel":"close"}" aria-label="${x.phase==="run"?"Stop without logging":"Close"}">×</button><span class="imm-pill">${oxyArrow(x.g)} ${esc(st.name)}</span></div>`;
   const head=`<div class="imm-head"><span class="eyebrow">Be in this moment</span><h1 class="imm-title">${esc(x.item)}</h1><p class="imm-tag">${esc(st.tag)}</p></div>`;
   const C=2*Math.PI*46,ring=(sub)=>`<div class="imm-ring${x.hit?" hit":""}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="trk" cx="50" cy="50" r="46"/><circle class="prg" id="imm-prg" cx="50" cy="50" r="46" stroke-dasharray="${C}" stroke-dashoffset="${C}"/></svg><span class="imm-pulse"></span><div class="imm-read"><b id="imm-time">${x.phase==="ready"?(x.target?clockTxt(x.target*60):"00:00"):clockTxt((Date.now()-x.start)/1000)}</b><span id="imm-sub">${sub}</span></div></div>`;
   const gd=oxGuide(x.item,x.g),lh=lastHydAt();
+  const full=immCat(x),q=fxProt(x),PL=fxProtocols(x.item),mins=[...new Set([...(q.mins||[5,10,20]),...(x.target&&!(q.mins||[]).includes(x.target)?[x.target]:[])])].sort((a,b)=>a-b),hasVoice=fxVoiced(q)||!!q.music;
+  const soon=`<span class="fx-soon">Coming soon</span>`;
   if(x.phase==="ready")box.innerHTML=`${top}${head}
     <details class="imm-prev"><summary>What it is & why</summary><p><b>What:</b> ${esc(gd.what)}</p>${(gd.how||[]).length?`<p><b>How:</b> ${esc([].concat(gd.how).join(" "))}</p>`:""}<p><b>Why:</b> ${esc(gd.why)}</p></details>
-    ${ring(x.target?"Your timer":"Ready when you are")}
-    ${immPace(x)?`<div class="pace-rhythm"><small>The rhythm</small><div>${immPace(x).parts.map(([c,n])=>`<span>${esc(c)} <b>${n}</b></span>`).join("")}</div></div>`:""}
-    ${immInt(x)?`<ol class="int-steps pre">${immInt(x).steps.map(t=>`<li>${esc(t)}</li>`).join("")}</ol>`:""}
-    ${immCat(x)?`<button class="imm-hyd${x.hydAt?" on":""}" data-imm="hyd" aria-pressed="${!!x.hydAt}"><span class="imm-tick" aria-hidden="true">${x.hydAt?"✓":""}</span><span><b>Hydrate.</b> Drink 250 to 500 mL of water before you begin. Tick once you've had it.${lh&&!x.hydAt?`<small>You last confirmed at ${esc(lh)}. If that still counts, tick to confirm again.</small>`:""}</span></button>`:""}
+    ${full?`<button class="imm-hyd${x.hydAt?" on":""}" data-imm="hyd" aria-pressed="${!!x.hydAt}"><span class="imm-tick" aria-hidden="true">${x.hydAt?"✓":""}</span><span><b>Hydrate.</b> Drink 250 to 500 mL of water before you begin. Tick once you've had it.${lh&&!x.hydAt?`<small>You last confirmed at ${esc(lh)}. If that still counts, tick to confirm again.</small>`:""}</span></button>`:""}
     ${x.err?`<p class="imm-err" role="alert">${esc(x.err)}</p>`:""}
-    <div class="imm-set"><small>Set a timer</small><div class="opts">${IMM_TARGETS.map(m=>`<button class="chip" data-immt="${m}" aria-pressed="${x.target===m}">${m?m+" min":"No limit"}</button>`).join("")}</div></div>
-    <button class="imm-go" data-imm="start">Start</button>
+    ${full?`<div class="fx-sec"><span class="fx-lbl">Choose a protocol</span><div class="fx-prots" role="radiogroup">${PL.map(o=>`<button class="fx-prot" role="radio" data-imm="prot" data-v="${esc(o.id)}" aria-checked="${o.id===q.id}"><span><b>${esc(o.name)}</b>${o.desc?`<small>${esc(o.desc)}</small>`:""}</span><i aria-hidden="true">${o.id===q.id?"✓":""}</i></button>`).join("")}</div></div>`:""}
+    ${immInt(x)?`<ol class="int-steps pre">${immInt(x).steps.map(t=>`<li>${esc(t)}</li>`).join("")}</ol>`:""}
+    <div class="fx-sec"><span class="fx-lbl">Select duration</span><div class="fx-durs">${[...mins,0].map(m=>`<button class="chip" data-immt="${m}" aria-pressed="${x.target===m}">${m?m+" min":"No limit"}</button>`).join("")}</div></div>
+    ${full?`<div class="fx-sec"><div class="fx-row"><span class="fx-ic" aria-hidden="true">▶</span><span><b>Intro video</b><small>1 to 2 min: the purpose, method & how to prepare</small></span>${q.video?`<button class="fx-tg" data-imm="watch" aria-pressed="${x.watch!==false}">${x.watch!==false?"Watch first":"Skip it"}</button>`:soon}</div>
+      <div class="fx-row"><span class="fx-ic" aria-hidden="true">🎧</span><span><b>Guided experience</b><small>Timed voice cues & music${hasVoice?"":", with the on-screen guide for now"}</small></span>${hasVoice?`<span class="fx-on">Ready</span>`:soon}</div></div>`:""}
+    <button class="imm-go" data-imm="start">${full?"Start experience":"Start"}</button>
     <p class="imm-note"><b>One thing at a time,</b> with full focused attention. Up to 90 minutes.</p>
     <button class="link" data-imm="quick">Already done it? Log it without the timer</button>`;
+  else if(x.phase==="intro")box.innerHTML=`${top}<div class="imm-head"><span class="eyebrow">Intro video</span><h1 class="imm-title">${esc(x.item)}</h1></div>
+    <div class="fx-vid"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(q.video)}?rel=0&playsinline=1" title="Intro video: ${esc(x.item)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
+    <button class="imm-go" data-imm="toprep">Continue</button><button class="link" data-imm="toprep">Skip the intro</button>`;
+  else if(x.phase==="prep")box.innerHTML=`${top}<div class="imm-head"><span class="eyebrow">Get in position</span><h1 class="imm-title">${esc(x.item)}</h1></div>
+    <div class="fx-prepc"><p>${esc(fxPrep(x))}</p><div class="fx-sum"><span>${esc(q.name)}</span><span>${x.target?x.target+" min":"No limit"}</span><span>${hasVoice?(x.voice!==false?"Voice on":"Voice off"):"On-screen guide"}</span></div></div>
+    <button class="imm-go" data-imm="begin">I'm in position: begin</button><button class="link" data-imm="back">Change the settings</button>`;
   else if(x.phase==="run")box.innerHTML=`${top}${head}${immPace(x)?`<div class="pace" aria-live="polite"><span class="pace-orb" id="pace-orb"></span><div class="pace-read"><b id="pace-cue">${esc(immPace(x).parts[0][0])}</b><span id="pace-n">${immPace(x).parts[0][1]}</span></div></div><p class="pace-time"><span id="imm-time"></span> <span id="imm-sub"></span></p>`:immInt(x)?`${immIntHtml(x)}<p class="pace-time"><span id="imm-time"></span> <span id="imm-sub"></span></p>`:ring("")}
+    ${immCat(x)?fxBarHtml(x,q):""}
     <button class="imm-go end" data-imm="end">${immInt(x)?"Done":"End &amp; log it"}</button>
-    ${x.arm?`<p class="imm-note"><b>Stop without logging?</b> Tap × again to throw this one away.</p>`:`<p class="imm-note">Started ${esc(hhmmOf(x.start))}. Your screen stays on while the timer runs.</p>`}`;
+    ${x.arm?`<p class="imm-note"><b>Stop without logging?</b> Tap × again to throw this one away.</p>`:`<p class="imm-note">${x.pausedAt?"Paused.":`Started ${esc(hhmmOf(x.start))}. Your screen stays on while it runs.`}</p>`}`;
   else box.innerHTML=`<div class="imm-done" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
     <div class="imm-sum"><span>${esc(x.item)}</span><b>${x.secs?esc(durTxt(x.secs)):"Logged"}</b><span>${x.secs?`${esc(x.at)} to ${esc(x.end)}${x.auto?" · stopped at 90 minutes":""}`:"at "+esc(x.at)}</span></div>
     ${immCat(x)?`<div class="imm-q"><small>What changed? Rate your state now, 1 to 10${x.before?` (you were at ${x.before})`:""}. Optional.</small><div class="imm-scale">${Array.from({length:10},(_,i)=>`<button class="z-${zoneOf(i+1)[0]}" data-imm="after" data-v="${i+1}" aria-pressed="${x.after===i+1}">${i+1}</button>`).join("")}</div></div>
     <div class="imm-q"><b>Ready for your next intention?</b><div class="opts">${IMM_READY.map(([k,l])=>`<button class="chip" data-imm="ready" data-v="${k}" aria-pressed="${x.ready===k}">${l}</button>`).join("")}</div>${x.ready?`<p class="imm-note">${esc(IMM_READY_NOTE[x.ready])}</p>`:""}</div>`:`<p class="imm-note">Logged for today.</p>`}
     <button class="imm-go" data-imm="done">${x.ready||!immCat(x)?"Close":"Close for now"}</button>`;
   if(x.phase==="run"){x.pi=-1;immTickNow()}}
+function fxBarHtml(x,q){const tg=x.target*60,vo=fxVoiced(q),mu=!!q.music;
+  return `<div class="fx-bar">${tg?`<div class="fx-prog"><i id="fx-fill"></i>${FX_PHASES.slice(1).map(([f])=>`<b style="left:${f*100}%"></b>`).join("")}</div>
+    <div class="fx-times"><span id="fx-el">0:00</span><span id="fx-ph">${FX_PHASES[0][1]}</span><span>${clockTxt(tg)}</span></div>`:""}
+    <p class="fx-cap" id="fx-cap" aria-live="polite">${esc(x.cap||"")}</p>
+    <div class="fx-ctl"><button class="fx-btn" data-imm="pause" aria-pressed="${!!x.pausedAt}">${x.pausedAt?"▶ Resume":"❚❚ Pause"}</button>
+      ${vo?`<button class="fx-btn" data-imm="voice" aria-pressed="${x.voice===false}">${x.voice===false?"Voice off":"Mute voice"}</button>`:""}${mu?`<button class="fx-btn" data-imm="music" aria-pressed="${x.music===false}">${x.music===false?"Music off":"Music on"}</button>`:""}
+      ${vo||mu?"":`<span class="fx-soon">Voice & music coming soon</span>`}</div></div>`}
 // The to-do list inside the player: tick, add, star your one next task, move to tomorrow or delete
 function immIntHtml(x){const L=todosOf(curCtx().log,"todos");
   return `<div class="imm-int"><ol class="int-steps">${immInt(x).steps.map(t=>`<li>${esc(t)}</li>`).join("")}</ol>
@@ -4474,19 +4541,22 @@ function immTodo(a,id){const l=curCtx().log,L=todosOf(l,"todos"),t=L.find(z=>z.i
   if(a==="tdlater"){edit("tmr_todos",[...todosOf(l,"tmr_todos"),{...t,id:uid(),done:"",next:false}]);edit("todos",L.filter(z=>z.id!==id));toast("Moved to tomorrow")}
   if(a==="tddel")edit("todos",L.filter(z=>z.id!==id));
   immDraw()}
-function immTickNow(){if(!IMM||IMM.phase!=="run"||!immEl)return;const secs=(Date.now()-IMM.start)/1000,tEl=immEl.querySelector("#imm-time"),sub=immEl.querySelector("#imm-sub"),prg=immEl.querySelector("#imm-prg"),C=2*Math.PI*46;
+function immTickNow(){if(!IMM||IMM.phase!=="run"||!immEl)return;const secs=immSecs(IMM),tEl=immEl.querySelector("#imm-time"),sub=immEl.querySelector("#imm-sub"),prg=immEl.querySelector("#imm-prg"),C=2*Math.PI*46;
   if(secs>=IMM_MAX)return immEnd(true);
   const tgt=IMM.target*60;
   if(tgt&&!IMM.hit&&secs>=tgt){IMM.hit=true;immChime();const r=immEl.querySelector(".imm-ring");if(r)r.classList.add("hit")}
   if(tEl)tEl.textContent=clockTxt(tgt&&!IMM.hit?tgt-secs+.999:secs);
   if(sub)sub.textContent=!tgt?"In it now":IMM.hit?"Time's up. End it when you're ready":"to go";
   if(prg)prg.style.strokeDashoffset=String(C*(1-(tgt?Math.min(1,secs/tgt):(secs%60)/60)));
+  if(tgt){const f=Math.min(1,secs/tgt),fill=immEl.querySelector("#fx-fill"),el=immEl.querySelector("#fx-el"),ph=immEl.querySelector("#fx-ph");if(fill)fill.style.width=(f*100)+"%";if(el)el.textContent=clockTxt(secs);
+    if(ph){let n=FX_PHASES[0][1];FX_PHASES.forEach(([a,l])=>{if(f>=a)n=l});ph.textContent=IMM.hit?"Time's up":n}}
+  const CU=fxProt(IMM).cues||[];while(!IMM.pausedAt&&IMM.cuei<CU.length&&fxCueAt(CU[IMM.cuei],IMM)<=secs){fxCue(CU[IMM.cuei]);IMM.cuei++}
   const P=immPace(IMM);if(P){const cyc=P.parts.reduce((s2,q)=>s2+q[1],0);let t=secs%cyc,i=0;while(i<P.parts.length-1&&t>=P.parts[i][1]){t-=P.parts[i][1];i++}
     const [cue,len,kind]=P.parts[i],n=Math.max(1,Math.ceil(len-t)),orb=immEl.querySelector("#pace-orb"),cEl=immEl.querySelector("#pace-cue"),nEl=immEl.querySelector("#pace-n");
     if(nEl)nEl.textContent=n;if(IMM.pi!==i){IMM.pi=i;if(cEl)cEl.textContent=cue;
       if(orb&&kind!=="hold"){const left=Math.max(.3,len-t);orb.style.transitionDuration=left+"s";orb.style.transform="scale("+(kind==="out"?.55:kind==="top"?1.08:1)+")"}}}}
 function immRun(){clearInterval(immTick);immTick=setInterval(immTickNow,250);immWake(true)}
-function immEnd(auto){if(!IMM)return;const end=auto?IMM.start+IMM_MAX*1000:Date.now(),secs=Math.max(1,Math.round((end-IMM.start)/1000)),nid=uid(),at=hhmmOf(IMM.start),en=hhmmOf(end);
+function immEnd(auto){if(!IMM)return;fxMusic(null);const end=auto?IMM.start+IMM_MAX*1000+(IMM.pausedTotal||0):Date.now(),secs=Math.max(1,Math.round(auto?IMM_MAX:immSecs(IMM))),nid=uid(),at=hhmmOf(IMM.start),en=hhmmOf(end);
   clearInterval(immTick);immTick=null;immWake(false);
   edit("oxygen",[...oxyOf(curCtx().log),immRec({id:nid,item:IMM.item,g:IMM.g,from:IMM.from||"tab",at,end:en,secs})]);
   Object.assign(IMM,{phase:"done",nid,secs,at,end:en,auto:!!auto});immSave();immDraw()}
@@ -4495,13 +4565,24 @@ function immPatch(k,v){const x=IMM;if(!x||!x.nid)return;x[k]=v;if(immEl)immEl.cl
 function immClick(e){const b=e.target.closest("[data-imm],[data-immt]");if(!b||!IMM)return;
   if(b.dataset.immt!=null){IMM.target=Number(b.dataset.immt)||0;return immDraw()}
   if(/^td(add|tick|next|later|del)$/.test(b.dataset.imm))return immTodo(b.dataset.imm,b.dataset.id);
+  const fa=b.dataset.imm;
+  if(fa==="prot"){IMM.prot=b.dataset.v;const m=fxProt(IMM).mins||[];if(IMM.target&&m.length&&!m.includes(IMM.target))IMM.target=m[0];return immDraw()}
+  if(fa==="watch"){IMM.watch=IMM.watch===false;return immDraw()}
+  if(fa==="toprep"){IMM.phase="prep";return immDraw()}
+  if(fa==="back"){IMM.phase="ready";return immDraw()}
+  if(fa==="pause"){if(IMM.pausedAt){IMM.pausedTotal=(IMM.pausedTotal||0)+(Date.now()-IMM.pausedAt);IMM.pausedAt=0;fxMusic(true)}else{IMM.pausedAt=Date.now();fxMusic(false)}immSave();return immDraw()}
+  if(fa==="voice"){IMM.voice=IMM.voice===false;immSave();return immDraw()}
+  if(fa==="music"){IMM.music=IMM.music===false;fxMusic(IMM.music);immSave();return immDraw()}
   const a=b.dataset.imm;
   if(a==="close")return immUnmount();
   if(a==="hyd"){IMM.hydAt=IMM.hydAt?"":nowHHMM();IMM.err="";return immDraw()}
   if(a==="after")return immPatch("after",IMM.after===Number(b.dataset.v)?0:Number(b.dataset.v));
   if(a==="ready")return immPatch("ready",b.dataset.v);
-  if(a==="start"){if(immCat(IMM)&&!IMM.hydAt){IMM.err="Have your water first, then tick it";immDraw();const h=immEl&&immEl.querySelector(".imm-hyd");if(h)h.scrollIntoView({block:"center"});return}try{const AC=window.AudioContext||window.webkitAudioContext;if(AC&&!immAudio)immAudio=new AC();if(immAudio&&immAudio.state==="suspended")immAudio.resume()}catch(e){}
-    Object.assign(IMM,{phase:"run",start:Date.now(),hit:false,arm:false});immSave();immDraw();immRun();return}
+  if(a==="start"){if(immCat(IMM)&&!IMM.hydAt){IMM.err="Have your water first, then tick it";immDraw();const h=immEl&&immEl.querySelector(".imm-hyd");if(h)h.scrollIntoView({block:"center"});return}
+    if(immCat(IMM)){IMM.err="";try{const P0=PREFS(),k=oxCode(IMM.item)||IMM.item;savePrefs({...P0,fx:{...(P0.fx||{}),[k]:{p:fxProt(IMM).id,t:IMM.target,w:IMM.watch!==false}}})}catch(e){}
+      IMM.phase=fxProt(IMM).video&&IMM.watch!==false?"intro":"prep";immEl.scrollTop=0;return immDraw()}}
+  if(a==="start"||a==="begin"){try{const AC=window.AudioContext||window.webkitAudioContext;if(AC&&!immAudio)immAudio=new AC();if(immAudio&&immAudio.state==="suspended")immAudio.resume()}catch(e){}
+    Object.assign(IMM,{phase:"run",start:Date.now(),hit:false,arm:false,pausedAt:0,pausedTotal:0,cuei:0,cap:""});immSave();immDraw();immRun();fxMusic(true);return}
   if(a==="cancel"){if(!IMM.arm){IMM.arm=true;return immDraw()}const it=IMM.item;try{localStorage.removeItem(immKey())}catch(e){}immUnmount();toast(it+" not logged");return}
   if(a==="end")return immEnd(false);
   if(a==="quick"){const it=IMM.item,g=IMM.g,fr=IMM.from||"tab",dx=IMM.dox,t=nowHHMM(),nid=uid();edit("oxygen",[...oxyOf(curCtx().log),immRec({id:nid,item:it,g,from:fr,at:t})]);
