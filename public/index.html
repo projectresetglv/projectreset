@@ -1824,6 +1824,10 @@ body.imm-on{overflow:hidden}
 .sp-meas{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.sp-meas div{background:var(--surface);border-radius:12px;padding:10px}.sp-meas small{display:block;color:var(--muted);font-weight:700}
 .sp-pair{margin-bottom:12px}.sp-pair div{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sp-pair img{width:100%;border-radius:10px;border:1px solid var(--line)}
 .imm-set{display:flex;flex-direction:column;align-items:center;gap:8px}
+.snk-g{display:flex;flex-direction:column;gap:6px}.snk-g .chip{background:#fff;border:1.5px solid var(--line);font-weight:600}
+.snk-g .chip[aria-pressed="true"]{background:var(--ink);color:var(--lime);border-color:var(--ink)}
+.snk-btn{align-self:stretch;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;border:1.5px dashed var(--fg);background:#fff;font:600 14px var(--body);color:var(--fg);cursor:pointer}
+.snk-btn b{font-weight:800}
 .fx-sec{align-self:stretch;display:flex;flex-direction:column;gap:8px;text-align:left}
 .fx-lbl{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
 .fx-prots{display:flex;flex-direction:column;gap:6px}
@@ -2930,6 +2934,7 @@ function render(){
   if(S.aheadOpen&&(S.tab==="plan"||S.tab==="subconscious"&&!S.oxyState)&&S.session.role==="client"&&DOX()&&curCtx())root.insertAdjacentHTML("beforeend",aheadSheet(curCtx()));
   if(S.stx&&S.session.role==="client"&&DOX())root.insertAdjacentHTML("beforeend",stxView());
   if(S.nsAll&&S.session.role==="client")root.insertAdjacentHTML("beforeend",nsSheet());
+  if(S.snackOpen&&S.session.role==="client"&&curCtx())root.insertAdjacentHTML("beforeend",snackSheet());
   root.querySelectorAll(".dox[data-sk]").forEach(o=>{const y=ovKeep[o.dataset.sk];if(y)o.scrollTop=y});
   root.querySelectorAll("[data-keepx]").forEach(o=>{const v=xKeep[o.dataset.keepx];if(v)o.scrollLeft=v});
   document.body.classList.toggle("dox-on",!!root.querySelector(".dox")||!!document.getElementById("scanLayer"));
@@ -4103,7 +4108,7 @@ function trackerView(){
   const num=(k,label)=>{const v=log[k],t=Number(wk[k])||0,n=Number(v)||0,pc=t?Math.min(100,Math.round(n/t*100)):0,hit=t&&n>=t;
     return `<section class="trk${hit?" hit":""}"><div class="trk-h"><span class="trk-ic" aria-hidden="true">${ICON[k]}</span><b>${label}</b><span class="trk-v num">${fmt(k,n)}<small> / ${fmt(k,t)}</small></span></div>
       <div class="trk-bar" role="progressbar" aria-valuenow="${pc}" aria-valuemin="0" aria-valuemax="100" aria-label="${label}"><i style="width:${pc}%"></i></div>
-      ${k==="protein"?`<div class="trk-q"><small class="muted" style="font-weight:600">Adds up from the meals you log in Meals.${(log.food_entries||[]).length?` ${(log.food_entries||[]).length} ${(log.food_entries||[]).length===1?"meal":"meals"} so far.`:""}</small><button class="chip" data-gomeals="1" style="margin-left:auto">Log a meal</button></div>`:`<div class="trk-q">${QUICK[k].map(([l,a])=>`<button class="chip" data-qadd="${k}" data-amt="${a}">${l}</button>`).join("")}<input class="input trk-in num" type="number" inputmode="decimal" min="0" step="${k==="water"?0.25:1}" id="t-${k}" data-input="${k}" value="${v===undefined||v===""?"":esc(v)}" aria-label="${label} total" placeholder="Total"></div>`}
+      ${k==="protein"?`<div class="trk-q"><small class="muted" style="font-weight:600">Adds up from your meals on The Reset & any snacks.${(log.food_entries||[]).length?` ${(log.food_entries||[]).length} ${(log.food_entries||[]).length===1?"meal":"meals"} so far.`:""}</small><button class="chip" data-gosnack="1" style="margin-left:auto">Log a snack</button></div>`:`<div class="trk-q">${QUICK[k].map(([l,a])=>`<button class="chip" data-qadd="${k}" data-amt="${a}">${l}</button>`).join("")}<input class="input trk-in num" type="number" inputmode="decimal" min="0" step="${k==="water"?0.25:1}" id="t-${k}" data-input="${k}" value="${v===undefined||v===""?"":esc(v)}" aria-label="${label} total" placeholder="Total"></div>`}
       ${hit?`<small class="trk-ok">${TICK} Target hit</small>`:""}</section>`};
   const ph=[["wk_pre","Before","Get set",PRE_STEPS],["train_done","Train","The session",MID_STEPS],["wk_down","Come down","Bring it down",CLOSE_STEPS]];
   const food=Array.isArray(log.food_entries)?log.food_entries:[];
@@ -4122,9 +4127,10 @@ function trackerView(){
     ${(()=>{const rows=wkSummaryRows(log);return `<section class="card"><div class="sec-head"><h2 class="sec-title" style="font-size:20px">Workout</h2>${log.train_done?`<span class="badge ok">Trained ${esc(log.train_done)}</span>`:""}</div>
       ${rows.length?`<div class="review">${rows.map(r=>`<div class="rv"><span>${r.n===r.of?TICK+" ":""}${esc(r.name)} <span class="muted num">${r.n}/${r.of}</span></span><span class="num muted">${esc(r.at)}</span></div>`).join("")}</div>`:`<p class="muted" style="font-size:13px;margin:0">No workout logged today.</p>`}
       <button class="btn" data-tab="training" style="align-self:flex-start;margin-top:8px">${rows.length?"Open Workout":"Start your workout"}</button></section>`})()}
-    <section class="card"><div class="sec-head"><h2 class="sec-title" style="font-size:20px">Meals</h2><span class="muted num">${food.length}</span></div>
-      ${mealRows(food,false)||`<p class="muted" style="font-size:13px;margin:0">No meals logged yet.</p>`}
-      <button class="btn${food.length?"":" primary"}" data-gomeals="1" style="align-self:flex-start;margin-top:8px">Log a meal in Meals</button>
+    <section class="card"><div class="sec-head"><h2 class="sec-title" style="font-size:20px">Meals & snacks</h2><span class="muted num">${food.length+(log.snacks||[]).length}</span></div>
+      ${mealRows(food,false)||`<p class="muted" style="font-size:13px;margin:0">No meals logged yet. Your main meals are logged on The Reset.</p>`}
+      ${(log.snacks||[]).length?`<div class="meal-log">${log.snacks.map(q=>`<div class="ml-row"><div class="ml-top"><b>Snack <span class="muted num" style="font-weight:600">${esc(q.at||"")}</span></b><span class="ml-pro">${q.protein?Number(q.protein)+"g protein":""}</span><button class="x" data-snackdel="${q.id}" aria-label="Remove this snack">×</button></div><small class="muted">${esc((q.items||[]).join(", "))}</small></div>`).join("")}</div>`:""}
+      <button class="btn" data-gosnack="1" style="align-self:flex-start;margin-top:8px">+ Log a snack</button>
     </section>
   </div>`;
 }
@@ -4678,7 +4684,7 @@ function shopHtml(log,dis){const items=shopItems(log);if(!items.length)return ""
   return `<div class="shop"><div class="sec-head"><b>Shopping and prep list</b><span class="muted num">${items.filter(n=>done.includes(n)).length} / ${items.length}</span></div><small class="muted">Everything you need for tomorrow's meals. Tick it off as you buy or prep it.</small>
     ${groups.map(([g,l])=>`<div class="shop-g"><small>${esc(g)}</small><div class="opts">${l.map(n=>`<button class="chip" data-shop="${esc(n)}" aria-pressed="${done.includes(n)}" ${dis}>${done.includes(n)?TICK+" ":""}${esc(n)}</button>`).join("")}</div></div>`).join("")}
     <button class="link" data-shopcopy2="1" style="align-self:flex-start">Copy the list</button></div>`}
-function logPlanned(r){const l=curCtx().log,list=[...(l.food_entries||[]),{id:uid(),name:r.m.name||"Meal "+(r.slot+1),items:r.m.items,t:r.m.items.join(", "),at:nowHHMM(),protein:Number(r.m.protein)||0,fav:r.fav,plan:r.plan,slot:r.slot,state:mealState()}];edit("food_entries",list);edit("protein",proteinOf(list));return list}
+function logPlanned(r){const l=curCtx().log,list=[...(l.food_entries||[]),{id:uid(),name:r.m.name||"Meal "+(r.slot+1),items:r.m.items,t:r.m.items.join(", "),at:nowHHMM(),protein:Number(r.m.protein)||0,fav:r.fav,plan:r.plan,slot:r.slot,state:mealState()}];edit("food_entries",list);edit("protein",proteinOf(list)+snackProt(curCtx().log));return list}
 // Before eating, rate your state 1 to 10, then answer: are you ready to eat with your full attention? (no number clears you to eat)
 const EAT_LVL={6:["Nearly there","Take a few minutes to bring it down before you eat. A few slow breaths could be all it takes."],
   7:["Bring it down before you eat","Your body isn't ready to digest properly yet. Pick something from Turn It Down in Subconscious and do it first."],
@@ -4737,6 +4743,25 @@ function todayMeals(x){
 }
 // Fruit and veg eaten outside a meal: logged on its own, counted in the Tracker
 const SNACK_CATS=()=>FOOD_CATS.filter(c=>c.k==="fruit"||c.k==="veg");
+// Quick snack log (V9): outside the guided meals, from the approved food list. Carbs stay with meals (pre & post workout, final meal).
+const SNACK_SHEET_CATS=()=>["fruit","veg","fat","protein"].map(k=>FOOD_CATS.find(c=>c.k===k)).filter(Boolean);
+const snackProt=l=>(l.snacks||[]).reduce((t,q)=>t+(Number(q.protein)||0),0);
+function snackOpen(){S.snackOpen=true;S.snackDraft={items:[],protein:0};S.xAnim=true;render()}
+function snackSheet(){const inC=S.xAnim?" in":"";S.xAnim=false;const d=S.snackDraft||{items:[],protein:0};
+  return `<div class="dox ahs snk${inC}" data-sk="snk" role="dialog" aria-modal="true" aria-label="Log a snack"><div class="ahs-in">
+    <div class="ahs-top"><div><span class="ahs-k">Quick log</span><b class="ahs-t">Log a snack.</b></div><button class="imm-x" data-snk="close" aria-label="Close">×</button></div>
+    <p class="muted" style="margin:0;font-size:13.5px">Anything you've had between meals, from your approved foods. Your main meals are logged on The Reset.</p>
+    ${SNACK_SHEET_CATS().map(c=>`<div class="snk-g"><span class="dox-lbl">${esc(c.k==="veg"?"Veg":c.k==="protein"?"Protein foods":c.name)}</span><div class="opts">${c.items.map(n=>`<button class="chip" data-snk="pick" data-v="${esc(n)}" aria-pressed="${d.items.includes(n)}">${d.items.includes(n)?TICK+" ":""}${esc(n)}</button>`).join("")}</div></div>`).join("")}
+    <div class="snk-g"><span class="dox-lbl">How much protein was in it?</span><div class="opts">${[0,5,10,20,30].map(g=>`<button class="chip" data-snk="prot" data-v="${g}" aria-pressed="${Number(d.protein)===g}">${g?g+"g":"None"}</button>`).join("")}</div></div>
+    ${S.snackErr?`<p class="imm-err" role="alert">${esc(S.snackErr)}</p>`:""}
+    <button class="dox-go" data-snk="save">${d.items.length?`Log my snack · ${d.items.length} item${d.items.length>1?"s":""}`:"Log my snack"}</button></div></div>`}
+function snackClick(b){const a=b.dataset.snk,d=S.snackDraft||(S.snackDraft={items:[],protein:0});S.snackErr="";
+  if(a==="close"){S.snackOpen=false;S.snackDraft=null;return render()}
+  if(a==="pick"){const v=b.dataset.v;d.items=d.items.includes(v)?d.items.filter(x=>x!==v):[...d.items,v];return render()}
+  if(a==="prot"){d.protein=Number(b.dataset.v)||0;return render()}
+  if(a==="save"){if(!d.items.length){S.snackErr="Tap what you had first";return render()}const l=curCtx().log,p=Number(d.protein)||0;
+    edit("snacks",[...(l.snacks||[]),{id:uid(),items:d.items,at:nowHHMM(),...(p?{protein:p}:{})}]);if(p)edit("protein",(Number(l.protein)||0)+p);
+    S.snackOpen=false;S.snackDraft=null;toast("Snack logged"+(p?` · ${p}g protein`:""));return render()}}
 function snackCard(log){
   const sn=log.snacks||[],d=S.snackDraft;
   return `<section class="card" id="snack-card"><div class="sec-head"><h2 class="sec-title" style="font-size:20px">Fruit and veg snacks</h2><span class="muted num">${sn.length}</span></div>
@@ -6302,7 +6327,7 @@ function doxClick(b){const a=b.dataset.dox,x=curCtx(),l=x.log;S.doxErr="";
     if(F.protein===""||F.protein==null){S.doxErr="Add the protein in yours: tap 20g to 60g or type it";return render()}
     if(F.protein===""||F.protein==null){S.doxErr="Add the protein for this meal, in grams";return render()}
     const list=[...(l.food_entries||[]),{id:uid(),name:F.name||"Meal 1",items:F.items,t:F.items.join(", "),at:nowHHMM(),protein:Number(F.protein)||0,state:Number(l.am_state)||"",...(F.fav?{fav:F.fav}:{})}];
-    edit("food_entries",list);edit("protein",proteinOf(list));return doxMealDone(F.name||"Meal 1",Number(F.protein)||0)}
+    edit("food_entries",list);edit("protein",proteinOf(list)+snackProt(curCtx().log));return doxMealDone(F.name||"Meal 1",Number(F.protein)||0)}
   if(a==="finish"){edit("m4",nowHHMM());edit("m4_part","");S.dox=false;try{localStorage.removeItem(doxKey())}catch(e){}toast("Day Open done. Go & live it");window.scrollTo(0,0);return render()}}
 // Back from the full-screen timer: the action is logged, or it's time to rate again
 function doxImmDone(kind,e){stxAsk(e.item,e.secs);if(String(kind).startsWith("mlx"))return mlxImmDone(kind,e);const l=curCtx().log;S.tab="today";
@@ -6669,7 +6694,7 @@ function mlxClick(b){const a=b.dataset.mlx,x=curCtx(),l=x.log,M=S.mlx;S.mlxErr="
   // Back a step. Going back from water to the log screen un-logs the meal & puts its foods back, so logging again replaces it
   if(a==="back"){const st=["state","eat","log","water","move"],k=st.indexOf(M.stage);if(k<=0)return render();S.mlxErr="";
     if(M.stage==="log"){M.stage="eat";mlxSave();window.scrollTo(0,0);return render()}
-    if(M.stage==="water"&&M.eid){const e=(l.food_entries||[]).find(f=>f.id===M.eid);if(e){const list=(l.food_entries||[]).filter(f=>f.id!==M.eid);edit("food_entries",list);edit("protein",proteinOf(list));M.items=[...(e.items||[])];M.protein=e.protein??"";M.fav=e.fav||"";M.name=e.name||"";M.src=e.plan!=null?"plan":e.fav?"fav":"own";if(M.src==="plan")M.planI=plannedMeals(curCtx()).findIndex(r=>r.plan===e.plan&&r.slot===e.slot);if(M.src==="own"){M.saveName="";M.save=false}toast(`Meal ${M.n} taken off. Change it & log it again`)}M.eid=null}
+    if(M.stage==="water"&&M.eid){const e=(l.food_entries||[]).find(f=>f.id===M.eid);if(e){const list=(l.food_entries||[]).filter(f=>f.id!==M.eid);edit("food_entries",list);edit("protein",proteinOf(list)+snackProt(curCtx().log));M.items=[...(e.items||[])];M.protein=e.protein??"";M.fav=e.fav||"";M.name=e.name||"";M.src=e.plan!=null?"plan":e.fav?"fav":"own";if(M.src==="plan")M.planI=plannedMeals(curCtx()).findIndex(r=>r.plan===e.plan&&r.slot===e.slot);if(M.src==="own"){M.saveName="";M.save=false}toast(`Meal ${M.n} taken off. Change it & log it again`)}M.eid=null}
     M.stage=M.stage==="water"?"eat":st[k-1];mlxSave();window.scrollTo(0,0);return render()}
   if(a==="pick"){M.pick=true;mlxSave();return render()}
   if(a==="unpick"){M.pick=false;mlxSave();return render()}
@@ -6685,7 +6710,7 @@ function mlxClick(b){const a=b.dataset.mlx,x=curCtx(),l=x.log,M=S.mlx;S.mlxErr="
     if(M.protein===""||M.protein==null){S.mlxErr="Add the protein in yours: tap 20g to 60g or type it";return render()}
     if(M.protein===""||M.protein==null){S.mlxErr="Add the protein for this meal, in grams";return render()}
     const id=uid(),list=[...(l.food_entries||[]),{id,name:M.name||"Meal "+M.n,items:M.items,t:M.items.join(", "),at:M.fin||nowHHMM(),...(M.fin?{fin:M.fin}:{}),protein:Number(M.protein)||0,state:Number(M.zone)||"",...(M.fav?{fav:M.fav}:{})}];
-    edit("food_entries",list);edit("protein",proteinOf(list));return mlxLogged(id,Number(M.protein)||0)}
+    edit("food_entries",list);edit("protein",proteinOf(list)+snackProt(curCtx().log));return mlxLogged(id,Number(M.protein)||0)}
   if(a==="walkstart"){mlxSave();return immOpen(MLX_WALK,"centre",{from:"meal",dox:"mlxwalk:"+(M.eid||"")})}
   if(a==="later"){if(M.eid)mlxSetWalk(M.eid,"later");return mlxClose(`Meal ${M.n} logged. Walk within 30 minutes of finishing`)}
   if(a==="nowalk"){const why=b.dataset.v||"";if(M.eid)mlxSetWalk(M.eid,"none",why);return mlxClose(`Meal ${M.n} logged${why?". No walk needed after "+NOWALK_TXT[why]:""}`)}}
@@ -6738,7 +6763,9 @@ function mlxCard(x,st){const l=x.log,fe=l.food_entries||[],M=S.mlx&&S.mlx.dk===x
   return `<section class="dox-start hero mlx-card"><span class="eyebrow">Your day</span><h2 class="display dox-h">Your meals.</h2>
     ${rows||`<p class="muted" style="margin:0;font-size:13px">${st.morning==="done"?"Nothing logged yet today.":"Meal 1 is part of your Day Open."}</p>`}
     <p class="muted" style="margin:0;font-size:13px">Each meal: check your state, eat, log it, update your water, then walk.</p>
+    ${(l.snacks||[]).length?`<p class="muted" style="margin:0;font-size:13px">Snacks: ${esc(l.snacks.map(q=>(q.at?q.at+" ":"")+(q.items||[]).slice(0,2).join(", ")).join(" · "))}</p>`:""}
     <button class="dox-go" data-mlx="open">${M?"Continue Meal "+M.n:"Track Meal "+n}</button>
+    <button class="snk-btn" data-gosnack="1"><span>Had a snack?</span><b>Log it here</b></button>
     <button class="link" data-tab="tracker" style="align-self:flex-start">Steps, protein & water in the Tracker ›</button></section>`}
 
 // Top of The Reset (full-screen layout): activity rings for steps, protein & water, like an Apple Watch.
@@ -6983,11 +7010,11 @@ root.addEventListener("click",e=>{
   if(b.dataset.todoadd){const k=b.dataset.todoadd,iid=b.dataset.inp||"todo-"+k,inp=root.querySelector("#"+iid),ti=null,pi=root.querySelector("#"+iid+"-p"),v=inp&&inp.value.trim();if(!v)return toast("Type a task first");edit(k,[...todosOf(curCtx().log,k),{id:uid(),t:v.slice(0,200),time:ti&&ti.value||"",pri:(()=>{const v=pi&&pi.value||"";if(S.newPri&&pi)S.newPri[pi.id]="";return v})(),g:b.dataset.g||"",done:""}]);render();const n=root.querySelector("#"+iid);if(n)n.focus();return}
   if(b.dataset.mkplan){navPush();S.guideFrom={y:window.scrollY,tab:S.tab,mkplan:true};S.tab="meals";S.mseg="plans";S.favDraft=null;S.planDraft={name:"",count:0,kind:"",after:0,meals:[]};S.slotOpen=null;render();window.scrollTo(0,0);return}
   if(b.dataset.snacknew){S.snackDraft=[];render();const el=root.querySelector("#snack-card");if(el)el.scrollIntoView({behavior:"smooth",block:"start"});return}
-  if(b.dataset.gosnack){if(S.tab!=="meals")navPush();S.tab="meals";S.mseg="today";S.snackDraft=[];render();requestAnimationFrame(()=>{const el=root.querySelector("#snack-card");if(el)el.scrollIntoView({block:"start"})});return}
+  if(b.dataset.gosnack)return snackOpen();
   if(b.dataset.snackpick){const n=b.dataset.snackpick,d=S.snackDraft||[];S.snackDraft=d.includes(n)?d.filter(x=>x!==n):[...d,n];return render()}
   if(b.dataset.snackcancel){S.snackDraft=null;return render()}
   if(b.dataset.snacksave){const d=S.snackDraft||[];if(!d.length)return;edit("snacks",[...(curCtx().log.snacks||[]),{id:uid(),items:d,at:nowHHMM()}]);S.snackDraft=null;toast("Snack logged");return render()}
-  if(b.dataset.snackdel){edit("snacks",(curCtx().log.snacks||[]).filter(x=>x.id!==b.dataset.snackdel));return render()}
+  if(b.dataset.snackdel){const l=curCtx().log,q=(l.snacks||[]).find(x=>x.id===b.dataset.snackdel),p=q&&Number(q.protein)||0;edit("snacks",(l.snacks||[]).filter(x=>x.id!==b.dataset.snackdel));if(p)edit("protein",Math.max(0,(Number(l.protein)||0)-p));toast("Snack removed");return render()}
   if(b.dataset.extra){const k=b.dataset.extra,l=curCtx().log;edit(k,(Number(l[k])||0)+1);toast("Added");return render()}
   if(b.dataset.extraminus){const k=b.dataset.extraminus,l=curCtx().log;edit(k,Math.max(0,(Number(l[k])||0)-1));return render()}
   if(b.dataset.useellis){const k=b.dataset.useellis,pl={id:uid(),...ellisPlan(k)};
@@ -7001,6 +7028,7 @@ root.addEventListener("click",e=>{
   if(b.dataset.ahclose){S.aheadOpen=false;return render()}
   if(b.dataset.nsall){S.nsAll=true;S.nsOpen=Number(b.dataset.nsall)>1||b.dataset.nsall==="1"&&b.classList.contains("ns-more")?Number(b.dataset.nsall):null;S.xAnim=true;render();const o=root.querySelector(".nss-l[open]");if(o)setTimeout(()=>o.scrollIntoView({block:"center"}),60);return}
   if(b.dataset.nsclose){S.nsAll=false;return render()}
+  if(b.dataset.snk)return snackClick(b);
   if(b.dataset.nsmore){const n=Number(b.dataset.nsmore);S.nsMore=S.nsMore===n?null:n;return render()}
   if(b.dataset.aheadwhat){const x=curCtx(),dk=ymd(dateOf(x.c,S.aheadDay)),L=(DATA.logs[x.c.id]||{})[dk]||{},tp=L.train_plan||{};saveEdit(x.c.id,dk,"train_plan",{...tp,what:tp.what===b.dataset.aheadwhat?"":b.dataset.aheadwhat});return render()}
   if(b.dataset.aheadtrain){const x=curCtx(),d=S.aheadDay,dk=ymd(dateOf(x.c,d)),L=(DATA.logs[x.c.id]||{})[dk]||{};saveEdit(x.c.id,dk,"train_plan",{...(L.train_plan||{}),on:S.aheadOpen&&(L.train_plan||{}).on===b.dataset.aheadtrain?"":b.dataset.aheadtrain});return render()}
@@ -7039,7 +7067,7 @@ root.addEventListener("click",e=>{
   if(b.dataset.mseg){S.mseg=b.dataset.mseg;S.favDraft=null;S.planDraft=null;return render()}
   if(b.dataset.gomeals){navPush();S.tab="meals";S.mseg="today";S.mealDraft=[];render();window.scrollTo(0,0);return}
   if(b.dataset.favtoo){S.favToo=!S.favToo;return render()}
-  if(b.dataset.favlog){const f=favById(b.dataset.favlog);if(!f)return;if(noProt(f)){S.mealDraft=[...(f.items||[])];S.mealProtein=null;toast("Add the protein in yours, then log it");return render()}const l=curCtx().log,list=[...(l.food_entries||[]),{id:uid(),name:f.name,items:f.items,t:f.items.join(", "),at:nowHHMM(),protein:Number(f.protein)||0,fav:f.id,state:mealState()}];edit("food_entries",list);edit("protein",proteinOf(list));S.mealDraft=null;S.eatState=null;toast(`${f.name} logged: ${Number(f.protein)||0}g protein`);if(backAfterMeal())return;return render()}
+  if(b.dataset.favlog){const f=favById(b.dataset.favlog);if(!f)return;if(noProt(f)){S.mealDraft=[...(f.items||[])];S.mealProtein=null;toast("Add the protein in yours, then log it");return render()}const l=curCtx().log,list=[...(l.food_entries||[]),{id:uid(),name:f.name,items:f.items,t:f.items.join(", "),at:nowHHMM(),protein:Number(f.protein)||0,fav:f.id,state:mealState()}];edit("food_entries",list);edit("protein",proteinOf(list)+snackProt(curCtx().log));S.mealDraft=null;S.eatState=null;toast(`${f.name} logged: ${Number(f.protein)||0}g protein`);if(backAfterMeal())return;return render()}
   if(b.dataset.wtick){const k=b.dataset.wtick,l=curCtx().log,t=nowHHMM();edit(k,l[k]?"":t);
     if(!l[k]&&/^w_(first|mid)/.test(k)&&!curCtx().log.train_done)edit("train_done",t);
     const ph=WORKOUT.find(p=>p.steps.some(s=>s.k===k)),lg=curCtx().log;if(ph&&wkDone(lg,ph)===ph.steps.length){const nx=WORKOUT.find(p=>wkDone(lg,p)<p.steps.length);S.wkPhase=nx?nx.k:null;toast(nx?`${ph.name} done. Next: ${nx.name}`:"Workout complete")}return render()}
@@ -7054,7 +7082,7 @@ root.addEventListener("click",e=>{
     const n=pl?planMealsN(pl):0;if(pl&&pl.kind==="train"&&pl.after>0&&pl.after<=n){edit("tmr_pre",pl.after-1);edit("tmr_post",pl.after<n?pl.after:null)}else{edit("tmr_pre",null);edit("tmr_post",null)}return render()}
   if(b.dataset.tfrm){const l=curCtx().log,t=[...(l.tmr_favs||[])],j=Number(b.dataset.tfrm);t.splice(j,1);edit("tmr_favs",t);["tmr_pre","tmr_post"].forEach(k=>{const v=l[k];if(typeof v==="number"){if(v===j)edit(k,null);else if(v>j)edit(k,v-1)}});return render()}
   if(b.dataset.plannedlog){const i=Number(b.dataset.plannedlog);if(!plannedMeals(curCtx())[i])return;if(!b.dataset.m1&&eatAskNeeded())return openEatAsk({kind:"planned",i});return plannedGo(i,!!b.dataset.m1)}
-  if(b.dataset.plog){const l=curCtx().log,pl=mplansOf().find(p=>p.id===l.mplan),i=Number(b.dataset.plog),f=pl&&slotMeal(pl.meals[i]);if(!f)return;if(noProt(f)){S.mealDraft=[...(f.items||[])];S.mealProtein=null;toast("Add the protein in yours, then log it");return render()}const list=[...(l.food_entries||[]),{id:uid(),name:f.name||"Meal "+(i+1),items:f.items,t:f.items.join(", "),at:nowHHMM(),protein:Number(f.protein)||0,fav:f.fav,plan:pl.id,slot:i}];edit("food_entries",list);edit("protein",proteinOf(list));toast(`Meal ${i+1} logged: ${Number(f.protein)||0}g protein`);if(backAfterMeal())return;return render()}
+  if(b.dataset.plog){const l=curCtx().log,pl=mplansOf().find(p=>p.id===l.mplan),i=Number(b.dataset.plog),f=pl&&slotMeal(pl.meals[i]);if(!f)return;if(noProt(f)){S.mealDraft=[...(f.items||[])];S.mealProtein=null;toast("Add the protein in yours, then log it");return render()}const list=[...(l.food_entries||[]),{id:uid(),name:f.name||"Meal "+(i+1),items:f.items,t:f.items.join(", "),at:nowHHMM(),protein:Number(f.protein)||0,fav:f.fav,plan:pl.id,slot:i}];edit("food_entries",list);edit("protein",proteinOf(list)+snackProt(curCtx().log));toast(`Meal ${i+1} logged: ${Number(f.protein)||0}g protein`);if(backAfterMeal())return;return render()}
   if(b.dataset.favnew){if(DOX())return mbOpen({mode:"fav"});S.favDraft={name:"",items:[],protein:null};return render()}
   if(b.dataset.favedit){const f=favById(b.dataset.favedit);if(f&&DOX())return mbOpen({mode:"fav",id:f.id,name:f.name,items:[...(f.items||[])],protein:f.protein??"",from:f.from||""});if(f)S.favDraft=JSON.parse(JSON.stringify(f));return render()}
   if(b.dataset.favcancel){S.favDraft=null;return render()}
@@ -7096,8 +7124,8 @@ root.addEventListener("click",e=>{
   if(b.dataset.msave){const d=S.mealDraft||[];if(!d.length)return;const pi=root.querySelector("#meal-protein"),pv=pi?pi.value.trim():"";if(pv===""||isNaN(Number(pv))){toast("Add how much protein was in this meal");if(pi)pi.focus();return}
     if(S.favToo&&!(S.favName||"").trim()){toast("Name your favourite, or untick it");return}
     let fav="";if(S.favToo){fav=uid();const nm=S.favName.trim();setPrefs(pr=>{pr.favs=pr.favs||[];pr.favs.push({id:fav,name:nm,items:d,protein:Math.round(Number(pv))})})}
-    const l=curCtx().log,list=[...(l.food_entries||[]),{id:uid(),name:S.favToo?S.favName.trim():(S.mealRow?S.mealRow.name:""),items:d,t:d.join(", "),at:nowHHMM(),protein:Math.round(Number(pv)),fav:fav||(S.mealRow?S.mealRow.fav:""),state:mealState(),...(S.mealRow?{plan:S.mealRow.plan,slot:S.mealRow.slot}:{})}];S.mealRow=null;S.eatState=null;S.favToo=false;S.favName="";edit("food_entries",list);edit("protein",proteinOf(list));S.mealDraft=null;S.mealOther=false;S.mealFrom=null;S.mealProtein=null;toast(`Meal logged: ${Math.round(Number(pv))}g protein`);if(backAfterMeal())return;return render()}
-  if(b.dataset.fdel){const l=curCtx().log,list=(l.food_entries||[]).filter(f=>f.id!==b.dataset.fdel);edit("food_entries",list);edit("protein",proteinOf(list));return render()}
+    const l=curCtx().log,list=[...(l.food_entries||[]),{id:uid(),name:S.favToo?S.favName.trim():(S.mealRow?S.mealRow.name:""),items:d,t:d.join(", "),at:nowHHMM(),protein:Math.round(Number(pv)),fav:fav||(S.mealRow?S.mealRow.fav:""),state:mealState(),...(S.mealRow?{plan:S.mealRow.plan,slot:S.mealRow.slot}:{})}];S.mealRow=null;S.eatState=null;S.favToo=false;S.favName="";edit("food_entries",list);edit("protein",proteinOf(list)+snackProt(curCtx().log));S.mealDraft=null;S.mealOther=false;S.mealFrom=null;S.mealProtein=null;toast(`Meal logged: ${Math.round(Number(pv))}g protein`);if(backAfterMeal())return;return render()}
+  if(b.dataset.fdel){const l=curCtx().log,list=(l.food_entries||[]).filter(f=>f.id!==b.dataset.fdel);edit("food_entries",list);edit("protein",proteinOf(list)+snackProt(curCtx().log));return render()}
   if(b.dataset.scrollmeal){if(!S.mealDraft){S.mealDraft=[];S.mealOther=false}render();const el=root.querySelector(".ml-draft");if(el)el.scrollIntoView({behavior:"smooth",block:"center"});return}
   if(b.dataset.wkopen){S.wkOpen=S.wkOpen===b.dataset.wkopen?null:b.dataset.wkopen;return render()}
   if(b.dataset.mealbuild){S.mealBuild=!S.mealBuild;return render()}
