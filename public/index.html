@@ -1824,7 +1824,13 @@ body.imm-on{overflow:hidden}
 .sp-meas{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.sp-meas div{background:var(--surface);border-radius:12px;padding:10px}.sp-meas small{display:block;color:var(--muted);font-weight:700}
 .sp-pair{margin-bottom:12px}.sp-pair div{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sp-pair img{width:100%;border-radius:10px;border:1px solid var(--line)}
 .imm-set{display:flex;flex-direction:column;align-items:center;gap:8px}
-.snk-g{display:flex;flex-direction:column;gap:6px}.snk-g .chip{background:#fff;border:1.5px solid var(--line);font-weight:600}
+.snk-g{display:flex;flex-direction:column;gap:8px}.snk-g .chip{background:#fff;border:1.5px solid var(--line);font-weight:600}
+.snk-n{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:var(--lime);color:var(--ink);font-size:11px;margin-left:4px}
+.snk-row{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 6px;margin:0 -2px;scrollbar-width:none}.snk-row::-webkit-scrollbar{display:none}
+.snk-c{position:relative;flex:none;width:104px;min-height:84px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:6px;padding:10px;border-radius:14px;border:1.5px solid var(--line);background:#fff;color:var(--fg);text-align:left;cursor:pointer}
+.snk-e{font-size:20px;line-height:1}.snk-t{font:700 12.5px/1.25 var(--body);overflow-wrap:break-word;hyphens:auto}
+.snk-c.on{border-color:var(--ink);background:var(--lime-dim)}.snk-c i{position:absolute;top:8px;right:8px;width:18px;height:18px;border-radius:50%;background:var(--lime);border:1.5px solid var(--ink);display:grid;place-items:center;font-style:normal;font-size:10px;font-weight:900}
+.snk-own{display:flex;align-items:center;gap:8px;max-width:200px}.snk-own span{font-weight:700;color:var(--muted)}
 .snk-g .chip[aria-pressed="true"]{background:var(--ink);color:var(--lime);border-color:var(--ink)}
 .snk-btn{align-self:stretch;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;border:1.5px dashed var(--fg);background:#fff;font:600 14px var(--body);color:var(--fg);cursor:pointer}
 .snk-btn b{font-weight:800}
@@ -4751,15 +4757,18 @@ function snackSheet(){const inC=S.xAnim?" in":"";S.xAnim=false;const d=S.snackDr
   return `<div class="dox ahs snk${inC}" data-sk="snk" role="dialog" aria-modal="true" aria-label="Log a snack"><div class="ahs-in">
     <div class="ahs-top"><div><span class="ahs-k">Quick log</span><b class="ahs-t">Log a snack.</b></div><button class="imm-x" data-snk="close" aria-label="Close">×</button></div>
     <p class="muted" style="margin:0;font-size:13.5px">Anything you've had between meals, from your approved foods. Your main meals are logged on The Reset.</p>
-    ${SNACK_SHEET_CATS().map(c=>`<div class="snk-g"><span class="dox-lbl">${esc(c.k==="veg"?"Veg":c.k==="protein"?"Protein foods":c.name)}</span><div class="opts">${c.items.map(n=>`<button class="chip" data-snk="pick" data-v="${esc(n)}" aria-pressed="${d.items.includes(n)}">${d.items.includes(n)?TICK+" ":""}${esc(n)}</button>`).join("")}</div></div>`).join("")}
-    <div class="snk-g"><span class="dox-lbl">How much protein was in it?</span><div class="opts">${[0,5,10,20,30].map(g=>`<button class="chip" data-snk="prot" data-v="${g}" aria-pressed="${Number(d.protein)===g}">${g?g+"g":"None"}</button>`).join("")}</div></div>
+    ${SNACK_SHEET_CATS().map(c=>{const sel=c.items.filter(n=>d.items.includes(n)).length;return `<div class="snk-g"><span class="dox-lbl">${esc(c.k==="veg"?"Veg":c.k==="protein"?"Protein foods":c.name)}${sel?` <span class="snk-n">${sel}</span>`:""}</span>
+      <div class="snk-row" data-keepx="snk-${c.k}" role="group" aria-label="${esc(c.name)}">${c.items.map(n=>`<button class="snk-c${d.items.includes(n)?" on":""}" data-snk="pick" data-v="${esc(n)}" aria-pressed="${d.items.includes(n)}"><span class="snk-e" aria-hidden="true">${FOOD_EMOJI[n]||"•"}</span><span class="snk-t">${esc(n)}</span>${d.items.includes(n)?`<i aria-hidden="true">✓</i>`:""}</button>`).join("")}</div></div>`}).join("")}
+    <div class="snk-g"><span class="dox-lbl">How much protein was in it?</span><div class="opts snk-p">${[0,5,10,20,30].map(g=>`<button class="chip" data-snk="prot" data-v="${g}" aria-pressed="${!d.other&&Number(d.protein)===g}">${g?g+"g":"None"}</button>`).join("")}<button class="chip" data-snk="other" aria-pressed="${!!d.other}">Other</button></div>
+      ${d.other?`<label class="snk-own"><input class="input" type="number" inputmode="numeric" min="0" max="150" id="snk-pg" value="${d.protein||""}" placeholder="Grams of protein"><span>g</span></label>`:""}</div>
     ${S.snackErr?`<p class="imm-err" role="alert">${esc(S.snackErr)}</p>`:""}
     <button class="dox-go" data-snk="save">${d.items.length?`Log my snack · ${d.items.length} item${d.items.length>1?"s":""}`:"Log my snack"}</button></div></div>`}
 function snackClick(b){const a=b.dataset.snk,d=S.snackDraft||(S.snackDraft={items:[],protein:0});S.snackErr="";
   if(a==="close"){S.snackOpen=false;S.snackDraft=null;return render()}
-  if(a==="pick"){const v=b.dataset.v;d.items=d.items.includes(v)?d.items.filter(x=>x!==v):[...d.items,v];return render()}
-  if(a==="prot"){d.protein=Number(b.dataset.v)||0;return render()}
-  if(a==="save"){if(!d.items.length){S.snackErr="Tap what you had first";return render()}const l=curCtx().log,p=Number(d.protein)||0;
+  if(a==="pick"){const pin=root.querySelector("#snk-pg");if(pin)d.protein=pin.value;const v=b.dataset.v;d.items=d.items.includes(v)?d.items.filter(x=>x!==v):[...d.items,v];return render()}
+  if(a==="prot"){d.protein=Number(b.dataset.v)||0;d.other=false;return render()}
+  if(a==="other"){d.other=true;d.protein="";render();const i=root.querySelector("#snk-pg");if(i)i.focus();return}
+  if(a==="save"){if(!d.items.length){S.snackErr="Tap what you had first";return render()}const pin=root.querySelector("#snk-pg");if(d.other&&pin)d.protein=Math.max(0,Math.min(150,Math.round(Number(pin.value)||0)));const l=curCtx().log,p=Number(d.protein)||0;
     edit("snacks",[...(l.snacks||[]),{id:uid(),items:d.items,at:nowHHMM(),...(p?{protein:p}:{})}]);if(p)edit("protein",(Number(l.protein)||0)+p);
     S.snackOpen=false;S.snackDraft=null;toast("Snack logged"+(p?` · ${p}g protein`:""));return render()}}
 function snackCard(log){
