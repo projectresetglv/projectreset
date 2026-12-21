@@ -1,7 +1,7 @@
 // Project Reset API, running in the Worker (see worker.js) with a D1 database.
 // Bindings: DB = the D1 database (wrangler.jsonc), SETUP_KEY = secret used once to create Ellis's coach account.
 // Emails and Stripe: see email.js. STRIPE_WEBHOOK_SECRET turns on invite-only onboarding (the link in the welcome email).
-import { welcomeEmail, targetsReadyEmail, coachNewSignupEmail, coachOnboardedEmail, sendEmail, coachEmails, verifyStripe, reservePaymentFailedEmail, coachReserveProblemEmail } from "./email.js";
+import { welcomeEmail, targetsReadyEmail, coachNewSignupEmail, coachOnboardedEmail, coachReportEmail, sendEmail, coachEmails, verifyStripe, reservePaymentFailedEmail, coachReserveProblemEmail } from "./email.js";
 
 const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS users (
@@ -140,6 +140,46 @@ SCHEMA.push(`CREATE TABLE IF NOT EXISTS team_members (
     joined_at TEXT NOT NULL,
     PRIMARY KEY (team_id, user_id)
   )`);
+// The community board: members post, others comment. Anyone can report a post or comment (it disappears for them) or block
+// its author (neither sees the other's posts, comments or leaderboard row). 3 reports hide it for everyone until Ellis looks.
+// The coach can remove anything & pin his own posts. Test accounts only ever see test accounts' posts (and the coach's).
+SCHEMA.push(`CREATE TABLE IF NOT EXISTS posts (
+    id TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL,
+    body TEXT NOT NULL,
+    test INTEGER NOT NULL DEFAULT 0,
+    pinned INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL,
+    removed_at TEXT
+  )`);
+SCHEMA.push(`CREATE INDEX IF NOT EXISTS posts_at ON posts (created_at)`);
+SCHEMA.push(`CREATE TABLE IF NOT EXISTS post_comments (
+    id TEXT PRIMARY KEY,
+    post_id TEXT NOT NULL,
+    user_id TEXT NOT NULL,
+    body TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    removed_at TEXT
+  )`);
+SCHEMA.push(`CREATE INDEX IF NOT EXISTS post_comments_post ON post_comments (post_id)`);
+SCHEMA.push(`CREATE TABLE IF NOT EXISTS reports (
+    kind TEXT NOT NULL,
+    item_id TEXT NOT NULL,
+    reporter_id TEXT NOT NULL,
+    reason TEXT,
+    created_at TEXT NOT NULL,
+    resolved_at TEXT,
+    PRIMARY KEY (kind, item_id, reporter_id)
+  )`);
+SCHEMA.push(`CREATE TABLE IF NOT EXISTS blocks (
+    blocker_id TEXT NOT NULL,
+    blocked_id TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    PRIMARY KEY (blocker_id, blocked_id)
+  )`);
+const POST_MAX = 1000, COMMENT_MAX = 500, POSTS_A_DAY = 10, COMMENTS_A_DAY = 60, HOLD_AT = 3, BOARD_PAGE = 25;
+const REPORT_WHY = { unkind: "Unkind or bullying", spam: "Spam or selling", unsafe: "Worrying or unsafe", other: "Something else" };
+const boardText = (v, max) => String(v || "").replace(/\r\n?/g, "\n").replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim().slice(0, max);
 const TEAM_MAX = 50, TEAMS_EACH = 5, CODE_CH = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 const teamCode = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), b => CODE_CH[b % CODE_CH.length]).join("");
 const teamName = v => String(v || "").replace(/\s+/g, " ").trim().slice(0, 40);
@@ -859,6 +899,11 @@ export async function onRequest(context) {
     // Leaderboard: optional. Only members who've joined it (prefs.leaderboard === true) are shown to others, each against
     // their OWN targets, by username & picture or first name & initial. A member who hasn't joined still sees their own row.
     // Test accounts only see, & are only counted with, other test accounts. The coach sees everyone, & real members' totals.
+    // Everyone the viewer has blocked or been blocked by
+    const blockedWith = async () => {
+      const { results } = await db.prepare("SELECT blocker_id, blocked_id FROM blocks WHERE blocker_id = ? OR blocked_id = ?").bind(me.id, me.id).all();
+      return new Set(results.map(r => r.blocker_id === me.id ? r.blocked_id : r.blocker_id));
+    };
     if (path === "/leaderboard" && method === "GET") {
       if (me.role === "client" && me.status !== "active") return err(403, "The community opens once your targets are set.");
       const today = londonToday(), askDate = new URL(request.url).searchParams.get("date");
@@ -925,10 +970,12 @@ export async function onRequest(context) {
         // the days the page can show, newest first (Day numbers are the viewer's own)
         dates: sofar.slice().reverse().slice(0, 21).map(d => ({ date: d, day: coach ? null : (() => { const x = ymdDiff(me.start_date, d); return x >= 1 && x <= 21 ? x : null; })() })),
         viewerDay: coach ? null : ymdDiff(me.start_date, today) };
-      // The leaderboard: members who've joined (the coach sees everyone), plus the viewer's own row
+      // The leaderboard: members who've joined (the coach sees everyone), plus the viewer's own row. Nobody blocked either way.
+      const blockedSet = coach ? new Set() : await blockedWith();
       const people = [];
       for (const u of members) {
         if (!coach && !u.joined && u.id !== me.id) continue;
+        if (blockedSet.has(u.id)) continue;
         const now = logOf(u, today), nowHit = hitsOf(u, now);
         const days = week.map(d => inProg(u, d) ? hitsOf(u, logOf(u, d)).length : null);
         people.push({
@@ -957,6 +1004,7 @@ export async function onRequest(context) {
       u.joined = p.leaderboard === true;
       if (me.role === "coach" || u.id === me.id) return u;
       if (me.role !== "client" || me.status !== "active" || !!me.test !== !!u.test || !u.joined) return null;
+      if ((await blockedWith()).has(u.id)) return null;
       return u;
     };
     if (memM && method === "GET") {
@@ -1099,6 +1147,172 @@ export async function onRequest(context) {
       return json({ ok: true, given: !had, count: (rc && rc.c) || 0 });
     }
 
+    // ---------- the community board ----------
+    const boardOk = () => me.role === "coach" || (me.role === "client" && me.status === "active");
+    const bM = path.match(/^\/board(?:\/([a-f0-9]{32}))?(?:\/(comments|pin))?$/), bcM = path.match(/^\/board\/comments\/([a-f0-9]{32})$/), bbM = path.match(/^\/board\/block\/([a-f0-9]{32})$/);
+    if ((bM || bcM || bbM || path === "/board/report" || path === "/board/block" || path === "/board/review") && !boardOk()) return err(403, "The board opens once your targets are set.");
+    const isCoach = me.role === "coach";
+    const ldate = iso => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/London", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(iso));
+    // How an author shows: the coach sees real names; members see usernames or "First L."
+    const byOf = (r, at) => {
+      const coachAuthor = r.u_role === "coach";
+      let joined = false; try { joined = JSON.parse(r.u_prefs || "{}").leaderboard === true; } catch (e) { /* bad prefs */ }
+      const dn = !coachAuthor && r.u_start ? ymdDiff(r.u_start, ldate(at)) : null;
+      return { name: coachAuthor ? shortName(r.u_name) : isCoach ? r.u_name : (r.u_username || shortName(r.u_name)), avatar: r.u_avatar || null, coach: coachAuthor,
+        you: r.user_id === me.id, day: dn !== null && dn >= 0 && dn <= 21 ? dn : null, member: !isCoach && joined && !coachAuthor && r.user_id !== me.id ? r.user_id : undefined, test: isCoach && !coachAuthor ? !!r.u_test : undefined };
+    };
+    const U = "u.name AS u_name, u.username AS u_username, u.avatar AS u_avatar, u.role AS u_role, u.start_date AS u_start, u.prefs AS u_prefs, u.test AS u_test";
+    // A post the viewer may see (& comment on): not removed, their group's or the coach's, & nobody blocked either way
+    const seePost = async id => {
+      const p = await db.prepare(`SELECT p.*, ${U} FROM posts p JOIN users u ON u.id = p.user_id WHERE p.id = ? AND p.removed_at IS NULL`).bind(id).first();
+      if (!p) return null;
+      if (isCoach) return p;
+      if (p.u_role !== "coach" && !!p.test !== !!me.test) return null;
+      if ((await blockedWith()).has(p.user_id)) return null;
+      return p;
+    };
+    const held = async (kind, id) => { const r = await db.prepare("SELECT COUNT(*) AS c FROM reports WHERE kind = ? AND item_id = ? AND resolved_at IS NULL").bind(kind, id).first(); return ((r && r.c) || 0) >= HOLD_AT; };
+    if (path === "/board" && method === "GET") {
+      const before = new URL(request.url).searchParams.get("before") || "9999";
+      const hide = isCoach ? new Set() : await blockedWith();
+      const { results: mineRep } = isCoach ? { results: [] } : await db.prepare("SELECT kind, item_id FROM reports WHERE reporter_id = ?").bind(me.id).all();
+      const reported = new Set(mineRep.map(r => r.kind + ":" + r.item_id));
+      const { results: hr } = await db.prepare("SELECT kind, item_id, COUNT(*) AS c FROM reports WHERE resolved_at IS NULL GROUP BY kind, item_id").all();
+      const open = new Map(hr.map(r => [r.kind + ":" + r.item_id, r.c]));
+      const isHeld = k => (open.get(k) || 0) >= HOLD_AT;
+      const groupOk = "(? = 1 OR p.test = ? OR u.role = 'coach')", gb = [isCoach ? 1 : 0, me.test ? 1 : 0];
+      const visible = r => !hide.has(r.user_id) && !reported.has("post:" + r.id) && (isCoach || !isHeld("post:" + r.id) || r.user_id === me.id);
+      // Pinned posts first (only on the first page), then the newest
+      const pins = before === "9999" ? (await db.prepare(`SELECT p.*, ${U} FROM posts p JOIN users u ON u.id = p.user_id WHERE p.removed_at IS NULL AND p.pinned = 1 AND ${groupOk} ORDER BY p.created_at DESC`).bind(...gb).all()).results.filter(visible) : [];
+      const { results: rows } = await db.prepare(`SELECT p.*, ${U} FROM posts p JOIN users u ON u.id = p.user_id WHERE p.removed_at IS NULL AND p.pinned = 0 AND p.created_at < ? AND ${groupOk} ORDER BY p.created_at DESC LIMIT ?`).bind(before, ...gb, BOARD_PAGE * 3).all();
+      const vis = rows.filter(visible), page = vis.slice(0, BOARD_PAGE), list = [...pins, ...page];
+      const ids = list.map(p => p.id), comments = {};
+      if (ids.length) {
+        const { results: cs } = await db.prepare(`SELECT c.*, ${U} FROM post_comments c JOIN users u ON u.id = c.user_id WHERE c.removed_at IS NULL AND c.post_id IN (${ids.map(() => "?").join(",")}) ORDER BY c.created_at`).bind(...ids).all();
+        for (const c of cs) {
+          if (hide.has(c.user_id) || reported.has("comment:" + c.id) || (!isCoach && isHeld("comment:" + c.id) && c.user_id !== me.id)) continue;
+          (comments[c.post_id] = comments[c.post_id] || []).push({ id: c.id, by: byOf(c, c.created_at), body: c.body, at: c.created_at, mine: c.user_id === me.id, held: isHeld("comment:" + c.id) || undefined, reports: isCoach ? open.get("comment:" + c.id) || undefined : undefined });
+        }
+      }
+      const posts = list.map(p => ({ id: p.id, by: byOf(p, p.created_at), body: p.body, at: p.created_at, pinned: !!p.pinned, mine: p.user_id === me.id,
+        held: isHeld("post:" + p.id) || undefined, reports: isCoach ? open.get("post:" + p.id) || undefined : undefined, comments: comments[p.id] || [] }));
+      // The people the viewer has blocked, to unblock
+      let blocked = [];
+      if (!isCoach) {
+        const { results: bl } = await db.prepare("SELECT u.id, u.name, u.username, u.avatar FROM blocks b JOIN users u ON u.id = b.blocked_id WHERE b.blocker_id = ? ORDER BY b.created_at DESC").bind(me.id).all();
+        blocked = bl.map(u => ({ id: u.id, name: u.username || shortName(u.name), avatar: u.avatar || null }));
+      }
+      // The coach's queue: everything with an open report
+      let review;
+      if (isCoach) {
+        review = [];
+        const { results: rr } = await db.prepare("SELECT r.kind, r.item_id, r.reason, r.created_at, u.name AS who FROM reports r JOIN users u ON u.id = r.reporter_id WHERE r.resolved_at IS NULL ORDER BY r.created_at").all();
+        const g = new Map();
+        for (const r of rr) { const k = r.kind + ":" + r.item_id; if (!g.has(k)) g.set(k, { kind: r.kind, id: r.item_id, reasons: [], reporters: [], first: r.created_at }); const x = g.get(k); x.reasons.push(REPORT_WHY[r.reason] || "Something else"); x.reporters.push(r.who); }
+        for (const x of g.values()) {
+          const it = x.kind === "post"
+            ? await db.prepare(`SELECT p.*, ${U} FROM posts p JOIN users u ON u.id = p.user_id WHERE p.id = ? AND p.removed_at IS NULL`).bind(x.id).first()
+            : await db.prepare(`SELECT c.*, ${U}, p.body AS post_body FROM post_comments c JOIN users u ON u.id = c.user_id JOIN posts p ON p.id = c.post_id WHERE c.id = ? AND c.removed_at IS NULL AND p.removed_at IS NULL`).bind(x.id).first();
+          if (!it) { await db.prepare("UPDATE reports SET resolved_at = ? WHERE kind = ? AND item_id = ?").bind(new Date().toISOString(), x.kind, x.id).run(); continue; }
+          review.push({ ...x, body: it.body, at: it.created_at, by: byOf(it, it.created_at), post: it.post_body ? it.post_body.slice(0, 140) : undefined, held: x.reporters.length >= HOLD_AT });
+        }
+      }
+      const meRow = await db.prepare("SELECT name, username, avatar FROM users WHERE id = ?").bind(me.id).first();
+      return json({ ok: true, me: { name: isCoach ? shortName(meRow.name) : (meRow.username || shortName(meRow.name)), avatar: meRow.avatar || null, coach: isCoach },
+        posts, more: vis.length > BOARD_PAGE || rows.length === BOARD_PAGE * 3, before: page.length ? page[page.length - 1].created_at : null, blocked, review, max: { post: POST_MAX, comment: COMMENT_MAX } });
+    }
+    if (path === "/board" && method === "POST") {
+      const body = boardText((await readBody(request)).body, POST_MAX);
+      if (!body) return err(400, "Write something to post.");
+      const since = new Date(Date.now() - 864e5).toISOString();
+      const n = await db.prepare("SELECT COUNT(*) AS c FROM posts WHERE user_id = ? AND created_at > ?").bind(me.id, since).first();
+      if (!isCoach && ((n && n.c) || 0) >= POSTS_A_DAY) return err(429, `That's ${POSTS_A_DAY} posts in a day, the most there can be. Try again tomorrow.`);
+      const id = randomId();
+      await db.prepare("INSERT INTO posts (id, user_id, body, test, pinned, created_at) VALUES (?, ?, ?, ?, 0, ?)").bind(id, me.id, body, !isCoach && me.test ? 1 : 0, new Date().toISOString()).run();
+      return json({ ok: true, id });
+    }
+    if (bM && bM[1] && !bM[2] && method === "DELETE") {
+      const p = await seePost(bM[1]);
+      if (!p || (p.user_id !== me.id && !isCoach)) return err(404, "That post has gone.");
+      const now = new Date().toISOString();
+      if (p.user_id === me.id) await db.batch([db.prepare("DELETE FROM post_comments WHERE post_id = ?").bind(p.id), db.prepare("DELETE FROM reports WHERE kind = 'post' AND item_id = ?").bind(p.id), db.prepare("DELETE FROM posts WHERE id = ?").bind(p.id)]);
+      else await db.batch([db.prepare("UPDATE posts SET removed_at = ? WHERE id = ?").bind(now, p.id), db.prepare("UPDATE reports SET resolved_at = ? WHERE kind = 'post' AND item_id = ? AND resolved_at IS NULL").bind(now, p.id)]);
+      return json({ ok: true });
+    }
+    if (bM && bM[1] && bM[2] === "pin" && method === "POST") {
+      if (!isCoach) return err(403, "Only the coach can pin posts.");
+      const p = await seePost(bM[1]);
+      if (!p) return err(404, "That post has gone.");
+      await db.prepare("UPDATE posts SET pinned = ? WHERE id = ?").bind(p.pinned ? 0 : 1, p.id).run();
+      return json({ ok: true, pinned: !p.pinned });
+    }
+    if (bM && bM[1] && bM[2] === "comments" && method === "POST") {
+      const p = await seePost(bM[1]);
+      if (!p || (!isCoach && p.user_id !== me.id && await held("post", p.id))) return err(404, "That post has gone.");
+      const body = boardText((await readBody(request)).body, COMMENT_MAX);
+      if (!body) return err(400, "Write something first.");
+      const n = await db.prepare("SELECT COUNT(*) AS c FROM post_comments WHERE user_id = ? AND created_at > ?").bind(me.id, new Date(Date.now() - 864e5).toISOString()).first();
+      if (!isCoach && ((n && n.c) || 0) >= COMMENTS_A_DAY) return err(429, "That's the most comments for one day. Try again tomorrow.");
+      const id = randomId();
+      await db.prepare("INSERT INTO post_comments (id, post_id, user_id, body, created_at) VALUES (?, ?, ?, ?, ?)").bind(id, p.id, me.id, body, new Date().toISOString()).run();
+      return json({ ok: true, id });
+    }
+    if (bcM && method === "DELETE") {
+      // Your own comment, a comment on your post, or (the coach) any comment
+      const c = await db.prepare("SELECT c.id, c.user_id, c.post_id FROM post_comments c WHERE c.id = ? AND c.removed_at IS NULL").bind(bcM[1]).first();
+      const p = c && await seePost(c.post_id);
+      if (!c || !p || (c.user_id !== me.id && p.user_id !== me.id && !isCoach)) return err(404, "That comment has gone.");
+      const now = new Date().toISOString();
+      if (isCoach && c.user_id !== me.id) await db.batch([db.prepare("UPDATE post_comments SET removed_at = ? WHERE id = ?").bind(now, c.id), db.prepare("UPDATE reports SET resolved_at = ? WHERE kind = 'comment' AND item_id = ? AND resolved_at IS NULL").bind(now, c.id)]);
+      else await db.batch([db.prepare("DELETE FROM reports WHERE kind = 'comment' AND item_id = ?").bind(c.id), db.prepare("DELETE FROM post_comments WHERE id = ?").bind(c.id)]);
+      return json({ ok: true });
+    }
+    // Find a post or comment the viewer can see (for reporting & blocking its author)
+    const boardItem = async (kind, id) => {
+      if (!/^[a-f0-9]{32}$/.test(String(id || ""))) return null;
+      if (kind === "post") return seePost(id);
+      if (kind !== "comment") return null;
+      const c = await db.prepare(`SELECT c.*, ${U} FROM post_comments c JOIN users u ON u.id = c.user_id WHERE c.id = ? AND c.removed_at IS NULL`).bind(id).first();
+      if (!c || !(await seePost(c.post_id))) return null;
+      if (!isCoach && (await blockedWith()).has(c.user_id)) return null;
+      return c;
+    };
+    if (path === "/board/report" && method === "POST") {
+      if (isCoach) return err(400, "As the coach, remove it instead.");
+      const b = await readBody(request), it = await boardItem(b.kind, b.id);
+      if (!it) return err(404, "That's already gone.");
+      if (it.user_id === me.id) return err(400, "You can delete your own instead.");
+      const reason = REPORT_WHY[b.reason] ? b.reason : "other";
+      const ins = await db.prepare("INSERT OR IGNORE INTO reports (kind, item_id, reporter_id, reason, created_at) VALUES (?, ?, ?, ?, ?)").bind(b.kind, it.id, me.id, reason, new Date().toISOString()).run();
+      const r = await db.prepare("SELECT COUNT(*) AS c FROM reports WHERE kind = ? AND item_id = ? AND resolved_at IS NULL").bind(b.kind, it.id).first(), count = (r && r.c) || 0;
+      // Tell Ellis about the first report & again when it's hidden for everyone (real members only)
+      if (ins.meta && ins.meta.changes && !me.test && (count === 1 || count === HOLD_AT)) later(coachEmails(env, db).then(to => sendEmail(env, to, coachReportEmail(origin, { kind: b.kind, body: it.body, author: it.u_name, reason: REPORT_WHY[reason], count, hidden: count >= HOLD_AT }))));
+      return json({ ok: true });
+    }
+    if (path === "/board/block" && method === "POST") {
+      if (isCoach) return err(400, "The coach can't block members. Remove the post instead.");
+      const b = await readBody(request), it = await boardItem(b.kind, b.id);
+      if (!it) return err(404, "That's already gone.");
+      if (it.user_id === me.id) return err(400, "You can't block yourself.");
+      if (it.u_role === "coach") return err(400, "You can't block the coach. If something's not right, email support@projectresetglv.co.uk.");
+      await db.prepare("INSERT OR IGNORE INTO blocks (blocker_id, blocked_id, created_at) VALUES (?, ?, ?)").bind(me.id, it.user_id, new Date().toISOString()).run();
+      return json({ ok: true });
+    }
+    if (bbM && method === "DELETE") {
+      await db.prepare("DELETE FROM blocks WHERE blocker_id = ? AND blocked_id = ?").bind(me.id, bbM[1]).run();
+      return json({ ok: true });
+    }
+    // The coach's decision on something reported: remove it, or keep it (clears the reports & shows it again)
+    if (path === "/board/review" && method === "POST") {
+      if (!isCoach) return err(403, "Only the coach can do this.");
+      const b = await readBody(request), kind = b.kind === "comment" ? "comment" : "post", id = String(b.id || ""), now = new Date().toISOString();
+      if (!/^[a-f0-9]{32}$/.test(id)) return err(400, "Bad request");
+      const stmts = [db.prepare("UPDATE reports SET resolved_at = ? WHERE kind = ? AND item_id = ? AND resolved_at IS NULL").bind(now, kind, id)];
+      if (b.action === "remove") stmts.push(db.prepare(`UPDATE ${kind === "post" ? "posts" : "post_comments"} SET removed_at = ? WHERE id = ?`).bind(now, id));
+      await db.batch(stmts);
+      return json({ ok: true });
+    }
+
     // Meals by others: every other client's saved favourites, with no names, so people can borrow meals for their plans.
     // Foods only: no protein, as everyone's portions differ. Whoever borrows a meal puts in their own protein when they log it.
     // Same meal saved by several people (same name & foods) shows once, with how many saved it. Test accounts only see
@@ -1218,6 +1432,10 @@ export async function onRequest(context) {
           db.prepare("DELETE FROM photos WHERE user_id = ?").bind(client.id),
           db.prepare("DELETE FROM avatars WHERE user_id = ?").bind(client.id),
           db.prepare("DELETE FROM respects WHERE from_id = ? OR to_id = ?").bind(client.id, client.id),
+          db.prepare("DELETE FROM post_comments WHERE user_id = ? OR post_id IN (SELECT id FROM posts WHERE user_id = ?)").bind(client.id, client.id),
+          db.prepare("DELETE FROM posts WHERE user_id = ?").bind(client.id),
+          db.prepare("DELETE FROM reports WHERE reporter_id = ?").bind(client.id),
+          db.prepare("DELETE FROM blocks WHERE blocker_id = ? OR blocked_id = ?").bind(client.id, client.id),
           db.prepare("DELETE FROM assessments WHERE user_id = ?").bind(client.id),
           db.prepare("DELETE FROM sessions WHERE user_id = ?").bind(client.id),
           db.prepare("DELETE FROM users WHERE id = ?").bind(client.id)

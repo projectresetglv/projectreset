@@ -741,6 +741,33 @@ body.has-bnav .col{max-width:560px}
 .respect svg{width:16px;height:16px}
 .respect[aria-pressed="true"]{background:var(--lime);border-color:var(--ink)}
 .respect[disabled]{cursor:default;opacity:.85}
+.cm-seg{margin-top:-4px}.bd-n{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:var(--lime);color:var(--ink);font-size:11px;margin-left:4px}
+.bd{display:flex;flex-direction:column;gap:12px;padding-bottom:44px}
+.bd-new{border:2px solid var(--ink);border-radius:18px;padding:12px;background:var(--bg);display:flex;flex-direction:column;gap:8px}
+.bd-new-in{display:flex;gap:10px;align-items:flex-start}.bd-new textarea,.bd-reply textarea{flex:1;resize:vertical;min-height:0;font:500 15px/1.45 var(--body);width:100%}
+.bd-new-f{display:flex;align-items:center;justify-content:space-between;gap:10px}.bd-new-f small{font-size:12px}
+.bd-p{border:1.5px solid var(--line);border-radius:18px;padding:12px 12px 10px;background:var(--bg);display:flex;flex-direction:column;gap:8px}
+.bd-p.pinned{border:2px solid var(--ink);background:var(--pale)}.bd-p.held,.bd-c.held{opacity:.7}
+.bd-pinned{display:inline-flex;align-items:center;gap:4px;font:800 11px/1 var(--body);text-transform:uppercase;letter-spacing:.06em;color:var(--green-ink,#3d5a00)}.bd-pinned svg{width:13px;height:13px}
+.bd-by{display:flex;align-items:center;gap:10px}.bd-who{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}.bd-who small{color:var(--muted);font-size:12px;font-weight:600}
+.bd-nm{font:800 14px/1.25 var(--body);color:var(--fg);background:none;border:0;padding:0;text-align:left;cursor:pointer}b.bd-nm{cursor:default}
+.bd-coach{background:var(--lime)!important}.bd-who .pill{font-size:10px;padding:2px 7px;vertical-align:1px}
+.bd-more{flex:none;width:34px;height:34px;border-radius:50%;border:0;background:none;color:var(--muted);display:grid;place-items:center;cursor:pointer}.bd-more[aria-expanded="true"]{background:var(--surface);color:var(--ink)}
+.bd-t{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.5}
+.bd-flag{margin:0;font-size:12px;font-weight:700;color:var(--warn,#9a5b00)}
+.bd-pan{border-radius:12px;background:var(--surface);padding:10px 12px;display:flex;flex-direction:column;gap:8px;font-size:14px}.bd-pan p{margin:0;font-size:13px}
+.bd-acts{flex-direction:row;flex-wrap:wrap}.bd-pan .chip{background:var(--bg);border:1.5px solid var(--line);font-weight:700;display:inline-flex;align-items:center;gap:5px}.bd-pan .chip svg{width:14px;height:14px}
+.bd-pa{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.bd-foot{display:flex;border-top:1px solid var(--line);padding-top:6px}
+.bd-cbtn{display:inline-flex;align-items:center;gap:6px;border:0;background:none;padding:6px 4px;font:700 13px var(--body);color:var(--muted);cursor:pointer}.bd-cbtn svg{width:16px;height:16px}
+.bd-cs{display:flex;flex-direction:column;gap:8px;padding-left:12px;border-left:2px solid var(--line);margin-left:16px}.bd-all{align-self:flex-start;font-size:13px}
+.bd-c{display:flex;flex-direction:column;gap:4px}.bd-c .lb-av{flex-basis:28px;height:28px;font-size:11px}.bd-c .bd-t{font-size:14px}.bd-c .bd-more{width:28px;height:28px}
+.bd-reply{display:flex;flex-direction:column;gap:8px}.bd-reply .bd-pa{justify-content:flex-end}
+.bd-empty{text-align:center}.bd-rules{font-size:12px;margin:0;text-align:center}
+.bd-blk summary{font-size:14px}.bd-blist{display:flex;flex-direction:column;gap:8px;padding:8px 0}.bd-bu{display:flex;align-items:center;gap:10px}.bd-bu b{flex:1}
+.bd-rev{display:flex;flex-direction:column;gap:10px}.bd-ri{border:2px solid var(--ink);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px}.bd-ri .bd-more{display:none}
+.bd-due{background:var(--lime);font-size:11px;margin-left:6px}
+.bd-alert{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;border:2px solid var(--ink);background:var(--lime);border-radius:14px;padding:12px 16px;font:700 14px var(--body);color:var(--ink);cursor:pointer;margin-bottom:4px}
 .cm-sec{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:6px 0 -4px}
 .cm-sec h2{margin:0;font-family:var(--display,"Barlow Condensed"),Impact,sans-serif;font-style:italic;font-weight:900;font-size:24px;text-transform:uppercase}
 .snap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -3992,12 +4019,15 @@ function dayPicker(dates,cur,attr){
 const tlRow=(ic,label,detail,end,done)=>`<div class="tl-r${done?" done":""}"><span class="tl-ic">${ic}</span><span class="tl-main"><b>${label}</b><small>${detail}</small></span><span class="tl-end">${end||""}${done?`<span class="ok">${TICK}</span>`:`<span class="no" aria-label="Not yet"></span>`}</span></div>`;
 function communityView(){
   if(!S.lb&&!S.lbBusy&&!S.lbErr)lbLoad();
-  const d=S.lb,mine=DATA.me,dn=clientDayNum(me());
+  if(!S.bdBusy&&!S.bdErr&&(!S.bd||Date.now()-(S.bdAt||0)>60000))bdLoad(); // fresh posts when you come back after a minute
+  const d=S.lb,mine=DATA.me,dn=clientDayNum(me()),cv=S.cmView==="scores"?"scores":"board",nw=cv==="board"?0:bdNew();
+  const seg=`<div class="seg cm-seg" role="tablist" aria-label="Community"><button role="tab" data-cmview="board" aria-selected="${cv==="board"}">${BOARD}${nw?` <span class="bd-n" aria-label="${nw} new">${nw}</span>`:""}</button><button role="tab" data-cmview="scores" aria-selected="${cv==="scores"}">Scores &amp; teams</button></div>`;
   const hero=`<section class="cmh"><div class="cmh-band" aria-hidden="true"><span>Reset</span></div><div class="cmh-body">
     <div class="cmh-top"><span class="cmh-av">${I_PEOPLE}</span></div>
     <h1 class="display">Community</h1>
     <div class="cmh-sub">${dn>=1?`<span>${dayLabel(dn)} / ${PROGRAMME_DAYS}</span>`:""}${cmTheme(dn)?`<i></i><span>${esc(cmTheme(dn))}</span>`:""}</div>
-    <p class="muted" style="margin:4px 0 0;font-size:13px">${d&&d.community?`<b style="color:var(--fg)">${d.community.today.members} member${d.community.today.members===1?"":"s"}</b> on the programme. `:""}What everyone's achieved together. Everyone counts, nobody's named.</p></div></section>`;
+    <p class="muted" style="margin:4px 0 0;font-size:13px">${d&&d.community?`<b style="color:var(--fg)">${d.community.today.members} member${d.community.today.members===1?"":"s"}</b> on the programme. `:""}${cv==="board"?"Post a win, ask a question &amp; cheer each other on.":"What everyone's achieved together. Everyone counts, nobody's named."}</p></div></section>${seg}`;
+  if(cv==="board")return `<div class="stack">${hero}${boardHtml()}</div>`;
   if(S.lbErr)return `<div class="stack">${hero}<p class="onb-err" role="alert">${esc(S.lbErr)}</p></div>`;
   if(!d||!d.community)return `<div class="stack">${hero}<p class="muted">Loading the community…</p></div>`;
   const c=d.community,x=c.day,wk=c.week,so=c.sofar;
@@ -4026,6 +4056,83 @@ function communityView(){
     ${lbSeg()}${leaderboardBody()}
   </div>`;
 }
+/* ---------- the community board: members post, others comment; report & block keep it safe ---------- */
+const BOARD="Board"; // what the board is called on the Community page
+const BD_WHY=[["unkind","Unkind or bullying"],["spam","Spam or selling"],["unsafe","Worrying or unsafe"],["other","Something else"]];
+const I_CHAT=CMI('<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.7A8 8 0 1 1 21 12z"/>'),I_PIN=CMI('<path d="M12 17v5M9 3h6l-1 5 3 4H7l3-4z"/>'),I_DOTS=CMI('<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>');
+function bdLoad(more){if(S.bdBusy)return;S.bdBusy=true;S.bdErr="";const b=more&&S.bd&&S.bd.before;
+  api("/board"+(b?"?before="+encodeURIComponent(b):"")).then(d=>{S.bd=b&&S.bd?{...d,posts:[...S.bd.posts,...d.posts]}:d;S.bdAt=Date.now();if(S.cmView!=="scores")bdSeen()}).catch(x=>{S.bdErr=x.message}).finally(()=>{S.bdBusy=false;render()})}
+// New posts since you last looked at the board (on this device)
+const bdSeenAt=()=>{try{return localStorage.getItem("bdSeen")||""}catch(e){return ""}};
+function bdSeen(){const p=S.bd&&S.bd.posts.filter(x=>!x.mine).map(x=>x.at).sort().pop();if(p&&p>bdSeenAt())try{localStorage.setItem("bdSeen",p)}catch(e){}}
+const bdNew=()=>{const t=bdSeenAt();return S.bd?S.bd.posts.filter(x=>!x.mine&&!x.pinned&&x.at>t).length:0};
+const bdAgo=iso=>{const s=(Date.now()-new Date(iso))/1000,d=new Date(iso);return s<60?"Just now":s<3600?Math.floor(s/60)+"m":s<86400?Math.floor(s/3600)+"h":s<6*86400?d.toLocaleDateString("en-GB",{weekday:"short"}):d.toLocaleDateString("en-GB",{day:"numeric",month:"short"})};
+const bdTxt=k=>(S.bdTxt||{})[k]||"";
+function bdBy(by,at,key){const day=by.day===0?"Day Zero":by.day?"Day "+by.day:"";
+  const nm=by.member?`<button class="bd-nm" data-member="${esc(by.member)}">${esc(by.name)}</button>`:`<b class="bd-nm">${esc(by.name)}</b>`;
+  return `<div class="bd-by">${avatarHtml(by.name,by.avatar)}<div class="bd-who"><div>${nm}${by.you?` <span class="pill">You</span>`:""}${by.coach?` <span class="pill bd-coach">Coach</span>`:""}${by.test?` <span class="pill">Test</span>`:""}</div><small>${[day,bdAgo(at)].filter(Boolean).join(" · ")}</small></div>
+    <button class="bd-more" data-bd="menu" data-k="${key}" aria-label="More options" aria-expanded="${!!(S.bdP&&S.bdP.k===key)}">${I_DOTS}</button></div>`}
+// The options under a post or comment: delete your own, report or block someone else's, & the coach's remove & pin
+function bdPanel(key,it,post){const P=S.bdP;if(!P||P.k!==key)return "";const coach=S.bd.me.coach,[kind,id]=key.split(":"),what=kind==="post"?"post":"comment";
+  if(P.mode==="report")return `<div class="bd-pan" role="group" aria-label="Report this ${what}"><b>Why are you reporting it?</b><div class="opts">${BD_WHY.map(([k,l])=>`<button class="chip" data-bd="why" data-v="${k}" aria-pressed="${P.why===k}">${l}</button>`).join("")}</div>
+    <p class="muted">Ellis will look at it. It disappears for you straight away${kind==="post"?", with its comments":""}. ${esc(it.by.name)} won't know it was you.</p><div class="bd-pa"><button class="btn primary sm" data-bd="report"${P.why?"":" disabled"}>Send report</button><button class="link" data-bd="cancel">Cancel</button></div></div>`;
+  if(P.mode==="block")return `<div class="bd-pan"><b>Block ${esc(it.by.name)}?</b><p class="muted">You won't see each other's posts &amp; comments, or each other on the leaderboard. They won't be told. You can unblock them at the bottom of the board.</p><div class="bd-pa"><button class="btn danger sm" data-bd="block">Block</button><button class="link" data-bd="cancel">Cancel</button></div></div>`;
+  if(P.mode==="del")return `<div class="bd-pan"><b>${it.mine?`Delete your ${what}?`:coach?`Remove this ${what} for everyone?`:"Delete this comment from your post?"}</b>${kind==="post"?`<p class="muted">Its comments go with it.</p>`:""}<div class="bd-pa"><button class="btn danger sm" data-bd="del">${it.mine?"Delete":"Remove"}</button><button class="link" data-bd="cancel">Cancel</button></div></div>`;
+  const acts=[];
+  if(coach&&kind==="post")acts.push(`<button class="chip" data-bd="pin">${I_PIN}${it.pinned?"Unpin":"Pin to the top"}</button>`);
+  if(it.mine||coach||(kind==="comment"&&post&&post.mine))acts.push(`<button class="chip" data-bd="ask" data-v="del">${it.mine?"Delete":"Remove"}</button>`);
+  if(!coach&&!it.mine){acts.push(`<button class="chip" data-bd="ask" data-v="report">Report</button>`);if(!it.by.coach)acts.push(`<button class="chip" data-bd="ask" data-v="block">Block ${esc(it.by.name)}</button>`)}
+  return `<div class="bd-pan bd-acts">${acts.join("")}</div>`}
+function bdComment(c,post){const key="comment:"+c.id;
+  return `<div class="bd-c${c.held?" held":""}">${bdBy(c.by,c.at,key)}${c.held||c.reports?`<p class="bd-flag">${c.held?"Hidden from everyone after reports":c.reports+" report"+(c.reports===1?"":"s")}</p>`:""}<p class="bd-t">${esc(c.body)}</p>${bdPanel(key,c,post)}</div>`}
+function bdPost(p){const key="post:"+p.id,open=(S.bdOpen||{})[p.id],cs=p.comments,shown=open?cs:cs.slice(-2),k="c:"+p.id,ce=(S.bdErrs||{})[k];
+  return `<article class="bd-p${p.pinned?" pinned":""}${p.held?" held":""}">${p.pinned?`<span class="bd-pinned">${I_PIN}Pinned</span>`:""}${bdBy(p.by,p.at,key)}
+    ${p.held||p.reports?`<p class="bd-flag">${p.held?(p.mine?"Hidden from the board while Ellis looks at it":"Hidden from everyone after reports"):p.reports+" report"+(p.reports===1?"":"s")}</p>`:""}
+    <p class="bd-t bd-body">${esc(p.body)}</p>${bdPanel(key,p)}
+    <div class="bd-foot"><button class="bd-cbtn" data-bd="open" data-id="${p.id}" aria-expanded="${!!open}">${I_CHAT}${cs.length?`${cs.length} comment${cs.length===1?"":"s"}`:"Comment"}</button></div>
+    ${shown.length?`<div class="bd-cs">${!open&&cs.length>2?`<button class="link bd-all" data-bd="open" data-id="${p.id}">See all ${cs.length} comments</button>`:""}${shown.map(c=>bdComment(c,p)).join("")}</div>`:""}
+    ${open?`<div class="bd-reply"><textarea class="input" rows="2" maxlength="${S.bd.max.comment}" data-bdtxt="${k}" id="bd-${k.replace(":","-")}" placeholder="Write a comment…" aria-label="Write a comment">${esc(bdTxt(k))}</textarea>${ce?`<p class="dox-err" role="alert">${esc(ce)}</p>`:""}<div class="bd-pa"><button class="btn primary sm" data-bd="send" data-id="${p.id}">Comment</button></div></div>`:""}
+  </article>`}
+function boardHtml(){if(!S.bd&&!S.bdBusy&&!S.bdErr)bdLoad();const d=S.bd;
+  if(S.bdErr&&!d)return `<p class="onb-err" role="alert">${esc(S.bdErr)}</p>`;
+  if(!d)return `<p class="muted">Loading the board…</p>`;
+  const pe=(S.bdErrs||{}).post;
+  const compose=`<section class="bd-new"><div class="bd-new-in">${avatarHtml(d.me.name,d.me.avatar)}<textarea class="input" rows="3" maxlength="${d.max.post}" id="bd-post" data-bdtxt="post" placeholder="${d.me.coach?"Post to the community…":"Share a win, a question or how today's going…"}" aria-label="Write a post">${esc(bdTxt("post"))}</textarea></div>
+    ${pe?`<p class="dox-err" role="alert">${esc(pe)}</p>`:""}<div class="bd-new-f"><small class="muted">Posting as <b>${esc(d.me.name)}</b>${d.me.coach?"":" · Be kind, no selling"}</small><button class="btn primary sm" data-bd="post"${S.bdSending?" disabled":""}>Post</button></div></section>`;
+  const posts=d.posts.length?d.posts.map(bdPost).join(""):`<section class="card bd-empty"><p style="margin:0"><b>No posts yet.</b> Be the first: say hello &amp; what you're resetting.</p></section>`;
+  const more=d.more?`<button class="btn" data-bd="more"${S.bdBusy?" disabled":""}>${S.bdBusy?"Loading…":"Older posts"}</button>`:"";
+  const blk=d.blocked&&d.blocked.length?`<details class="cl-more bd-blk" data-bd-blk${S.bdBlk?" open":""}><summary>Blocked (${d.blocked.length})</summary><div class="bd-blist">${d.blocked.map(u=>`<div class="bd-bu">${avatarHtml(u.name,u.avatar)}<b>${esc(u.name)}</b><button class="btn sm" data-bd="unblock" data-id="${esc(u.id)}">Unblock</button></div>`).join("")}</div></details>`:"";
+  return `<div class="bd">${compose}${posts}${more}${d.me.coach?"":`<p class="muted bd-rules">Keep it kind &amp; about the Reset. Tap ··· on any post or comment to report it or block someone.</p>`}${blk}</div>`}
+// The coach: everything that's been reported, to remove or keep
+function bdReviewHtml(){const d=S.bd,r=d&&d.review||[];if(!d)return "";
+  if(!r.length)return `<p class="muted" style="margin:0;font-size:13px">Nothing reported. When someone reports a post or comment it shows here &amp; you get an email. 3 reports hide it from everyone until you decide.</p>`;
+  return `<div class="bd-rev"><h3 style="margin:0">To review (${r.length})</h3>${r.map(x=>`<div class="bd-ri">${bdBy(x.by,x.at,"r:"+x.id)}
+    <p class="bd-flag">${x.kind==="comment"?`Comment on “${esc(x.post||"")}”${(x.post||"").length>=140?"…":""} · `:""}${x.reporters.length} report${x.reporters.length===1?"":"s"}: ${esc([...new Set(x.reasons)].join(", "))}${x.held?" · Hidden from everyone":""}<br><span class="muted">Reported by ${esc(x.reporters.join(", "))}</span></p>
+    <p class="bd-t">${esc(x.body)}</p><div class="bd-pa"><button class="btn danger sm" data-bd="rev" data-v="remove" data-k="${x.kind}" data-id="${x.id}">Remove it</button><button class="btn sm" data-bd="rev" data-v="keep" data-k="${x.kind}" data-id="${x.id}">Keep it</button></div></div>`).join("")}</div>`}
+function bdFind(key){const [kind,id]=key.split(":"),d=S.bd;if(!d)return {};for(const p of d.posts){if(kind==="post"&&p.id===id)return {it:p};if(kind==="comment"){const c=p.comments.find(c=>c.id===id);if(c)return {it:c,post:p}}}return {}}
+function bdClick(b){const a=b.dataset.bd,P=S.bdP,errs=S.bdErrs=S.bdErrs||{};
+  const done=(msg,keep)=>{if(!keep)S.bdP=null;if(msg)toast(msg);bdLoad()},fail=x=>{toast(x.message);render()};
+  if(a==="menu"){const k=b.dataset.k;if(k.startsWith("r:"))return;S.bdP=P&&P.k===k?null:{k,mode:"menu"};return render()}
+  if(a==="cancel"){S.bdP=null;return render()}
+  if(a==="ask"){S.bdP={...P,mode:b.dataset.v,why:""};return render()}
+  if(a==="why"){S.bdP={...P,why:b.dataset.v};return render()}
+  if(a==="open"){const o=S.bdOpen=S.bdOpen||{},id=b.dataset.id,was=o[id];o[id]=!was;render();if(!was){const t=root.querySelector("#bd-c-"+id);if(t)t.focus()}return}
+  if(a==="more")return bdLoad(true);
+  if(a==="post"){const v=bdTxt("post").trim();if(!v){errs.post="Write something to post.";return render()}errs.post="";S.bdSending=true;render();
+    return api("/board",{method:"POST",body:{body:v}}).then(()=>{S.bdTxt.post="";toast("Posted");window.scrollTo(0,0);done()}).catch(x=>{errs.post=x.message}).finally(()=>{S.bdSending=false;render()})}
+  if(a==="send"){const id=b.dataset.id,k="c:"+id,v=bdTxt(k).trim();if(!v){errs[k]="Write something first.";return render()}errs[k]="";b.disabled=true;
+    return api("/board/"+id+"/comments",{method:"POST",body:{body:v}}).then(()=>{S.bdTxt[k]="";done("Comment added",true)}).catch(x=>{errs[k]=x.message;render()})}
+  if(!P)return;const [kind,id]=P.k.split(":"),{it}=bdFind(P.k);
+  if(a==="report")return api("/board/report",{method:"POST",body:{kind,id,reason:P.why}}).then(()=>done("Reported. Thanks for telling us")).catch(fail);
+  if(a==="block")return api("/board/block",{method:"POST",body:{kind,id}}).then(()=>{done("Blocked "+(it?it.by.name:""));S.lb=null}).catch(fail);
+  if(a==="del")return api(kind==="post"?"/board/"+id:"/board/comments/"+id,{method:"DELETE"}).then(()=>done(it&&it.mine?"Deleted":"Removed")).catch(fail);
+  if(a==="pin")return api("/board/"+id+"/pin",{method:"POST"}).then(r=>done(r.pinned?"Pinned to the top":"Unpinned")).catch(fail);
+}
+function bdClick2(b){const a=b.dataset.bd;
+  if(a==="go"){S.bdBox=true;S.scrollSel="[data-bd-box]";return render()}
+  if(a==="unblock")return api("/board/block/"+b.dataset.id,{method:"DELETE"}).then(()=>{toast("Unblocked");S.lb=null;bdLoad()}).catch(x=>toast(x.message));
+  if(a==="rev")return api("/board/review",{method:"POST",body:{kind:b.dataset.k,id:b.dataset.id,action:b.dataset.v}}).then(()=>{toast(b.dataset.v==="remove"?"Removed":"Kept. It's back on the board");bdLoad()}).catch(x=>toast(x.message));
+  return bdClick(b)}
 function memLoad(){const m=S.member;if(!m)return;S.memBusy=true;S.memErr="";api("/member/"+m.id+(m.date?"?date="+m.date:"")).then(d=>{S.mem=d}).catch(x=>{S.memErr=x.message}).finally(()=>{S.memBusy=false;render()})}
 /* ---------- teams: make one, share its code, & a leaderboard just for the team ---------- */
 const TEAM_NOTE="Your teammates see your name (or username), picture & your steps, protein & water against your own targets, even if you haven't joined the main leaderboard.";
@@ -6113,7 +6220,7 @@ function overviewView(){
   </article>`};
   return `<div class="stack">
     <div class="detail-head"><div><span class="eyebrow">${fmtLong(TODAY)}</span><h1 class="display" style="font-size:clamp(44px,9vw,68px)">Clients</h1></div></div>
-    ${pendingSignupsCard()}
+    ${pendingSignupsCard()}${S.bd&&S.bd.review&&S.bd.review.length?`<button class="bd-alert" data-bd="go"><b>${S.bd.review.length} reported on the community board</b><span>Review ›</span></button>`:""}
     ${all.length?`<div class="cl-sum"><span><b class="num">${all.length-tests.length}</b> clients${tests.length?` <small class="muted">+${tests.length} test</small>`:""}</span><span><b class="num" style="color:var(--ok)">${counts.ok}</b> on track</span><span><b class="num" style="color:var(--warn)">${counts.warn}</b> slipping</span><span><b class="num" style="color:var(--bad)">${counts.bad}</b> at risk</span></div>
     <div class="filters" role="group" aria-label="Filter clients">${[["all",`All ${all.length}`],["bad",`At risk ${counts.bad}`],["warn",`Slipping ${counts.warn}`],["ok",`On track ${counts.ok}`],["new",`Day Zero ${counts.new}`],["real",`Real clients ${all.length-tests.length}`],["test",`Test ${tests.length}`]].filter(([k])=>k==="all"||k==="real"||k==="test"?true:counts[k]).map(([k,l])=>`<button class="chip" data-filter="${k}" aria-pressed="${f===k}">${l}</button>`).join("")}</div>
     ${tests.length?`<div class="cl-bulk">${S.delTests?`<span class="cl-warn">${tests.length===1?"Delete the test account and its data?":`Delete all ${tests.length} test accounts and their data?`} This can't be undone.</span><button class="btn danger" data-act="del-tests">Yes, delete them all</button><button class="btn" data-act="del-cancel">Cancel</button>`:`<button class="btn" data-act="del-tests">${tests.length===1?"Delete the test account":`Delete all ${tests.length} test accounts`}</button>`}</div>`:""}
@@ -6121,6 +6228,7 @@ function overviewView(){
     <p class="muted" style="font-size:12px">Percentages are from the last 7 full days (or today, on Day 1). Steps, Protein and Water count a day when the target was hit. Status: On track at 70%+ across the five, Slipping at 45 to 69%, At risk under 45% or 2+ days with nothing logged.</p>`
     :`<section class="card"><h2 class="sec-title" style="font-size:22px">No clients yet</h2><p class="muted">When someone fills in the onboarding form, they'll appear here for you to set their targets.</p></section>`}
     <details class="cl-more" data-lb-box${S.lbOpen?" open":""}><summary>Community &amp; leaderboard</summary><section class="card stack">${lbSeg()}${communityBody()}<h3 style="margin:6px 0 0">Leaderboard <span class="muted" style="font-size:13px;font-weight:600">(everyone, including people who haven't joined)</span></h3>${S.lbErr?"":leaderboardBody()}</section></details>
+<details class="cl-more" data-bd-box${S.bdBox?" open":""}><summary>Community board${S.bd&&S.bd.review&&S.bd.review.length?` <span class="pill bd-due">${S.bd.review.length} to review</span>`:""}</summary><section class="card stack">${bdReviewHtml()}${boardHtml()}</section></details>
 <details class="cl-more" data-rv-box${S.rvOpen?" open":""}><summary>Reservations: pay in January${S.rv&&S.rv.list&&S.rv.list.length?` (${S.rv.list.filter(x=>x.status!=="cancelled").length})`:""}</summary>${reservationsCard()}</details>
 <details class="cl-more"><summary>Buyers &amp; sign-up links${S.buyers&&S.buyers.length?` (${S.buyers.length})`:""}</summary>${buyersCard()}</details>
 <details class="cl-more"><summary>Invite a client</summary>${inviteCard()}</details>
@@ -6886,6 +6994,8 @@ root.addEventListener("submit",e=>{
   if(e.target.id==="ownForm"){const inp=root.querySelector("#ownTask"),v=inp.value.trim();if(!v)return;setItems(a=>[...a,{id:uid(),kind:"own",label:v}]);render();const n=root.querySelector("#ownTask");if(n)n.focus()}
 });
 root.addEventListener("toggle",e=>{const d=e.target;if(d.matches&&d.matches("[data-lb-box]")){S.lbOpen=d.open;if(d.open&&!S.lb&&!S.lbBusy)lbLoad();return}
+  if(d.matches&&d.matches("[data-bd-blk]")){S.bdBlk=d.open;return}
+  if(d.matches&&d.matches("[data-bd-box]")){S.bdBox=d.open;if(d.open&&!S.bdBusy&&(!S.bd||Date.now()-(S.bdAt||0)>30000))bdLoad();return} // a re-render fires toggle too, so only reload when stale
   if(d.matches&&d.matches("[data-rv-box]")){S.rvOpen=d.open;if(d.open&&!S.rv&&!S.rvBusy)rvLoad();return}
   if(d.matches&&d.matches("[data-rv-set]")){S.rvSetOpen=d.open;return}
   if(!d.matches||!d.matches("[data-promo-box]"))return;S.promoOpen=d.open;
@@ -6914,6 +7024,8 @@ root.addEventListener("click",e=>{
   if(act==="mem-back"){S.tab="community";S.mem=null;return render()}
   if(act==="respect"){const d=S.mem;if(!d)return;b.disabled=true;api("/respect",{method:"POST",body:{id:d.id}}).then(r=>{d.respect={count:r.count,given:r.given};if(r.given)toast("Respect given");render()}).catch(x=>{b.disabled=false;toast(x.message)});return}
   if(b.dataset.lbtab){S.lbTab=b.dataset.lbtab;return render()}
+  if(b.dataset.cmview){S.cmView=b.dataset.cmview;if(S.cmView==="board"){bdSeen();S.bdErr="";bdLoad()}return render()}
+  if(b.dataset.bd)return bdClick2(b);
   if(act==="rv-dl")return downloadText("project-reset-reservations.csv",rvCSV((S.rv&&S.rv.list)||[]));
   if(act==="rv-move"){b.disabled=true;api("/reserve/move",{method:"POST",body:{}}).then(r=>{toast(r.failed&&r.failed.length?`Moved ${r.moved}. ${r.failed.length} couldn't be moved: ${r.failed[0]}`:`Moved ${r.moved} to the new date`);rvLoad()}).catch(x=>{b.disabled=false;toast(x.message)});return}
   if(b.dataset.rvretry){b.disabled=true;api("/reservations/"+b.dataset.rvretry+"/retry",{method:"POST",body:{}}).then(()=>{toast("Payment scheduled");rvLoad()}).catch(x=>{b.disabled=false;toast(x.message)});return}
@@ -7217,6 +7329,7 @@ root.addEventListener("keydown",e=>{if(e.target.id==="mpInput"&&e.key==="Enter")
 let timers={};
 root.addEventListener("input",e=>{
   if(S.sp&&spInput(e))return;
+  if(e.target.dataset&&e.target.dataset.bdtxt){(S.bdTxt=S.bdTxt||{})[e.target.dataset.bdtxt]=e.target.value;return}
   if(e.target.dataset&&e.target.dataset.promo){promoInput(e.target);return}
   if(e.target.id==="meal-protein"){S.mealProtein=e.target.value;return}
   if(e.target.dataset.tmrw){const l=curCtx().log;tmrSetTrain({...tmrTrainOf(l),[e.target.dataset.tmrw]:e.target.value});if(S.dcxErr&&e.target.dataset.tmrw==="time"&&e.target.value){S.dcxErr="";render()}return}

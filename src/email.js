@@ -140,6 +140,19 @@ export function coachOnboardedEmail(origin, { name, email }) {
   return { subject: `${name} has sent their onboarding form`, html, text: text(html) };
 }
 
+// Something on the community board has been reported
+export function coachReportEmail(origin, { kind, body, author, reason, count, hidden }) {
+  const what = kind === "comment" ? "comment" : "post";
+  const html = layout(origin, {
+    heading: hidden ? "Board post hidden" : "Board report",
+    body: `<p style="margin:0 0 14px">A ${what} by <b>${esc(author)}</b> on the community board has been reported${count > 1 ? ` ${count} times` : ""}: <b>${esc(reason)}</b>.</p>
+<p style="margin:0 0 14px;padding:12px 14px;border-left:4px solid #a9e80c;background:#f3f7ec">${esc(String(body || "").slice(0, 400))}</p>
+<p style="margin:0 0 14px">${hidden ? "It's now hidden from everyone until you look at it." : "It's hidden for whoever reported it. Everyone else still sees it."} In the app, open <b>Community board</b> to remove it or keep it.</p>`,
+    button: { href: origin + "/app", label: "Review it" }
+  });
+  return { subject: hidden ? `A board ${what} is hidden after ${count} reports` : `A board ${what} has been reported`, html, text: text(html) };
+}
+
 // ---------- sending ----------
 // Clean up whatever got pasted: spaces, line breaks, quotes, a stray "Bearer "
 const resendKey = env => String(env.RESEND_API_KEY || "").replace(/^\s*bearer\s+/i, "").replace(/[\s"'\u200b\u00a0]/g, "");
