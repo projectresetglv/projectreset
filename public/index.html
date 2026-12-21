@@ -1455,13 +1455,32 @@ body.dox-on .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top,0px))}
 @keyframes tapPop{0%{transform:scale(.9)}55%{transform:scale(1.06)}100%{transform:none}}
 .tap-rip{position:fixed;z-index:200;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;pointer-events:none;background:rgba(169,232,12,.45);border:2px solid rgba(169,232,12,.9);animation:tapRip .65s cubic-bezier(.2,.8,.2,1) forwards}
 @keyframes tapRip{from{transform:scale(.3);opacity:1}to{transform:scale(5.5);opacity:0}}
+/* moving between steps: the old step slides off, the new one slides on (the other way when you go back) */
+.dox.x-step{pointer-events:none;background:transparent!important;z-index:61}
+.dox.x-step .dox-bg,.dox.x-step .dox-top,.dox.x-step .dox-dash{visibility:hidden}
+.dox.x-step .dox-in{animation:stepOutL .34s cubic-bezier(.4,0,.6,1) forwards}.dox.x-step.go-back .dox-in{animation-name:stepOutR}
+@keyframes stepOutL{to{opacity:0;transform:translateX(-60px)}}@keyframes stepOutR{to{opacity:0;transform:translateX(60px)}}
+.dox.stepin:not(.in) .dox-body.anim>*:not(.dox-cue):not(.dox-title){animation-name:xInR}
+.dox.stepin:not(.in) .dox-body.anim>.dox-title{animation-name:xFocusR}
+.dox.stepin.go-back:not(.in) .dox-body.anim>*:not(.dox-cue):not(.dox-title){animation-name:xInL}
+.dox.stepin.go-back:not(.in) .dox-body.anim>.dox-title{animation-name:xFocusL}
+.dox.stepin:not(.in){--o:.1s}
+@keyframes xInR{from{opacity:0;transform:translateX(48px)}}@keyframes xInL{from{opacity:0;transform:translateX(-48px)}}
+@keyframes xFocusR{from{opacity:0;transform:translateX(40px);filter:blur(8px)}to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes xFocusL{from{opacity:0;transform:translateX(-40px);filter:blur(8px)}to{opacity:1;transform:none;filter:blur(0)}}
+/* moving between pages (Explore, The Reset, Community, days, profiles): a push in the direction you're going */
+body{overflow-x:clip}
+.scr-ghost{animation:scrOutL .32s cubic-bezier(.4,0,.6,1) forwards}.scr-ghost.go-back{animation-name:scrOutR}
+.scr-in{animation:scrInR .5s .06s cubic-bezier(.2,.8,.2,1) both}.scr-in.go-back{animation-name:scrInL}
+@keyframes scrOutL{to{opacity:0;transform:translateX(-48px)}}@keyframes scrOutR{to{opacity:0;transform:translateX(48px)}}
+@keyframes scrInR{from{opacity:0;transform:translateX(48px)}}@keyframes scrInL{from{opacity:0;transform:translateX(-48px)}}
 /* leaving: fade & sink rather than vanish */
 .dox.x-out{pointer-events:none;animation:doxOut .4s cubic-bezier(.4,0,.6,1) forwards}
 @keyframes doxOut{to{opacity:0;transform:scale(.97) translateY(14px)}}
 .dox.ahs.x-out{animation:ahsFadeOut .3s ease forwards}.dox.ahs.x-out .ahs-in{animation:ahsDown .3s cubic-bezier(.4,0,.6,1) forwards}
 @keyframes ahsFadeOut{to{background:rgba(0,0,0,0)}}@keyframes ahsDown{to{transform:translateY(60px);opacity:0}}
 .dox.ahs .dox-bg{display:none}
-@media (prefers-reduced-motion:reduce){.dox,.dox *,.dox *::before,.dox *::after,.imm .imm-blob,.dbg-wash{animation:none!important;transition:none!important}.tap-rip{display:none}}
+@media (prefers-reduced-motion:reduce){.dox,.dox *,.dox *::before,.dox *::after,.imm .imm-blob,.dbg-wash,.scr-in,.scr-ghost{animation:none!important;transition:none!important}.tap-rip,.scr-ghost,.dox.x-step{display:none}}
 .dox-cue{font-size:44px;text-align:center;margin-top:12px}
 .dox-title{font-family:var(--display);font-style:italic;font-weight:900;text-transform:uppercase;font-size:clamp(42px,12vw,60px);line-height:.88;margin:0;text-align:center}
 .dox-sub{text-align:center;margin:0;color:var(--muted);font-weight:600;font-size:15px}
@@ -3045,16 +3064,43 @@ function toast(msg){document.querySelectorAll(".toast").forEach(x=>x.remove());c
 // ---------- immersive touches for full-screen flows ----------
 const RM=()=>!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 const tapKey=e=>e.tagName+[...e.attributes].filter(a=>a.name.startsWith("data-")).map(a=>a.name+"="+a.value).sort().join("|");
+// Which way the next screen change goes: back buttons slide the other way
+const isBackBtn=b=>!!b&&(/^(back|tback)$/.test(b.dataset.dox||b.dataset.dcx||b.dataset.mlx||b.dataset.slx||b.dataset.sp||"")||/^‹/.test((b.textContent||"").trim()));
+document.addEventListener("pointerdown",e=>{const t=e.target.closest&&e.target.closest("button,a");if(t)S._dir=isBackBtn(t)?"back":"fwd"},{passive:true,capture:true});
+window.addEventListener("popstate",()=>{S._dir="back"},true);
 document.addEventListener("pointerdown",e=>{const b=e.target.closest&&e.target.closest(".dox button,#imm button");if(!b||RM())return;
   S._tap=tapKey(b);const r=document.createElement("span");r.className="tap-rip";r.style.left=e.clientX+"px";r.style.top=e.clientY+"px";document.body.appendChild(r);setTimeout(()=>r.remove(),700)},{passive:true});
 const ovFam=o=>(o.dataset.sk||"").split("-")[0];
-function render(){const prevOv=[...root.querySelectorAll(".dox[data-sk]")].map(o=>[o,o.scrollTop]);renderCore();
+// What counts as a different page underneath: the tab, the day you're looking at, a member or a team
+const NAV_ORDER=["explore","today","community"],CM_ORDER=["board","scores"];
+const scrKey=()=>S.session&&S.session.role==="client"?[S.tab,S.viewDay||"",S.member||"",S.teamId||"",""].join("|"):"";
+let lastScr=null;
+function scrDir(a,b,dir){const [t0,d0,,,c0]=a.split("|"),[t1,d1,,,c1]=b.split("|");
+  if(dir==="back")return "back";
+  if(t0===t1&&d0!==d1)return (Number(d1)||999)<(Number(d0)||999)?"back":"fwd";
+  if(t0===t1&&c0!==c1)return CM_ORDER.indexOf(c1)<CM_ORDER.indexOf(c0)?"back":"fwd";
+  const i0=NAV_ORDER.indexOf(t0),i1=NAV_ORDER.indexOf(t1);if(i0>=0&&i1>=0)return i1<i0?"back":"fwd";
+  return "fwd"}
+// A detached element brought back for an exit animation must not replay its entrance
+const calm=o=>{o.classList.remove("in","stepin");o.querySelectorAll(".dox-body.anim").forEach(e=>e.classList.remove("anim"))};
+function render(){const prevOv=[...root.querySelectorAll(".dox[data-sk]")].map(o=>[o,o.scrollTop,o.dataset.sk]),prevMain=root.querySelector("main.wrap"),prevRect=prevMain&&prevMain.getBoundingClientRect(),k0=lastScr,dir=S._dir||"fwd";
+  renderCore();const k1=scrKey();lastScr=k1;S._dir=null;
+  const fullNow=root.querySelector(".dox:not(.ahs)");
+  // Moving to another page: the old one slides away as the new one slides in
+  if(!RM()&&k0&&k1&&k0!==k1&&prevMain&&!fullNow){const d=scrDir(k0,k1,dir),nm=root.querySelector("main.wrap");
+    if(nm&&prevRect){const g=prevMain;g.classList.add("scr-ghost","go-"+d);g.style.cssText=`position:fixed;left:${prevRect.left}px;top:${prevRect.top}px;width:${prevRect.width}px;margin:0;z-index:4;pointer-events:none`;document.body.appendChild(g);setTimeout(()=>g.remove(),420);
+      nm.classList.add("scr-in","go-"+d);S._scrT={t:performance.now(),d,k:k1}}}
+  // The page often redraws a moment later (its data arrives): carry on the slide-in from where it got to
+  else if(S._scrT&&S._scrT.k===k1&&!RM()){const el=performance.now()-S._scrT.t,nm=root.querySelector("main.wrap");if(el<560&&nm){nm.classList.add("scr-in","go-"+S._scrT.d);nm.style.animationDelay=(60-el)+"ms"}else S._scrT=null}
+  // Moving between steps of a full-screen: the old step slides off as the new one slides on
+  if(!RM())prevOv.forEach(([o,y,sk])=>{if(o.classList.contains("ahs"))return;const f=ovFam(o),nw=root.querySelector(`.dox[data-sk^="${f}-"],.dox[data-sk="${f}"]`);
+    if(!nw||nw.dataset.sk===sk)return;calm(o);o.classList.add("x-step","go-"+dir);if(dir==="back")nw.classList.add("go-back");document.body.appendChild(o);o.scrollTop=y;setTimeout(()=>o.remove(),380)});
   // The button you just tapped gets a little pop in its new state
   if(S._tap){const k=S._tap;S._tap=null;const el=[...root.querySelectorAll(".dox button")].find(e=>tapKey(e)===k);if(el){el.classList.add("tap-pop");setTimeout(()=>el.classList.remove("tap-pop"),500)}}
   // A full-screen that's just closed fades & sinks away rather than vanishing
   if(!RM()){const now=new Set([...root.querySelectorAll(".dox[data-sk]")].map(ovFam)),full=!!root.querySelector(".dox:not(.ahs)");
-    prevOv.forEach(([o,y])=>{const f=ovFam(o);if(!f||now.has(f))return;if(!o.classList.contains("ahs")&&full)return; // swapped for another full-screen: let the new one arrive on its own
-      o.classList.remove("in","stepin");o.classList.add("x-out");document.body.appendChild(o);o.scrollTop=y;setTimeout(()=>o.remove(),420)})}}
+    prevOv.forEach(([o,y])=>{const f=ovFam(o);if(!f||now.has(f)||o.classList.contains("x-step"))return;if(!o.classList.contains("ahs")&&full)return; // swapped for another full-screen: let the new one arrive on its own
+      calm(o);o.classList.add("x-out");document.body.appendChild(o);o.scrollTop=y;setTimeout(()=>o.remove(),420)})}}
 function renderCore(){
   if(S.booting){root.innerHTML=`<div class="login wrap"><img class="logo lg" src="/logo.webp" alt="Project Reset" width="800" height="580"></div>`;return}
   if(!DATA){S.session=null;root.innerHTML=S.needsSetup?setupView():S.onboard?onboardView():loginView();return}
