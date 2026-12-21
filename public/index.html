@@ -1362,8 +1362,8 @@ body.dox-on{overflow:hidden}
 body.dox-on .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top,0px))}
 .dox{position:fixed;inset:0;z-index:60;background:#fff;color:var(--fg);overflow-y:auto;-webkit-overflow-scrolling:touch}
 .dox.st-up{--imm-tint:#f8e4d4;--imm-beat:3.2s}.dox.st-down{--imm-tint:#dfeaf3;--imm-beat:10s}.dox.st-centre{--imm-tint:#fbe6cc;--imm-beat:7s}
-.dox.in{animation:doxIn .5s cubic-bezier(.2,.8,.2,1) both}
-@keyframes doxIn{from{opacity:0;transform:scale(1.03)}to{opacity:1;transform:none}}
+.dox.in{animation:doxIn .6s cubic-bezier(.2,.8,.2,1) both}
+@keyframes doxIn{from{opacity:0;transform:scale(1.05)}to{opacity:1;transform:none}}
 .dox-bg{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 .dox-in{position:relative;max-width:520px;min-height:100%;margin:0 auto;box-sizing:border-box;padding:calc(12px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
 .dox-top{display:flex;justify-content:space-between;align-items:center}
@@ -1391,8 +1391,77 @@ body.dox-on .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top,0px))}
 .tmr-steps li.cur span{color:#fff}
 .dox-back{font-weight:700}
 .dox-body{flex:1;display:flex;flex-direction:column;gap:12px}
-.dox-body.anim .dox-title,.dox-body.anim .dox-sub,.dox-body.anim .dox-cue{animation:immRise .6s cubic-bezier(.2,.8,.2,1) both}
-.dox-body.anim .dox-sub{animation-delay:.08s}
+/* ===== Immersive full-screens (Day Open, Day Close, meals, sleep, steps & sheets) =====
+   A slow brand-coloured wash with lime & grey light drifting through it, content that arrives one piece at a time,
+   a breathing glow behind the step icon, a main button that glows & shines, & a soft lime ripple wherever you tap. */
+.dox{background:#f7f8f4}
+.dox-bg,.imm-bg{z-index:0}
+.dbg-wash{position:absolute;inset:-25%;background:radial-gradient(60% 42% at 50% 6%,rgba(169,232,12,.34),rgba(169,232,12,0) 70%),radial-gradient(60% 45% at 85% 95%,rgba(10,11,10,.09),rgba(10,11,10,0) 70%),linear-gradient(180deg,#fcfdf8 0%,#f5f7f1 55%,#edf0e9 100%);animation:dbgShift 26s ease-in-out infinite alternate}
+@keyframes dbgShift{to{transform:translate3d(-5%,3%,0) rotate(5deg) scale(1.08)}}
+.dox .imm-blob,.imm .imm-blob{filter:none;opacity:1;border-radius:50%;will-change:transform}
+.dox .imm-blob.b1{width:150vw;height:150vw;max-width:900px;max-height:900px;left:-55%;top:-55%;background:radial-gradient(circle,rgba(169,232,12,.52) 0%,rgba(169,232,12,.16) 38%,rgba(169,232,12,0) 66%);animation:dbgFloat1 19s ease-in-out infinite alternate}
+.dox .imm-blob.b2{width:120vw;height:120vw;max-width:760px;max-height:760px;right:-55%;bottom:-45%;left:auto;top:auto;background:radial-gradient(circle,rgba(10,11,10,.10) 0%,rgba(10,11,10,0) 62%);animation:dbgFloat2 23s ease-in-out infinite alternate}
+.dox .imm-blob.b3,.imm .imm-blob.b3{width:90vw;height:90vw;max-width:560px;max-height:560px;left:-30%;top:38%;background:radial-gradient(circle,rgba(169,232,12,.3) 0%,rgba(169,232,12,0) 60%);animation:dbgFloat3 29s ease-in-out infinite alternate}
+@keyframes dbgFloat1{to{transform:translate3d(18%,12%,0) scale(1.12)}}
+@keyframes dbgFloat2{to{transform:translate3d(-16%,-14%,0) scale(1.18)}}
+@keyframes dbgFloat3{to{transform:translate3d(40%,-10%,0) scale(.88)}}
+.dbg-ring{position:absolute;left:50%;top:150px;width:min(120vw,620px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:1.5px solid rgba(169,232,12,.35);animation:dbgRing var(--imm-beat,7s) ease-in-out infinite;opacity:.0}
+@keyframes dbgRing{0%{transform:translate(-50%,-50%) scale(.55);opacity:0}35%{opacity:.6}100%{transform:translate(-50%,-50%) scale(1.15);opacity:0}}
+.dox.slx{background:#f1f3f2}.dox.slx .dbg-wash{background:radial-gradient(55% 40% at 50% 6%,rgba(169,232,12,.16),rgba(169,232,12,0) 70%),radial-gradient(70% 55% at 50% 100%,rgba(10,11,10,.16),rgba(10,11,10,0) 70%),linear-gradient(180deg,#f7f8f6 0%,#e9ece9 60%,#dde1dd 100%)}
+.dox.slx{--imm-beat:11s}
+/* the step icon floats & breathes */
+.dox-cue{position:relative;isolation:isolate;display:block;animation:cueFloat 7s ease-in-out infinite}
+.dox-cue::before{content:"";position:absolute;left:50%;top:50%;width:140px;height:140px;margin:-70px 0 0 -70px;border-radius:50%;background:radial-gradient(circle,rgba(169,232,12,.55) 0%,rgba(169,232,12,.18) 40%,rgba(169,232,12,0) 70%);z-index:-1;animation:cueBreath var(--imm-beat,7s) ease-in-out infinite}
+.dox-cue:empty{display:none}
+@keyframes cueFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes cueBreath{0%,100%{transform:scale(.75);opacity:.65}50%{transform:scale(1.12);opacity:1}}
+/* arriving: the top bar drops in, the progress fills, then each piece rises in turn & the button comes last */
+.dox.in .dox-bg{animation:dbgIn 1.1s ease both}@keyframes dbgIn{from{opacity:0}}
+.dox.in .dox-top{animation:xDown .6s .1s cubic-bezier(.2,.8,.2,1) both}
+@keyframes xDown{from{opacity:0;transform:translateY(-14px)}}
+.dox-dash i{position:relative;overflow:hidden}
+.dox-dash i.on{background:var(--surface-2)}.dox-dash i.on::after{content:"";position:absolute;inset:0;background:var(--lime);border-radius:inherit;transform-origin:left}
+.dox-dash i.cur::after{background:var(--ink)}
+.dox.in .dox-dash i.on::after{animation:dashFill .7s cubic-bezier(.2,.8,.2,1) both}
+.dox.in .dox-dash i:nth-child(2)::after{animation-delay:.12s}.dox.in .dox-dash i:nth-child(3)::after{animation-delay:.24s}.dox.in .dox-dash i:nth-child(4)::after{animation-delay:.36s}.dox.in .dox-dash i:nth-child(5)::after{animation-delay:.48s}
+.dox.stepin:not(.in) .dox-dash i.on:not(:has(+ i.on))::after{animation:dashFill .8s .1s cubic-bezier(.2,.8,.2,1) both}
+@keyframes dashFill{from{transform:scaleX(0)}}
+.dox-body>:nth-child(1){--d:.04s}.dox-body>:nth-child(2){--d:.12s}.dox-body>:nth-child(3){--d:.2s}.dox-body>:nth-child(4){--d:.28s}.dox-body>:nth-child(5){--d:.36s}.dox-body>:nth-child(6){--d:.44s}.dox-body>:nth-child(7){--d:.52s}.dox-body>:nth-child(n+8){--d:.58s}
+.dox.in{--o:.22s}
+.dox-body.anim>*{animation:xRise .75s calc(var(--d,0s) + var(--o,0s)) cubic-bezier(.2,.8,.2,1) both}
+.dox-body.anim>.dox-cue{animation:xPop .9s calc(var(--d,0s) + var(--o,0s)) cubic-bezier(.2,1.4,.4,1) both,cueFloat 7s calc(1s + var(--o,0s)) ease-in-out infinite}
+.dox-body.anim>.dox-title{animation:xFocus .9s calc(var(--d,0s) + var(--o,0s)) cubic-bezier(.2,.8,.2,1) both}
+.dox-body.anim+.dox-foot>*,.dox.in .dox-foot>*{animation:xRise .7s calc(.5s + var(--o,0s)) cubic-bezier(.2,.8,.2,1) both}
+.dox-foot>.dox-go:first-child{animation:goBreath 3.2s 1.4s ease-in-out infinite}
+.dox-body.anim+.dox-foot>.dox-go:first-child,.dox.in .dox-foot>.dox-go:first-child{animation:xRise .7s calc(.45s + var(--o,0s)) cubic-bezier(.2,.8,.2,1) both,goBreath 3.2s 1.6s ease-in-out infinite}
+@keyframes xRise{from{opacity:0;transform:translateY(22px)}}
+@keyframes xPop{from{opacity:0;transform:scale(.4)}}
+@keyframes xFocus{from{opacity:0;transform:translateY(12px) scale(.97);filter:blur(10px)}to{opacity:1;transform:none;filter:blur(0)}}
+/* the 1 to 10 scale & Choice cards arrive one after another */
+.dox-body.anim .ns-b{animation:xPop .5s cubic-bezier(.2,1.3,.4,1) both}
+.dox-body.anim .ns-b:nth-child(2){animation-delay:.03s}.dox-body.anim .ns-b:nth-child(3){animation-delay:.06s}.dox-body.anim .ns-b:nth-child(4){animation-delay:.09s}.dox-body.anim .ns-b:nth-child(5){animation-delay:.12s}.dox-body.anim .ns-b:nth-child(6){animation-delay:.15s}.dox-body.anim .ns-b:nth-child(7){animation-delay:.18s}.dox-body.anim .ns-b:nth-child(8){animation-delay:.21s}.dox-body.anim .ns-b:nth-child(9){animation-delay:.24s}.dox-body.anim .ns-b:nth-child(10){animation-delay:.27s}
+.dox-body.anim .oxc{animation:xSlide .7s cubic-bezier(.2,.8,.2,1) both}.dox-body.anim .oxc:nth-child(2){animation-delay:.08s}.dox-body.anim .oxc:nth-child(3){animation-delay:.16s}
+@keyframes xSlide{from{opacity:0;transform:translateX(40px)}}
+/* the main button glows, shines & gives under your thumb */
+.dox-go{position:relative;overflow:hidden;isolation:isolate;transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .25s;box-shadow:0 12px 28px -14px rgba(110,160,0,.85)}
+.dox-go::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(105deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.7) 50%,rgba(255,255,255,0) 70%);transform:translateX(-130%);animation:goShine 5s 1.6s ease-in-out infinite}
+.dox-foot .dox-go:not(:first-child)::after{animation:none}
+@keyframes goShine{0%{transform:translateX(-130%)}30%,100%{transform:translateX(130%)}}
+@keyframes goBreath{0%,100%{box-shadow:0 12px 28px -14px rgba(110,160,0,.85),0 0 0 0 rgba(169,232,12,.55)}50%{box-shadow:0 14px 30px -12px rgba(110,160,0,.95),0 0 0 9px rgba(169,232,12,0)}}
+.dox-go:active,.dox-go.tap-pop:active{transform:scale(.96)}
+.dox .chip,.dox-opt,.dox .ns-b,.sky-tick,.dc-tick,.dox-todo-t,.dox .oxc,.dox .btn,.dox .snk-c,.dox .tile,.dox .pm-seg .chip,.eve-row{transition:transform .16s cubic-bezier(.2,.8,.2,1),background-color .2s,border-color .2s,box-shadow .2s}
+.dox .chip:active,.dox-opt:active,.dox .ns-b:active,.sky-tick:active,.dc-tick:active,.dox-todo-t:active,.dox .oxc:active,.dox .btn:active,.dox .snk-c:active,.dox .tile:active{transform:scale(.95)}
+.tap-pop{animation:tapPop .45s cubic-bezier(.2,1.5,.4,1)}
+@keyframes tapPop{0%{transform:scale(.9)}55%{transform:scale(1.06)}100%{transform:none}}
+.tap-rip{position:fixed;z-index:200;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;pointer-events:none;background:rgba(169,232,12,.45);border:2px solid rgba(169,232,12,.9);animation:tapRip .65s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes tapRip{from{transform:scale(.3);opacity:1}to{transform:scale(5.5);opacity:0}}
+/* leaving: fade & sink rather than vanish */
+.dox.x-out{pointer-events:none;animation:doxOut .4s cubic-bezier(.4,0,.6,1) forwards}
+@keyframes doxOut{to{opacity:0;transform:scale(.97) translateY(14px)}}
+.dox.ahs.x-out{animation:ahsFadeOut .3s ease forwards}.dox.ahs.x-out .ahs-in{animation:ahsDown .3s cubic-bezier(.4,0,.6,1) forwards}
+@keyframes ahsFadeOut{to{background:rgba(0,0,0,0)}}@keyframes ahsDown{to{transform:translateY(60px);opacity:0}}
+.dox.ahs .dox-bg{display:none}
+@media (prefers-reduced-motion:reduce){.dox,.dox *,.dox *::before,.dox *::after,.imm .imm-blob,.dbg-wash{animation:none!important;transition:none!important}.tap-rip{display:none}}
 .dox-cue{font-size:44px;text-align:center;margin-top:12px}
 .dox-title{font-family:var(--display);font-style:italic;font-weight:900;text-transform:uppercase;font-size:clamp(42px,12vw,60px);line-height:.88;margin:0;text-align:center}
 .dox-sub{text-align:center;margin:0;color:var(--muted);font-weight:600;font-size:15px}
@@ -1779,6 +1848,7 @@ body.imm-on{overflow:hidden}
 .imm.out{opacity:0;transform:scale(.97);transition-duration:.3s}
 .imm-bg{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .imm-blob{position:absolute;border-radius:50%;filter:blur(40px);opacity:.75;animation:immDrift 18s ease-in-out infinite alternate}
+.imm .imm-blob.b1{background:radial-gradient(circle,var(--imm-tint) 0%,rgba(255,255,255,0) 64%)!important}.imm .imm-blob.b2{background:radial-gradient(circle,rgba(169,232,12,.35) 0%,rgba(169,232,12,0) 62%)!important}
 .imm-blob.b1{width:120vw;height:120vw;max-width:680px;max-height:680px;left:-35%;top:-20%;background:var(--imm-tint)}
 .imm-blob.b2{width:90vw;height:90vw;max-width:520px;max-height:520px;right:-30%;bottom:-15%;background:var(--lime-dim);animation-duration:24s;animation-direction:alternate-reverse}
 .imm.st-down{--imm-tint:#dfeaf3;--imm-beat:10s}
@@ -2515,6 +2585,8 @@ const MORNING=[
    asks:[{k:"todos",type:"todolist",tick:true,label:"Today's to-do list"}]}
 ];
 const ML=MORNING.length;
+// The living background behind every full-screen flow: a soft brand wash with lime & grey light drifting through it
+const DOX_BG=`<div class="dox-bg" aria-hidden="true"><span class="dbg-wash"></span><span class="imm-blob b1"></span><span class="imm-blob b2"></span><span class="imm-blob b3"></span><span class="dbg-ring"></span></div>`;
 // V9: "I've been outside & seen the sun" (Day Open) & "...seen the moon" (before sleep). Only the person ticks it, at the time they tick it:
 // nothing fills it in for them. Optional: it never blocks the flow & gives no extra credit.
 const SKY={sun:["sun_at","I've been outside & seen the sun","day_open"],moon:["moon_at","I've been outside & seen the moon","before_sleep"]};
@@ -2970,7 +3042,20 @@ const MOON=`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="
 const DUMBBELL='<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 6v4M4 4.5v7M12 4.5v7M14.5 6v4M4 8h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 const LOCK='<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="5.5" width="8" height="5.5" rx="1.2" fill="currentColor"/><path d="M3.8 5.5V4a2.2 2.2 0 014.4 0v1.5" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>';
 function toast(msg){document.querySelectorAll(".toast").forEach(x=>x.remove());const t=document.createElement("div");t.className="toast";t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),1800)}
-function render(){
+// ---------- immersive touches for full-screen flows ----------
+const RM=()=>!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+const tapKey=e=>e.tagName+[...e.attributes].filter(a=>a.name.startsWith("data-")).map(a=>a.name+"="+a.value).sort().join("|");
+document.addEventListener("pointerdown",e=>{const b=e.target.closest&&e.target.closest(".dox button,#imm button");if(!b||RM())return;
+  S._tap=tapKey(b);const r=document.createElement("span");r.className="tap-rip";r.style.left=e.clientX+"px";r.style.top=e.clientY+"px";document.body.appendChild(r);setTimeout(()=>r.remove(),700)},{passive:true});
+const ovFam=o=>(o.dataset.sk||"").split("-")[0];
+function render(){const prevOv=[...root.querySelectorAll(".dox[data-sk]")].map(o=>[o,o.scrollTop]);renderCore();
+  // The button you just tapped gets a little pop in its new state
+  if(S._tap){const k=S._tap;S._tap=null;const el=[...root.querySelectorAll(".dox button")].find(e=>tapKey(e)===k);if(el){el.classList.add("tap-pop");setTimeout(()=>el.classList.remove("tap-pop"),500)}}
+  // A full-screen that's just closed fades & sinks away rather than vanishing
+  if(!RM()){const now=new Set([...root.querySelectorAll(".dox[data-sk]")].map(ovFam)),full=!!root.querySelector(".dox:not(.ahs)");
+    prevOv.forEach(([o,y])=>{const f=ovFam(o);if(!f||now.has(f))return;if(!o.classList.contains("ahs")&&full)return; // swapped for another full-screen: let the new one arrive on its own
+      o.classList.remove("in","stepin");o.classList.add("x-out");document.body.appendChild(o);o.scrollTop=y;setTimeout(()=>o.remove(),420)})}}
+function renderCore(){
   if(S.booting){root.innerHTML=`<div class="login wrap"><img class="logo lg" src="/logo.webp" alt="Project Reset" width="800" height="580"></div>`;return}
   if(!DATA){S.session=null;root.innerHTML=S.needsSetup?setupView():S.onboard?onboardView():loginView();return}
   S.session={role:DATA.me.role,clientId:DATA.me.id};
@@ -4622,7 +4707,7 @@ const fxCueAt=(c,x)=>{const a=Number(c.at)||0,dur=(x.target||((fxProt(x).mins||[
 function immMount(){
   if(!immEl){immEl=document.createElement("div");immEl.id="imm";immEl.setAttribute("role","dialog");immEl.setAttribute("aria-modal","true");document.body.appendChild(immEl);immEl.addEventListener("click",immClick);immEl.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="imm-tdin"){e.preventDefault();immTodo("tdadd")}})}
   immEl.className="imm st-"+(IMM.g||"down");immEl.setAttribute("aria-label",IMM.item);
-  immEl.innerHTML=`<div class="imm-bg"><span class="imm-blob b1"></span><span class="imm-blob b2"></span></div><div class="imm-in" id="imm-in"></div>`;
+  immEl.innerHTML=`<div class="imm-bg"><span class="dbg-wash"></span><span class="imm-blob b1"></span><span class="imm-blob b2"></span><span class="imm-blob b3"></span></div><div class="imm-in" id="imm-in"></div>`;
   document.body.classList.add("imm-on");immDraw();requestAnimationFrame(()=>requestAnimationFrame(()=>immEl&&immEl.classList.add("in")))}
 function immUnmount(){fxMusic(null);clearInterval(immTick);immTick=null;immWake(false);const el=immEl;immEl=null;IMM=null;document.body.classList.remove("imm-on");if(!el)return;el.classList.add("out");el.classList.remove("in");setTimeout(()=>el.remove(),320)}
 function immDraw(){if(!IMM||!immEl)return;const st=OX_STATES[IMM.g]||OX_STATES.down,x=IMM,box=immEl.querySelector("#imm-in");immEl.classList.toggle("run",x.phase==="run");immEl.classList.toggle("fin",x.phase==="done");
@@ -6414,8 +6499,8 @@ function doxView(){
       +(S.doxTodo?MORNING[3].asks.map(a=>askHtml(a,l,x.wk,false)).join(""):"");foot=rv?`<button class="dox-go" data-dox="revdone">Save & close</button>`:`<button class="dox-go" data-dox="finish">Finish Day Open</button>`}
   if(i>0)foot+=`<button class="link dox-back" data-dox="back">‹ Back</button>`;
   const inC=S.doxAnim?" in":"";S.doxAnim=false;
-  return `<div class="dox st-${tint}${inC}" data-sk="dox-${s.id}" role="dialog" aria-modal="true" aria-label="Day Open">
-    <div class="dox-bg" aria-hidden="true"><span class="imm-blob b1"></span><span class="imm-blob b2"></span></div>
+  return `<div class="dox st-${tint}${inC}${anim?" stepin":""}" data-sk="dox-${s.id}" role="dialog" aria-modal="true" aria-label="Day Open">
+    ${DOX_BG}
     <div class="dox-in"><div class="dox-top"><button class="imm-x" data-dox="close" aria-label="Close & save my place">×</button><span class="dox-kick">${rv?"Changing Day Open":"Day Open"} · Step ${n} of 4</span><span style="width:42px"></span></div>
       <div class="dox-dash" aria-hidden="true">${SQ.map((q,k)=>`<i class="${k<=Math.max(i,front)?"on":""}${rev&&k===i?" cur":""}"></i>`).join("")}</div>
       <div class="dox-body${anim?" anim":""}"><span class="dox-cue" aria-hidden="true">${STEP_CUE[s.id]||""}</span><h1 class="dox-title">${title}</h1>${sub?`<p class="dox-sub">${sub}</p>`:""}${body}${S.doxErr&&!pk?`<p class="dox-err" role="alert">${esc(S.doxErr)}</p>`:""}</div>
@@ -6573,8 +6658,8 @@ function dcxView(){
     foot=done.length?`<button class="dox-go" data-dcx="finish">Finish Day Close</button>`:""}
   if(i>0||(s.id==="e3"&&sub>0))foot+=`<button class="link dox-back" data-dcx="back">‹ Back</button>`;
   const inC=S.dcxAnim?" in":"";S.dcxAnim=false;
-  return `<div class="dox st-centre${S.dcxEveScr?" eve-scr":""}${inC}" data-sk="dcx-${key}" role="dialog" aria-modal="true" aria-label="Day Close">
-    <div class="dox-bg" aria-hidden="true"><span class="imm-blob b1"></span><span class="imm-blob b2"></span></div>
+  return `<div class="dox st-centre${S.dcxEveScr?" eve-scr":""}${inC}${anim?" stepin":""}" data-sk="dcx-${key}" role="dialog" aria-modal="true" aria-label="Day Close">
+    ${DOX_BG}
     <div class="dox-in"><div class="dox-top"><button class="imm-x" data-dcx="close" aria-label="Close & save my place">×</button><span class="dox-kick">${kick}</span><span style="width:42px"></span></div>
       <div class="dox-dash" aria-hidden="true">${DC_STEPS.map((q,k)=>`<i class="${k<=Math.max(i,front)?"on":""}${rev&&k===i?" cur":""}"></i>`).join("")}</div>
       <div class="dox-body${anim?" anim":""}">${band}<span class="dox-cue" aria-hidden="true">${s.id==="e3"?DCX_TMR[sub].ic:S.dcxEveScr&&s.id==="e4"?"🌆":STEP_CUE[s.id]||""}</span><h1 class="dox-title">${title}</h1>${sb?`<p class="dox-sub">${sb}</p>`:""}${body}${S.dcxErr?`<p class="dox-err" role="alert">${esc(S.dcxErr)}</p>`:""}</div>
@@ -6666,10 +6751,11 @@ function slxView(){const d=slxDay();if(!d){S.slx=false;return ""}const l=d.log,i
     body=w?`<div class="slx-sum"><div><small>Alarm</small><b>${esc(w)}</b></div><div><small>Alarm in</small><b>${sleepUntil(w)}</b></div></div>`:"";
     if(l.moon_at)body+=`<p class="dox-note">🌙 You saw the moon at ${esc(l.moon_at)}.</p>`;
     foot=`<button class="dox-go slx-go" data-slx="scan">🎧 Play the full body scan</button><button class="dox-go" data-slx="close">Close</button><button class="link" data-slx="undo">Not asleep yet? Undo</button>`}
-  return `<div class="dox st-down slx${inC}" data-sk="slx" role="dialog" aria-modal="true" aria-label="Sleep">
-    <div class="dox-bg" aria-hidden="true"><span class="imm-blob b1"></span><span class="imm-blob b2"></span></div>
+  const sk=l.e5?"done":"ready",anim=S.slxLast!==sk;S.slxLast=sk;
+  return `<div class="dox st-down slx${inC}${anim?" stepin":""}" data-sk="slx" role="dialog" aria-modal="true" aria-label="Sleep">
+    ${DOX_BG}
     <div class="dox-in"><div class="dox-top"><button class="imm-x" data-slx="close" aria-label="Close">×</button><span class="dox-kick">Sleep${d.last?" · last night":""}</span><span style="width:42px"></span></div>
-      <div class="dox-body anim"><span class="dox-cue" aria-hidden="true">${cue}</span><h1 class="dox-title">${title}</h1><p class="dox-sub">${sub}</p>${body}${S.slxErr?`<p class="dox-err" role="alert">${esc(S.slxErr)}</p>`:""}</div>
+      <div class="dox-body${anim||inC?" anim":""}"><span class="dox-cue" aria-hidden="true">${cue}</span><h1 class="dox-title">${title}</h1><p class="dox-sub">${sub}</p>${body}${S.slxErr?`<p class="dox-err" role="alert">${esc(S.slxErr)}</p>`:""}</div>
       <div class="dox-foot">${foot}</div></div></div>`}
 function slxClick(b){const a=b.dataset.slx,d=slxDay();S.slxErr="";if(!d)return;const l=d.log,put=(k,v)=>saveEdit(d.c.id,d.dk,k,v);
   if(a==="open"||a==="list"){S.slx=true;S.dox=false;S.dcx=false;S.mlxOpen=false;S.slxAlarm=false;S.xAnim=true;window.scrollTo(0,0);return render()}
@@ -6757,8 +6843,8 @@ function mlxView(){
     body=`${e?doxCard(nm+" logged at "+esc(e.at),`${esc(e.t||"")} · ${Number(e.protein)||0}g protein`):""}`;
     foot=`<button class="dox-go" data-mlx="walkstart">Start my walk</button><button class="link" data-mlx="later">I'll walk later</button><button class="link" data-mlx="nowalk" data-v="post">Post-workout meal: no walk needed</button><button class="link" data-mlx="nowalk" data-v="final">Final meal today: no walk needed</button>`}
   const inC=S.mlxAnim?" in":"";S.mlxAnim=false;
-  return `<div class="dox st-${tint}${inC}" data-sk="mlx-${M.stage}${pk?"-pick":""}" role="dialog" aria-modal="true" aria-label="${nm}">
-    <div class="dox-bg" aria-hidden="true"><span class="imm-blob b1"></span><span class="imm-blob b2"></span></div>
+  return `<div class="dox st-${tint}${inC}${anim?" stepin":""}" data-sk="mlx-${M.stage}${pk?"-pick":""}" role="dialog" aria-modal="true" aria-label="${nm}">
+    ${DOX_BG}
     <div class="dox-in"><div class="dox-top"><button class="imm-x" data-mlx="close" aria-label="Close & save my place">×</button><span class="dox-kick">${nm} · Step ${i+1} of ${steps.length}</span><span style="width:42px"></span></div>
       <div class="dox-dash" aria-hidden="true">${steps.map((q,k)=>`<i class="${k<=i?"on":""}"></i>`).join("")}</div>
       <div class="dox-body${anim?" anim":""}"><span class="dox-cue" aria-hidden="true">${cue}</span><h1 class="dox-title">${title}</h1>${sub?`<p class="dox-sub">${sub}</p>`:""}${body}${S.mlxErr&&!pk?`<p class="dox-err" role="alert">${esc(S.mlxErr)}</p>`:""}</div>
@@ -6873,7 +6959,7 @@ function stxAsk(item,secs){if(!DOX()||!isStepTask(item))return;const x=curCtx();
 const stepsFmt=n=>Number(n||0).toLocaleString("en-GB");
 function stxView(){const x=curCtx(),cur=Number(x.log.steps)||0,t=Number(x.wk.steps)||0,T=S.stx,inC=S.xAnim?" in":"";S.xAnim=false;
   const v=T.v===""||T.v==null||isNaN(Number(T.v))?"":Math.round(Number(T.v)),show=v===""?cur:v,pc=t?Math.min(100,Math.round(show/t*100)):0;
-  return `<div class="dox st-centre stx${inC}" data-sk="stx" role="dialog" aria-modal="true" aria-label="Log your steps"><div class="dox-bg" aria-hidden="true"><span class="imm-blob b1"></span><span class="imm-blob b2"></span></div>
+  return `<div class="dox st-centre stx${inC}" data-sk="stx" role="dialog" aria-modal="true" aria-label="Log your steps">${DOX_BG}
     <div class="dox-in"><div class="dox-top"><button class="imm-x" data-stx="skip" aria-label="Not now">×</button><span class="dox-kick">${esc(T.item)}${T.secs?" · "+durTxt(T.secs):""}</span><span style="width:42px"></span></div>
       <div class="dox-body${inC?" anim":""}"><span class="dox-cue" aria-hidden="true">👟</span><h1 class="dox-title">Log your steps.</h1><p class="dox-sub">Check your phone or watch & put in today's total so far.</p>
         <div class="dox-card mlx-water"><span class="dox-lbl">Today's steps</span><b class="mlx-wv stx-v">${stepsFmt(show)}${t?` <span>of ${stepsFmt(t)}</span>`:""}</b>${t?`<span class="pst-dcb"><i class="stx-bar" style="width:${pc}%;background:${PST_COL.steps}"></i></span>`:""}<small class="muted stx-was">${v!==""&&v!==cur?`Was ${stepsFmt(cur)}${v>cur?` · +${stepsFmt(v-cur)}`:""}`:""}</small></div>
