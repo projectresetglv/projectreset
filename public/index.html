@@ -1601,6 +1601,13 @@ body.dox-on .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top,0px))}
 .pst-arr{color:var(--muted);font-weight:800}
 .pst-tot{border-left:1px solid var(--line);padding-left:12px;text-align:right}
 .pst-sleep.has .pst-tot b{color:var(--green-ink)}
+.sky-tick{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;border-radius:16px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer;margin:2px 0 8px}
+.sky-tick b{display:block;font-weight:800;font-size:15px;line-height:1.25}.sky-tick small{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-top:2px}.sky-tick>span:nth-child(2){flex:1}
+.sky-tick i{font-style:normal;font-size:22px}.sky-box{flex:none;width:30px;height:30px;border-radius:9px;border:2px solid var(--ink);display:grid;place-items:center;background:var(--bg)}
+.sky-tick.on{background:var(--lime)}.sky-tick.on small{color:var(--ink)}.sky-tick.on .sky-box{background:var(--night)}.sky-box svg{width:18px;height:18px}.sky-box path{stroke:var(--lime)}
+.dc-sug{border-radius:14px;background:var(--surface);padding:12px 14px;display:flex;flex-direction:column;gap:3px;margin:10px 0 4px}.dc-sug b{font-size:16px}.dc-sug span{font-size:14px}
+.dc-rem{display:flex;gap:18px;flex-wrap:wrap}
+.dox-todo-t{display:flex;align-items:center;justify-content:space-between;width:100%;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);font:700 15px var(--body);color:var(--ink);cursor:pointer;margin-top:10px;text-align:left}.dox-todo-t small{font-weight:600;color:var(--muted);margin-left:6px}.dox-todo-t b{font-size:20px}
 .dc-tick{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:18px 16px;border-radius:20px;border:2px solid var(--ink);background:var(--lime);color:var(--ink);cursor:pointer;margin-top:6px;box-shadow:0 14px 30px -20px var(--green-ink);transition:transform .12s ease}
 .dc-tick:active{transform:scale(.98)}
 .dc-tick b{display:block;font-family:var(--display);font-style:italic;font-weight:900;text-transform:uppercase;font-size:22px;line-height:1}
@@ -2278,7 +2285,7 @@ const resetSenses=n=>(RESET_TOOLS.find(r=>r[0]===n)||[0,[]])[1];
 const PHASES=[
   {id:"morning",name:"Day Open",goal:"Be in this moment",intro:"Do this before anything else: Wake, switch on, eat, then review your list. Four steps."},
   {id:"day",name:"Your day",goal:"Eat from your list",intro:"Nothing to tick. Eat from your food list and move when you can."},
-  {id:"evening",name:"Day Close",goal:"Be in this moment",intro:"Do this once your active day is done, before you switch off for the evening. Four steps."}
+  {id:"evening",name:"Day Close",goal:"Be in this moment",intro:"Do this once your main tasks are done, not at bedtime. Four steps."}
 ];
 // Morning brain targets (from Ellis's Loom: the morning action should hit all of these)
 const BRAIN=[["motor","Motor cortex"],["brainstem","Brainstem arousal"],["basal","Basal ganglia"],["circadian","Circadian rhythm"]];
@@ -2292,9 +2299,9 @@ const INFO={
   "Tidying":"Steady, simple movement with a clear finish. Good for holding your centre when you need to stay switched on but calm.",
   "Journalling":"Get what's in your head onto paper. It settles your thinking without switching you off completely.",
   "Admin":"Emails, planning, life admin. Focused but calm work that keeps you centred.",
-  "Morning sunlight":"Get daylight on your face this morning, ideally 10 minutes or more outside without sunglasses. Morning light is one of the strongest signals for your body clock.",
+  "Morning sunlight":"Get daylight on your face after waking, ideally 10 minutes or more outside without sunglasses. Light early in your day is one of the strongest signals for your body clock.",
   "Walk after a meal":"An easy walk within 30 minutes of eating. It helps your body use the meal and keeps your energy steady.",
-  "Evening moonlight":"Step outside for a few minutes this evening. Low, natural evening light tells your body the day is ending and helps you wind down.",
+  "Evening moonlight":"Step outside for a few minutes before sleep. Low, natural light at the end of your day tells your body the day is ending and helps you wind down.",
   "Walk or cardio (over 100 BPM)":"Both must get your heart rate over 100 BPM, outside if you can. A brisk walk, a jog, a bike or a row all count.",
   "Cold therapy":"A cold shower or a plunge. Start with 30 seconds and build up. Breathe slow through the nose.",
   "Sauna":"10 to 20 minutes. Drink water before and after.",
@@ -2316,13 +2323,13 @@ const INFO={
   "Cardio (over 100 BPM)":"A run, bike, row or brisk cardio that gets your heart rate over 100 BPM.",
   targets:"Ellis's full explainer is coming. The short version: These three are all you have to stick to, over everything else. Your steps will feel high, your protein higher than you expect, and your water higher than you expect (yes, you'll pee more). There's a reason for each one. You can eat what you want and do what you want around them, but you hit these three every day.",
   day_summary:"A few words or lines for no one but you to see. Externalising the day helps your brain to process & organise in full, leading to more availability to signal full rest & recovery ahead of tomorrow.",
-  am_walk:"Your morning walk is a must, every day. Get outside and walk briskly enough to get your heart rate over 100 BPM. It wakes your body up, sets your body clock and gets your steps started.",
-  am_water500:"Drink 500ml of water as soon as you're up. You've gone all night without any, and rehydrating first thing lifts your energy and focus.",
-  am_outside:"Get outside within 30 minutes of waking, even if it's cloudy. Natural light early in the day sets your body clock, so you feel alert now and sleepy tonight.",
+  am_walk:"Your walk after waking is a must, every day. Get outside and walk briskly enough to get your heart rate over 100 BPM. It wakes your body up, sets your body clock and gets your steps started.",
+  am_water500:"Drink 500ml of water as soon as you're up. You've gone hours without any while you slept, and rehydrating first thing lifts your energy and focus.",
+  am_outside:"Get outside within 30 minutes of waking, even if it's cloudy. Natural light early in the day sets your body clock, so you feel alert now and sleepy at bedtime.",
   am_lights:"Put the lights on bright when you get up. Bright light tells your brain it's daytime and raises your alertness.",
-  am_sun:"Get daylight on your face this morning, ideally 10 minutes or more outside without sunglasses. Morning light is one of the strongest signals for your body clock.",
+  am_sun:"Get daylight on your face after waking, ideally 10 minutes or more outside without sunglasses. Light early in your day is one of the strongest signals for your body clock.",
   am_phone:"Keep the lights bright and your phone out of reach for the first part of your day, so you start it on your terms, not on notifications.",
-  am_meal1:"Meal 1 eaten, or ready to eat, within 90 minutes of waking. Eating early keeps your energy steady through the morning.",
+  am_meal1:"Meal 1 eaten, or ready to eat, within 90 minutes of waking. Eating early keeps your energy steady through the first part of your day.",
   am_shower:"Showered, dressed and ready, so your body and brain know the day has started.",
   am_ff:"Your body should feel switched on: Temperature up, breathing heavy, adrenaline spiked. That's your action doing its job.",
   am_rehydrate:"Drink water as you bring it down. Your action used it up.",
@@ -2331,13 +2338,13 @@ const INFO={
   rules:"Your targets, your meals built the Project Reset way, your walk blocks and your training. Be honest, it's only for you.",
   para:"Eating when you're calm (parasympathetic) means you digest properly. If you're wired or rushed, take a few minutes to bring it down first.",
   ready:"A walk within 30 minutes of eating helps your body use the meal and keeps your energy steady.",
-  pm_moon:"Step outside for a few minutes this evening. Low, natural evening light tells your body the day is ending and helps you wind down.",
-  pm_lights:"Dim the lights or turn them off for the last part of your evening. Bright light at night keeps your brain switched on and pushes back sleep.",
-  pm_phone:"Put your phone away, out of reach. Screens and notifications at night keep your nervous system switched on.",
-  pm_dim:"Dim the lights and put your phone away for the last part of your evening. Bright light and screens at night keep your brain switched on and push back sleep.",
+  pm_moon:"Step outside for a few minutes before sleep. Low, natural light at the end of your day tells your body the day is ending and helps you wind down.",
+  pm_lights:"Dim the lights or turn them off for the last part of your day. Bright light late on keeps your brain switched on and pushes back sleep.",
+  pm_phone:"Put your phone away, out of reach. Screens and notifications before sleep keep your nervous system switched on.",
+  pm_dim:"Dim the lights and put your phone away for the last part of your day. Bright light and screens late on keep your brain switched on and push back sleep.",
   pm_meal:"Your final meal eaten, or prepped and ready. Being fed and watered is one of the biggest signals to your nervous system that it's safe to rest.",
   pm_shower:"Shower and change into comfortable clothes to mark the end of your day.",
-  meal_plan:"Build each meal around a protein, then add fruit or veg and a fat. Carbs only go in two meals: Pre-workout carbs in the meal before you train, and evening carbs in your evening meal. Plan as many meals as you need, up to 5. Your last meal of the day is your evening meal: Being fed is one of the biggest signals that calms your nervous system before sleep.",
+  meal_plan:"Build each meal around a protein, then add fruit or veg and a fat. Carbs only go in two meals: Pre-workout carbs in the meal before you train, and carbs in your final meal. Plan as many meals as you need, up to 5. Your last meal of the day is your final meal: Being fed is one of the biggest signals that calms your nervous system before sleep.",
   pre:"Your pre-workout meal (protein and carbs, at least an hour before) and a 5 to 10 minute warm up. Tick this once both are done.",
   workout:"Follow your session from the workout library, or your own workout.",
   base:"Bring yourself back down after training before your post-workout meal: Release tension, walk and breathe, cool down, then reverse your set up. Tick the four steps as you go."
@@ -2422,7 +2429,7 @@ const fvMissing=f=>[!(f&&(f.fruit||[]).length)&&"fruit",!(f&&(f.veg||[]).length)
 const roleOk=(c,ctx)=>!c.role||(c.role==="pre"?!!(ctx.pre||ctx.post):c.role==="evepost"?!!(ctx.eve||ctx.post):!!ctx[c.role]);
 // why a tab is shut for this meal, or "" if it's open
 function catBlock(c,f,ctx){
-  if(!roleOk(c,ctx))return c.role==="pre"?"Pre and post workout only":"Evening & post-workout only";
+  if(!roleOk(c,ctx))return c.role==="pre"?"Pre and post workout only":"Final & post-workout meals only";
   if(c.role&&hasFats(f))return "Not with fats";
   if(c.k==="fat"&&hasCarbs(f))return "Not with carbs";
   return "";
@@ -2436,12 +2443,12 @@ function foodPicker(key,slot,foods,dis,ctx){
     ${guideLink("nutrition","View the Nutrition Guide")}
     <ul class="meal-rules">
       <li>Fruit &amp; veg at least ${FV_MIN} times a day, no max. Start meals with fruit or a light appetiser like soup.</li>
-      ${ctx.pre?`<li>Pre-workout meal: Carbs from the pre-workout list, to fuel your session and promote glycogen use.</li>`:ctx.post?`<li>Post-workout meal: Carbs allowed, to restore your glycogen.</li>`:ctx.eve?`<li>Evening meal: Carbs allowed.</li>`:`<li>No carbs in this meal. Carbs are only for your evening, pre-workout and post-workout meals.</li>`}
+      ${ctx.pre?`<li>Pre-workout meal: Carbs from the pre-workout list, to fuel your session and promote glycogen use.</li>`:ctx.post?`<li>Post-workout meal: Carbs allowed, to restore your glycogen.</li>`:ctx.eve?`<li>Final meal: Carbs allowed.</li>`:`<li>No carbs in this meal. Carbs are only for your final, pre-workout & post-workout meals.</li>`}
       ${ctx.pre||ctx.eve||ctx.post?`<li>Carbs or fats, never both in the same meal.</li>`:""}
     </ul>
   </div>`;
 }
-const NN_LIST=["Walk before Meal 1","Steps spread through the day","Morning sunlight","Evening walk & moonlight","Breathwork","Protein every meal","Fruit & veg every meal","Water & salt","No caffeine after 1pm","Reset every 90 mins","Phone off 1hr before bed"];
+const NN_LIST=["Walk before Meal 1","Steps spread through the day","Sunlight after waking","Walk & moonlight before sleep","Breathwork","Protein every meal","Fruit & veg every meal","Water & salt","No caffeine after 1pm","Reset every 90 mins","Phone off 1hr before bed"];
 const MEAL1_TAGS=["Protein","Fruit / veg","No carbs","No added sugar"];
 // Workout library (from the Evolve page). The PDFs get attached to these.
 // For launch, clients log their own workout. The PDF library (female, male, home) comes back here when it's ready.
@@ -2449,9 +2456,9 @@ const WORKOUTS=[["Your workout",["My own workout"]]];
 // Ellis's Process (18/11): Day Open and Day Close, five steps each. The bit in between is theirs, with the Tracker.
 // Music prompts: not tracked, just a nudge at the right moment
 const MUSIC={
-  up:["Your morning soundtrack","Put on music that lifts you while you get your heart rate up."],
+  up:["Your wake-up soundtrack","Put on music that lifts you while you get your heart rate up."],
   centre:["Your working soundtrack","Working? Put on music that keeps you steady and focused."],
-  down:["Your evening soundtrack","Slow, calm music, or none at all."],
+  down:["Your wind-down soundtrack","Slow, calm music, or none at all."],
   train:["Your workout soundtrack","Switch your music as you start your set up: Whatever drives you. Then switch it again when you close the workout."]
 };
 const musicCue=k=>MUSIC[k]?`<div class="music-cue"><span aria-hidden="true">🎵</span><span><b>${esc(MUSIC[k][0])}</b>${esc(MUSIC[k][1])}</span></div>`:"";
@@ -2499,15 +2506,29 @@ const oxyArrow=g=>g==="up"?"↑":g==="centre"?"→":"↓";
 const oxyOf=log=>Array.isArray(log.oxygen)?log.oxygen:[];
 const MORNING=[
   {id:"m1",title:"Wake up",cue:["up","Do something hard upon waking."],text:["Mark the time you got out of bed"],
-   asks:[{k:"woke_at",type:"time",label:"What time did you get out of bed?",req:l=>!!l.woke_at,reqMsg:"Add the time you woke up"},{k:"_intent",type:"lastintent"}]},
-  {id:"m2",title:"Switch the system on",cue:["up","Get your heart rate up."],text:["Do what you planned last night, then tap it"],
+   asks:[{k:"woke_at",type:"waketap",label:"Up at",req:l=>!!l.woke_at,reqMsg:"Tap I'm awake"},{k:"_intent",type:"lastintent"}]},
+  {id:"m2",title:"Switch the system on",cue:["up","Get your heart rate up."],text:["Do what you planned at Day Close, then tap it"],
    asks:[{k:"_oxy_am",type:"oxypick",from:"am",only:"up",plan:"tmr_up",label:"Your action to get your heart rate up",req:l=>oxyOf(l).some(o=>o.from==="am"),reqMsg:"Tap it once you've done it"},{k:"_music",type:"music",m:"up"}]},
   {id:"m3",title:"Meal 1",text:["Before you eat, rate your zone: You want to be in rest and digest","Eat Meal 1 within 90 minutes of waking, from your food list","Log it in Meals with its protein, then come back here"],
    asks:[{k:"am_state",type:"rating",arousal:true,eat:true,aim:"calm",label:"Before you eat: Rate your zone, 1 to 10",req:l=>!!l.am_state,reqMsg:"Rate your zone before you eat"},{k:"_eatready",type:"eatready"},{k:"_meal1",type:"logmeal1",req:l=>(l.food_entries||[]).length>0||!!l.meal1_done,reqMsg:"Log Meal 1 in Meals"},{k:"_go_food",type:"golink",go:"food",title:"Not sure what to eat?",text:"Anything from your food list. Have as much as you need.",btn:"See the list"}]},
-  {id:"m4",title:"Your subconscious",region:"Prefrontal cortex",text:["Set your Day Close time: when your main tasks will be done","Review your to-do list from last night, and add anything new"],
+  {id:"m4",title:"Set your Day Close",region:"Prefrontal cortex",text:["Set your Day Close time: when your main tasks will be done","Your to-do list, if you want it"],
    asks:[{k:"todos",type:"todolist",tick:true,label:"Today's to-do list"}]}
 ];
 const ML=MORNING.length;
+// V9: "I've been outside & seen the sun" (Day Open) & "...seen the moon" (before sleep). Only the person ticks it, at the time they tick it:
+// nothing fills it in for them. Optional: it never blocks the flow & gives no extra credit.
+const SKY={sun:["sun_at","I've been outside & seen the sun","day_open"],moon:["moon_at","I've been outside & seen the moon","before_sleep"]};
+function skyTick(k,l,attr){const [f,label]=SKY[k],on=!!l[f];
+  return `<button class="sky-tick${on?" on":""}" ${attr} data-v="${k}" aria-pressed="${on}"><span class="sky-box" aria-hidden="true">${on?TICK:""}</span><span><b>${label}</b><small>${on?"Ticked at "+esc(l[f]):"Only tick it when you have."}</small></span><i aria-hidden="true">${k==="sun"?"☀️":"🌙"}</i></button>`}
+const skyEdits=(k,l)=>{const [f,,ctx]=SKY[k];return l[f]?[[f,""],[f.replace("_at","_from"),""]]:[[f,nowHHMM()],[f.replace("_at","_from"),ctx]]};
+// Day Close (V9): after the review, rate your state, then carry on or pick a Choice for whatever's next. No forced Turn It Down.
+const DC_SUGGEST=v=>v>=7?["down","You're switched on.","Want to come down before what's next? Start with Turn It Down. Happy where you are? Carry on."]
+  :v>=4?["centre","You're centred.","You don't need a Choice. Carry on when you're ready, or pick one if it'll help with what's next."]
+  :["up","You're in rest & digest.","Training or something that needs energy next? Turn It Up can lift you. Winding down? You're already there."];
+function dcChoicesHtml(l,v){const [g0,h,t]=DC_SUGGEST(v),cur=S.dcCat||g0,G=OXYGEN.find(g=>g.g===cur)||OXYGEN[0],dn=oxyOf(l).filter(o=>o.from==="dc");
+  return `<div class="dc-sug"><b>${h}</b><span>${t}</span></div>${dn.length?`<div class="dox-ok">${TICK} ${esc(dn.map(o=>o.item+(o.secs?" · "+durTxt(o.secs):"")+" at "+o.at).join(", "))}</div>`:""}
+    <div class="pm-find"><span class="dox-lbl">${dn.length?"Want another? Pick one":"Pick a Conscious Choice (optional)"}</span><div class="pm-seg">${["up","centre","down"].map(k=>OXYGEN.find(g=>g.g===k)).filter(Boolean).map(g=>`<button class="chip" data-dcx="cat" data-v="${g.g}" aria-pressed="${g.g===cur}">${esc(g.name)}${g.g===g0?" ★":""}</button>`).join("")}</div>
+    ${oxCardRow(G,oxyOf(l),it=>`data-dcx="downgo" data-v="${esc(it)}" data-g="${G.g}"`,"dcx-"+G.g)}<p class="dox-note">★ suggested for where you are now.</p></div>`}
 // Visual cues for each step
 const STEP_CUE={m1:"⏰",m2:"🫀",m3:"🍽️",m4:"📝",e0:"✅",e1:"📊",e2:"🧠",e3:"📅",e4:"🌗",e5:"📵"};
 // Planning tomorrow's food is required: at least MIN_MEALS meals, from a meal plan or picked from favourites.
@@ -2530,7 +2551,7 @@ function tmrMealIssues(m,role,eve,train){const its=m.items||[],has=k=>its.some(n
   if(role){const nm=role==="pre"?"pre-workout":"post-workout";if(!c)out.push(`Your ${nm} meal needs carbs`);if(f)out.push(`Keep fats out of your ${nm} meal`);return out}
   if(c&&f)out.push("Carbs & fats in the same meal: take one out");
   if(has("pcarbs"))out.push(train?"Pre & post workout carbs only go in the meals before & after training":"Pre & post workout carbs are for training days only");
-  else if(has("ecarbs")&&!eve)out.push(train?"Carbs only go in your pre & post-workout meals & your evening meal":"On a rest day, carbs only go in your evening meal");
+  else if(has("ecarbs")&&!eve)out.push(train?"Carbs only go in your pre & post-workout meals & your final meal":"On a rest day, carbs only go in your final meal");
   return out}
 const mealsPlanned=l=>{const pl=l.tmr_mmode!=="favs"&&l.tmr_mplan&&mplansOf().find(p=>p.id===l.tmr_mplan);if(pl?planMealsN(pl)<MIN_MEALS:(l.tmr_favs||[]).filter(id=>favById(id)).length<MIN_MEALS)return false;return !tmrTraining(l)||tmrRolesOk(l)};
 const mealsPlanMsg=l=>{const pl=l.tmr_mmode!=="favs"&&l.tmr_mplan&&mplansOf().find(p=>p.id===l.tmr_mplan),n=(l.tmr_favs||[]).filter(id=>favById(id)).length;
@@ -2558,7 +2579,7 @@ const EVENING=[
   {id:"e2",title:"Clear your subconscious",region:"Prefrontal cortex",text:["Review your to-do list","Summarise your day, or mark it done if you journal elsewhere"],
    asks:[{k:"todos",type:"todolist",tick:true,label:"Today's to-do list"},{k:"day_summary",type:"textarea",label:"Summarise your day",info:"day_summary"},{k:"journal_else",type:"confirm",label:"Journalled elsewhere"}]},
   {id:"e3",title:"Tomorrow",region:"Prefrontal cortex",cue:["set","Plan tomorrow."],text:["Set your alarm, then see what time to be in bed by","Your intention & how you'll get your heart rate up first thing","Training or rest, what you'll eat & your to-do list"],asks:TMR_ASKS},
-  {id:"e5",title:"Be present",phone:true,region:"Amygdala · Insula · Locus coeruleus · Hypothalamus",cue:["down","Bring it down for the evening."],text:["Phone away 📵 Be fully present for the rest of your evening","Pick something to bring it down, then rate where you are"],asks:WIND_ASKS}
+  {id:"e5",title:"Be present",phone:true,region:"Amygdala · Insula · Locus coeruleus · Hypothalamus",cue:["down","Bring it down before sleep."],text:["Phone away 📵 Be fully present for the rest of your day","Pick something to bring it down, then rate where you are"],asks:WIND_ASKS}
 ];
 // Day Zero: the setup night after a new client signs up.
 const bothPlanned=l=>(l.tmr_up||[]).length>0;
@@ -2572,7 +2593,7 @@ const ZERO=[
    asks:[{k:"tmr_up",type:"oxyplan",g:"up",label:"First thing: What will you do to oxygenate your body and get your heart rate up?",req:l=>(l.tmr_up||[]).length>0,reqMsg:"Pick how you'll get your heart rate up"},
      {k:"intentions",type:"textarea",label:"Set your intention for tomorrow",info:"intentions",req:l=>!!String(l.intentions||"").trim(),reqMsg:"Set your intention"},
      {k:"tmr_todos",type:"todolist",label:"Your to-do list for tomorrow",text:"Just for you. Anything you want to get done."}]},
-  {id:"e3",title:"Tonight",region:"Amygdala · Insula · Locus coeruleus · Hypothalamus",cue:["down","This is about now. Bring it down for sleep."],text:["Set your alarm, then when you're going to sleep","Pick what you'll do to bring it down, then rate where you are"],
+  {id:"e3",title:"Before sleep",region:"Amygdala · Insula · Locus coeruleus · Hypothalamus",cue:["down","This is about now. Bring it down for sleep."],text:["Set your alarm, then when you're going to sleep","Pick what you'll do to bring it down, then rate where you are"],
    asks:[{k:"tmr_wake",type:"wake",nobed:true,label:"Set your alarm: Now tomorrow's planned, what time do you need to get up to get it all done?",req:l=>!!l.tmr_wake,reqMsg:"Set your alarm"},{k:"tmr_bed",type:"time",label:"What time are you going to sleep?"},
      {k:"_oxy_pm",type:"oxypick",from:"pm",only:"down",label:"What will you do to bring it down?",req:l=>oxyOf(l).some(o=>o.from==="pm"),reqMsg:"Tap what you'll do"},
      {k:"pm_state",type:"rating",arousal:true,aim:"calm",label:"Rate your zone before bed, 1 to 10"}]}
@@ -2603,7 +2624,7 @@ function planIssue(f,ctx){
   if(!foodsCount(f))return "";
   if(hasCarbs(f)&&hasFats(f))return "Carbs and fats in the same meal: Remove one";
   if((f.pcarbs||[]).length&&!ctx.pre)return "Pre-workout carbs only go in your pre-workout meal";
-  if((f.ecarbs||[]).length&&!(ctx.eve||ctx.post))return "Carbs only go in your evening and post-workout meals";
+  if((f.ecarbs||[]).length&&!(ctx.eve||ctx.post))return "Carbs only go in your final & post-workout meals";
   return "";
 }
 const planFvN=log=>fvCount(planFoodsOf(log).filter(f=>foodsCount(f)));
@@ -2614,7 +2635,7 @@ function planProblems(log){
   if(!plan.some(f=>foodsCount(f)))return["Plan your meals for tomorrow"];
   plan.forEach((f,i)=>{const p=planIssue(f,planCtx(log,i+1));if(p)out.push("Meal "+(i+1)+": "+p.charAt(0).toLowerCase()+p.slice(1))});
   const fv=planFvN(log);if(fv<FV_MIN)out.push(`Fruit & veg: ${fv} of ${FV_MIN} a day so far, add ${FV_MIN-fv} more`);
-  if(!hasEveningMeal(log))out.push("Plan at least 2 meals: Your last one is your evening meal");
+  if(!hasEveningMeal(log))out.push("Plan at least 2 meals: Your last one is your final meal");
   return out;
 }
 // today's meals, to copy into tomorrow's plan
@@ -2854,15 +2875,15 @@ const CONTENT=[
     "Imagine yourself as an electrical gadget. Lots of jobs are hardwired into it, all running off a circuit board powered by a hybrid battery. The battery's power is pinnacle to the smooth running of the circuit board.",
     "The battery can never be fully charged in 1 go. It takes consistent, consecutive days. That's a flaw, because the gadget is needed every day.",
     "#Fully charged",
-    "Fully capable of every job, done efficiently with power to spare, so 1 night on charge & you can do the same again tomorrow. Jobs done well actually add to the battery, because a hybrid is self charging when the circuit board sends off enough positive energy.",
+    "Fully capable of every job, done efficiently with power to spare, so 1 sleep on charge & you can do the same again tomorrow. Jobs done well actually add to the battery, because a hybrid is self charging when the circuit board sends off enough positive energy.",
     "#Half charged",
-    "Half capable. Doing half the jobs, or all of them poorly. By the end of the day the battery is flat, 1 night's charge repeats the same, & functionality drops until the battery burns out completely.",
+    "Half capable. Doing half the jobs, or all of them poorly. By the end of the day the battery is flat, 1 sleep's charge repeats the same, & functionality drops until the battery burns out completely.",
     "This whole time you've been thinking the jobs need changing or the circuit board is broken. Until the battery can fully recharge, fixing either only works for so long.",
     ">It's the battery that needed a full factory R.E.S.E.T."
   ]}
 ];
 const LETTERS=[["R","Recovering from stress adequately & having higher resilience to stress in the first place"],["E","Nourishing correctly so your energy systems don't need to rely on the CNS for energy"],["S","Movement to regulate the body & brain"],["E","Training to regulate the use of energy"],["T","The heartbeat the CNS relies on most. The consistency that allows the change."]];
-const TOOLKIT=[["Get started","Your morning, daytime & evening"],["Eat","Food","eat"],["Steps","Hitting your daily number","steps"],["Evolve","Workouts","evolve"],["Recharge","Reset picks","recharge"],["Mindset","A hard day"],["My space","Planning"]];
+const TOOLKIT=[["Get started","Your day, from waking to sleep"],["Eat","Food","eat"],["Steps","Hitting your daily number","steps"],["Evolve","Workouts","evolve"],["Recharge","Reset picks","recharge"],["Mindset","A hard day"],["My space","Planning"]];
 
 
 const NN=[
@@ -2878,7 +2899,7 @@ const NN=[
   {id:"meal_timing",p:"eat",name:"Meal volume & timings",desc:"Meal 1 eaten within 90 minutes of waking & then after aim to eat evenly spread every 3-4hrs through the day totalling you to 4-5 meals minimum daily."},
   {id:"protein",p:"eat",name:"Protein",desc:"Protein at every meal. 4-5x daily in large portions. With the largest amount in your 1st & last meal of the day."},
   {id:"portion",p:"eat",name:"Portion size & restrictions",desc:"Avoid high carbs in the same meal with high fat. Both are welcome in any amount so long as protein is always on the plate but never all 3 combined. Protein has no restriction in size for any meal."},
-  {id:"no_carbs_m1",p:"eat",name:"No carbs meal 1",desc:"No carbohydrates at Meal 1. Only protein, fats & fruit or veg. The only exception is if you lift weights early in the morning. But if possible avoid AM lifting workouts regardless."},
+  {id:"no_carbs_m1",p:"eat",name:"No carbs meal 1",desc:"No carbohydrates at Meal 1. Only protein, fats & fruit or veg. The only exception is if you lift weights soon after waking. But if possible avoid lifting soon after waking regardless."},
   {id:"water_salt",p:"eat",name:"Water & salt",desc:"Drink 500ml of water when you wake up & with every meal driving you to your targeted amount. Salt added to every meal possible, especially containing carbs."},
   {id:"fruit_veg",p:"eat",name:"Fruit & veg",desc:"As much & as often as you like with & between meals when hungry, stressed or low on energy. First & last meal must have 1 fruit or veg or both. Minimum is at least 3 times a day of each."},
   {id:"carbs_train",p:"eat",name:"Carbs on days you train. Fats on days you don't.",desc:"Create a training day focused meal plan & a non training day plan to align with this."},
@@ -2910,7 +2931,7 @@ const PILLARS=[
     "But this is where Project Reset comes in to hold you to a standard of living which you are missing. This standard of living is what leads you to reaching your goals for the future, allowing you to apply this standard to your own bespoke plan.",
     ">Each of the non negotiables WILL link into your daily tracker either directly or indirectly. Understanding each one will lead to higher impact on the task itself & lead to greater result."],
    extra:["#The Reset menu","Add any of these to your Day list from Regulation tools. Use one every 90 minutes, or whenever you need it.",
-    ["Breathwork: Slow nasal breathing, exhale longer than the inhale. Ideal in the morning, at the end of the day, when energy is low or after sitting at a desk.","Meditation: 5 to 10 minutes, sat or lying still, with one point of focus: Your breath, a word or a count.","Breath movement (Yoga / Pilates / Movement drill): Any style, 15 minutes or more. Movement paired with breath, not a workout.","Nasal walk: A walk outside, breathing through the nose only, no headphones.","Heat (Sauna / Steam / Hot bath): 15 to 20 minutes, if you have access.","Massage: Any form. Self, partner or booked.","Cold therapy (Sea dip / Cold shower / Cold plunge): Start at 3 minutes & add 30 seconds each week.","Time out: 15 minutes of something you enjoy.","Journalling","Grounding: Bare feet on grass, sand or earth, 10 minutes or more.","Sun exposure","Brain training"]]},
+    ["Breathwork: Slow nasal breathing, exhale longer than the inhale. Ideal after waking, at the end of your day, when energy is low or after sitting at a desk.","Meditation: 5 to 10 minutes, sat or lying still, with one point of focus: Your breath, a word or a count.","Breath movement (Yoga / Pilates / Movement drill): Any style, 15 minutes or more. Movement paired with breath, not a workout.","Nasal walk: A walk outside, breathing through the nose only, no headphones.","Heat (Sauna / Steam / Hot bath): 15 to 20 minutes, if you have access.","Massage: Any form. Self, partner or booked.","Cold therapy (Sea dip / Cold shower / Cold plunge): Start at 3 minutes & add 30 seconds each week.","Time out: 15 minutes of something you enjoy.","Journalling","Grounding: Bare feet on grass, sand or earth, 10 minutes or more.","Sun exposure","Brain training"]]},
   {id:"eat",letter:"E",name:"Eat",tag:"Nourishing correctly so your energy systems don't need to rely on the CNS for energy",approach:[
     "The main focus for your food is protein, fruit & veg at the top of the list in high amounts. Carbs & fats next on the priority list. All packed with vital nutrients, vitamins & electrolytes that restore your energy & physique building capability.",
     "Nourishment is the name of the game here. This works to build you into a position where more food leads to more recovery & fat loss, because a central nervous system will stop doing the work that your food should be doing instead of just being used as fat storage.",
@@ -2919,7 +2940,7 @@ const PILLARS=[
     ">Focus on: Easy movement every day, spread through the day.",
     "All you need to focus on with steps is starting the habit of simply doing them to hit your target. It doesn't even need dressing up. This is a 'do don't think' section.",
     "Make the time & you will win the time back every time, mentally & physically, in every department. This is the main mover for the entire project. Hit your steps & everything else will fall in place & follow suit, working as it should.",
-    "The most valuable time to get them in is in the morning around Meal 1 & then evenly split throughout your day after meals. If you hit them within your daily life that's a bonus. If your daily life doesn't fall within the target number, then you build them into it & change your structure to make it work, because adaptation means change."]},
+    "The most valuable time to get them in is soon after waking, around Meal 1 & then evenly split throughout your day after meals. If you hit them within your daily life that's a bonus. If your daily life doesn't fall within the target number, then you build them into it & change your structure to make it work, because adaptation means change."]},
   {id:"evolve",letter:"E",name:"Evolve",tag:"Training to regulate the use of energy",approach:[
     "Train with weights from home or gym based to drive the food into action at least 3x per week minimum. The rule for training frequency is called 'The frequency tax', meaning the more you train the less time you should spend. 3x per week = 60-90 mins. 5x per week = 30-40 mins.",
     "Breath focused body movement drills x7 days weekly.",
@@ -3502,7 +3523,7 @@ function onboardView(){
   return `<div class="login wrap"><div class="onb-card">
     <div><button class="chip" data-act="onb-back">&lsaquo; Back to log in</button></div>
     <div><span class="eyebrow">Welcome to Project Reset</span><h1 class="display" style="font-size:clamp(40px,9vw,60px)">Your onboarding</h1>
-    <p class="muted">Two parts: The basics, then a short assessment you'll repeat on Day 7, 14 and 21 so you can see what's changed. Ellis uses your answers to set your daily targets, and then you start on Day Zero, your setup night.</p></div>
+    <p class="muted">Two parts: The basics, then a short assessment you'll repeat on Day 7, 14 and 21 so you can see what's changed. Ellis uses your answers to set your daily targets, and then you start on Day Zero, your set-up day.</p></div>
     <div class="onb-tabs" role="tablist" aria-label="Onboarding parts">
       <button type="button" class="phase-tab" role="tab" id="ot-basics" aria-controls="op-basics" aria-selected="true" data-onbtab="basics"><span>1. Basics</span><small>About you</small></button>
       <button type="button" class="phase-tab" role="tab" id="ot-assess" aria-controls="op-assess" aria-selected="false" data-onbtab="assess"><span>2. Assessment</span><small>20 questions, 1 to 10</small></button>
@@ -3519,7 +3540,7 @@ function onboardView(){
         ${assessFields()}
         <section class="card onb-sec"><span class="eyebrow">Optional</span><h2 class="sec-title" style="font-size:22px">Community &amp; leaderboard</h2>
           <p class="muted" style="font-size:13px;margin-top:-6px">Once you start, there's a community score that adds up what everyone achieves together, like steps walked &amp; meals logged. Your numbers count towards it without your name. There's also a leaderboard you can choose to join, showing how you're getting on with steps, protein &amp; water. You can change your mind any time from your profile.</p>
-          <label class="consent" for="onb-lb"><input type="checkbox" id="onb-lb" name="leaderboard"><span><b>Join the leaderboard</b><br><span class="muted">Others see your username &amp; picture below (or your first name &amp; initial), your steps, protein &amp; water, &amp; a profile of your day: when you open &amp; close it, your morning action, meals, choices &amp; workouts.</span></span></label>
+          <label class="consent" for="onb-lb"><input type="checkbox" id="onb-lb" name="leaderboard"><span><b>Join the leaderboard</b><br><span class="muted">Others see your username &amp; picture below (or your first name &amp; initial), your steps, protein &amp; water, &amp; a profile of your day: when you open &amp; close it, your wake-up action, meals, choices &amp; workouts.</span></span></label>
           <div class="prof-row"><span class="lb-av" id="onb-av" style="background:var(--surface-2);color:var(--muted)">${CAMERA}</span>
             <label class="chip upload" for="onb-avf"><span id="onb-avl">Add a picture</span><input type="file" id="onb-avf" data-avatarpick="1" accept="image/*"></label></div>
           <label class="field" for="onb-un"><span>Username <span class="muted">(optional)</span></span><input class="input" id="onb-un" name="username" maxlength="20" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="e.g. steps_queen"><small class="muted">3 to 20 letters, numbers, full stops or underscores.</small></label>
@@ -3574,19 +3595,19 @@ const INTRO_NOTES={
   overview:[
     ["What Project Reset is","21 days to reset your nervous system. You'll learn to switch on when you need to and switch off when you need to, through how you wake, eat, move and sleep. Simple things, done every day, without having to think about them."],
     ["Your three non-negotiables",["<b>Steps, protein and water.</b> Ellis sets your targets. Hit them every day, rain or shine. They come before everything else."]],
-    ["How each day works",["<b>Day Open:</b> First thing. Log when you got up, do your action to get your heart rate up, eat Meal 1 in a calm state, then review your to-do list. Four quick steps.","<b>Your day:</b> Live it. Log your steps, water, meals and workout as you go, and keep an eye on the Tracker.","<b>Day Close:</b> Once your active day is done. A quick look back at your day, clear your head, plan tomorrow (your intention, morning action, meals, to-do list and alarm), then bring it down for the evening."]],
+    ["How each day works",["<b>Day Open:</b> First thing. Log when you got up, do your action to get your heart rate up, eat Meal 1 in a calm state, then review your to-do list. Four quick steps.","<b>Your day:</b> Live it. Log your steps, water, meals and workout as you go, and keep an eye on the Tracker.","<b>Day Close:</b> Once your active day is done. A quick look back at your day, clear your head, plan tomorrow (your intention, wake-up action, meals, to-do list & alarm), then check your state."]],
     ["The app",["<b>Today:</b> Your Day Open and Day Close.","<b>Meals:</b> Log your meals, save favourites and build meal plans.","<b>Tracker:</b> How your day is going: Steps, protein, water, fruit, veg, workout.","<b>Workout:</b> The steps before, during and after your session.","<b>Subconscious:</b> Your to-do list, and your library of sensory experiences to switch up, hold your centre or bring it down."]],
-    ["Tonight is Day Zero","Your setup day. Plan your food, plan tomorrow morning, set your alarm and wind down. Day 1 starts when you wake up."]],
+    ["Day Zero is your set-up day","Plan your food, plan your wake-up, set your alarm & wind down. Day 1 starts when you wake up."]],
   meals:[
     ["No meal plan. No counting.","Eat anything from your approved food list, as much as you need. 3 to 7 meals a day, whatever suits your day."],
     ["The one thing to hit: Protein",["Get protein in every meal.","Log each meal in Meals with how much protein was in it. That's how your protein for the day adds up towards your target."]],
-    ["How to build a meal",["<b>Carbs</b> only when you're about to use them: The meal before you train and the meal after. Your evening meal too, if you want.","<b>Fats</b> fill the gaps in your other meals. We wouldn't normally put carbs and fats in the same meal.","<b>Fruit</b> at least 3 times a day, in a meal or as a snack. Need carbs outside of training? Have fruit.","<b>Veg</b> at least 3 times a day, in a meal or as a snack.","<b>Water</b> with every meal."]],
+    ["How to build a meal",["<b>Carbs</b> only when you're about to use them: The meal before you train and the meal after. Your final meal too, if you want.","<b>Fats</b> fill the gaps in your other meals. We wouldn't normally put carbs and fats in the same meal.","<b>Fruit</b> at least 3 times a day, in a meal or as a snack. Need carbs outside of training? Have fruit.","<b>Veg</b> at least 3 times a day, in a meal or as a snack.","<b>Water</b> with every meal."]],
     ["Eat in rest and digest","Your body digests properly when you're calm. Before Meal 1 you'll rate where you are, 1 to 10, then ask yourself if you're ready to eat with your full attention. If not, do a Conscious Choice first. Then go for a short walk after every meal."],
-    ["Make it easy on yourself",["<b>Favourites:</b> Save the meals you eat on repeat, with their protein, and log them in one tap.","<b>Meal plans:</b> Optional. Put a day of meals together for a training day or a rest day.","<b>Plan tomorrow tonight:</b> In Day Close, pick what you'll eat tomorrow. It'll be waiting for you in the morning."]]],
+    ["Make it easy on yourself",["<b>Favourites:</b> Save the meals you eat on repeat, with their protein, and log them in one tap.","<b>Meal plans:</b> Optional. Put a day of meals together for a training day or a rest day.","<b>Plan tomorrow at Day Close:</b> Pick what you'll eat tomorrow. It'll be waiting for you when you wake."]]],
   workout:[
     ["Train how you like","When and what you train is up to you. What makes it count is how you get into it and how you come out of it. Every bit of effort driven by glycogen-fuelled muscle, with no energy wasted on your nervous system."],
     ["The five parts of every session",["<b>1. Pre-training set up:</b> Eat calmly, write your workout down and visualise it, then change your clothes, music and space to get into the performance mindset.","<b>2. Movement prep:</b> 5 to 10 minutes of easy cardio, set your breathing, then balance and coordination work to get your heart rate and body temperature up.","<b>3. First movement:</b> Deep belly breaths into the muscle you're working, then one powerful, max intensity first movement.","<b>4. Mid workout:</b> Keep every rep under tension, use your breath to drive each rep, and visualise the muscle working.","<b>5. Close the workout:</b> Release the tension, walk it off slowly, cool down, then change your clothes, music and space to step out of performance mode."]],
-    ["Your morning action is different","First thing in the morning you'll do something physical to get your heart rate up: A walk, cold therapy, breath work. That's not your workout. It's to wake your body and brain up."],
+    ["Your wake-up action is different","First thing after waking you'll do something physical to get your heart rate up: A walk, cold therapy, breath work. That's not your workout. It's to wake your body and brain up."],
     ["Log it as you go","Tick each step in the Workout tab as you do it. It shows in your Tracker and in your Day Close."]]
 };
 const notesHtml=k=>`<div class="intro-notes">${(INTRO_NOTES[k]||[]).map(([h,b])=>`<div class="in-sec"><h3>${esc(h)}</h3>${Array.isArray(b)?`<ul>${b.map(x=>`<li>${x}</li>`).join("")}</ul>`:`<p>${esc(b)}</p>`}</div>`).join("")}</div>`;
@@ -3640,7 +3661,7 @@ const pad2=n=>String(n).padStart(2,"0");
 function cdHtml(){const p=cdParts();if(!p)return "";return [["d",p.d,p.d===1?"Day":"Days"],["h",pad2(p.h),"Hours"],["m",pad2(p.m),"Minutes"],["s",pad2(p.s),"Seconds"]].map(([k,v,l])=>`<div class="cd-unit"><b class="cd-n" data-cd="${k}">${v}</b><span>${l}</span></div>`).join("")}
 setInterval(()=>{const els=document.querySelectorAll("[data-cd]");if(!els.length)return;const p=cdParts();if(!p)return;els.forEach(e=>{const k=e.dataset.cd,v=k==="d"?String(p.d):pad2(p[k]);if(e.textContent!==v)e.textContent=v})},1000);
 function icsHref(){const l=launchYmd(),d0=ymd(day0Date());const dt=x=>x.replace(/-/g,"");const ev=(start,sum,desc)=>`BEGIN:VEVENT\r\nUID:${dt(start)}-projectreset@growlikevines\r\nDTSTAMP:${dt(ymd(TODAY))}T000000Z\r\nDTSTART;VALUE=DATE:${dt(start)}\r\nSUMMARY:${sum}\r\nDESCRIPTION:${desc}\r\nEND:VEVENT\r\n`;
-  const body=`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Project Reset//EN\r\n${ev(d0,"Project Reset: Day Zero setup night","Log in to the app, read the 3 short guides and plan your first day.")}${ev(l,"Project Reset: Day 1","Day 1 of your 21 day reset. Start with your Day Open.")}END:VCALENDAR\r\n`;
+  const body=`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Project Reset//EN\r\n${ev(d0,"Project Reset: Day Zero set-up","Log in to the app, read the 3 short guides and plan your first day.")}${ev(l,"Project Reset: Day 1","Day 1 of your 21 day reset. Start with your Day Open.")}END:VCALENDAR\r\n`;
   return "data:text/calendar;charset=utf-8,"+encodeURIComponent(body)}
 function countdownView(m){
   const first=esc((m.name||"").split(" ")[0]),L=launchDate(),D0=day0Date(),t=m.targets||null,active=m.status==="active"&&t;
@@ -3650,7 +3671,7 @@ function countdownView(m){
       <span class="cd-eyebrow">You're in${first?", "+first:""}.</span>
       <h1 class="cd-title">Project Reset<br>starts in</h1>
       <div class="cd-clock" role="timer" aria-live="off">${cdHtml()}</div>
-      <p class="cd-when"><b>Day 1: ${esc(fmtDay(L))}.</b> Your app opens the evening before, ${esc(fmtDay(D0))}, for your Day Zero setup night.</p>
+      <p class="cd-when"><b>Day 1: ${esc(fmtDay(L))}.</b> Your app opens the day before, ${esc(fmtDay(D0))}, for your Day Zero set-up.</p>
       <a class="btn cd-cal" href="${icsHref()}" download="project-reset.ics">Add the dates to my calendar</a>
     </section>
     <section class="card pre-intro">
@@ -3668,7 +3689,7 @@ function countdownView(m){
     <section class="card"><h2 class="sec-title pre-h" style="margin-top:0">How every day runs</h2>
       <div class="pre-day"><div><b>Day Open</b><span>First thing. Get your heart rate up, eat Meal 1 in a calm state and set up your day.</span></div>
       <div><b>Your day</b><span>Eat from your food list, hit your steps, protein and water, and train with intent.</span></div>
-      <div><b>Day Close</b><span>Look back, clear your head, plan tomorrow, then bring it down for the evening.</span></div></div>
+      <div><b>Day Close</b><span>Look back, clear your head, plan tomorrow, then check your state.</span></div></div>
       <p class="muted" style="font-size:13px;margin:10px 0 0">No counting, no guesswork. You open the app, follow the next step and tick it off.</p></section>
     <section class="card"><h2 class="sec-title pre-h" style="margin-top:0">Before you start</h2>
       <div class="pre-list">
@@ -3904,7 +3925,7 @@ const lbShownAs=m=>m.username||shortNameC(m.name);
 const lbJoined=()=>((DATA.me.prefs||{}).leaderboard===true);
 function lbShowBox(){
   const m=DATA.me,joined=lbJoined(),anon=!m.username&&!m.avatar;
-  return `<div class="lb-show"><label class="consent" for="lb-show"><input type="checkbox" id="lb-show"${joined?" checked":""}><span><b>Join the leaderboard</b> <span class="muted">(optional)</span><br><span class="muted">${joined?"You're on it. ":""}Other members see your ${m.username?"username":"first name &amp; initial"}${m.avatar?" &amp; picture":""}, your steps, protein &amp; water &amp; your profile: when you open &amp; close your day, your morning action, meals logged, choices &amp; workouts. They can give you respect too. Your numbers count towards the community score either way, without your name.</span></span></label>
+  return `<div class="lb-show"><label class="consent" for="lb-show"><input type="checkbox" id="lb-show"${joined?" checked":""}><span><b>Join the leaderboard</b> <span class="muted">(optional)</span><br><span class="muted">${joined?"You're on it. ":""}Other members see your ${m.username?"username":"first name &amp; initial"}${m.avatar?" &amp; picture":""}, your steps, protein &amp; water &amp; your profile: when you open &amp; close your day, your wake-up action, meals logged, choices &amp; workouts. They can give you respect too. Your numbers count towards the community score either way, without your name.</span></span></label>
     ${S.tab==="account"?"":`<button class="link" data-tab="account">${anon?"Rather stay anonymous? Set a username &amp; picture":"Change your username or picture"}</button>`}</div>`;
 }
 // Community milestones: 1, 2.5, 5, 10, 25, 50… times a starting amount for each number
@@ -4043,7 +4064,7 @@ function communityView(){
     <div class="cm-sec"><h2>The day: timeline</h2><span class="muted" style="font-size:13px">${x.logged} of ${x.members} logged</span></div>
     <div class="tl">
       ${tlRow(I_SUN,"Day Open",`${of("opened")} opened their day`,"",x.members&&x.opened===x.members)}
-      ${tlRow(I_BOLT,"Morning action",`${of("actions")} switched the system on`,"",x.members&&x.actions===x.members)}
+      ${tlRow(I_BOLT,"Wake-up action",`${of("actions")} switched the system on`,"",x.members&&x.actions===x.members)}
       ${tlRow(I_PLATE,"Meals",`${x.meals} meal${x.meals===1?"":"s"} logged · ${cmFmt("protein",x.protein)} protein`,"",x.meals>0)}
       ${tlRow(I_SPARK,"Choices",`${x.choices} conscious choice${x.choices===1?"":"s"} logged`,"",x.choices>0)}
       ${tlRow(I_LIFT,"Workouts",`${x.workouts} workout${x.workouts===1?"":"s"} done`,"",x.workouts>0)}
@@ -4205,7 +4226,7 @@ function memberView(){
     <div class="cm-sec"><h2>The day: timeline</h2></div>
     <div class="tl">
       ${tlRow(I_SUN,"Day Open",l.wake?`Woke at ${esc(l.wake)}`:"Wake time not logged",l.open&&l.open!=="done"?esc(l.open):"",!!l.open)}
-      ${tlRow(I_BOLT,"Morning action",l.action&&l.action.item?esc(l.action.item):l.action?"Switched the system on":"Not logged yet",l.action&&l.action.at?esc(l.action.at):"",!!l.action)}
+      ${tlRow(I_BOLT,"Wake-up action",l.action&&l.action.item?esc(l.action.item):l.action?"Switched the system on":"Not logged yet",l.action&&l.action.at?esc(l.action.at):"",!!l.action)}
       ${tlRow(I_PLATE,"Meals",`${l.meals} meal${l.meals===1?"":"s"} logged (${cmFmt("protein",l.protein)} protein)`,"",l.meals>0)}
       ${tlRow(I_SPARK,"Choices",chTxt,"",ch.length>0)}
       ${tlRow(I_LIFT,"Workout",l.workout?esc(l.workout.name||"Workout done"):l.rest?"Rest day":"Not logged yet",l.workout&&l.workout.at?esc(l.workout.at):"",!!l.workout||l.rest)}
@@ -4265,8 +4286,8 @@ const FOOD_ROWS=[
   {k:"fruit",name:"Fruit",d:"Any time. Feel like you need carbs? Have fruit."},
   {k:"veg",name:"Veg and other",d:"As much as you like."},
   {k:"fat",name:"Fats",d:"Fill the gaps: In every meal without carbs. Best kept out of meals with carbs."},
-  {k:"ecarbs",name:"Carbs",d:"Only in the meal before you train, the meal after, and your evening meal if you want them."},
-  {k:"pcarbs",name:"Pre and post workout only",d:"Only in the meal before you train and the meal after. Not in your evening meal."}
+  {k:"ecarbs",name:"Carbs",d:"Only in the meal before you train, the meal after, & your final meal if you want them."},
+  {k:"pcarbs",name:"Pre and post workout only",d:"Only in the meal before you train and the meal after. Not in your final meal."}
 ];
 // Work back from the alarm: what time to be asleep for 7 to 9 hours
 function bedCue(w){const m=mins(w),t=h=>{const v=(m-h*60+1440)%1440;return pad(Math.floor(v/60))+":"+pad(v%60)};return `<div class="train-place ok"><span>Your alarm is <b class="num">${esc(w)}</b>. To get 8 hours, be asleep by <b class="num">${t(8)}</b>. Between <b class="num">${t(9)}</b> and <b class="num">${t(7)}</b> gives you 7 to 9 hours.</span></div>`}
@@ -4281,7 +4302,7 @@ function foodView(){
   const pr=PREFS();
   return `<div class="stack"><div><button class="chip" data-tab="meals">&lsaquo; Back to Meals</button></div>
     <div class="tab-head"><div><h1 class="display">Meals</h1><p class="muted">No meal plan, no counting. Eat from this list and have as much as you need.</p></div></div>
-    ${(()=>{const x=curCtx(),f=x.prev.tmr_foods||[];return f.length?`<section class="fgroup fg-today"><div class="fg-h"><span class="fg-ic" aria-hidden="true">${ICO.today}</span><div><h2>Your foods for today</h2><small>What you picked last night</small></div><span class="fg-n num">${f.length}</span></div><ul class="fg-list">${f.map(n=>`<li>${esc(n)}</li>`).join("")}</ul></section>`:""})()}
+    ${(()=>{const x=curCtx(),f=x.prev.tmr_foods||[];return f.length?`<section class="fgroup fg-today"><div class="fg-h"><span class="fg-ic" aria-hidden="true">${ICO.today}</span><div><h2>Your foods for today</h2><small>What you picked at Day Close</small></div><span class="fg-n num">${f.length}</span></div><ul class="fg-list">${f.map(n=>`<li>${esc(n)}</li>`).join("")}</ul></section>`:""})()}
     <section class="food-rules"><div><b class="num">${MEALS_GUIDE.split(" meals")[0]}</b><span>meals a day</span></div><div><b>Protein</b><span>in every meal</span></div><div><b>Water</b><span>with every meal</span></div><div><b>Carbs</b><span>only around training</span></div></section>
     ${FOOD_ROWS.map(r=>{const c=FOOD_CATS.find(f=>f.k===r.k);if(!c)return "";return `<section class="fgroup fg-${r.k}"><div class="fg-h"><span class="fg-ic" aria-hidden="true">${ICO[r.k]||ICO.food}</span><div><h2>${esc(r.name)}</h2><small>${esc(r.d)}</small></div><span class="fg-n num">${c.items.length}</span></div>
       <ul class="fg-list">${c.items.map(it=>`<li>${esc(it)}</li>`).join("")}</ul></section>`}).join("")}
@@ -4361,18 +4382,18 @@ function daysView(){
     <button class="btn" data-tab="progress" style="align-self:flex-start">See your progress</button></div>`;
 }
 const RULES=[
-  ["Expectations",["No coffee in the morning, unless you're lifting first thing.","No phone until you've started your day.","Do your Day Open first thing and your Day Close every evening, for all 21 days."]],
+  ["Expectations",["No coffee straight after waking, unless you're lifting first thing.","No phone until you've started your day.","Do your Day Open as soon as you wake & your Day Close once your main tasks are done, for all 21 days."]],
   ["The non-negotiables",["Hit your steps, protein and water every day, rain or shine."]],
-  ["Food",["Eat anything from your approved list, as much as you need. 3 to 7 meals a day.","Protein in every meal.","Carbs only around training: The meal before and after. Your evening meal too, if you want.","Fats fill the gaps. We wouldn't normally put carbs and fats in the same meal.","Fruit at least 3 times a day, and veg at least 3 times a day: In a meal or as a snack, whenever you want.","Water with every meal.","Eat in rest and digest: Only eat when you're ready to give your meal your full attention. Walk after every meal."]],
+  ["Food",["Eat anything from your approved list, as much as you need. 3 to 7 meals a day.","Protein in every meal.","Carbs only around training: The meal before and after. Your final meal too, if you want.","Fats fill the gaps. We wouldn't normally put carbs and fats in the same meal.","Fruit at least 3 times a day, and veg at least 3 times a day: In a meal or as a snack, whenever you want.","Water with every meal.","Eat in rest and digest: Only eat when you're ready to give your meal your full attention. Walk after every meal."]],
   ["Your states",["↑ Sympathetic (7 to 10): Fight or flight. Switched on.","→ Centred (4 to 6): Balanced. Where you want to be for your day.","↓ Parasympathetic (1 to 3): Rest and digest. For eating, recovering and sleep."]],
-  ["Your soundtracks",["Know the music that switches you on, the music that keeps you focused, and the music that drives your training.","Lift it in the morning, keep it steady while you work, drive it in the gym, and slow it right down in the evening."]],
-  ["Every day",["Day Open first thing: Wake, switch on, Meal 1, your to-do list.","Day Close when your active day is done: Look back, clear your head, plan tomorrow, be present.","Phone away for the evening 📵"]]
+  ["Your soundtracks",["Know the music that switches you on, the music that keeps you focused, and the music that drives your training.","Lift it when you wake, keep it steady while you work, drive it in the gym & slow it right down before sleep."]],
+  ["Every day",["Day Open first thing: Wake, switch on, Meal 1, set your Day Close.","Day Close when your main tasks are done: Look back, clear your head, plan tomorrow, check your state.","Phone away before sleep 📵"]]
 ];
 const FAQS=[
   ["What if I miss a step?","Carry on. Nothing locks. Fill in what you can, and pick it back up tomorrow."],
   ["Can I eat something that isn't on the list?","Stick to the list for the 21 days. If you do have something else, log it with \"Something else\" so you can see it."],
   ["How do I know how much protein is in a meal?","Check the pack, or use a rough guide: A palm of meat or fish is about 30g, 2 eggs about 12g, a scoop of whey about 25g."],
-  ["What counts as my morning action?","Anything physical that gets your heart rate up: A walk, cardio, cold therapy, breath work. Doing something else? Type it in."],
+  ["What counts as my wake-up action?","Anything physical that gets your heart rate up: A walk, cardio, cold therapy, breath work. Doing something else? Type it in."],
   ["What if I'm not training today?","That's fine. Skip the Workout tab and keep hitting your steps."],
   ["What if I rate 6 or above before eating?","Do something from Turn It Down in Subconscious first, then rate again."],
   ["Who do I ask if I'm stuck?","Message Ellis."]
@@ -4457,7 +4478,7 @@ function aheadCalHtml(x){const {c}=x,today=Math.max(x.today||0,0),last=Math.min(
 const planLog=(c,d)=>((DATA.logs[c.id]||{})[ymd(dateOf(c,d))])||{};
 function planNext(x){const t=Math.max(x.today||0,0),r=[];for(let d=t+1;d<=Math.min(PROGRAMME_DAYS,t+7);d++){const L=planLog(x.c,d),tp=L.train_plan||{};r.push({d,on:tp.on||"",what:tp.what||"",time:tp.time||"",n:(L.ahead_todos||[]).length,todos:L.ahead_todos||[]})}return r}
 function planView(){const x=curCtx();if(!x||!x.c)return "";const {c}=x,today=Math.max(x.today||0,0),nx=planNext(x);
-  const head=`<div class="tab-head"><div><h1 class="display">Plan your days</h1><p class="muted">Tap a day to make it a training day or rest day, say what you're training & when, & add tasks. A training day sets up your pre-workout & post-workout meals when you plan the night before.</p></div></div>`;
+  const head=`<div class="tab-head"><div><h1 class="display">Plan your days</h1><p class="muted">Tap a day to make it a training day or rest day, say what you're training & when, & add tasks. A training day sets up your pre-workout & post-workout meals when you plan at Day Close.</p></div></div>`;
   if(today>=PROGRAMME_DAYS)return `<div class="stack">${head}<section class="card"><p class="muted" style="margin:0">You're on the last day of the programme.</p></section></div>`;
   const d1=dateOf(c,1),lead=(d1.getDay()+6)%7,total=Math.ceil((lead+PROGRAMME_DAYS)/7)*7,mon=new Set();
   const cells=Array.from({length:total},(_,k)=>{const d=k-lead+1,dt=addDays(d1,k-lead),first=dt.getDate()===1||k===0;mon.add(dt.toLocaleDateString("en-GB",{month:"long",year:"numeric"}));
@@ -4486,8 +4507,8 @@ function planView(){const x=curCtx();if(!x||!x.c)return "";const {c}=x,today=Mat
 function aheadSheet(x){const {c}=x,d=S.aheadDay,dk=ymd(dateOf(c,d)),L=(DATA.logs[c.id]||{})[dk]||{},tp=L.train_plan||{},td=L.ahead_todos||[],dt=dateOf(c,d),inC=S.xAnim?" in":"";S.xAnim=false;
   return `<div class="dox ahs${inC}" data-sk="ahs" role="dialog" aria-modal="true" aria-label="Plan ${dayLabel(d)}"><div class="ahs-in">
     <div class="ahs-top"><div><span class="ahs-k">${dayLabel(d)}</span><b class="ahs-t">${esc(dt.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"}))}</b></div><button class="imm-x" data-ahclose="1" aria-label="Close">×</button></div>
-    <div class="ahs-choice"><button class="ahs-opt train" data-aheadtrain="yes" aria-pressed="${tp.on==="yes"}"><span class="ahs-ic" aria-hidden="true">${ICO.dumbbell}</span><b>Training day</b><small>Your pre & post-workout meals get planned the night before</small></button>
-      <button class="ahs-opt rest" data-aheadtrain="no" aria-pressed="${tp.on==="no"}"><span class="ahs-ic" aria-hidden="true">${ICO.moon}</span><b>Rest day</b><small>Recover. Carbs only in your evening meal</small></button></div>
+    <div class="ahs-choice"><button class="ahs-opt train" data-aheadtrain="yes" aria-pressed="${tp.on==="yes"}"><span class="ahs-ic" aria-hidden="true">${ICO.dumbbell}</span><b>Training day</b><small>Your pre & post-workout meals get planned at Day Close</small></button>
+      <button class="ahs-opt rest" data-aheadtrain="no" aria-pressed="${tp.on==="no"}"><span class="ahs-ic" aria-hidden="true">${ICO.moon}</span><b>Rest day</b><small>Recover. Carbs only in your final meal</small></button></div>
     ${tp.on==="yes"?`<div class="ahs-sec"><span class="tm-lbl">What are you training?</span><div class="ahs-chips">${AH_WHAT.map(w=>`<button class="chip" data-aheadwhat="${esc(w)}" aria-pressed="${tp.what===w}">${esc(w)}</button>`).join("")}</div>
       <input class="input" data-aheadw="what" value="${esc(tp.what||"")}" placeholder="Or type it, e.g. Glutes & hamstrings" maxlength="40">
       <span class="tm-lbl">What time?</span><input class="input" type="time" data-aheadw="time" value="${esc(tp.time||"")}"></div>`:""}
@@ -4781,7 +4802,7 @@ function plannedMeals(x){
 function tmCards(rows,rm,dis,l){l=l||{};const tot=rows.reduce((t,r)=>t+(noProt(r.m)?0:Number(r.m.protein)||0),0),open=rows.some(r=>noProt(r.m)),nw=S.tmNew&&Date.now()-S.tmNew.t<900?S.tmNew.i:-1;
   const train=tmrTraining(l),lastI=rows.length?rows[rows.length-1].i:-1,known=tmrTrainOf(l).on;
   return `<div class="tm-list">${rows.map((r,k)=>{const role=train?tmrRole(l,r.i):"",eve=r.i===lastI&&rows.length>1,iss=known?tmrMealIssues(r.m,role,eve,train):[];
-    return `<div class="tm-meal${k===nw?" new":""}${iss.length?" warn":""}"><div class="tm-row"><span class="tm-n"><small>Meal</small><b>${k+1}</b></span><span class="tm-em" aria-hidden="true">${emStrip(r.m.items)}</span><span class="tm-t">${role||eve?`<span class="tm-tag${role?" "+role:""}">${role==="pre"?"Pre-workout":role==="post"?"Post-workout":"Evening meal"}</span>`:""}<b>${esc(r.m.name||"Meal "+(k+1))}</b><small>${esc((r.m.items||[]).join(", "))}</small><small class="tm-p">${protTxt(r.m)}</small></span>${rm?`<button class="tm-x" data-tfrm="${r.i}" aria-label="Remove Meal ${k+1}" ${dis}>×</button>`:""}</div>
+    return `<div class="tm-meal${k===nw?" new":""}${iss.length?" warn":""}"><div class="tm-row"><span class="tm-n"><small>Meal</small><b>${k+1}</b></span><span class="tm-em" aria-hidden="true">${emStrip(r.m.items)}</span><span class="tm-t">${role||eve?`<span class="tm-tag${role?" "+role:""}">${role==="pre"?"Pre-workout":role==="post"?"Post-workout":"Final meal"}</span>`:""}<b>${esc(r.m.name||"Meal "+(k+1))}</b><small>${esc((r.m.items||[]).join(", "))}</small><small class="tm-p">${protTxt(r.m)}</small></span>${rm?`<button class="tm-x" data-tfrm="${r.i}" aria-label="Remove Meal ${k+1}" ${dis}>×</button>`:""}</div>
       ${train?`<div class="tm-roles"><button class="tm-role" data-tmrole="pre|${r.i}" aria-pressed="${role==="pre"}" ${dis}><span class="tm-box" aria-hidden="true">${role==="pre"?TICK:""}</span>Pre-workout</button><button class="tm-role" data-tmrole="post|${r.i}" aria-pressed="${role==="post"}" ${dis}><span class="tm-box" aria-hidden="true">${role==="post"?TICK:""}</span>Post-workout</button></div>`:""}
       ${iss.map(t=>`<div class="tm-warn"><span aria-hidden="true">⚠️</span>${esc(t)}</div>`).join("")}</div>`}).join("")}</div>
     ${train&&rows.length&&!tmrRolesOk(l)?`<div class="tm-need"><b>Training day:</b> tick which meal is your pre-workout & which is your post-workout.</div>`:""}
@@ -4897,7 +4918,7 @@ const FOOD_EMOJI={"Chicken":"🍗","Beef":"🥩","Oily fish":"🐟","White fish"
   "Dried fruit":"🍑","Berries":"🍓","Oranges":"🍊","Kiwi":"🥝","Banana":"🍌","Grapes":"🍇","Pineapple":"🍍","Melon":"🍈","Grapefruit":"🍊","Pomegranate":"🍒","Apples":"🍎","Pears":"🍐",
   "Spinach":"🥬","Mushrooms":"🍄","Green beans":"🥒","Carrots":"🥕","Onions":"🧅","Fermented veg":"🥗","Asparagus":"🌱","Broccoli":"🥦","Kale":"🥬","Broth":"🍵","Soup":"🍲","Tomatoes":"🍅","Peppers":"🫑","Beetroot":"🥗"};
 const emOf=n=>FOOD_EMOJI[FOOD_ALIAS[n]||n]||"🍽️";
-const MB_G=[["protein","Protein","In every meal"],["ecarbs","Carbs","Before & after training, & your evening meal"],["pcarbs","Pre & post workout carbs","Only the meal before & after you train"],["fat","Fats","In meals without carbs"],["fruit","Fruit","Any time"],["veg","Veg & other","As much as you like"]];
+const MB_G=[["protein","Protein","In every meal"],["ecarbs","Carbs","Before & after training, & your final meal"],["pcarbs","Pre & post workout carbs","Only the meal before & after you train"],["fat","Fats","In meals without carbs"],["fruit","Fruit","Any time"],["veg","Veg & other","As much as you like"]];
 // Meals by others: other clients' saved meals, no names (same group: test with test, real with real)
 const sharedKey=f=>{const n=t=>String(t||"").trim().replace(/\s+/g," ").slice(0,40).toLowerCase();return n(f.name)+"|"+(f.items||[]).map(n).filter(Boolean).sort().join(",")};
 function loadShared(force){const o=S.shared;if(!force&&o&&(o.busy||Date.now()-o.at<300000))return;S.shared={...(o||{}),busy:true,at:Date.now()};
@@ -4919,7 +4940,7 @@ function sharedHtml(){const sh=S.shared,share=PREFS().shareFavs!==false,mine=new
   </section>`}
 function mealsViewNew(){loadShared();const seg=S.mseg==="plans"?"plans":"favs",favs=favsOf(),plans=mplansOf();
   return `<div class="stack">
-    <div class="tab-head"><div><h1 class="display">Meals</h1><p class="muted">Create the meals you eat on repeat, then build them into meal plans. Pick them the night before in Day Close, or log them through the day in The Reset.</p></div></div>
+    <div class="tab-head"><div><h1 class="display">Meals</h1><p class="muted">Create the meals you eat on repeat, then build them into meal plans. Pick them in Day Close, or log them through the day in The Reset.</p></div></div>
     <div class="seg" role="tablist"><button role="tab" data-mseg="favs" aria-selected="${seg==="favs"}">Favourites${favs.length?" · "+favs.length:""}</button><button role="tab" data-mseg="plans" aria-selected="${seg==="plans"}">Meal plans${plans.length?" · "+plans.length:""}</button></div>
     ${seg==="plans"?plansSection():favsNew()}
     <button class="btn" data-tab="food" style="align-self:flex-start">See the food list</button>
@@ -5090,14 +5111,14 @@ function laterCard(x){
   const {log,wk}=x,pairs=dayPairs(log),m=pairs.filter(q=>!q.done),w=walkPairs(log).filter(q=>q.done&&!q.walk);
   const nums=[["steps","steps",""],["protein","protein","g"],["water","water","L"]].filter(([k,t])=>(Number(log[k])||0)<wk[t]);
   if(!m.length&&!w.length&&!nums.length)return "";
-  return `<section class="card later"><div class="sec-head"><h2 class="sec-title" style="font-size:20px">Still to do tonight</h2><span class="muted" style="font-size:12px">Your score updates as you go</span></div>
+  return `<section class="card later"><div class="sec-head"><h2 class="sec-title" style="font-size:20px">Still to do today</h2><span class="muted" style="font-size:12px">Your score updates as you go</span></div>
     <div class="review">${m.map(q=>`<div class="rv"><span>Meal ${q.slot}${q.text?" · "+esc(q.text):""}</span><button class="chip" data-mealtick="${q.key}">Ate it</button></div>`).join("")}${w.map(q=>`<div class="rv"><span>Walk after Meal ${q.slot}</span><button class="chip" data-walktick="${q.key}">Done</button></div>`).join("")}
     ${nums.map(([k,t,u])=>`<div class="rv"><span>${k[0].toUpperCase()+k.slice(1)}: ${(Math.round((wk[t]-(Number(log[k])||0))*10)/10).toLocaleString("en-GB")}${u} to go</span><button class="chip" data-gauges="1">Update</button></div>`).join("")}</div></section>`;
 }
 function readyCard(x){
   const {log,c,dn,today}=x;
   return `<section class="scorecard" id="blk-score"><span class="eyebrow">You're set for Day 1</span>
-    <h2 class="display" style="font-size:clamp(40px,11vw,60px);color:var(--lime)">See you in the morning</h2>
+    <h2 class="display" style="font-size:clamp(40px,11vw,60px);color:var(--lime)">See you when you wake</h2>
     <div class="ready-list">
       <div><span>Wake time</span><b class="num">${esc(log.tmr_wake||"Not set")}</b></div>
       <div><span>To-dos</span><b class="num">${todosOf(log,"tmr_todos").length}</b></div>
@@ -5118,7 +5139,7 @@ function blockStarted(id,log){
   return eveningSteps(log).some(st=>log[st.id])||!!log.pm_state;
 }
 // Rule reminders at the top of each section
-const CUES={morning:[["☕","No coffee, unless you're lifting first thing"],["📵","No phone until you've started your day"],["☀️","Get morning sunlight"],["💧","Hydrate"]],evening:[["📵","Phone away"],["🌙","Dim the lights"],["💧","Last of your water"]]};
+const CUES={morning:[["☕","No coffee, unless you're lifting first thing"],["📵","No phone until you've started your day"],["☀️","Get sunlight after waking"],["💧","Hydrate"]],evening:[["📵","Phone away"],["🌙","Dim the lights"],["💧","Last of your water"]]};
 const cuesHtml=id=>CUES[id]?`<div class="cues">${CUES[id].map(([i,t])=>`<span class="cue-chip"><span aria-hidden="true">${i}</span>${esc(t)}</span>`).join("")}</div>`:"";
 function pblock(id,num,state,body,log,ov){
   if(state==="hidden")return"";
@@ -5131,7 +5152,7 @@ function pblock(id,num,state,body,log,ov){
     <header class="pb-head"><span class="pb-num">${state==="done"?TICK:num}</span><div><span class="eyebrow">${state==="done"?"Editing · ":id==="day"?"":"You're here · "}${P.goal}</span><h2 class="display pb-title">${P.name}</h2><p class="muted" style="font-size:13px">${P.intro}</p>${log.zero?"":cuesHtml(id)}</div>${state==="done"?`<button class="btn" data-collapse="${id}">Close</button>`:""}</header>
     ${body}</section>`;
   const at=state==="done"?(id==="morning"?log[MORNING[MORNING.length-1].id]:id==="evening"?(ev=>log[ev[ev.length-1].id])(eveningSteps(log)):""):"";
-  const sub=state==="done"?(at?`Finished at ${at} · `:"")+blockSummary(id,log):state==="skipped"?"You're starting tonight, so today begins at the Evening.":id==="day"?"Opens when your Morning is done.":"Opens when you close your Day.";
+  const sub=state==="done"?(at?`Finished at ${at} · `:"")+blockSummary(id,log):state==="skipped"?"You're starting today with Day Close.":id==="day"?"Opens when your Day Open is done.":"Opens when you close your Day.";
   return `<section class="pblock ${state}" id="blk-${id}"><button class="pb-sum${state==="done"?dnPop(id+"|"+(S.viewDay||"")):""}" ${state==="done"?`data-open="${id}"`:"disabled"} aria-label="${P.name}: ${esc(sub)}">
     <span class="pb-num">${state==="done"?TICK:state==="upcoming"?LOCK:"–"}</span>
     <span class="pb-text"><b>${P.name}</b>${state==="done"?`<span class="pb-done">${TICK}Done</span>${at?`<small class="pb-when">Finished at <b>${esc(at)}</b></small>`:""}<small>${esc(blockSummary(id,log))}</small>`:`<small>${esc(sub)}</small>`}</span>
@@ -5160,16 +5181,16 @@ function todayView(){
     ${dayNav(x)}
     ${note&&note.text?`<div class="coachnote"><span class="eyebrow" style="color:var(--green-ink)">From your coach · ${fmtShort(new Date(note.at))}</span><p>${esc(note.text)}</p></div>`:""}
     ${ck?checkinCard(c):""}
-    ${dn===0&&!stepsDone(log,"evening")?`<div class="welcome"><span class="eyebrow">Welcome to Project Reset</span><h2 class="display" style="font-size:clamp(30px,8vw,40px)">Today is Day Zero</h2><p>Tonight you set up tomorrow: Plan your food, plan your morning, then bring it down for sleep and set your alarm. Day 1 starts tomorrow morning.</p></div>`:""}
+    ${dn===0&&!stepsDone(log,"evening")?`<div class="welcome"><span class="eyebrow">Welcome to Project Reset</span><h2 class="display" style="font-size:clamp(30px,8vw,40px)">Today is Day Zero</h2><p>Today you set up tomorrow: Plan your food, plan your wake-up, then set your alarm & bring it down for sleep. Day 1 starts when you wake up tomorrow.</p></div>`:""}
     ${DOX()&&dn>0&&dn===today&&slxDay()&&slxDay().last?slxCard(x):""}
     ${DOX()&&dn>0&&dn===today?doxOpenCard(x,st):pblock("morning",1,st.morning,stepsView("morning",x),log)}
     ${st.morning==="done"&&!S.open.morning&&dn>0&&!allDone&&!(DOX()&&dn===today)?`<div class="signoff"><b>Your day is open.</b><span>Now go and live it. Use the tabs when you need to and keep the Tracker updated. Open Day Close when your day is done.</span></div>`:""}
     ${DOX()&&dn>0&&dn===today?mlxCard(x,st)+wkoCard(x):dn>0&&st.morning==="done"&&!allDone?quietDay(x):""}
     ${(()=>{const nx=AS_SLOTS.find(([sl,lb,d])=>d===dn+1&&d>0);return dn===today&&nx&&!assessOf(c.id)[nx[0]]&&st.evening!=="done"?`<div class="ck-heads"><span class="eyebrow">Heads up</span><b>Tomorrow is check-in day</b><span>It's your Week ${nx[2]/7} check-in: Your steps and screen time, 20 quick questions and three in your own words. About 5 minutes, any time tomorrow. Have your step count and screen time handy.</span></div>`:""})()}
     ${DOX()&&dn>0&&dn===today?dcxCard(x,st)+slxCard(x,true):""}
-    ${DOX()&&dn>0&&dn===today?"":pblock("evening",dn===0?0:2,st.evening,stepsView("evening",x),log,dn===0?{name:"Setup day",goal:"Get ready for Day 1",intro:"Plan your food for tomorrow, plan your morning, then bring it down tonight. Three steps."}:null)}
-    ${dn===0?(allDone?readyCard(x):`<section class="pblock upcoming"><div class="pb-sum"><span class="pb-num">${LOCK}</span><span class="pb-text"><b>Day 1</b><small>Starts tomorrow morning.</small></span></div></section>`)
-      :allDone?`<section class="scorecard" id="blk-score"><span class="eyebrow">${dayLabel(dn)} closed</span><h2 class="display" style="font-size:clamp(36px,10vw,54px);color:var(--lime)">See you in the morning</h2>${log.tmr_hard?`<p>Tomorrow's hard thing: <b>${esc(log.tmr_hard)}</b></p>`:""}${log.tmr_wake?`<p>Alarm set for <b class="num">${esc(log.tmr_wake)}</b></p>`:""}<p class="sytm">Today is complete. Tomorrow is set.<br><b>Release. Recover. Reset.</b></p></section>`:""}
+    ${DOX()&&dn>0&&dn===today?"":pblock("evening",dn===0?0:2,st.evening,stepsView("evening",x),log,dn===0?{name:"Setup day",goal:"Get ready for Day 1",intro:"Plan your food for tomorrow, plan your wake-up, then bring it down before sleep. Three steps."}:null)}
+    ${dn===0?(allDone?readyCard(x):`<section class="pblock upcoming"><div class="pb-sum"><span class="pb-num">${LOCK}</span><span class="pb-text"><b>Day 1</b><small>Starts when you wake up tomorrow.</small></span></div></section>`)
+      :allDone?`<section class="scorecard" id="blk-score"><span class="eyebrow">${dayLabel(dn)} closed</span><h2 class="display" style="font-size:clamp(36px,10vw,54px);color:var(--lime)">See you when you wake</h2>${log.tmr_hard?`<p>Tomorrow's hard thing: <b>${esc(log.tmr_hard)}</b></p>`:""}${log.tmr_wake?`<p>Alarm set for <b class="num">${esc(log.tmr_wake)}</b></p>`:""}<p class="sytm">Today is complete. Tomorrow is set.<br><b>Release. Recover. Reset.</b></p></section>`:""}
   </div>`;
 }
 function dayNav(x){
@@ -5208,6 +5229,7 @@ function askHtml(a,log,wk,locked){
     case"choice":return `<div class="ask">${a.yn&&INFO[a.k]?`<span class="ask-h">${a.label}${infoBtn(a.k,a.label)}</span>${infoBox(a.k)}`:`<span>${a.label}</span>`}<div class="opts">${a.options.map(([k,l])=>`<button class="chip" data-ask="${a.k}" data-val="${esc(k)}" aria-pressed="${v===k}" ${dis}>${esc(l)}</button>`).join("")}</div></div>`;
     case"number":{const tgt=a.target?wk[a.target]:null,hit=tgt!=null&&Number(v)>=tgt;
       return `<label class="ask" for="${id}"><span class="num-lbl">${a.label}${tgt!=null?`<small class="num-sub num">Target ${Number(tgt).toLocaleString("en-GB")}${v!==undefined&&v!==""&&hit?` · <b class="hitok">${TICK} Target hit</b>`:a.remaining?` · ${(Math.round((tgt-(Number(v)||0))*10)/10).toLocaleString("en-GB")} to go`:""}</small>`:""}</span><input class="input" type="number" inputmode="decimal" min="0" step="${a.step||1}" id="${id}" data-input="${a.k}" value="${v===undefined?"":esc(v)}" ${dis}></label>`}
+    case"waketap":return v?`<div class="ask"><span>${a.label}</span><b class="num">${esc(v)}</b></div>`:locked?`<div class="ask"><span>${a.label}</span><span class="muted">Not tapped</span></div>`:`<div class="ask"><span>Tap it as soon as you're up. It saves the time you tap.</span><button class="btn primary" data-waketap="1" style="align-self:flex-start">I'm awake</button></div>`;
     case"time":return `<label class="ask" for="${id}"><span>${a.label}</span><input class="input" type="time" id="${id}" data-input="${a.k}" value="${esc(v||"")}" ${dis}></label>`;
     case"textarea":return `<label class="ask" for="${id}"><span class="ask-h">${a.label}${a.info?infoBtn(a.info,a.label):""}</span>${a.info?infoBox(a.info):""}<textarea class="input" id="${id}" data-input="${a.k}" ${dis}>${esc(v||"")}</textarea></label>`;
     case"text":return `<label class="ask" for="${id}"><span>${a.label}</span><input class="input" type="text" id="${id}" data-input="${a.k}" value="${esc(v||"")}" ${dis} autocomplete="off"></label>`;
@@ -5215,15 +5237,15 @@ function askHtml(a,log,wk,locked){
       return `<div class="ask"><span>${a.label} <span class="muted num">${d} of ${it.length} done</span></span>${it.length?`<div class="review">${it.map(i=>`<div class="rv ${i.done?"done":""}"><span>${i.done?"✓":"○"} ${esc(i.label)}</span>${i.done?`<span class="num muted">${esc(i.done)}</span>`:`<button class="chip" data-carry="${i.id}" aria-pressed="${carry.has(i.label)}" ${dis}>${carry.has(i.label)?"✓ Carried to tomorrow":"Carry to tomorrow"}</button>`}</div>`).join("")}</div>`:`<p class="muted" style="font-weight:500">Nothing was on today's list.</p>`}</div>`}
     case"foods":{const f=log.meal1_foods,has=foodsCount(f),open=S.openMeal==="m1"||!has;
       return `<div class="ask"><span>${a.label}</span>
-        ${has?`<div class="meal-card"><div class="meal-card-h"><b>Meal 1</b>${log.meal1_planned?`<span class="kind">Planned last night</span>`:""}</div>
+        ${has?`<div class="meal-card"><div class="meal-card-h"><b>Meal 1</b>${log.meal1_planned?`<span class="kind">Planned at Day Close</span>`:""}</div>
           <div class="fsum">${FOOD_CATS.filter(c=>(f[c.k]||[]).length).map(c=>`<span><b>${c.name}</b> ${esc(f[c.k].join(", "))}</span>`).join("")}</div>
           <button class="btn" data-mealopen="m1" ${locked?"disabled":""} style="align-self:flex-start">${S.openMeal==="m1"?"Done":"Change"}</button></div>`
-        :log.meal1?`<small class="muted" style="font-weight:500">Planned last night: ${esc(log.meal1)}</small>`:""}
+        :log.meal1?`<small class="muted" style="font-weight:500">Planned at Day Close: ${esc(log.meal1)}</small>`:""}
         ${open?`<div class="picker-box">${foodPicker("m1",1,f,locked,{pre:dayTrainAfter(log)===1})}</div>`:""}</div>`}
     case"meal1":{const m=mealsOf(log).find(q=>q.slot===1),f=m&&m.foods,has=foodsCount(f),open=m&&(S.openMeal===m.id||!has);
       if(!m)return "";
       return `<div class="ask"><span>What's in it</span>
-        ${has?`<div class="meal-card"><div class="meal-card-h"><b>Meal 1</b>${m.planned?`<span class="kind">Planned last night</span>`:""}</div>
+        ${has?`<div class="meal-card"><div class="meal-card-h"><b>Meal 1</b>${m.planned?`<span class="kind">Planned at Day Close</span>`:""}</div>
           <div class="fsum">${FOOD_CATS.filter(c=>(f[c.k]||[]).length).map(c=>`<span><b>${c.name}</b> ${esc(f[c.k].join(", "))}</span>`).join("")}</div>
           <button class="btn" data-mealopen="${m.id}" ${locked?"disabled":""} style="align-self:flex-start">${S.openMeal===m.id?"Done":"Change"}</button></div>`:""}
         ${open?`<div class="picker-box">${foodPicker(m.id,1,f,locked,{pre:dayTrainAfter(log)===1})}</div>`:""}</div>`}
@@ -5234,23 +5256,23 @@ function askHtml(a,log,wk,locked){
       return `<div class="ask"><span>${a.label} <span class="muted num">${n} of ${a.items.length}</span></span><div class="dd${open?" open":""}"><button class="dd-btn" data-dd="${a.k}" ${dis} aria-expanded="${open}"><span>${n?esc(a.items.filter(([k])=>log[k]==="yes").map(x=>x[1]).join(", ")):"Tap to tick what you've done"}</span><span class="dd-car">${open?"▴":"▾"}</span></button>
         ${open?`<div class="dd-list">${a.items.map(([k,l])=>`<div class="dd-row"><button class="dd-opt" data-chkitem="${k}" aria-pressed="${log[k]==="yes"}" ${dis}><span class="dd-box">${TICK}</span><span>${esc(l)}</span></button>${infoBtn(k,l)}</div>${infoBox(k)}`).join("")}<button class="btn primary" data-dd="${a.k}" style="align-self:flex-start;margin-top:4px">Done</button></div>`:""}</div></div>`}
     case"finalmeal":{const f=dayPairs(log).find(q=>q.eve);if(!f)return "";
-      if(f.done)return `<div class="checkin done"><span class="pb-num">${TICK}</span><div><b>Meal ${f.slot}, your evening meal, logged ${esc(f.done)}</b><small>${esc(f.text||"")}${f.water===true?" · water ✓":""}</small></div><button class="link" data-mealtick="${f.key}" ${dis}>Undo</button></div>`;
+      if(f.done)return `<div class="checkin done"><span class="pb-num">${TICK}</span><div><b>Meal ${f.slot}, your final meal, logged ${esc(f.done)}</b><small>${esc(f.text||"")}${f.water===true?" · water ✓":""}</small></div><button class="link" data-mealtick="${f.key}" ${dis}>Undo</button></div>`;
       const open=S.openMeal===f.key||!foodsCount(f.foods);
-      return `<div class="meal1-cue"><span class="eyebrow">Your evening meal</span><h3 class="sec-title" style="font-size:22px">Meal ${f.slot}</h3>
+      return `<div class="meal1-cue"><span class="eyebrow">Your final meal</span><h3 class="sec-title" style="font-size:22px">Meal ${f.slot}</h3>
         <p class="muted" style="font-size:13px;margin-top:-6px">Fed, watered, ready for sleep. Log it once you've eaten.</p>
         ${locked?"":paraQ(f.key,f.para)}
-        ${foodsCount(f.foods)?`<div class="meal-card"><div class="meal-card-h"><b>Meal ${f.slot}</b>${f.planned?`<span class="kind">Planned last night</span>`:""}</div><div class="fsum">${FOOD_CATS.filter(c=>(f.foods[c.k]||[]).length).map(c=>`<span><b>${c.name}</b> ${esc(f.foods[c.k].join(", "))}</span>`).join("")}</div><button class="btn" data-mealopen="${f.key}" ${dis} style="align-self:flex-start">${S.openMeal===f.key?"Done":"Change"}</button></div>`:""}
+        ${foodsCount(f.foods)?`<div class="meal-card"><div class="meal-card-h"><b>Meal ${f.slot}</b>${f.planned?`<span class="kind">Planned at Day Close</span>`:""}</div><div class="fsum">${FOOD_CATS.filter(c=>(f.foods[c.k]||[]).length).map(c=>`<span><b>${c.name}</b> ${esc(f.foods[c.k].join(", "))}</span>`).join("")}</div><button class="btn" data-mealopen="${f.key}" ${dis} style="align-self:flex-start">${S.openMeal===f.key?"Done":"Change"}</button></div>`:""}
         ${open?`<div class="picker-box">${foodPicker(f.key,f.slot,f.foods,locked,{eve:true,pre:dayTrainAfter(log)===f.slot,post:!!dayTrainAfter(log)&&dayTrainAfter(log)+1===f.slot})}</div>`:""}
         ${askHtml({k:"final_water",type:"choice",label:"Did you have water with it & add salt?",options:[["yes","Yes"],["no","No"]]},log,{},locked)}
         ${locked?"":protQ("stage:final_prot",log.final_prot,`How much protein is in it?<span class="optional">Optional</span>`)}
-        <div><button class="btn primary" data-finallog="${f.key}" ${locked?"disabled":""}>Log Meal ${f.slot}</button><span class="muted" style="font-size:12px;margin-left:8px">Not eaten yet? Carry on, you can log it later tonight.</span></div></div>`}
+        <div><button class="btn primary" data-finallog="${f.key}" ${locked?"disabled":""}>Log Meal ${f.slot}</button><span class="muted" style="font-size:12px;margin-left:8px">Not eaten yet? Carry on, you can log it later.</span></div></div>`}
     case"infonote":return `<div class="ask-h infonote"><b>${esc(a.title)}</b>${infoBtn(a.info,a.title)}</div>${infoBox(a.info)}`;
     case"confirm":return `<button class="confirm${v?" on":""}" data-ask="${a.k}" data-val="${v?"":"yes"}" ${dis} aria-pressed="${!!v}"><span class="tick">${TICK}</span><span>${esc(a.label)}</span></button>`;
-    case"actplan":{const pl=(Array.isArray(log.m_action)?log.m_action:[]).filter(a=>MOVE.includes(a));return `<div class="numhead"><b>Your action this morning</b><span>${pl.length?`Planned last night: <b>${esc(pl.join(", "))}</b>. It's ticked below. Untick anything you didn't do, or tick anything else you did instead.`:"You didn't plan one last night. Do at least one of these, then tick what you've done."}</span></div>`}
-    case"walknote":return `<div class="numhead"><b>Tomorrow morning: Action, then release</b><span>Your action is your switch up: Pick at least one for the morning. Then pick how you'll bring it back down.</span></div>`;
-    case"lastintent":{const p=curCtx().prev;return p.intentions?`<div class="direction"><span class="eyebrow">Your intention, from last night</span><p>${esc(p.intentions)}</p></div>`:`<div class="numhead"><b>Your intention</b><span>You didn't set one last night. Set it tonight in Day Close, so it's waiting for you tomorrow.</span></div>`}
+    case"actplan":{const pl=(Array.isArray(log.m_action)?log.m_action:[]).filter(a=>MOVE.includes(a));return `<div class="numhead"><b>Your action after waking</b><span>${pl.length?`Planned at Day Close: <b>${esc(pl.join(", "))}</b>. It's ticked below. Untick anything you didn't do, or tick anything else you did instead.`:"You didn't plan one at Day Close. Do at least one of these, then tick what you've done."}</span></div>`}
+    case"walknote":return `<div class="numhead"><b>Tomorrow, when you wake: Action, then release</b><span>Your action is your switch up: Pick at least one for when you wake. Then pick how you'll bring it back down.</span></div>`;
+    case"lastintent":{const p=curCtx().prev;return p.intentions?`<div class="direction"><span class="eyebrow">Your intention, from Day Close</span><p>${esc(p.intentions)}</p></div>`:`<div class="numhead"><b>Your intention</b><span>You didn't set one at Day Close. Set it in today's Day Close, so it's waiting for you tomorrow.</span></div>`}
     case"oxypick":{const pl=a.plan?(curCtx().prev[a.plan]||[]):[],mine=oxyOf(log).filter(o=>o.from===a.from),planOnly=pl.length&&!(S.oxyAll||{})[a.k],groups=(a.only?OXYGEN.filter(G=>G.g===a.only):a.first==="down"?[...OXYGEN].reverse():OXYGEN).map(G=>{const own=[...pl.filter(x=>!ALL_OXY().includes(x)&&(a.only?G.g===a.only:G.g==="up")),...mine.filter(o=>o.g===G.g&&!G.items.includes(o.item)).map(o=>o.item)];return planOnly?{...G,items:[...new Set([...pl.filter(x=>G.items.includes(x)||own.includes(x)),...mine.filter(o=>o.g===G.g).map(o=>o.item)])]}:{...G,items:[...new Set([...G.items,...own])]}});
-      return `<div class="ask"><span class="ask-h">${a.label}</span><small class="muted" style="font-weight:500">${pl.length?(planOnly?"What you planned last night. Tap it once you've done it.":"Tap what you did instead."):"Tap it once you've done it."}</small>
+      return `<div class="ask"><span class="ask-h">${a.label}</span><small class="muted" style="font-weight:500">${pl.length?(planOnly?"What you planned at Day Close. Tap it once you've done it.":"Tap what you did instead."):"Tap it once you've done it."}</small>
         ${groups.map(G=>`<div class="oxy-g ${G.g}">${a.only?"":`<b>${oxyArrow(G.g)} ${G.name}</b>`}<div class="opts${planOnly?" planned":""}">${G.items.map(it=>{const on=mine.find(o=>o.item===it&&o.g===G.g);return `<button class="chip" data-oxy="${esc(it)}" data-oxyg="${G.g}" data-oxyfrom="${a.from}" aria-pressed="${!!on}" ${dis}>${on?TICK+" "+esc(it)+" · Done "+esc(on.at):esc(it)}</button>`}).join("")}</div></div>`).join("")}${pl.length&&planOnly?`<button class="link" data-oxyall="${a.k}" style="align-self:flex-start">Did something else? Change it</button>`:`${dis?"":`<small class="muted" style="font-weight:600">Did something else? Type it in</small>${ownForm("pick",a.k,a.only||"up",a.from,(a.only||"up")==="down"?"e.g. Listening to music, a bath, reading":(a.only==="centre"?"e.g. Tidying, admin":"e.g. Swim, skipping, bike ride"))}`}${pl.length?`<button class="link" data-oxyall="${a.k}" style="align-self:flex-start">Back to what you planned</button>`:""}`}</div>`}
     case"oxyday":{const all=oxyOf(log);return `<div class="ask"><span class="ask-h">What you used from ${SUB_NAME()} today <span class="muted num">${all.length}</span></span>${all.length?`<div class="review">${all.map(o=>`<div class="rv"><span>${oxyArrow(o.g)} ${esc(o.item)}</span><span class="num muted">${esc(o.at)}</span></div>`).join("")}</div>`:`<small class="muted" style="font-weight:500">Nothing logged yet.</small>`}<button class="link" data-guidepage="oxygen" style="align-self:flex-start">Log something you did in Subconscious</button></div>`}
     case"music":return musicCue(a.m);
@@ -5268,7 +5290,7 @@ function askHtml(a,log,wk,locked){
       <li><b>As much as you need.</b> No counting, no weighing, no meal plan unless you want one.</li>
       <li><b>${MEALS_GUIDE}.</b></li>
       <li><b>Protein in every meal.</b> It's the one thing that matters most. Hit your protein target every day.</li>
-      <li><b>Carbs</b> only when you're about to use them: The meal before you train and the meal after. Your evening meal too, if you want.</li>
+      <li><b>Carbs</b> only when you're about to use them: The meal before you train and the meal after. Your final meal too, if you want.</li>
       <li><b>Fats</b> fill the gaps in every other meal. <b>We wouldn't normally put carbs and fats in the same meal.</b></li>
       <li><b>Fruit</b> at least 3 times a day, and <b>veg</b> at least 3 times a day, in a meal or as a snack. If you feel like you need carbs outside of training, have fruit.</li>
       <li><b>Water</b> with every meal.</li></ul></div>`;
@@ -5284,8 +5306,8 @@ function askHtml(a,log,wk,locked){
     case"tmrmeals":{const plans=mplansOf(),favs=favsOf(),mode=(log.tmr_mmode&&log.tmr_mmode!=="none"?log.tmr_mmode:"")||(log.tmr_mplan?"plan":(log.tmr_favs||[]).length?"favs":""),tf=log.tmr_favs||[];
       const start=`<div class="golink lime meals-start"><div><b>Start by creating your meals</b><span>Save the meals you eat on repeat as favourites (or borrow some from other people), and build a meal plan if you want one. Then come back here and plan what you'll eat tomorrow.</span></div><div class="opts"><button class="btn primary" data-guidepage="meals" data-gomseg="favs" ${dis}>Create favourites</button><button class="btn" data-guidepage="meals" data-gomseg="plans" ${dis}>Build a meal plan</button></div></div>`;
       if(!plans.length&&!favs.length)return `<div class="ask"><span class="ask-h">${a.label}</span>${start}<div class="opts"><button class="chip" data-mkplan="1" ${dis}>+ Make my meal plan</button></div>${ellisOffer(plans,dis)}</div>`;
-      const tw=tmrTrainOf(log),dayB=tw.on==="yes"?`<div class="tm-day train"><span class="tm-day-ic" aria-hidden="true">🏋️</span><div><b>Training day tomorrow${tw.what?": "+esc(tw.what):""}${tw.time?" at "+esc(tw.time):""}</b><span>Tick your pre-workout & post-workout meals. Both need carbs & no fats.</span></div></div>`:tw.on==="no"?`<div class="tm-day rest"><span class="tm-day-ic" aria-hidden="true">🌙</span><div><b>Rest day tomorrow</b><span>Carbs only in your evening meal. Fats fill the gaps in the rest.</span></div></div>`:"";
-      return `<div class="ask"><span class="ask-h">${a.label}</span>${dayB}<small class="muted" style="font-weight:500">Plan at least ${MIN_MEALS} meals: Follow a meal plan, or pick them from your favourites. It'll be waiting for you in the morning, ready to log, & you can swap a meal if you eat something different.</small>
+      const tw=tmrTrainOf(log),dayB=tw.on==="yes"?`<div class="tm-day train"><span class="tm-day-ic" aria-hidden="true">🏋️</span><div><b>Training day tomorrow${tw.what?": "+esc(tw.what):""}${tw.time?" at "+esc(tw.time):""}</b><span>Tick your pre-workout & post-workout meals. Both need carbs & no fats.</span></div></div>`:tw.on==="no"?`<div class="tm-day rest"><span class="tm-day-ic" aria-hidden="true">🌙</span><div><b>Rest day tomorrow</b><span>Carbs only in your final meal. Fats fill the gaps in the rest.</span></div></div>`:"";
+      return `<div class="ask"><span class="ask-h">${a.label}</span>${dayB}<small class="muted" style="font-weight:500">Plan at least ${MIN_MEALS} meals: Follow a meal plan, or pick them from your favourites. It'll be waiting for you when you wake, ready to log, & you can swap a meal if you eat something different.</small>
         <div class="opts">${plans.length?`<button class="chip" data-tmrmode="plan" aria-pressed="${mode==="plan"}" ${dis}>Follow a meal plan</button>`:""}${favs.length?`<button class="chip" data-tmrmode="favs" aria-pressed="${mode==="favs"}" ${dis}>Pick from favourites</button>`:""}<button class="chip" data-mkplan="1" ${dis}>+ Make my meal plan</button></div>${ellisOffer(plans,dis)}
         ${mode==="plan"?`<span class="tm-lbl">${log.tmr_mplan?"Your meal plan":"Tap the plan you'll follow"}</span><div class="tm-plans">${plans.map(p=>{const ms=p.meals.map(slotMeal).filter(Boolean),on=log.tmr_mplan===p.id;return `<button class="tm-plan" data-tmrplan="${p.id}" aria-pressed="${on}" ${dis}><span class="mfav-em" aria-hidden="true">${emStrip(ms.flatMap(m=>m.items))}</span><span class="tm-t"><b>${esc(p.name)}</b><small>${p.count||p.meals.length} meals${p.kind==="train"?" · training day":p.kind==="rest"?" · non-training day":""}</small>${planMealsN(p)<MIN_MEALS?`<small class="tm-few">Needs at least ${MIN_MEALS} meals</small>`:""}</span><span class="tm-tick" aria-hidden="true">${on?TICK:""}</span></button>`}).join("")}</div>
           ${(()=>{const p=plans.find(q=>q.id===log.tmr_mplan);if(!p)return "";const ms=p.meals.map(slotMeal);return `<span class="tm-lbl">Tomorrow's meals</span>${tmCards(tmrRows(log),false,dis,log)}`})()}`:""}
@@ -5312,13 +5334,13 @@ function askHtml(a,log,wk,locked){
       return open.length?`<button class="btn" data-copytodos="1" style="align-self:flex-start" ${dis||!left.length?"disabled":""}>${left.length?`Copy ${left.length} unfinished ${left.length===1?"task":"tasks"} from today`:`${TICK} Today's unfinished tasks copied`}</button>`:""}
     case"bedcue":return log.tmr_wake?bedCue(log.tmr_wake):"";
     case"numhead":return `<div class="numhead"><b>${esc(a.title)}</b><span>${esc(a.text)}</span></div>`;
-    case"latenote":return `<div class="train-place"><span><b>Still got steps to go tonight?</b> Carry on. Once your Evening is done anything left will be waiting in <b>Still to do tonight</b>, and you can update your numbers any time with the gauges at the bottom.</span></div>`;
+    case"latenote":return `<div class="train-place"><span><b>Still got steps to go?</b> Carry on. Once your Day Close is done anything left will be waiting in <b>Still to do today</b>, and you can update your numbers any time with the gauges at the bottom.</span></div>`;
     case"targets":return `<div class="ask"><div class="target-tiles">${[["Steps",wk.steps.toLocaleString("en-GB"),"a day"],["Protein",wk.protein+"g","a day"],["Water",wk.water+"L","a day"]].map(([l,v,u])=>`<div class="ttile"><span>${l}</span><b class="num">${v}</b><small>${u}</small></div>`).join("")}</div><small class="muted" style="font-weight:500">Your gauges at the bottom of the screen track these through the day.</small></div>`;
     case"pick":{const arr=Array.isArray(v)?v:(v?[v]:[]),planned=log[a.k+"_planned"]&&arr.length,open=S.openPick===a.k||!planned,ddOpen=S.dd===a.k;
       const list=`<div class="dd${ddOpen?" open":""}"><button class="dd-btn" data-dd="${a.k}" ${dis} aria-expanded="${ddOpen}"><span>${arr.length?esc(arr.join(", ")):"Choose"+(a.multi?" one or more":"")}</span><span class="dd-car">${ddOpen?"▴":"▾"}</span></button>
         ${ddOpen?`<div class="dd-list">${a.options.map(o=>`<div class="dd-row"><button class="dd-opt" data-pick="${a.k}" data-val="${esc(o)}" data-multi="${a.multi?1:""}" aria-pressed="${arr.includes(o)}" ${dis}><span class="dd-box">${TICK}</span><span>${esc(o)}</span></button>${infoBtn(o,o)}</div>${infoBox(o)}`).join("")}<button class="btn primary" data-dd="${a.k}" style="align-self:flex-start;margin-top:4px">Done</button></div>`:""}</div>`;
       return `<div class="ask"><span class="ask-h">${a.label}${a.info?infoBtn(a.info,"this"):""}</span>${a.info?infoBox(a.info):""}
-        ${planned?`<div class="meal-card"><div class="meal-card-h"><b>${esc(arr.join(", "))}</b><span class="kind">Planned last night</span></div><button class="btn" data-pickopen="${a.k}" ${dis} style="align-self:flex-start">${S.openPick===a.k?"Done":"Change"}</button></div>`:""}
+        ${planned?`<div class="meal-card"><div class="meal-card-h"><b>${esc(arr.join(", "))}</b><span class="kind">Planned at Day Close</span></div><button class="btn" data-pickopen="${a.k}" ${dis} style="align-self:flex-start">${S.openPick===a.k?"Done":"Change"}</button></div>`:""}
         ${open?list:""}</div>`}
     case"select":return `<label class="ask" for="${id}"><span>${a.label}</span><select class="input" id="${id}" data-input="${a.k}" ${dis}><option value="">Choose a workout</option>${a.groups.map(([g,items])=>`<optgroup label="${esc(g)}">${items.map(o=>`<option ${v===o?"selected":""}>${esc(o)}</option>`).join("")}</optgroup>`).join("")}</select></label>`;
     case"mealplan":{const plan=planFoodsOf(log),n=plan.filter(f=>foodsCount(f)).length,ta=planTrainAfter(log);
@@ -5329,11 +5351,11 @@ function askHtml(a,log,wk,locked){
         ${!dis?(()=>{const mine=MP_KINDS.filter(([k])=>planFilled(myPlan(k)));return `<div class="copy-day"><span><b>Use a meal plan?</b> ${mine.length?"Fill tomorrow from one of your plans, then change anything you need.":"Fill tomorrow from Ellis's example day, or set up your own plans in the Nutrition tab."}</span><div class="opts">${mine.map(([k,l])=>`<button class="btn" data-useplan="mine:${k}">My ${l.toLowerCase()}</button>`).join("")}${mine.length?"":`<button class="btn" data-useplan="ex:${log.tmr_train==="yes"?"train":"rest"}">Ellis's ${log.tmr_train==="yes"?"training":"rest"} day example</button>`}<button class="link" data-guidepage="nutrition">Set up my plans</button></div></div>`})():""}
         ${copySource(log).length&&!dis?`<div class="copy-day"><span><b>Eating the same tomorrow?</b> Copy today's ${copySource(log).length} meals, then change anything you need.</span><button class="btn" data-plancopy="all">Copy today's meals</button></div>`:""}
         ${n?`<div class="train-place${planFvN(log)>=FV_MIN?" ok":""}"><span>${planFvN(log)>=FV_MIN?TICK+" ":""}Fruit &amp; veg tomorrow: <b class="num">${planFvN(log)}</b> of ${FV_MIN} a day minimum (no max)</span></div>`:""}
-        ${n?`<div class="train-place${eve?" ok":""}"><span>${eve?`${TICK} Evening meal planned: Meal ${planEveSlot(log)}, your last meal of the day`:`Plan at least 2 meals. Your last one is your evening meal.`}</span></div>`:""}
+        ${n?`<div class="train-place${eve?" ok":""}"><span>${eve?`${TICK} Final meal planned: Meal ${planEveSlot(log)}, your last meal of the day`:`Plan at least 2 meals. Your last one is your final meal.`}</span></div>`:""}
         ${log.tmr_train==="yes"&&!log.tmr_train_time?`<div class="train-place"><span>Add your training time above and we'll place it between your meals.</span></div>`:""}${ta&&log.tmr_train_time?`<div class="train-place"><span>Training${log.tmr_train_time?" at <b class=\"num\">"+esc(log.tmr_train_time)+"</b>":""} goes after</span><div class="opts">${[1,2,3,4].map(n=>`<button class="chip" data-trainafter="${n}" aria-pressed="${ta===n}" ${dis}>Meal ${n}</button>`).join("")}</div><small class="muted">Meal ${ta} is your pre-workout meal, Meal ${ta+1} your post-workout meal. Change it if your day runs differently.</small>${[ta,ta+1].filter(n=>!foodsCount(plan[n-1])).length?`<small style="color:var(--warn);font-weight:700">Plan ${[ta,ta+1].filter(n=>!foodsCount(plan[n-1])).map(n=>"Meal "+n+(n===ta?" (pre-workout)":" (post-workout)")).join(" and ")} below.</small>`:""}</div>`:""}
         <div class="plan-slots">${plan.map((f,i)=>{const key="plan"+i,open=S.openMeal===key,c=foodsCount(f),role=mealRole(i+1,ta);
           return `<div class="plan-slot${c?" filled":""}${open?" open":""}">
-            <button class="plan-head" data-mealopen="${key}" ${dis}><span class="plan-n">${c?TICK:i+1}</span><span class="plan-t"><b>Meal ${i+1}${role?` <span class="role">${role}</span>`:c&&planCtx(log,i+1).eve?` <span class="role eve">Evening meal</span>`:""}</b><small>${c?esc(foodsSummary(f)):i===0?"Within 90 mins of waking":"Tap to plan"}</small>${planIssue(f,planCtx(log,i+1))?`<small class="carb-cue">${planIssue(f,planCtx(log,i+1))}</small>`:""}${role==="Pre-workout"&&!(f.pcarbs||[]).length&&!hasFats(f)?`<small class="carb-cue">Add a pre-workout carb to fuel your training</small>`:""}${role==="Post-workout"&&c&&!(f.ecarbs||[]).length&&!hasFats(f)?`<small class="carb-cue">Add a carb to restore your glycogen</small>`:""}${!role&&c&&planCtx(log,i+1).eve&&!(f.ecarbs||[]).length&&!hasFats(f)?`<small class="carb-cue">Add an evening carb to help you wind down</small>`:""}</span><span class="plan-x">${open?"Done":c?"Edit":"Plan"}</span></button>
+            <button class="plan-head" data-mealopen="${key}" ${dis}><span class="plan-n">${c?TICK:i+1}</span><span class="plan-t"><b>Meal ${i+1}${role?` <span class="role">${role}</span>`:c&&planCtx(log,i+1).eve?` <span class="role eve">Final meal</span>`:""}</b><small>${c?esc(foodsSummary(f)):i===0?"Within 90 mins of waking":"Tap to plan"}</small>${planIssue(f,planCtx(log,i+1))?`<small class="carb-cue">${planIssue(f,planCtx(log,i+1))}</small>`:""}${role==="Pre-workout"&&!(f.pcarbs||[]).length&&!hasFats(f)?`<small class="carb-cue">Add a pre-workout carb to fuel your training</small>`:""}${role==="Post-workout"&&c&&!(f.ecarbs||[]).length&&!hasFats(f)?`<small class="carb-cue">Add a carb to restore your glycogen</small>`:""}${!role&&c&&planCtx(log,i+1).eve&&!(f.ecarbs||[]).length&&!hasFats(f)?`<small class="carb-cue">Add a carb to help you wind down</small>`:""}</span><span class="plan-x">${open?"Done":c?"Edit":"Plan"}</span></button>
             ${(()=>{const src=copySource(log).find(m=>m.slot===i+1);return src&&!dis&&JSON.stringify(src.foods)!==JSON.stringify(f)?`<button class="link copy-one" data-plancopy="${i}">${c?"Swap for":"Same as"} today's Meal ${i+1}: ${esc(foodsSummary(src.foods))}</button>`:""})()}
             ${open?`<div class="pick-wrap">${foodPicker(key,i+1,f,dis,{pre:planTrainAfter(log)===i+1,post:!!planTrainAfter(log)&&planTrainAfter(log)+1===i+1,eve:planCtx(log,i+1).eve})}${c?`<button class="link" data-planclear="${i}" style="align-self:flex-start;color:var(--bad)">Clear Meal ${i+1}</button>`:""}</div>`:""}
           </div>${ta===i+1?`<div class="plan-train"><span class="plan-n">${DUMBBELL}</span><span><b>Training session</b>${log.tmr_train_time?" · "+esc(log.tmr_train_time):""}</span></div>`:""}`}).join("")}</div></div>`}
@@ -5355,20 +5377,20 @@ function noticeHtml(feel,note,kind,id){
 }
 function brainPanel(log){
   const b=brainHit(log);
-  return `<section class="card"><div class="sec-head"><h2 class="sec-title" style="font-size:20px">Morning brain targets</h2><span class="muted num">${b.size} / 4</span></div>
+  return `<section class="card"><div class="sec-head"><h2 class="sec-title" style="font-size:20px">Wake-up brain targets</h2><span class="muted num">${b.size} / 4</span></div>
   <p class="muted" style="font-size:12px;margin-bottom:10px">Your Action step ticks these off. One action can hit several. Sunlight is the only one that hits circadian rhythm, so it stays open if the sun isn't up yet.</p>
   <div class="brain">${BRAIN.map(([k,l])=>`<div class="sense ${b.has(k)?"on":""}"><b>${b.has(k)?"✓":"·"}</b>${l}</div>`).join("")}</div></section>`;
 }
 function timeline(log){
   const rows=[];
   const sum=(s)=>s.asks.filter(a=>["choice","multi","pick"].includes(a.type)&&a.k!=="nn_kept"&&a.k!=="meal1_tags"&&log[a.k]!==undefined&&log[a.k]!=="").map(a=>{const v=log[a.k];if(a.k==="train")return v==="yes"?"Training day":"Rest day";if(a.k==="energy")return "Energy "+v;return Array.isArray(v)?v.join(", "):((a.options.find(o=>o[0]===v)||[0,v])[1])}).join(" · ");
-  MORNING.forEach(s=>{if(log[s.id])rows.push({t:log[s.id],ph:"Morning",title:s.title,sub:sum(s),feel:log[s.id+"_feel"],note:log[s.id+"_note"]})});
+  MORNING.forEach(s=>{if(log[s.id])rows.push({t:log[s.id],ph:"Day Open",title:s.title,sub:sum(s),feel:log[s.id+"_feel"],note:log[s.id+"_note"]})});
   if(log.train_done)rows.push({t:log.train_done,ph:"Day",title:"Training session",sub:log.train_time?"Planned "+log.train_time:""});
   dayPairs(log).forEach(pp=>{if(pp.walk)rows.push({t:pp.walk,ph:"Day",title:`Walk after Meal ${pp.slot}`,sub:""})});
   if(log.m3&&log.meal1_water!=null)rows.push({t:log.m3,ph:"Day",title:"Meal 1 water",sub:log.meal1_water?"Water with it":"No water"});
   mealsOf(log).forEach(m=>{if(m.done)rows.push({t:m.done,ph:"Day",title:`Meal ${m.slot}${m.text?": "+m.text:""}`,sub:m.fu===true?"Water with it":m.fu===false?"No water":"",feel:m.feel,note:m.note})});
-  eveningSteps(log).forEach(s=>{if(log[s.id])rows.push({t:log[s.id],ph:"Evening",title:s.title,sub:sum(s),feel:log[s.id+"_feel"],note:log[s.id+"_note"]})});
-  const ord={Morning:0,Day:1,Evening:2};
+  eveningSteps(log).forEach(s=>{if(log[s.id])rows.push({t:log[s.id],ph:"Day Close",title:s.title,sub:sum(s),feel:log[s.id+"_feel"],note:log[s.id+"_note"]})});
+  const ord={"Day Open":0,Day:1,"Day Close":2};
   rows.sort((a,b)=>ord[a.ph]-ord[b.ph]||mins(a.t)-mins(b.t));
   if(!rows.length)return `<p class="muted" style="font-size:13px">Nothing logged yet.</p>`;
   return `<ol class="tl">${rows.map(r=>`<li><span class="tl-t num">${esc(r.t)}</span><div class="tl-b"><div><b>${esc(r.title)}</b> <span class="kind">${r.ph}</span></div>${r.sub?`<small class="muted">${esc(r.sub)}</small>`:""}${(r.feel&&r.feel.length)||r.note?`<div class="tl-n">${(r.feel||[]).map(f=>`<span class="feel">${esc(f)}</span>`).join("")}${r.note?`<q>${esc(r.note)}</q>`:""}</div>`:""}</div></li>`).join("")}</ol>`;
@@ -5420,8 +5442,8 @@ function zeroPlanSummary(log,lead){
 }
 function zeroSplit(log){
   const planned=!!log.e2;
-  return `<div class="zero-split"><div class="zs-now${planned?"":" later"}"><span class="eyebrow">${planned?"Now":"After that"}</span><h3 class="display">Tonight</h3>
-      <p>${planned?"Tomorrow's done. Everything from here is about this evening, as it happens. Wind down, tick things off as you do them, and rate how you feel before bed.":"Once Day 1 is planned, the last step is about this evening, right now: Winding down for sleep."}</p></div></div>`;
+  return `<div class="zero-split"><div class="zs-now${planned?"":" later"}"><span class="eyebrow">${planned?"Now":"After that"}</span><h3 class="display">Before sleep</h3>
+      <p>${planned?"Tomorrow's done. Everything from here is about the rest of today, as it happens. Wind down, tick things off as you do them, and rate how you feel before bed.":"Once Day 1 is planned, the last step is about right now: Winding down for sleep."}</p></div></div>`;
 }
 function stepsView(ph,x,only){
   const {log,wk,prev}=x,steps=ph==="evening"?eveningSteps(log):MORNING;
@@ -5467,16 +5489,16 @@ function dayView(x){
   const {log,prev}=x,allP=dayPairs(log),pairs=allP.filter(q=>!q.eve),fin=allP.find(q=>q.eve),sc=scoreOf(log,x.wk),todo=todoOf(prev);
   const wp=walkPairs(log),total=pairs.length+wp.length+(log.train==="yes"?1:0),doneN=pairs.filter(p=>p.done).length+wp.filter(p=>p.walk).length+(log.train_done?1:0),next=Math.max(0,...mealsOf(log).map(m=>m.slot))+1;
   return `<div class="direction"><span class="eyebrow">Your direction today</span><p>${esc(direction(log))}</p></div>
-  ${prev.intentions?`<section class="card plan-card"><div class="sec-head"><h2 class="sec-title" style="font-size:20px">Your intentions for today</h2><span class="muted" style="font-size:12px">From last night</span></div><p>${esc(prev.intentions)}</p></section>`:""}
+  ${prev.intentions?`<section class="card plan-card"><div class="sec-head"><h2 class="sec-title" style="font-size:20px">Your intentions for today</h2><span class="muted" style="font-size:12px">From Day Close</span></div><p>${esc(prev.intentions)}</p></section>`:""}
   ${doneN>=total&&total>0&&!S.openDay?`<section class="card folded-card"><div class="sec-head"><h2 class="sec-title" style="font-size:20px">${TICK} Today's non-negotiables</h2><span class="muted num">${doneN} / ${total} done</span></div>
     <p class="muted" style="font-size:14px;margin:0">${pairs.filter(p=>p.done).length} meals${wp.length?`, ${wp.filter(p=>p.walk).length} walk blocks`:""}${log.train==="yes"?(log.train_done?", training done":", training skipped"):""}${todosOf(log,"todos").length?` · To-do list ${todosOf(log,"todos").filter(t=>t.done).length} of ${todosOf(log,"todos").length}`:""}. Close your day below.</p>
     <button class="link" data-openday="1" style="margin-top:6px">View or change</button></section>`:`
   <section class="card">
     <div class="sec-head"><h2 class="sec-title">Today's non-negotiables</h2><span class="muted num">${doneN} / ${total} done</span>${doneN>=total&&total>0?`<button class="link" data-openday="1">Fold away</button>`:""}</div>
-    <p class="muted" style="font-size:13px;margin:-2px 0 6px">Eat, then walk. Tick each meal as you eat it and the walk block straight after. Once you've trained, close the day below. Your evening meal is logged in your Evening.</p>
+    <p class="muted" style="font-size:13px;margin:-2px 0 6px">Eat, then walk. Tick each meal as you eat it and the walk block straight after. Once you've trained, close the day below. Your final meal is logged in your Day Close.</p>
     <div class="day-guides">${guideLink("nutrition","View the Nutrition Guide")}${log.train==="yes"?guideLink("workout","View the Workout Guide"):""}</div>
     <div class="pairs">${(()=>{const ta=dayTrainAfter(log),nx=pairs.find(q=>!q.done&&!q.fixed);let h="",placed=false;pairs.forEach((q,qi)=>{h+=pairHtml(q,ta,0,log,!!nx&&nx.key===q.key);const tr=ta&&q.slot===ta&&log.train==="yes";if(q.walk)h+=checkinHtml(q.slot,log,x.wk,tr,!pairs[qi+1]);if(tr){h+=trainHtml(log,0);placed=true}});if(ta&&!placed)h+=trainHtml(log,0);return h})()}</div>
-    ${fin?`<div class="pair eve-meal"><div class="pi"><span class="item-tick"><span class="tick">${fin.done?TICK:MOON}</span></span><div class="item-main"><div class="item-title"><span>Meal ${fin.slot} <span class="role eve">Evening meal</span></span>${fin.done?`<span class="stamp">${esc(fin.done)}</span>`:fin.planned?`<span class="kind">Planned last night</span>`:""}</div><span class="muted" style="font-size:13px">${fin.text?esc(fin.text)+" · ":""}You log this one in your Evening.</span></div></div></div>`:""}
+    ${fin?`<div class="pair eve-meal"><div class="pi"><span class="item-tick"><span class="tick">${fin.done?TICK:MOON}</span></span><div class="item-main"><div class="item-title"><span>Meal ${fin.slot} <span class="role eve">Final meal</span></span>${fin.done?`<span class="stamp">${esc(fin.done)}</span>`:fin.planned?`<span class="kind">Planned at Day Close</span>`:""}</div><span class="muted" style="font-size:13px">${fin.text?esc(fin.text)+" · ":""}You log this one in your Day Close.</span></div></div></div>`:""}
     ${next<=MAX_MEALS?`<button class="btn" data-madd="1" style="margin-top:12px">+ Add a meal</button>`:""}
     ${(()=>{const fv=fvCount(mealsOf(log).filter(m=>m.done).map(m=>m.foods)),pl=fvCount(mealsOf(log).map(m=>m.foods));return `<div class="train-place${fv>=FV_MIN?" ok":""}" style="margin-top:12px"><span>${fv>=FV_MIN?TICK+" ":""}Fruit &amp; veg eaten today: <b class="num">${fv}</b> of ${FV_MIN} minimum${fv<FV_MIN?` · ${FV_MIN-fv} to go`:""}${pl>fv?` <span class="muted">(${pl-fv} more in the meals still to come)</span>`:""}</span></div>`})()}
   </section>
@@ -5607,7 +5629,7 @@ function pairHtml(p,ta,lockedBy,log,isNext){
       <button class="item-tick" ${p.fixed||(lockedBy&&!p.done)?"disabled":`data-mealtick="${p.key}"`} aria-pressed="${!!p.done}" aria-label="${p.done?"Untick":"Tick"} Meal ${p.slot}"><span class="tick">${TICK}</span></button>
       <div class="item-main">
         ${lockedBy&&!p.done?`<div class="locknote">${LOCK} <span>Locked until you update your numbers</span><button class="btn" data-gochk="${lockedBy}">Update numbers ↑</button></div>`:""}
-        <div class="item-title"><span>Meal ${p.slot}${mealRole(p.slot,ta)?` <span class="role">${mealRole(p.slot,ta)}</span>`:""}</span>${p.done?`<span class="stamp">${esc(p.done)}</span>`:""}${p.fixed?`<span class="kind">From your Morning</span>`:p.planned&&!p.done?`<span class="kind">Planned last night</span>`:""}${p.done&&p.water===true?`<span class="badge ok">Water & salt ✓</span>`:""}${p.done&&p.water===false?`<span class="badge miss">No water</span>`:""}${p.done&&Number(p.prot)>0?`<span class="badge">${Number(p.prot)}g protein</span>`:""}</div>
+        <div class="item-title"><span>Meal ${p.slot}${mealRole(p.slot,ta)?` <span class="role">${mealRole(p.slot,ta)}</span>`:""}</span>${p.done?`<span class="stamp">${esc(p.done)}</span>`:""}${p.fixed?`<span class="kind">From your Day Open</span>`:p.planned&&!p.done?`<span class="kind">Planned at Day Close</span>`:""}${p.done&&p.water===true?`<span class="badge ok">Water & salt ✓</span>`:""}${p.done&&p.water===false?`<span class="badge miss">No water</span>`:""}${p.done&&Number(p.prot)>0?`<span class="badge">${Number(p.prot)}g protein</span>`:""}</div>
         ${foodsCount(p.foods)?`<div class="fsum">${FOOD_CATS.filter(c=>(p.foods[c.k]||[]).length).map(c=>`<span><b>${c.name}</b> ${esc(p.foods[c.k].join(", "))}</span>`).join("")}</div>`:p.text?`<span class="muted" style="font-size:13px">${p.planned&&!p.done?"Planned: ":""}${esc(p.text)}</span>`:""}
         <button class="link mealopen" data-mealopen="${p.key}">${S.openMeal===p.key?"Close foods":foodsCount(p.foods)?"Change":"Choose what's in it"}</button>
         ${!p.done&&!p.fixed&&isNext?paraQ(p.key,p.para):""}
@@ -5629,9 +5651,9 @@ function mealsCard(log){
   const next=2+meals.length;
   return `<section class="card">
     <div class="sec-head"><h2 class="sec-title">Meals</h2><span class="muted num">${done} logged</span></div>
-    <p class="muted" style="font-size:12px;margin-top:-2px">${log.train==="yes"?"Training day: Pre-workout carbs before your session, evening carbs with your evening meal.":"Rest day: Carbs only with your evening meal."} Every 3 to 4 hours, protein every time.</p>
+    <p class="muted" style="font-size:12px;margin-top:-2px">${log.train==="yes"?"Training day: Pre-workout carbs before your session, carbs with your final meal.":"Rest day: Carbs only with your final meal."} Every 3 to 4 hours, protein every time.</p>
     <div class="items">
-      <div class="item done meal"><span class="item-tick"><span class="tick">${TICK}</span></span><div class="item-main"><div class="item-title"><span>Meal 1${log.meal1?": "+esc(log.meal1):""}</span>${log.m3?`<span class="stamp">${esc(log.m3)}</span>`:""}</div><span class="kind">Logged in your Morning${(log.meal1_tags||[]).length?" · "+esc(log.meal1_tags.join(", ")):""}</span></div></div>
+      <div class="item done meal"><span class="item-tick"><span class="tick">${TICK}</span></span><div class="item-main"><div class="item-title"><span>Meal 1${log.meal1?": "+esc(log.meal1):""}</span>${log.m3?`<span class="stamp">${esc(log.m3)}</span>`:""}</div><span class="kind">Logged in your Day Open${(log.meal1_tags||[]).length?" · "+esc(log.meal1_tags.join(", ")):""}</span></div></div>
       ${meals.map(m=>mealHtml(m,opts)).join("")}
     </div>
     ${next<=6?`<button class="btn" data-madd="1" style="margin-top:10px">+ Add Meal ${next}</button>`:""}
@@ -5642,7 +5664,7 @@ function mealHtml(m,opts){
   return `<div class="item meal${m.done?" done":""}">
     <span class="item-tick"><span class="tick">${TICK}</span></span>
     <div class="item-main">
-      <div class="item-title"><span>Meal ${m.slot}</span>${m.planned&&!m.done?`<span class="kind">Planned last night</span>`:""}${m.done?`<span class="stamp">${esc(m.done)}</span>`:""}${m.done&&m.fu===true?`<span class="badge ok">Right process</span>`:""}${m.done&&m.fu===false?`<span class="badge miss">Process missed</span>`:""}</div>
+      <div class="item-title"><span>Meal ${m.slot}</span>${m.planned&&!m.done?`<span class="kind">Planned at Day Close</span>`:""}${m.done?`<span class="stamp">${esc(m.done)}</span>`:""}${m.done&&m.fu===true?`<span class="badge ok">Right process</span>`:""}${m.done&&m.fu===false?`<span class="badge miss">Process missed</span>`:""}</div>
       <input class="input" data-mtext="${m.id}" id="mt-${m.id}" value="${esc(m.text||"")}" placeholder="What are you eating?" autocomplete="off">
       <div class="opts meal-tags">${opts.map(o=>`<button class="chip" data-mtag="${m.id}" data-val="${esc(o)}" aria-pressed="${tags.includes(o)}">${esc(o)}</button>`).join("")}</div>
       ${m.done?"":`<div><button class="btn primary" data-mlog="${m.id}">Log Meal ${m.slot}</button></div>`}
@@ -5655,17 +5677,17 @@ function mealHtml(m,opts){
 function nextBar(ph,log){
   const card=(title,sub,btn)=>`<div class="nextbar"><div><b>${title}</b><p>${sub}</p></div>${btn}</div>`;
   if(ph==="morning"){const ok=stepsDone(log,"morning")===ML;
-    return card(ok?"Morning done. Your day is open.":"Next up: Your Day",ok?"Build your list and take it on.":"Finish all 3 steps to open your day.",
+    return card(ok?"Day Open done. Your day is open.":"Next up: Your Day",ok?"Build your list and take it on.":"Finish all 3 steps to open your day.",
       `<button class="btn primary" data-phase="day" ${ok?"":"disabled"}>Open my day &rsaquo;</button>`)}
   if(ph==="day"){const it=itemsOf(log),d=it.filter(i=>i.done).length;
-    return card("Next up: Your Evening",`${d} of ${it.length} done on your list.${it.length>d?" You can still tick the rest later.":""}`,`<button class="btn primary" data-phase="evening">Move to Evening &rsaquo;</button>`)}
+    return card("Next up: Your Day Close",`${d} of ${it.length} done on your list.${it.length>d?" You can still tick the rest later.":""}`,`<button class="btn primary" data-phase="evening">Move to Day Close &rsaquo;</button>`)}
   const ok=stepsDone(log,"evening")===evLen(log);
-  return card(ok?"Evening done. That's your day.":"Last stop: Your score",ok?`Tomorrow's Morning will show your plan of action${log.tmr_wake?` and your ${esc(log.tmr_wake)} wake time`:""}.`:"Finish all 3 steps to see your score for today.",
+  return card(ok?"Day Close done. That's your day.":"Last stop: Your score",ok?`Tomorrow's Day Open will show your plan of action${log.tmr_wake?` and your ${esc(log.tmr_wake)} wake time`:""}.`:"Finish all 3 steps to see your score for today.",
     `<button class="btn primary" data-phase="score" ${ok?"":"disabled"}>See my score for today &rsaquo;</button>`);
 }
 function scoreView(x){
   const {log,wk,prev,dn}=x,sc=scoreOf(log,wk),ps=scoreOf(prev,wk),diff=sc.pts-ps.pts;
-  const msg=sc.pct>=80?"Standard set. Do it again tomorrow.":sc.pct>=60?"Solid day. Tomorrow, close the gaps.":"Not your best, and that's information. Settle tonight & go again tomorrow.";
+  const msg=sc.pct>=80?"Standard set. Do it again tomorrow.":sc.pct>=60?"Solid day. Tomorrow, close the gaps.":"Not your best, and that's information. Settle before sleep & go again tomorrow.";
   const num=(k,label,unit)=>{const v=log[k],t=wk[k],has=v!==undefined&&v!=="";const hit=has&&Number(v)>=t;
     return `<div class="sc-num"><span class="muted">${label}</span><b class="num">${has?Number(v).toLocaleString("en-GB")+unit:"–"}</b><small class="num">target ${Number(t).toLocaleString("en-GB")}${unit}</small>${has?`<span class="badge ${hit?"ok":"miss"}">${hit?"Hit":"Under"}</span>`:""}</div>`};
   const part=(l,d,o)=>`<div class="sc-part"><span>${l}</span><b class="num">${d}<small> / ${o}</small></b></div>`;
@@ -5675,17 +5697,17 @@ function scoreView(x){
       <p>${msg}</p>
       ${dn>1?`<span class="sc-diff ${diff>=0?"up":"down"}">${diff>0?"+":""}${diff} vs yesterday (${ps.pts})</span>`:""}
     </section>
-    <div class="sc-parts">${part("Morning",sc.m,ML)}${part("Meals",sc.pd,sc.pn)}${part("Walk blocks",sc.wk,sc.pn)}${sc.tr?part("Training",sc.td,1):""}${part("Evening",sc.e,evLen(log))}${part("Check boxes",sc.nn,sc.ynN)}</div>
+    <div class="sc-parts">${part("Day Open",sc.m,ML)}${part("Meals",sc.pd,sc.pn)}${part("Walk blocks",sc.wk,sc.pn)}${sc.tr?part("Training",sc.td,1):""}${part("Day Close",sc.e,evLen(log))}${part("Check boxes",sc.nn,sc.ynN)}</div>
     <div class="tiles sc-tiles">
       <div class="tile"><small>Water with meals</small><b class="num">${sc.fuN?Math.round(sc.fuYes/sc.fuN*100)+"%":"–"}</b><small>${sc.fuYes} of ${sc.fuN} meals</small></div>
       <div class="tile"><small>Senses evoked</small><b class="num">${sc.senses.size} / ${SENSES.length}</b><small>${SENSES.filter(([k])=>!sc.senses.has(k)).map(([,l])=>l).join(", ")||"All eight"}${sc.senses.size<5?" missing":""}</small></div>
-      <div class="tile"><small>Morning brain targets</small><b class="num">${sc.brain.size} / 4</b><small>${BRAIN.filter(([k])=>!sc.brain.has(k)).map(([,l])=>l).join(", ")||"All four"}${sc.brain.size<4?" open":""}</small></div>
+      <div class="tile"><small>Wake-up brain targets</small><b class="num">${sc.brain.size} / 4</b><small>${BRAIN.filter(([k])=>!sc.brain.has(k)).map(([,l])=>l).join(", ")||"All four"}${sc.brain.size<4?" open":""}</small></div>
       <div class="tile"><small>Zone, AM to PM</small><b class="num">${log.am_state||"–"} &rsaquo; ${log.pm_state||"–"}</b><small>${[zoneOf(log.am_state),zoneOf(log.pm_state)].map(z=>z?z[1]:"–").join(" to ")}</small></div>
     </div>
     <section class="card"><div class="sec-head"><h2 class="sec-title" style="font-size:20px">Your numbers</h2></div><div class="sc-nums">${num("steps","Steps","")}${num("water","Water","L")}${num("protein","Protein","g")}</div></section>
     ${log.bank?`<div class="direction"><span class="eyebrow">Banked for tomorrow</span><p>“${esc(log.bank)}”</p></div>`:""}
     <section class="card"><div class="sec-head"><h2 class="sec-title" style="font-size:20px">Today's log</h2><span class="muted" style="font-size:12px">Filed for you</span></div>${timeline(log)}</section>
-    <div class="nextbar"><div><b>See you in the morning.</b><p>Today is complete. Tomorrow is set. Release. Recover. Reset.</p></div></div>`;
+    <div class="nextbar"><div><b>See you when you wake.</b><p>Today is complete. Tomorrow is set. Release. Recover. Reset.</p></div></div>`;
 }
 function itemHtml(it,i){
   const K2=KINDS[it.kind]||KINDS.own,needQ=it.done&&(it.fu===undefined||it.fu===null);
@@ -5812,8 +5834,8 @@ function mealPlansCard(){
   const body=`<label class="ask" for="mp-name"><span>Plan name</span><input class="input" id="mp-name" data-mpname="${k}" value="${esc(planName(k,p))}" maxlength="40"></label>
       <div class="opts"><button class="chip" data-mpkindset="train" aria-pressed="${train}">Training day</button><button class="chip" data-mpkindset="rest" aria-pressed="${!train}">No training</button></div>
       ${train?`<div class="train-place"><span>Training goes after</span><div class="opts">${[1,2,3,4].map(n=>`<button class="chip" data-mpafter="${n}" aria-pressed="${p.after===n}">Meal ${n}</button>`).join("")}</div></div>`:""}
-      <div class="plan-slots">${p.meals.map((m,i)=>{const key="mp_"+k+"_"+i,open=S.openMeal===key,c=foodsCount(m.foods),cx=mpCtx(k,p,i+1),role=cx.pre?"Pre-workout":cx.post?"Post-workout":cx.eve&&c?"Evening meal":"";
-        return `<div class="plan-slot${c?" filled":""}${open?" open":""}"><button class="plan-head" data-mealopen="${key}"><span class="plan-n">${c?TICK:i+1}</span><span class="plan-t"><b>Meal ${i+1}${role?` <span class="role${role==="Evening meal"?" eve":""}">${role}</span>`:""}</b><small>${c?esc(foodsSummary(m.foods)):"Tap to pick the foods"}</small></span></button>
+      <div class="plan-slots">${p.meals.map((m,i)=>{const key="mp_"+k+"_"+i,open=S.openMeal===key,c=foodsCount(m.foods),cx=mpCtx(k,p,i+1),role=cx.pre?"Pre-workout":cx.post?"Post-workout":cx.eve&&c?"Final meal":"";
+        return `<div class="plan-slot${c?" filled":""}${open?" open":""}"><button class="plan-head" data-mealopen="${key}"><span class="plan-n">${c?TICK:i+1}</span><span class="plan-t"><b>Meal ${i+1}${role?` <span class="role${role==="Final meal"?" eve":""}">${role}</span>`:""}</b><small>${c?esc(foodsSummary(m.foods)):"Tap to pick the foods"}</small></span></button>
           ${open?`<div class="pick-wrap">${foodPicker(key,i+1,m.foods,false,cx)}</div>`:""}</div>${train&&p.after===i+1?`<div class="plan-train"><span class="plan-n">${DUMBBELL}</span><span><b>Training session</b></span></div>`:""}`}).join("")}</div>
       ${issues.length?`<div class="miss soft"><b>Worth a look:</b><ul>${issues.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:planFilled(p)?`<div class="train-place ok"><span>${TICK} This plan follows the meal guide</span></div>`:""}
       <div class="opts"><button class="link" data-mpclear="${k}" style="color:var(--bad)">${S.mpDelArm===k?"Tap again to delete this plan":"Delete this plan"}</button></div>`;
@@ -5824,24 +5846,24 @@ function mealPlansCard(){
 }
 function nutritionView(){
   const v=INTRO_VIDEOS.find(x=>x.k==="meals"),c=me(),wk=c&&c.status==="active"?tgtFor(c,Math.max(1,clientDayNum(c))):null;
-  const cats=FOOD_CATS.filter(x=>!x.legacy),when={pcarbs:"Pre-workout meal only",ecarbs:"Evening and post-workout meals",fat:"Never in the same meal as carbs",fruit:"Every meal",veg:"Every meal"};
+  const cats=FOOD_CATS.filter(x=>!x.legacy),when={pcarbs:"Pre-workout meal only",ecarbs:"Final & post-workout meals",fat:"Never in the same meal as carbs",fruit:"Every meal",veg:"Every meal"};
   return `<div class="stack">
     ${guideTop("Nutrition guide","Everything about your meals in one place: How to plan them, the rules, and the foods to build them from.")}
     ${gcard("Watch: "+esc(v.title),videoEmbed(v.url,v.title,"Ellis is recording this one. It'll appear here."))}
     ${wk?gcard("Your daily targets",`<div class="g-targets"><div><span>Protein</span><b class="num">${wk.protein}g</b></div><div><span>Water</span><b class="num">${wk.water}L</b></div><div><span>Steps</span><b class="num">${Number(wk.steps).toLocaleString("en-GB")}</b></div></div><p class="muted" style="font-size:13px">These come before everything else. After every meal you update your totals, and the gauges at the bottom of your day fill up.</p>`):""}
     ${gcard("The meal rules",`<ol class="g-rules">
       <li><b>Fruit &amp; veg at least 3 times a day,</b> as a minimum, with no max. Start your meals with fruit or a light appetiser like soup.</li>
-      <li><b>Carbs only in three meals:</b> Your evening meal, your pre-workout meal (to fuel your session and promote glycogen use) and your post-workout meal (to restore glycogen).</li>
+      <li><b>Carbs only in three meals:</b> Your final meal, your pre-workout meal (to fuel your session and promote glycogen use) and your post-workout meal (to restore glycogen).</li>
       <li><b>Pre-workout carbs are their own list,</b> for the meal before you train.</li>
       <li><b>Carbs or fats, never both</b> in the same meal.</li>
-      <li><b>Your last meal is your evening meal.</b> Being fed is one of the biggest signals to your body that it's safe to rest.</li>
+      <li><b>Your final meal comes before sleep.</b> Being fed is one of the biggest signals to your body that it's safe to rest.</li>
       <li><b>Water with every meal.</b></li></ol>`)}
     ${me()&&me().status==="active"&&DATA.me.role==="client"?foodsView():""}
     ${gcard("How your meals work",`<ul class="g-list">
       <li><b>The day before:</b> Plan tomorrow's meals when you close your day. Pick the foods for each meal, use one of your meal plans, or copy today's meals in one tap.</li>
-      <li><b>Meal 1:</b> Eaten and logged in your Morning, within 90 minutes of waking.</li>
+      <li><b>Meal 1:</b> Eaten and logged in your Day Open, within 90 minutes of waking.</li>
       <li><b>Through the day:</b> Tick each meal as you eat it, say if you had water, do your walk block, then update your steps, protein and water.</li>
-      <li><b>Your evening meal:</b> Logged in your Evening, as part of winding down.</li>
+      <li><b>Your final meal:</b> Your last meal before sleep, as part of winding down.</li>
       <li><b>Training days:</b> Your pre-workout meal sits before your session and your post-workout meal after it. The app moves them if your training time changes.</li></ul>`)}
     ${gcard("Approved foods",`<div class="g-foods">${cats.map(x=>`<div class="g-food"><h3>${esc(x.name)}</h3>${when[x.k]?`<small>${when[x.k]}</small>`:""}<p>${x.items.map(esc).join(" · ")}</p></div>`).join("")}</div>`)}
     ${PILLARS.filter(P=>P.id==="eat").map(pillarHtml).join("")}
@@ -5865,24 +5887,24 @@ function workoutView(){
     ${gcard("Watch: "+esc(v.title),videoEmbed(v.url,v.title,"Ellis is recording this one. It'll appear here."))}
     ${TRAIN_VIDEO?gcard("Watch: Your training session",videoEmbed(TRAIN_VIDEO,"Training walkthrough")):""}
     ${gcard("Setting up a training day",`<ul class="g-list">
-      <li><b>The night before:</b> In your Evening, say you're training tomorrow and when. For now you log your own workout, and you can note what you're training.</li>
+      <li><b>The day before:</b> In Day Close, say you're training tomorrow and when. For now you log your own workout, and you can note what you're training.</li>
       <li><b>On the day:</b> Your training session sits in your Day between your pre-workout and post-workout meals. If your time changes, tap "Time changed?" and the meals move with it.</li>
       <li><b>Your session has three parts:</b> Your pre-workout steps, the workout, then closing the workout down. Each has its own steps to tick, and you can skip any of them.</li></ul>`)}
     ${gcard("1 · Pre-workout steps",steps(PRE_STEPS),"g-pre")}
     ${gcard("2 · During the workout",steps(MID_STEPS))}
     ${gcard("3 · Close the workout",steps(CLOSE_STEPS),"g-close")}
-    ${gcard("Your morning action",`<p>Plan at least one morning action the night before, then tick off what you did in the morning. Each is your switch up:</p><ul class="g-list">${MOVE.map(m=>`<li><b>${esc(m)}:</b> ${esc(INFO[m]||"")}</li>`).join("")}</ul>`)}
-    ${gcard("The Reset, step by step",`<p>Ellis's nervous system regulator. One of your low arousal options, morning or evening.</p><ol class="g-rules">${RESET_STEPS.map(([t,d,b])=>`<li><b>${esc(t)}</b>${d?` <span class="muted">${esc(d)}</span>`:""}<ul class="g-list">${b.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></li>`).join("")}</ol><p class="muted">You must eat and drink either before or after this.</p>`,"g-reset")}
+    ${gcard("Your wake-up action",`<p>Plan at least one wake-up action at Day Close, then tick off what you did after waking. Each is your switch up:</p><ul class="g-list">${MOVE.map(m=>`<li><b>${esc(m)}:</b> ${esc(INFO[m]||"")}</li>`).join("")}</ul>`)}
+    ${gcard("The Reset, step by step",`<p>Ellis's nervous system regulator. One of your low arousal options, at any point in your day.</p><ol class="g-rules">${RESET_STEPS.map(([t,d,b])=>`<li><b>${esc(t)}</b>${d?` <span class="muted">${esc(d)}</span>`:""}<ul class="g-list">${b.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></li>`).join("")}</ol><p class="muted">You must eat and drink either before or after this.</p>`,"g-reset")}
     ${PILLARS.filter(P=>P.id==="evolve"||P.id==="steps").map(pillarHtml).join("")}
   </div>`;
 }
 function programmeView(){
   const how=[
-    "Your day runs as a loop: The Evening shift closes today and sets up tomorrow, the Morning shift opens the day, and the Day is yours to tick off. Every day ends with a score.",
-    "#Evening shift: Reduce arousal",
-    "Step 1, review & close the day (prefrontal cortex): Log your water, steps and protein, set tomorrow's meal plan, set tomorrow's morning tasks and whether you train and when, summarise your day, set your intentions and your wake up time. Step 2, check points (amygdala, insula, locus coeruleus, hypothalamus): Your low arousal task, then moonlight, lights dimmed & phone away, final meal, showered, and rate your current state.",
-    "#Morning shift: Stimulation & arousal",
-    "Step 1: Log your wake up time against what you set, tick off the action you planned last night (at least one: Walk or cardio over 100 BPM, cold therapy, sauna, a workout or breath work), then 500ml water, outside within 30 minutes and lights bright. Step 2: Your low arousal task, then eat Meal 1. Step 3, review & open the day (prefrontal cortex): Your to-do list, sun light, lights bright & phone away, Meal 1 within 90 minutes, showered & presentable, and rate your current state.",
+    "Your day runs as a loop: Day Close closes today and sets up tomorrow, Day Open opens the day when you wake, and the Day is yours to tick off. Every day ends with a score.",
+    "#Day Close & before sleep: Reduce arousal",
+    "Step 1, review & close the day (prefrontal cortex): Log your water, steps and protein, set tomorrow's meal plan, set tomorrow's wake-up tasks and whether you train and when, summarise your day, set your intentions and your wake up time. Step 2, check points (amygdala, insula, locus coeruleus, hypothalamus): Your low arousal task, then moonlight, lights dimmed & phone away, final meal, showered, and rate your current state.",
+    "#Day Open: Stimulation & arousal",
+    "Step 1: Log your wake up time against what you set, tick off the action you planned at Day Close (at least one: Walk or cardio over 100 BPM, cold therapy, sauna, a workout or breath work), then 500ml water, outside within 30 minutes and lights bright. Step 2: Your low arousal task, then eat Meal 1. Step 3, review & open the day (prefrontal cortex): Your to-do list, sun light, lights bright & phone away, Meal 1 within 90 minutes, showered & presentable, and rate your current state.",
     "#Day: Keep energy stable",
     "Your planned meals, each with a walk block after it. Add your step count after each walk. On training days your session sits between your pre and post-workout meals.",
     "#Points",
@@ -5956,8 +5978,8 @@ function progressView(c){
     <div class="tiles">
       <div class="tile"><small>Points today</small><b class="num">${st.todayRow.sc.pts}</b></div>
       <div class="tile"><small>Avg points, 7 days</small><b class="num">${st.pts7.toFixed(1)}</b></div>
-      <div class="tile"><small>Morning done, 7 days</small><b class="num">${st.morn7}%</b></div>
-      <div class="tile"><small>Evening done, 7 days</small><b class="num">${st.eve7}%</b></div>
+      <div class="tile"><small>Day Open done, 7 days</small><b class="num">${st.morn7}%</b></div>
+      <div class="tile"><small>Day Close done, 7 days</small><b class="num">${st.eve7}%</b></div>
       <div class="tile"><small>Water with meals</small><b class="num">${st.proc7==null?"–":st.proc7+"%"}</b></div>
     </div>
     ${(()=>{const A=assessOf(c.id),done=AS_SLOTS.slice(1).filter(([s])=>A[s]&&A[s].v===2);return done.length?`<section class="card stack" style="gap:10px"><h2 class="sec-title" style="font-size:20px;margin:0">Your check-ins</h2><p class="muted" style="font-size:13px;margin:0">Each one next to your starting point. Private to you & Ellis.</p><div class="sp-chips">${done.map(([s,l])=>`<button class="chip" data-sp="res" data-slot="${s}">${s==="d21"?"Your final report":l}</button>`).join("")}</div></section>`:""})()}
@@ -6305,7 +6327,7 @@ function phaseLog(title,steps,log,wk){
 function settingsView(){
   return `<div class="stack">
     <div><span class="eyebrow">Coach only</span><h1 class="display" style="font-size:clamp(44px,9vw,68px)">Number setter</h1>
-    <p class="muted" style="max-width:62ch;margin-top:6px">Set each week's targets, theme and sticky note. Clients log against these in their Evening. Wake times aren't set here because clients log them anyway.</p></div>
+    <p class="muted" style="max-width:62ch;margin-top:6px">Set each week's targets, theme and sticky note. Clients log against these in their Day Close. Wake times aren't set here because clients log them anyway.</p></div>
     <div class="tbl-wrap weeks-tbl"><table>
       <thead><tr><th>Week</th><th>Days</th><th>Steps</th><th>Water (L)</th><th>Protein (g)</th><th>Theme</th><th>Sticky note</th></tr></thead>
       <tbody>${WEEKS.slice(0,3).map((w,i)=>`<tr style="cursor:default">
@@ -6318,7 +6340,7 @@ function settingsView(){
     </table></div>
     <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn primary" data-act="save-weeks">Save changes</button><button class="btn" data-act="reset-weeks">Restore defaults</button></div>
     <section class="card"><div class="sec-head"><h2 class="sec-title" style="font-size:20px">Morning quote</h2></div>
-      <p class="muted" style="font-size:13px">Shown at the top of every client's Morning. Leave it blank to hide it.</p>
+      <p class="muted" style="font-size:13px">Shown at the top of every client's Day Open. Leave it blank to hide it.</p>
       <label class="ask" for="q-text"><span>Quote</span><textarea class="input" id="q-text">${esc((quoteOf()||{}).text||"")}</textarea></label>
       <label class="ask" for="q-by"><span>Who said it</span><input class="input" id="q-by" value="${esc((quoteOf()||{}).by||"")}" autocomplete="off"></label>
       <div><button class="btn primary" data-act="save-quote">Save quote</button></div></section>
@@ -6366,28 +6388,30 @@ function doxView(){
   const x=curCtx(),l=x.log,pr=x.prev||{},front=doxFront(l),rv=!!S.doxRev&&front>=ML;if(front>=ML&&!rv){S.dox=false;S.doxAt=null;S.doxRev=false;return ""}
   const SQ=doxSeq(),gym=doxGymItem(x),i=doxAt(l),rev=i<front,s=SQ[i],n=i+1,tint={m1:"up",m2:"up",m3:"down",m4:"centre"}[s.id],anim=S.doxLast!==s.id;S.doxLast=s.id;
   let title="",sub="",body="",foot="",pk=false;
-  if(s.id==="m1"&&rev){title="Wake up.";sub="Change the time you got out of bed if you need to.";
-    body=`<label class="dox-field">What time did you get out of bed?<input class="input" type="time" id="dox-wake" value="${esc(l.woke_at||"")}"></label>${l.slept_mins?`<p class="dox-note">Time in bed: ${sleptFmt(l.slept_mins)}${l.sleep_actual>0?` · you slept about ${sleptFmt(l.sleep_actual)}`:""}</p>`:""}`;
+  if(s.id==="m1"&&rev){title="Wake up.";sub="Your wake time is when you tapped I'm awake.";
+    body=`<div class="dox-card"><span class="dox-lbl">You tapped I'm awake at</span><b>${esc(l.woke_at||"–")}</b>${!l.m2&&!l.m3&&!(l.food_entries||[]).length?`<button class="link dc-chg" data-dox="wakeundo">Tapped it by mistake? Undo</button>`:""}</div>${l.slept_mins?`<p class="dox-note">Time in bed: ${sleptFmt(l.slept_mins)}${l.sleep_actual>0?` · you slept about ${sleptFmt(l.sleep_actual)}`:""}</p>`:""}`;
     foot=`<button class="dox-go" data-dox="fwd">Next</button>`}
   else if(s.id==="m1"){title="Wake up.";sub="Do something hard upon waking.";
     body=`${pr.intentions?doxCard("Your intention for today",esc(pr.intentions)):""}${pr.tmr_wake||pr.e5?`<p class="dox-note">${pr.e5?`You went to sleep at ${esc(pr.e5)}`:""}${pr.e5&&pr.tmr_wake?" · ":""}${pr.tmr_wake?`Alarm set for ${esc(pr.tmr_wake)}`:""}</p>`:""}
-      ${S.doxWake?`<label class="dox-field">What time did you get out of bed?<input class="input" type="time" id="dox-wake" value="${esc(l.woke_at||nowHHMM())}"></label>`:""}`;
-    foot=S.doxWake?`<button class="dox-go" data-dox="wakeset">Save my wake time</button><button class="link" data-dox="wakeedit">Cancel</button>`:`<button class="dox-go" data-dox="awake">I'm awake</button><button class="link" data-dox="wakeedit">Got up earlier? Add the time</button>`}
+      <p class="dox-note">Tap it as soon as you're up. It saves the time you tap.</p>`;
+    foot=`<button class="dox-go" data-dox="awake">I'm awake</button>`}
   else if(s.id==="m2"){const pl=Array.isArray(pr.tmr_up)?pr.tmr_up.map(oxName):[],done=oxyOf(l).filter(o=>o.from==="am"),sel=doxActItem(x);title=gym?"Your workout.":"Switch the system on.";sub=gym?`Meal 1's in. Now your ${esc(gym==="Gym workout"?"gym session":"HYROX or CrossFit session")}.`:"Get your heart rate up.";
     body=done.length?`<div class="dox-ok">${TICK} ${esc(done.map(o=>o.item+(o.secs?" · "+durTxt(o.secs):"")+" at "+o.at).join(", "))}</div>`
-      :`${pl.length?`<span class="dox-lbl">Planned last night</span><div class="dox-opts">${pl.map(it=>`<button class="dox-opt" data-dox="act" data-v="${esc(it)}" aria-pressed="${it===sel}">${esc(it)}</button>`).join("")}</div>`:`<label class="dox-field">Your action${doxPick("dox-act","up",sel)}</label>`}
+      :`${pl.length?`<span class="dox-lbl">Planned at Day Close</span><div class="dox-opts">${pl.map(it=>`<button class="dox-opt" data-dox="act" data-v="${esc(it)}" aria-pressed="${it===sel}">${esc(it)}</button>`).join("")}</div>`:`<label class="dox-field">Your action${doxPick("dox-act","up",sel)}</label>`}
         ${askHtml({k:"_music",type:"music",m:"up"},l,x.wk,false)}`;
     foot=done.length?`<button class="dox-go" ${rev?'data-dox="fwd"':'data-step="m2"'}>Next</button>`:`<button class="dox-go" data-dox="actstart">${gym?"Start my workout":"Start my action"}</button><button class="link" data-dox="actdone">Already done it? Log it</button>`}
   else if(s.id==="m3"){const v=Number(l.am_state)||0,fresh=!S.doxRerate||S.doxRated,f=(l.food_entries||[])[0],go=S.doxAnyway||rev||!!f;title="Meal 1.";sub=gym?"Meal 1 before your workout. Rate your state first: you want to feel settled, in rest & digest.":"Before you eat, rate your state. You want to feel settled, in rest & digest.";
-    body=`${gym&&!rev?doxReadiness(x):""}${S.doxRerate?`<div class="rerate-note">${TICK} ${esc(S.doxRerate)}. Now rate where you are again.</div>`:""}${doxZone(fresh?v:0,"zone")}`;
+    body=`${skyTick("sun",l,'data-dox="sky"')}${gym&&!rev?doxReadiness(x):""}${S.doxRerate?`<div class="rerate-note">${TICK} ${esc(S.doxRerate)}. Now rate where you are again.</div>`:""}${doxZone(fresh?v:0,"zone")}`;
     if(fresh&&v&&!go){body+=EAT_READY_Q+(S.doxNotYet?preMealChoices((it,g)=>`data-dox="downgo" data-v="${esc(it)}" data-g="${g}"`,"dox-pm"):"");
       foot=`<button class="dox-go" data-dox="eatanyway">Yes, I'm ready to eat</button>${S.doxNotYet?"":`<button class="link" data-dox="notyet">Not yet: find a Conscious Choice</button>`}`}
     if(fresh&&v&&go){
       if(f){body+=doxCard("Meal 1 logged at "+esc(f.at),`${esc(f.t||f.name||"")} · ${Number(f.protein)||0}g protein`);foot=`<button class="dox-go" ${rev?'data-dox="fwd"':'data-step="m3"'}>Next</button>`}
       else{body+=doxFoodHtml(x);foot="";if(doxPicking(x)){const F=S.doxFood||{items:[],protein:""};pk=true;foot=`${foodSumHtml(F.items,F.protein,S.doxErr)}<button class="dox-go" data-dox="logmeal">Log Meal 1</button>`}}}}
-  else{title="Your subconscious.";sub="Set your Day Close time, review your to-do list, then you're done.";const dct=dcTimeOf(x);
-    body=(dct&&!S.doxDctEdit?`<div class="dox-card dc-today"><span class="dox-lbl">Your Day Close today</span><b>${esc(dct)}</b><span>Once your main tasks are done, before your evening. Not at bedtime.</span><button class="link dc-chg" data-dox="dctedit">Change the time</button></div>`
-      :`<div class="dox-card dc-today"><span class="dox-lbl">When will your main tasks be done today?</span><span>That's your Day Close time, before your evening. Not at bedtime.</span>${closeTimeHtml(dct,'data-dox="dct"',"dox-dct",'data-input="dc_time"')}${dct?`<button class="link dc-chg" data-dox="dctedit">Done</button>`:""}</div>`)+MORNING[3].asks.map(a=>askHtml(a,l,x.wk,false)).join("");foot=rv?`<button class="dox-go" data-dox="revdone">Save & close</button>`:`<button class="dox-go" data-dox="finish">Finish Day Open</button>`}
+  else{title="Set your Day Close.";sub="When will your main tasks be done? Then you're done.";const dct=dcTimeOf(x),td=(l.todos||[]).filter(t=>!t.done).length;
+    body=(dct&&!S.doxDctEdit?`<div class="dox-card dc-today"><span class="dox-lbl">Your Day Close today</span><b>${esc(dct)}</b><span>Once your main tasks are done. Not at bedtime.</span><button class="link dc-chg" data-dox="dctedit">Change the time</button></div>`
+      :`<div class="dox-card dc-today"><span class="dox-lbl">When will your main tasks be done today?</span><span>That's your Day Close time. Not at bedtime.</span>${closeTimeHtml(dct,'data-dox="dct"',"dox-dct",'data-input="dc_time"')}${dct?`<button class="link dc-chg" data-dox="dctedit">Done</button>`:""}</div>`)
+      +`<button class="dox-todo-t" data-dox="todo" aria-expanded="${!!S.doxTodo}"><span>📝 Your to-do list <small>Optional${td?` · ${td} to do`:""}</small></span><b aria-hidden="true">${S.doxTodo?"−":"+"}</b></button>`
+      +(S.doxTodo?MORNING[3].asks.map(a=>askHtml(a,l,x.wk,false)).join(""):"");foot=rv?`<button class="dox-go" data-dox="revdone">Save & close</button>`:`<button class="dox-go" data-dox="finish">Finish Day Open</button>`}
   if(i>0)foot+=`<button class="link dox-back" data-dox="back">‹ Back</button>`;
   const inC=S.doxAnim?" in":"";S.doxAnim=false;
   return `<div class="dox st-${tint}${inC}" data-sk="dox-${s.id}" role="dialog" aria-modal="true" aria-label="Day Open">
@@ -6418,10 +6442,12 @@ function doxClick(b){const a=b.dataset.dox,x=curCtx(),l=x.log;S.doxErr="";
     const k=i+1;S.doxAt=k>=doxFront(curCtx().log)?null:k;window.scrollTo(0,0);return render()}
   if(a==="open"){S.dox=true;S.doxAnim=true;S.doxLast=null;S.doxAt=null;S.doxRev=false;try{localStorage.setItem(doxKey(),x.dk)}catch(e){}render();setTimeout(()=>{S.doxAnim=false},700);return}
   if(a==="close"){S.dox=false;try{localStorage.removeItem(doxKey())}catch(e){}toast("Your place is saved. Carry on any time");return render()}
-  if(a==="awake"){if(!l.woke_at)edit("woke_at",nowHHMM());edit("m1",nowHHMM());edit("m1_part","");const sm=sleptMinsOf(curCtx());if(sm)edit("slept_mins",sm);toast("Morning. Up at "+curCtx().log.woke_at+(sm?" · In bed "+sleptFmt(sm):""));return render()}
-  if(a==="wakeedit"){S.doxWake=!S.doxWake;return render()}
+  if(a==="awake"){if(!l.woke_at)edit("woke_at",nowHHMM());edit("m1",nowHHMM());edit("m1_part","");const sm=sleptMinsOf(curCtx());if(sm)edit("slept_mins",sm);toast("Up at "+curCtx().log.woke_at+(sm?" · In bed "+sleptFmt(sm):""));return render()}
+  if(a==="wakeundo"){if(l.m2||l.m3||(l.food_entries||[]).length)return render();["woke_at","m1","slept_mins"].forEach(k=>edit(k,""));S.doxAt=null;toast("Undone. Tap I'm awake when you're up");return render()}
   if(a==="wakeset"){const v=doxVal("#dox-wake");if(!v){S.doxErr="Add the time you got out of bed";return render()}edit("woke_at",v);edit("m1",nowHHMM());edit("m1_part","");S.doxWake=false;const sm=sleptMinsOf(curCtx());if(sm)edit("slept_mins",sm);toast("Up at "+v+(sm?" · You slept "+sleptFmt(sm):""));return render()}
   if(a==="act"){S.doxAct=b.dataset.v;return render()}
+  if(a==="todo"){S.doxTodo=!S.doxTodo;return render()}
+  if(a==="sky"){skyEdits("sun",l).forEach(([k,v])=>edit(k,v));return render()}
   if(a==="actstart"){const it=doxActItem(x);S.doxAct=it;return immOpen(it,"up",{from:"am",dox:"act"})}
   if(a==="actdone"){const it=doxActItem(x);stxAsk(it,0);edit("oxygen",[...oxyOf(l),{id:uid(),item:it,g:"up",from:"am",at:nowHHMM()}]);edit("m2",nowHHMM());edit("m2_part","");doxGymTrained(it,nowHHMM());toast(it+" logged");return render()}
   if(a==="zone"){const v=Number(b.dataset.v);edit("am_state",v);S.doxRated=true;S.doxAnyway=false;S.doxNotYet=false;render();showSel(".dox .eat-ready");return}
@@ -6478,14 +6504,20 @@ const DCX_TMR=[
     skip:l=>{const w=tmrTrainOf(l);return !!w.ahead&&(w.on==="no"||(w.on==="yes"&&!!w.time))}},
   {t:"Tomorrow's food.",s:"Plan every meal. If you eat something different, you can swap it when you log it.",ks:["_tmrmeals"],ic:"🍽️",nm:"Food"},
   {t:"Tomorrow's to-dos.",s:"Bring over what you didn't get done today, then add anything new.",ks:["_copytodos","tmr_todos"],ic:"📝",nm:"To-dos"},
-  {t:"Tomorrow's Day Close.",s:"When will your main tasks be done tomorrow, like finishing work? That's when you close your day, before your evening starts. Not at bedtime.",ks:["tmr_close"],close:true,ic:"🌇",nm:"Close"}];
+  {t:"Tomorrow's Day Close.",s:"When will your main tasks be done tomorrow, like finishing work or a shift? That's when you close your day. Not at bedtime.",ks:["tmr_close"],close:true,ic:"🌇",nm:"Close"}];
 // Today's Day Close time: changed this morning (dc_time), or planned last night (tmr_close)
 const dcTimeOf=x=>(x.log&&x.log.dc_time)||(x.prev&&x.prev.tmr_close)||"";
 function minsUntil(hhmm){const [h,m]=String(hhmm).split(":").map(Number),t=new Date();t.setHours(h,m,0,0);return Math.round((t-new Date())/60000)}
 const dcCdTxt=hhmm=>{const m=minsUntil(hhmm);if(m<=0)return "Now";const h=Math.floor(m/60);return h?`${h}h ${pad2(m%60)}m`:`${m}m`};
 const DC_PICKS=["16:00","17:00","17:30","18:00","18:30","19:00"];
-function closeTimeHtml(v,attr,id,input){return `<div class="dox-card slx-alarm"><input class="input slx-time" type="time" id="${id}" ${input||""} value="${esc(v||"")}" aria-label="Day Close time"><div class="slx-q dc-q">${DC_PICKS.map(t=>`<button class="dox-opt" ${attr} data-v="${t}" aria-pressed="${v===t}">${t}</button>`).join("")}</div></div>`}
-setInterval(()=>{document.querySelectorAll("[data-dccd]").forEach(e=>{const v=dcCdTxt(e.dataset.dccd),b=e.querySelector("b"),sm=e.querySelector("small");if(b&&b.textContent!==v)b.textContent=v;if(sm){const t=v==="Now"?"It's time":"Starts in";if(sm.textContent!==t)sm.textContent=t}})},20000);
+function closeTimeHtml(v,attr,id,input,picks){return `<div class="dox-card slx-alarm"><input class="input slx-time" type="time" id="${id}" ${input||""} value="${esc(v||"")}" aria-label="Day Close time"><div class="slx-q dc-q">${(picks||DC_PICKS).map(t=>`<button class="dox-opt" ${attr} data-v="${t}" aria-pressed="${v===t}">${t}</button>`).join("")}</div></div>`}
+setInterval(()=>{let due=false;document.querySelectorAll("[data-dccd]").forEach(e=>{const v=dcCdTxt(e.dataset.dccd),b=e.querySelector("b"),sm=e.querySelector("small");if(b&&b.textContent!==v)b.textContent=v;if(sm){const t=v==="Now"?"It's time":(e.dataset.pre||"Starts in");if(sm.textContent!==t)sm.textContent=t}
+  if(v==="Now"&&!e.closest(".dc-card.due"))due=true});
+  // Time's up while the page is open: redraw so the Start now / Remind me / Not finished yet buttons appear (not while they're typing)
+  if(due&&(!document.activeElement||document.activeElement===document.body))render()},20000);
+// A "Remind me in 30 min" only counts for the Day Close time it was set against
+const dcSnoozeOf=(x,t)=>{const l=x.log||{};return l.dc_snooze&&l.dc_snooze_of===t?l.dc_snooze:""};
+const dcLaterPicks=()=>{const n=mins(nowHHMM());return [60,120,180].map(m=>hhmm(Math.ceil((n+m)/15)*15))};
 // The alarm screen (Day Close, & Sleep only if it was never set): big time box, quick picks & when to be asleep
 function alarmHtml(w,attr,id){return `<div class="dox-card slx-alarm"><input class="input slx-time" type="time" id="${id}" value="${esc(w||"")}" aria-label="Alarm time"><div class="slx-q">${["05:30","06:00","06:30","07:00","07:30"].map(t=>`<button class="dox-opt" ${attr} data-v="${t}" aria-pressed="${w===t}">${t}</button>`).join("")}</div></div>
   ${w?`<div class="slx-bed"><span>For 8 hours' sleep, be asleep by</span><b>${bedBy(w,8)}</b><small>${bedBy(w,9)} for 9 hours · ${bedBy(w,7)} for 7</small></div>`:""}`}
@@ -6506,25 +6538,21 @@ function dcxView(){
   const i=dcxAt(l),rev=i<front,s=DC_STEPS[i],n=i+1;let sub=Math.min(S.dcxSub||0,DCX_TMR.length-1);if(s.id==="e3"&&tmrSkip(l,sub)){const nx=tmrNext(l,sub);sub=nx>=0?nx:Math.max(0,tmrPrev(l,sub));S.dcxSub=sub}
   const key=s.id+(s.id==="e3"?sub:"")+(S.dcxEveScr?"eve":""),anim=S.dcxLast!==key;S.dcxLast=key;
   let title="",sb="",body="",foot="",band="",kick=`${rv?"Changing Day Close":"Day Close"} · Step ${n} of ${DC_STEPS.length}`;
-  if(s.id==="e0"){title="Your main tasks are done.";sb="Once your main tasks for the day are done, like work or study, tick them off. Your evening's still yours: train, see people, get things done. You've just finished the main part of your day.";
+  if(s.id==="e0"){title="Your main tasks are done.";sb="Once your main tasks for the day are done, like work or study, tick them off. The rest of your day is still yours: train, see people, get things done. You've just finished the main part of your day.";
     body=`<span class="dox-lbl">What were they today? (optional)</span><div class="opts dc-what">${["Work","Study","Looking after others","Something else"].map(w=>`<button class="chip" data-dcx="stresswhat" data-v="${w}" aria-pressed="${l.stress_what===w}">${w}</button>`).join("")}</div>
       <button class="dc-tick" data-dcx="stressdone"><span class="dc-box" aria-hidden="true">${TICK}</span><span><b>${l.e0?"Main tasks done":"My main tasks for today are done"}</b><small>${l.e0?"Ticked off at "+esc(l.e0):"Tap to tick it off & close the day"}</small></span></button>`;foot=rev?`<button class="dox-go" data-dcx="fwd">Next</button>`:""}
-  else if(s.id==="e4"&&S.dcxEveScr){title="Your evening's open.";sb="Your main tasks are done & tomorrow's planned.";
+  else if(s.id==="e4"&&S.dcxEveScr){title="The rest of your day is yours.";sb="Your main tasks are done & tomorrow's planned.";
     body=`<div class="eve-list">
-      <div class="eve-row"><span class="eve-ic" aria-hidden="true">✨</span><div><b>The evening's yours</b><span>You can still do whatever you need to do: train, eat, see people, get things done.</span></div></div>
-      <div class="eve-row"><span class="eve-ic" aria-hidden="true">🌗</span><div><b>Winding back up?</b><span>Come back onto the app & bring yourself down: Explore, then Conscious Choices, then Turn It Down.</span></div></div>
+      <div class="eve-row"><span class="eve-ic" aria-hidden="true">✨</span><div><b>Carry on</b><span>Do whatever you need to do next: train, eat, see people, get things done.</span></div></div>
+      <div class="eve-row"><span class="eve-ic" aria-hidden="true">🌗</span><div><b>Wound up later?</b><span>Come back onto the app & bring yourself down: Explore, then Conscious Choices, then Turn It Down.</span></div></div>
       <div class="eve-row"><span class="eve-ic" aria-hidden="true">😴</span><div><b>Ready for bed?</b><span>Go to the Sleep section on The Reset tab. Tap I'm going to sleep & your full body scan starts.</span></div></div></div>`;
-    foot=`<button class="dox-go" data-dcx="closeday">Close my day & go into my evening</button>`}
-  else if(s.id==="e4"&&rv){const v=Number(l.dc_state)||0,dn=oxyOf(l).filter(o=>o.from==="dc");title="Bring it down.";sb="Change your state rating if you need to.";
-    body=`<span class="dox-lbl">Your state, 1 to 10</span>${nsScale(v,n=>`data-dcx="dcstate" data-v="${n}"`)}${dn.length?`<div class="dox-ok">${TICK} ${esc(dn.map(o=>o.item+(o.secs?" · "+durTxt(o.secs):"")+" at "+o.at).join(", "))}</div>`:""}
-      <span class="dox-lbl dn-lbl">${dn.length?"Want another? Swipe through":"Swipe through & tap Start on one"}</span>${oxCardRow(OXYGEN.find(G=>G.g==="down"),oxyOf(l),it=>`data-dcx="downgo" data-v="${esc(it)}"`,"dcx-down")}`;
+    foot=`<button class="dox-go" data-dcx="closeday">Close my day</button>`}
+  else if(s.id==="e4"&&rv){const v=Number(l.dc_state)||0;title="Check your state.";sb="Change your rating if you need to.";
+    body=`<span class="dox-lbl">Your state, 1 to 10</span>${nsScale(v,n=>`data-dcx="dcstate" data-v="${n}"`)}${v?dcChoicesHtml(l,v):""}`;
     foot=`<button class="dox-go" data-dcx="revdone">Save & close</button>`}
-  else if(s.id==="e4"){const v=Number(l.dc_state)||0,dn=oxyOf(l).filter(o=>o.from==="dc");if(S.dcxErr&&v)S.dcxErr="";title="Bring it down.";sb="Tomorrow's planned & ready to go. Now check your state, then pick something to start winding down your evening.";
-    body=`<span class="dox-lbl">Rate your state right now, 1 to 10</span>${nsScale(v,n=>`data-dcx="dcstate" data-v="${n}"`)}
-      ${v?`${dn.length?`<div class="dox-ok">${TICK} ${esc(dn.map(o=>o.item+(o.secs?" · "+durTxt(o.secs):"")+" at "+o.at).join(", "))}</div>`:""}
-      <span class="dox-lbl dn-lbl">${dn.length?"Want another? Swipe through":"Swipe through & tap Start on one"}</span>${oxCardRow(OXYGEN.find(G=>G.g==="down"),oxyOf(l),it=>`data-dcx="downgo" data-v="${esc(it)}"`,"dcx-down")}
-      ${S.dcxNudge==="e4"&&!dn.length?`<div class="dox-soft" role="status"><b>Start bringing it down</b><span>Even a few minutes helps your evening. You can skip it for now if you need to.</span></div>`:""}`:""}`;
-    foot=`<button class="dox-go" data-dcx="dcfinish">${S.dcxNudge==="e4"&&!dn.length?"Skip for now":"Next"}</button>`}
+  else if(s.id==="e4"){const v=Number(l.dc_state)||0;if(S.dcxErr&&v)S.dcxErr="";title="Check your state.";sb="Tomorrow's planned. Rate where you are now, then carry on or pick a Choice for whatever's next.";
+    body=`<span class="dox-lbl">Rate your state right now, 1 to 10</span>${nsScale(v,n=>`data-dcx="dcstate" data-v="${n}"`)}${v?dcChoicesHtml(l,v):""}`;
+    foot=`<button class="dox-go" data-dcx="dcfinish">${v?"I'm ready, carry on":"Next"}</button>`}
   else if(s.id==="e1"){title="Close the day.";sb="Update your numbers, then look back over your day.";body=EVENING[0].asks.map(a=>askHtml(a,l,x.wk,false)).join("");foot=`<button class="dox-go" ${rev?'data-dcx="fwd"':'data-step="e1"'}>Next</button>`}
   else if(s.id==="e2"){title="Put the day down.";sb="Review your to-do list, then summarise your day, or mark it done if you journal elsewhere.";body=EVENING[1].asks.map(a=>askHtml(a,l,x.wk,false)).join("");foot=`<button class="dox-go" ${rev?'data-dcx="fwd"':'data-step="e2"'}>Next</button>`}
   else if(s.id==="e3"){const q=DCX_TMR[sub];title=q.t;sb=q.s;kick=`${rv?"Changing Day Close":"Day Close"} · Step 4 of ${DC_STEPS.length}`;
@@ -6533,11 +6561,11 @@ function dcxView(){
       ${sub?"":`<p>Today's done. Now set tomorrow up, so you wake up knowing exactly what to do.</p>`}
       <ol class="tmr-steps" style="grid-template-columns:repeat(${tl.length},auto)">${tl.map(k=>`<li class="${k<sub?"on":k===sub?"cur":""}"><i></i><span>${DCX_TMR[k].nm}</span></li>`).join("")}</ol></div>`;if(S.dcxErr&&!TMR_ASKS.some(t=>q.ks.includes(t.k)&&t.req&&!t.req(l)))S.dcxErr="";
     const trK=DCX_TMR.findIndex(t=>t.nm==="Training"),trW=tmrTrainOf(l),fromPlan=q.ks.includes("_tmrmeals")&&tmrSkip(l,trK)?`<div class="tm-fromplan"><span>${TICK} <b>${trW.on==="yes"?`Training tomorrow: ${esc(trW.what||"Training")}${trW.time?" at "+esc(trW.time):""}`:"Rest day tomorrow"}</b> · from Plan your days</span><button class="link" data-dcx="showtrain">Change</button></div>`:"";
-    body=fromPlan+(q.alarm?alarmHtml(l.tmr_wake,'data-dcx="wq"',"dcx-wake"):q.close?closeTimeHtml(l.tmr_close,'data-dcx="cq"',"dcx-close")+(l.tmr_close?`<div class="slx-bed"><span>Tomorrow, close your day at</span><b>${esc(l.tmr_close)}</b><small>Then your evening's yours. Sleep comes later.</small></div>`:""):q.ks.map(k=>TMR_ASKS.find(a=>a.k===k)).filter(Boolean).map(a=>askHtml(a,l,x.wk,false)).join(""));
+    body=fromPlan+(q.alarm?alarmHtml(l.tmr_wake,'data-dcx="wq"',"dcx-wake"):q.close?closeTimeHtml(l.tmr_close,'data-dcx="cq"',"dcx-close")+(l.tmr_close?`<div class="slx-bed"><span>Tomorrow, close your day at</span><b>${esc(l.tmr_close)}</b><small>Then the rest of your day is yours. Sleep comes later.</small></div>`:""):q.ks.map(k=>TMR_ASKS.find(a=>a.k===k)).filter(Boolean).map(a=>askHtml(a,l,x.wk,false)).join(""));
     const nd=TMR_ASKS.find(t=>q.ks.includes(t.k)&&t.nudge&&!t.nudge(l)),nudged=nd&&S.dcxNudge===sub;
-    if(nudged)body+=`<div class="dox-soft" role="status"><b>${esc(nd.nudgeMsg(l))}</b><span>We really want you to plan your meals the night before: it's what makes tomorrow easy. You can skip it for now if you need to.</span></div>`;
+    if(nudged)body+=`<div class="dox-soft" role="status"><b>${esc(nd.nudgeMsg(l))}</b><span>We really want you to plan your meals at Day Close: it's what makes tomorrow easy. You can skip it for now if you need to.</span></div>`;
     foot=`<button class="dox-go" data-dcx="tnext">${nudged?"Skip for now":"Next"}</button>`}
-  else{const done=oxyOf(l).filter(o=>o.from==="pm"),v=Number(l.pm_state)||0;title="Be present.";sb="Phone away 📵 Bring it down for the rest of your evening.";
+  else{const done=oxyOf(l).filter(o=>o.from==="pm"),v=Number(l.pm_state)||0;title="Be present.";sb="Phone away 📵 Bring it down before sleep.";
     body=`${askHtml({k:"_music",type:"music",m:"down"},l,x.wk,false)}
       ${done.length?`<div class="dox-ok">${TICK} ${esc(done.map(o=>o.item+(o.secs?" · "+durTxt(o.secs):"")+" at "+o.at).join(", "))}</div>`:`<label class="dox-field">What will you do to bring it down?${doxPick("dcx-eve","down",S.dcxEve||PREFS().eveChoice)}</label>
         <div class="dox-foot" style="padding:0"><button class="dox-go" data-dcx="evestart">Start</button><button class="link" data-dcx="evedone">Already done it? Log it</button></div>`}
@@ -6545,7 +6573,7 @@ function dcxView(){
     foot=done.length?`<button class="dox-go" data-dcx="finish">Finish Day Close</button>`:""}
   if(i>0||(s.id==="e3"&&sub>0))foot+=`<button class="link dox-back" data-dcx="back">‹ Back</button>`;
   const inC=S.dcxAnim?" in":"";S.dcxAnim=false;
-  return `<div class="dox st-${s.id==="e4"?"down":"centre"}${S.dcxEveScr?" eve-scr":""}${inC}" data-sk="dcx-${key}" role="dialog" aria-modal="true" aria-label="Day Close">
+  return `<div class="dox st-centre${S.dcxEveScr?" eve-scr":""}${inC}" data-sk="dcx-${key}" role="dialog" aria-modal="true" aria-label="Day Close">
     <div class="dox-bg" aria-hidden="true"><span class="imm-blob b1"></span><span class="imm-blob b2"></span></div>
     <div class="dox-in"><div class="dox-top"><button class="imm-x" data-dcx="close" aria-label="Close & save my place">×</button><span class="dox-kick">${kick}</span><span style="width:42px"></span></div>
       <div class="dox-dash" aria-hidden="true">${DC_STEPS.map((q,k)=>`<i class="${k<=Math.max(i,front)?"on":""}${rev&&k===i?" cur":""}"></i>`).join("")}</div>
@@ -6557,17 +6585,19 @@ function dcxClick(b){const a=b.dataset.dcx,x=curCtx(),l=x.log;S.dcxErr="";
   if(a==="revdone"||(a==="close"&&S.dcxRev)){S.dcx=false;S.dcxRev=false;S.dcxAt=null;toast("Changes saved");window.scrollTo(0,0);return render()}
   if(a==="open"){S.dcx=true;S.dox=false;S.dcxAnim=true;S.dcxLast=null;S.dcxAt=null;S.dcxEveScr=false;S.dcxRev=false;S.dcxShowTrain=false;try{const v=JSON.parse(localStorage.getItem(dcxKey())||"null");S.dcxSub=v&&v.dk===x.dk?v.sub||0:0}catch(e){S.dcxSub=0}dcxSave();render();setTimeout(()=>{S.dcxAnim=false},700);return}
   if(a==="closeday"||(a==="close"&&S.dcxEveScr)){if(!l.dc_state){S.dcxEveScr=false;S.dcxErr="Rate your state first";return render()}
-    edit("e4",nowHHMM());S.dcxNudge=null;S.dcxEveScr=false;S.dcx=false;try{localStorage.removeItem(dcxKey())}catch(e){}toast("Day closed. Enjoy your evening");window.scrollTo(0,0);return render()}
+    edit("e4",nowHHMM());S.dcxNudge=null;S.dcxEveScr=false;S.dcx=false;try{localStorage.removeItem(dcxKey())}catch(e){}toast("Day closed. The rest of your day is yours");window.scrollTo(0,0);return render()}
   if(a==="close"){S.dcx=false;toast("Your place is saved. Carry on any time");return render()}
-  if((a==="back"||a==="tback")&&S.dcxEveScr){S.dcxEveScr=false;S.dcxNudge=oxyOf(l).some(o=>o.from==="dc")?null:"e4";window.scrollTo(0,0);return render()}
+  if((a==="back"||a==="tback")&&S.dcxEveScr){S.dcxEveScr=false;S.dcxNudge=null;window.scrollTo(0,0);return render()}
   if(a==="showtrain"){S.dcxShowTrain=true;S.dcxSub=DCX_TMR.findIndex(t=>t.nm==="Training");S.dcxNudge=null;window.scrollTo(0,0);return render()}
   if(a==="back"||a==="tback"){const i=dcxAt(l),pv=tmrPrev(l,S.dcxSub||0);if(DC_STEPS[i].id==="e3"&&pv>=0){S.dcxSub=pv;return dcxGo(l,i)}
     if(i<=0)return render();if(DC_STEPS[i-1].id==="e3")S.dcxSub=DCX_TMR.length-1;return dcxGo(l,i-1)}
   if(a==="fwd"){const k=dcxAt(l)+1;if(DC_STEPS[k]&&DC_STEPS[k].id==="e3")S.dcxSub=0;return dcxGo(l,k)}
   if(a==="wq"){edit("tmr_wake",b.dataset.v);return render()}
   if(a==="cq"){edit("tmr_close",b.dataset.v);return render()}
-  if(a==="dct"){edit("dc_time",b.dataset.v);S.dcTimeEdit=false;return render()}
+  if(a==="dct"){edit("dc_time",b.dataset.v);S.dcTimeEdit=false;if(S.dcNotYet){S.dcNotYet=false;toast("Day Close moved to "+b.dataset.v)}return render()}
   if(a==="settime"){S.dcTimeEdit=!S.dcTimeEdit;return render()}
+  if(a==="snooze"){const t=dcTimeOf(x),at=hhmm(mins(nowHHMM())+30);edit("dc_snooze",at);edit("dc_snooze_of",t);S.dcNotYet=false;toast("We'll remind you at "+at);return render()}
+  if(a==="notyet"){S.dcNotYet=!S.dcNotYet;S.dcTimeEdit=false;return render()}
   if(a==="tnext"){const q=DCX_TMR[S.dcxSub||0];if(q.alarm){const el=root.querySelector("#dcx-wake");if(el&&el.value)edit("tmr_wake",el.value)}if(q.close){const el=root.querySelector("#dcx-close");if(el&&el.value)edit("tmr_close",el.value)}const l2=curCtx().log,miss=TMR_ASKS.filter(t=>q.ks.includes(t.k)&&t.req&&!t.req(l2));if(miss.length){const m=miss[0].reqMsg;S.dcxErr=typeof m==="function"?m(l2):m;return render()}
     const nd=TMR_ASKS.find(t=>q.ks.includes(t.k)&&t.nudge&&!t.nudge(l2));if(nd&&S.dcxNudge!==(S.dcxSub||0)){S.dcxNudge=S.dcxSub||0;return render()}S.dcxNudge=null;
     const nx=tmrNext(l2,S.dcxSub||0);if(nx>=0){S.dcxSub=nx;dcxSave();window.scrollTo(0,0);return render()}
@@ -6576,38 +6606,40 @@ function dcxClick(b){const a=b.dataset.dcx,x=curCtx(),l=x.log;S.dcxErr="";
     const first=!l2.e3;if(first){edit("e3",nowHHMM());edit("e3_part","")}S.dcxSub=0;if(first)toast("Tomorrow's planned");return dcxGo(curCtx().log,DC_STEPS.findIndex(s=>s.id==="e4"))}
   if(a==="stresswhat"){edit("stress_what",l.stress_what===b.dataset.v?"":b.dataset.v);return render()}
   if(a==="stressdone"){if(l.e0)return dcxGo(l,dcxAt(l)+1);edit("e0",nowHHMM());toast("Main tasks done. Now close the day");window.scrollTo(0,0);return render()}
-  if(a==="dcstate"){const v=Number(b.dataset.v);edit("dc_state",v);S.dcxErr="";render();nsShowDown();return}
-  if(a==="downgo"){S.dcxNudge=null;return immOpen(b.dataset.v,"down",{from:"dc",dox:"dcxdown",before:curCtx().log.dc_state})}
+  if(a==="dcstate"){const v=Number(b.dataset.v);edit("dc_state",v);S.dcxErr="";S.dcCat=null;render();showSel(".dox .dc-sug");return}
+  if(a==="cat"){S.dcCat=b.dataset.v;return render()}
+  if(a==="downgo"){S.dcxNudge=null;return immOpen(b.dataset.v,b.dataset.g||"down",{from:"dc",dox:"dcxdown",before:curCtx().log.dc_state})}
   if(a==="dcfinish"){if(!l.dc_state){S.dcxErr="Rate your state first";return render()}
-    if(!oxyOf(l).some(o=>o.from==="dc")&&S.dcxNudge!=="e4"){S.dcxNudge="e4";return render()}
     S.dcxNudge=null;S.dcxEveScr=true;window.scrollTo(0,0);return render()}
   if(a==="evestart"){const it=doxVal("#dcx-eve");S.dcxEve=it;savePrefs({...PREFS(),eveChoice:it});return immOpen(it,"down",{from:"pm",dox:"eve"})}
   if(a==="evedone"){const it=doxVal("#dcx-eve");S.dcxEve=it;stxAsk(it,0);edit("oxygen",[...oxyOf(l),{id:uid(),item:it,g:"down",from:"pm",at:nowHHMM()}]);toast(it+" logged");return render()}
   if(a==="pmzone"){edit("pm_state",Number(b.dataset.v));return render()}
-  if(a==="finish"){const miss=!l.pm_state;edit("e5",nowHHMM());edit("e5_part",miss?true:"");S.dcx=false;try{localStorage.removeItem(dcxKey())}catch(e){}toast("Day closed. See you in the morning");window.scrollTo(0,0);return render()}}
+  if(a==="finish"){const miss=!l.pm_state;edit("e5",nowHHMM());edit("e5_part",miss?true:"");S.dcx=false;try{localStorage.removeItem(dcxKey())}catch(e){}toast("Day closed. See you when you wake");window.scrollTo(0,0);return render()}}
 
 
 // The Process page with full screen switched on: one card each for Day Open & Day Close, no step lists
-function doxBits(l){const am=oxyOf(l).filter(o=>o.from==="am"),f=(l.food_entries||[])[0];return [l.woke_at?"Up at "+l.woke_at:"",l.sleep_actual>0?"Slept "+sleptFmt(l.sleep_actual):l.slept_mins?"In bed "+sleptFmt(l.slept_mins):"",...am.map(o=>o.item),f?"Meal 1 · "+(Number(f.protein)||0)+"g protein":"",l.am_state2?"Zone "+l.am_state2:""].filter(Boolean)}
+function doxBits(l){const am=oxyOf(l).filter(o=>o.from==="am"),f=(l.food_entries||[])[0];return [l.woke_at?"Up at "+l.woke_at:"",l.sun_at?"Saw the sun "+l.sun_at:"",l.sleep_actual>0?"Slept "+sleptFmt(l.sleep_actual):l.slept_mins?"In bed "+sleptFmt(l.slept_mins):"",...am.map(o=>o.item),f?"Meal 1 · "+(Number(f.protein)||0)+"g protein":"",l.am_state2?"Zone "+l.am_state2:""].filter(Boolean)}
 // A finished section: green tick, bold black text, a lime finish & a little pop the first time it's seen
 function dnPop(k){S.dnT=S.dnT||{};const t=S.dnT[k]||(S.dnT[k]=Date.now());return Date.now()-t<1200?" pop":""}
 function doneCard(k,label,at,bits,attr){return `<section class="dox-start done${dnPop(k)}"><div class="dn-row"><span class="dn-badge">${TICK}</span><div class="dn-txt"><span class="eyebrow">${label} · Complete</span><b class="display dn-h">Done.</b>${at?`<span class="dn-when">Finished at <b>${esc(at)}</b></span>`:""}</div></div>${bits.length?`<div class="dn-chips">${bits.map(b=>`<span>${esc(b)}</span>`).join("")}</div>`:""}<button class="link dn-link" ${attr}="list">See or change my answers</button></section>`}
 function doxOpenCard(x,st){const l=x.log,n=stepsDone(l,"morning");
   if(S.doxList)return pblock("morning",1,st.morning,stepsView("morning",x),l)+`<button class="link dox-listlink" data-dox="list">Hide my Day Open answers</button>`;
   if(st.morning==="done")return doneCard("am"+x.dk,"Day Open",l.m4,doxBits(l),"data-dox");
-  return `<section class="dox-start hero"><span class="eyebrow">Day Open${n?" · "+n+" of 4 done":""}</span><h2 class="display dox-h">${n?"Pick up where you left off.":"Open your day."}</h2><p class="muted" style="margin:0">Wake up, switch the system on, Meal 1, then your subconscious. Full screen, one step at a time.</p><button class="dox-go" data-dox="open">${n?"Continue Day Open":"Start Day Open"}</button></section>`}
-function dcxCard(x,st){const l=x.log,n=DC_STEPS.filter(s=>l[s.id]).length,ready=st.morning==="done"||new Date().getHours()>=17;
+  return `<section class="dox-start hero"><span class="eyebrow">Day Open${n?" · "+n+" of 4 done":""}</span><h2 class="display dox-h">${n?"Pick up where you left off.":"Open your day."}</h2><p class="muted" style="margin:0">Wake up, switch the system on, Meal 1, then set your Day Close. Full screen, one step at a time.</p><button class="dox-go" data-dox="open">${n?"Continue Day Open":"Start Day Open"}</button></section>`}
+function dcxCard(x,st){const l=x.log,n=DC_STEPS.filter(s=>l[s.id]).length,t0=dcTimeOf(x),ready=st.morning==="done"||new Date().getHours()>=17||!!(t0&&minsUntil(t0)<=0);
   if(S.dcxList)return pblock("evening",2,st.evening,stepsView("evening",x),l)+`<button class="link dox-listlink" data-dcx="list">Hide my Day Close answers</button>`;
   if(dcDone(l)){const tw=tmrTrainOf(l),nm=tmrRows(l).length;return doneCard("pm"+x.dk,"Day Close",l.e4||l.e3,[l.e0?"Main tasks done "+l.e0:"",l.tmr_wake?"Alarm "+l.tmr_wake:"",tw.on==="yes"?"Training tomorrow":tw.on==="no"?"Rest day tomorrow":"",nm?nm+" meals planned":"",(l.tmr_todos||[]).length?(l.tmr_todos||[]).length+" to-dos for tomorrow":""].filter(Boolean),"data-dcx")}
-  const t=dcTimeOf(x),due=t&&minsUntil(t)<=0;
-  if(!ready&&!n)return `<section class="dox-start later"><span class="eyebrow">Day Close</span><b>${t?`Planned for ${esc(t)}.`:"When your main tasks are done."}</b><span class="muted" style="font-size:13px">Opens once your Day Open is done, or from 5pm.</span></section>`;
-  const when=t?`<div class="slx-sum dc-sum"><div><small>Your Day Close</small><b>${esc(t)}</b></div><div data-dccd="${esc(t)}"><small>${due?"It's time":"Starts in"}</small><b>${dcCdTxt(t)}</b></div></div>`
+  const t=t0,sn=dcSnoozeOf(x,t),at=sn||t,due=at&&minsUntil(at)<=0;
+  if(!ready&&!n)return `<section class="dox-start later"><span class="eyebrow">Day Close</span><b>${t?`Planned for ${esc(t)}.`:"When your main tasks are done."}</b><span class="muted" style="font-size:13px">Opens once your Day Open is done, or when it's time.</span></section>`;
+  const when=t?`<div class="slx-sum dc-sum"><div><small>Your Day Close</small><b>${esc(t)}</b></div><div data-dccd="${esc(at)}"${sn?' data-pre="Reminder in"':""}><small>${due?"It's time":sn?"Reminder in":"Starts in"}</small><b>${dcCdTxt(at)}</b></div></div>`
     :`<div class="dc-ask"><b>When will your main tasks be done today?</b><span>Pick a time & we'll count you down to it.</span></div>`;
-  const tEd=S.dcTimeEdit||!t?closeTimeHtml(t,'data-dcx="dct"',"dc-time",'data-input="dc_time"'):"";
+  const later=S.dcNotYet&&!n?`<div class="dc-ask"><b>When will they be done?</b><span>Pick a new time & we'll count you down to it.</span></div>${closeTimeHtml("",'data-dcx="dct"',"dc-time",'data-input="dc_time"',dcLaterPicks())}`:"";
+  const tEd=later?"":S.dcTimeEdit||!t?closeTimeHtml(t,'data-dcx="dct"',"dc-time",'data-input="dc_time"'):"";
+  const nudge=due&&!n&&!later?`<div class="dc-rem"><button class="link" data-dcx="snooze">Remind me in 30 min</button><button class="link" data-dcx="notyet">Not finished yet</button></div>`:"";
   return `<section class="dox-start hero dc-card${due?" due":""}"><span class="eyebrow">Day Close${n?" · "+n+" of "+DC_STEPS.length+" done":""}</span><h2 class="display dox-h">${n?"Pick up where you left off.":due?"Time to close your day.":"Close your day."}</h2>
-    ${when}${tEd}
-    <p class="muted" style="margin:0;font-size:14px">Not at bedtime: do it as soon as your main tasks are done, like finishing work, before your evening starts. Tick it off, review your day, plan tomorrow, then bring it down.</p>
-    <button class="dox-go" data-dcx="open">${n?"Continue Day Close":due?"Start Day Close now":"Start Day Close"}</button>${t?`<button class="link" data-dcx="settime" style="align-self:flex-start">${S.dcTimeEdit?"Done":"Change today's time"}</button>`:""}</section>`}
+    ${when}${tEd}${later}
+    <p class="muted" style="margin:0;font-size:14px">Not at bedtime: do it as soon as your main tasks are done, like finishing work or a shift. Tick them off, review your day, plan tomorrow, then check your state.</p>
+    <button class="dox-go" data-dcx="open">${n?"Continue Day Close":due?"Start Day Close now":"Start Day Close"}</button>${nudge}${later?`<button class="link" data-dcx="notyet" style="align-self:flex-start">Cancel</button>`:t&&!nudge?`<button class="link" data-dcx="settime" style="align-self:flex-start">${S.dcTimeEdit?"Done":"Change today's time"}</button>`:""}</section>`}
 /* ---------- Sleep (after Day Close): set your alarm, bring it down, tick off going to sleep ----------
    Saves into the evening's log: tmr_wake (alarm), oxygen (from "pm"), pm_state, e5 (time) & sleep_at (full timestamp).
    Between midnight & 5am, with last night's Day Close done & no sleep ticked yet, it saves into last night's log.
@@ -6625,13 +6657,14 @@ function slxOx(d){return [...oxyOf(d.log),...(d.last?oxyOf(curCtx().log).filter(
 function slxView(){const d=slxDay();if(!d){S.slx=false;return ""}const l=d.log,inC=S.xAnim?" in":"";S.xAnim=false;
   const w=l.tmr_wake||"";let cue,title,sub,body="",foot="";
   if(!l.e5){cue="🌙";title="Ready to sleep.";sub="Rate your state, check your alarm, then tap I'm going to sleep & your full body scan starts.";
-    body=`<span class="dox-lbl">Where are you now? Rate your state, 1 to 10</span>${nsScale(Number(l.pm_state)||0,n=>`data-slx="state" data-v="${n}"`)}`+(w?`<div class="slx-sum"><div><small>Alarm set for</small><b>${esc(w)}</b></div><div><small>Sleep now & you'll get</small><b>${sleepUntil(w)}</b></div></div>
+    body=`<span class="dox-lbl">Where are you now? Rate your state, 1 to 10</span>${nsScale(Number(l.pm_state)||0,n=>`data-slx="state" data-v="${n}"`)}${skyTick("moon",l,'data-slx="sky"')}`+(w?`<div class="slx-sum"><div><small>Alarm set for</small><b>${esc(w)}</b></div><div><small>Sleep now & you'll get</small><b>${sleepUntil(w)}</b></div></div>
       ${S.slxAlarm?alarmHtml(w,'data-slx="wq"',"slx-wake"):`<button class="link slx-chg" data-slx="chalarm">Change my alarm</button>`}`
       :`<p class="dox-note">No alarm set in Day Close. Set it here.</p>${alarmHtml("",'data-slx="wq"',"slx-wake")}`);
     body+=`<div class="eve-row"><span class="eve-ic" aria-hidden="true">🎧</span><div><b>Then your full body scan</b><span>A guided audio to switch your body off & take you to sleep. Headphones in if you like.</span></div></div>`;
     foot=`<button class="dox-go slx-go" data-slx="sleep">🌙 I'm going to sleep</button>`}
   else{cue="🌙";title="Sleep well.";sub=`You went to sleep at ${esc(l.e5)}. Your day is done.`;
     body=w?`<div class="slx-sum"><div><small>Alarm</small><b>${esc(w)}</b></div><div><small>Alarm in</small><b>${sleepUntil(w)}</b></div></div>`:"";
+    if(l.moon_at)body+=`<p class="dox-note">🌙 You saw the moon at ${esc(l.moon_at)}.</p>`;
     foot=`<button class="dox-go slx-go" data-slx="scan">🎧 Play the full body scan</button><button class="dox-go" data-slx="close">Close</button><button class="link" data-slx="undo">Not asleep yet? Undo</button>`}
   return `<div class="dox st-down slx${inC}" data-sk="slx" role="dialog" aria-modal="true" aria-label="Sleep">
     <div class="dox-bg" aria-hidden="true"><span class="imm-blob b1"></span><span class="imm-blob b2"></span></div>
@@ -6644,6 +6677,7 @@ function slxClick(b){const a=b.dataset.slx,d=slxDay();S.slxErr="";if(!d)return;c
   if(a==="chalarm"){S.slxAlarm=true;return render()}
   if(a==="wq"){put("tmr_wake",b.dataset.v);return render()}
   if(a==="state"){put("pm_state",Number(b.dataset.v));put("pm_state_at",nowHHMM());return render()}
+  if(a==="sky"){skyEdits("moon",l).forEach(([k,v])=>put(k,v));return render()}
   if(a==="sleep"){if(!l.pm_state){S.slxErr="Rate your state first";window.scrollTo(0,0);return render()}const el=root.querySelector("#slx-wake");if(el&&el.value)put("tmr_wake",el.value);if(!(el&&el.value)&&!l.tmr_wake){S.slxErr="Set your alarm first";return render()}
     const t=nowHHMM();put("e5",t);put("e5_part","");put("sleep_at",new Date().toISOString());put("body_scan",t);S.slx=false;S.slxAlarm=false;window.scrollTo(0,0);render();return scanOpen(d)}
   if(a==="scan"){if(!l.body_scan)put("body_scan",nowHHMM());S.slx=false;render();return scanOpen(d)}
@@ -7006,6 +7040,7 @@ root.addEventListener("click",e=>{
   const act=b.dataset.act;
   if(b.dataset.sp){const a=b.dataset.sp;if(a==="resclose"){S.spRes=null;render();window.scrollTo(0,0);return}if(a==="res"){S.spRes=b.dataset.slot;S.tab="today";render();window.scrollTo(0,0);return}if(S.sp)return spClick(b)}
   if(b.dataset.pmcat){S.pmCat=b.dataset.pmcat;return render()}
+  if(b.dataset.waketap){const x=curCtx();if(x&&!x.log.woke_at){edit("woke_at",nowHHMM());const sm=sleptMinsOf(curCtx());if(sm)edit("slept_mins",sm);toast("Up at "+curCtx().log.woke_at)}return render()}
   if(b.dataset.sleepact){const m=Number(b.dataset.sleepact);edit("sleep_actual",m);if(m>0)toast("Saved: you slept about "+sleptFmt(m));return render()}
   if(b.dataset.dox)return doxClick(b);
   if(b.dataset.dcx)return dcxClick(b);
@@ -7123,7 +7158,7 @@ root.addEventListener("click",e=>{
   if(b.dataset.tdel){const list=todoOf(curCtx().log).slice();list.splice(Number(b.dataset.tdel),1);edit("todo_tmr",list);return render()}
   if(b.dataset.tadd){const inp=root.querySelector("#tmrInput"),v=inp&&inp.value.trim();if(!v)return;edit("todo_tmr",[...todoOf(curCtx().log),["own",v]]);render();const n=root.querySelector("#tmrInput");if(n)n.focus();return}
   if(b.dataset.finallog){const l=curCtx().log,m=mealsOf(l).find(q=>q.id===b.dataset.finallog);if(m&&l.train==="yes"&&dayTrainAfter(l)===m.slot&&!l.train_p1)edit("train_p1",nowHHMM())}
-  if(b.dataset.finallog){const id=b.dataset.finallog,l=curCtx().log,t=nowHHMM(),yes=l.final_water==="yes";S.openMeal=null;setMeals(a=>a.map(m=>m.id===id?{...m,done:t,fu:l.final_water?yes:null}:m));if(yes){const w=Number(curCtx().log.water)||0;edit("water",Math.round((w+0.5)*10)/10)}if(l.final_prot!=null&&l.final_prot!=="")applyProt(id,l.final_prot);edit("pm_meal","yes");toast("Evening meal logged "+t);return render()}
+  if(b.dataset.finallog){const id=b.dataset.finallog,l=curCtx().log,t=nowHHMM(),yes=l.final_water==="yes";S.openMeal=null;setMeals(a=>a.map(m=>m.id===id?{...m,done:t,fu:l.final_water?yes:null}:m));if(yes){const w=Number(curCtx().log.water)||0;edit("water",Math.round((w+0.5)*10)/10)}if(l.final_prot!=null&&l.final_prot!=="")applyProt(id,l.final_prot);edit("pm_meal","yes");toast("Final meal logged "+t);return render()}
   if(b.dataset.meal1log){const l=curCtx().log;if(l.train==="yes"&&dayTrainAfter(l)===1&&!l.train_p1)edit("train_p1",nowHHMM())}
   if(b.dataset.meal1log){const l=curCtx().log,t=nowHHMM(),yes=l.meal1_water==="yes";edit("mm",t);setMeals(a=>a.map(m=>m.slot===1?{...m,done:t,fu:l.meal1_water?yes:null}:m));if(yes){const w=Number(curCtx().log.water)||0;edit("water",Math.round((w+0.5)*10)/10)}{const m1=mealsOf(curCtx().log).find(q=>q.slot===1);if(m1&&l.meal1_prot!=null&&l.meal1_prot!=="")applyProt(m1.id,l.meal1_prot)}toast("Meal 1 logged "+t);S.scrollSel=".step.current";return render()}
   if(b.dataset.gochk){const el=document.getElementById("chk-"+b.dataset.gochk);if(el){el.scrollIntoView({behavior:"smooth",block:"center"});el.classList.remove("flash");void el.offsetWidth;el.classList.add("flash");const i=el.querySelector("input");if(i)setTimeout(()=>i.focus({preventScroll:true}),400)}return}
