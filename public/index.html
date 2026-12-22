@@ -1470,9 +1470,9 @@ body.dox-on .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top,0px))}
 @keyframes xFocusL{from{opacity:0;transform:translateX(-40px);filter:blur(8px)}to{opacity:1;transform:none;filter:blur(0)}}
 /* moving between pages (Explore, The Reset, Community, days, profiles): a push in the direction you're going */
 body{overflow-x:clip}
-.scr-ghost{animation:scrOutL .32s cubic-bezier(.4,0,.6,1) forwards}.scr-ghost.go-back{animation-name:scrOutR}
-.scr-in{animation:scrInR .5s .06s cubic-bezier(.2,.8,.2,1) both}.scr-in.go-back{animation-name:scrInL}
-@keyframes scrOutL{to{opacity:0;transform:translateX(-48px)}}@keyframes scrOutR{to{opacity:0;transform:translateX(48px)}}
+.scr-ghost,.scr-ghost.scr-in{animation:scrOutL .22s cubic-bezier(.4,0,1,1) forwards!important}.scr-ghost.go-back,.scr-ghost.scr-in.go-back{animation-name:scrOutR!important}
+.scr-in{animation:scrInR .45s .09s cubic-bezier(.2,.8,.2,1) both}.scr-in.go-back{animation-name:scrInL}
+@keyframes scrOutL{to{opacity:0;transform:translateX(-36px)}}@keyframes scrOutR{to{opacity:0;transform:translateX(36px)}}
 @keyframes scrInR{from{opacity:0;transform:translateX(48px)}}@keyframes scrInL{from{opacity:0;transform:translateX(-48px)}}
 /* leaving: fade & sink rather than vanish */
 .dox.x-out{pointer-events:none;animation:doxOut .4s cubic-bezier(.4,0,.6,1) forwards}
@@ -3081,6 +3081,8 @@ function scrDir(a,b,dir){const [t0,d0,,,c0]=a.split("|"),[t1,d1,,,c1]=b.split("|
   if(t0===t1&&c0!==c1)return CM_ORDER.indexOf(c1)<CM_ORDER.indexOf(c0)?"back":"fwd";
   const i0=NAV_ORDER.indexOf(t0),i1=NAV_ORDER.indexOf(t1);if(i0>=0&&i1>=0)return i1<i0?"back":"fwd";
   return "fwd"}
+// Once a page has slid in, drop the classes so nothing replays later
+const scrDone=el=>{const f=e=>{if(e.target!==el)return;el.removeEventListener("animationend",f);el.classList.remove("scr-in","go-fwd","go-back");el.style.animationDelay=""};el.addEventListener("animationend",f)};
 // A detached element brought back for an exit animation must not replay its entrance
 const calm=o=>{o.classList.remove("in","stepin");o.querySelectorAll(".dox-body.anim").forEach(e=>e.classList.remove("anim"))};
 function render(){const prevOv=[...root.querySelectorAll(".dox[data-sk]")].map(o=>[o,o.scrollTop,o.dataset.sk]),prevMain=root.querySelector("main.wrap"),prevRect=prevMain&&prevMain.getBoundingClientRect(),k0=lastScr,dir=S._dir||"fwd";
@@ -3088,10 +3090,14 @@ function render(){const prevOv=[...root.querySelectorAll(".dox[data-sk]")].map(o
   const fullNow=root.querySelector(".dox:not(.ahs)");
   // Moving to another page: the old one slides away as the new one slides in
   if(!RM()&&k0&&k1&&k0!==k1&&prevMain&&!fullNow){const d=scrDir(k0,k1,dir),nm=root.querySelector("main.wrap");
-    if(nm&&prevRect){const g=prevMain;g.classList.add("scr-ghost","go-"+d);g.style.cssText=`position:fixed;left:${prevRect.left}px;top:${prevRect.top}px;width:${prevRect.width}px;margin:0;z-index:4;pointer-events:none`;document.body.appendChild(g);setTimeout(()=>g.remove(),420);
-      nm.classList.add("scr-in","go-"+d);S._scrT={t:performance.now(),d,k:k1}}}
+    if(nm&&prevRect){const g=prevMain;
+      // The leaving page may still carry its own arrival classes from the last switch: strip them or it slides back in over the new page
+      g.classList.remove("scr-in","go-fwd","go-back");g.style.cssText=`position:fixed;left:${prevRect.left}px;top:${prevRect.top}px;width:${prevRect.width}px;margin:0;z-index:4;pointer-events:none`;g.classList.add("scr-ghost","go-"+d);
+      document.querySelectorAll("body>.scr-ghost").forEach(o=>o.remove()); // only one page leaving at a time
+      document.body.appendChild(g);setTimeout(()=>g.remove(),420);
+      nm.classList.add("scr-in","go-"+d);S._scrT={t:performance.now(),d,k:k1};scrDone(nm)}}
   // The page often redraws a moment later (its data arrives): carry on the slide-in from where it got to
-  else if(S._scrT&&S._scrT.k===k1&&!RM()){const el=performance.now()-S._scrT.t,nm=root.querySelector("main.wrap");if(el<560&&nm){nm.classList.add("scr-in","go-"+S._scrT.d);nm.style.animationDelay=(60-el)+"ms"}else S._scrT=null}
+  else if(S._scrT&&S._scrT.k===k1&&!RM()){const el=performance.now()-S._scrT.t,nm=root.querySelector("main.wrap");if(el<560&&nm){nm.classList.add("scr-in","go-"+S._scrT.d);nm.style.animationDelay=(90-el)+"ms";scrDone(nm)}else S._scrT=null}
   // Moving between steps of a full-screen: the old step slides off as the new one slides on
   if(!RM())prevOv.forEach(([o,y,sk])=>{if(o.classList.contains("ahs"))return;const f=ovFam(o),nw=root.querySelector(`.dox[data-sk^="${f}-"],.dox[data-sk="${f}"]`);
     if(!nw||nw.dataset.sk===sk)return;calm(o);o.classList.add("x-step","go-"+dir);if(dir==="back")nw.classList.add("go-back");document.body.appendChild(o);o.scrollTop=y;setTimeout(()=>o.remove(),380)});
