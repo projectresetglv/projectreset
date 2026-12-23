@@ -2314,6 +2314,24 @@ select.input{appearance:auto}
 .zs-now.later{background:transparent;color:inherit;border:1.5px dashed var(--line)}
 .zs-now.later h3{color:inherit}
 .zs-now.later p{color:var(--muted)}
+.tdx-list{display:flex;flex-direction:column;gap:8px;margin:4px 0 0}
+.tdx-row{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:10px 14px;border-radius:14px;border:1.5px solid var(--line);background:#fff;font:600 16px/1.3 var(--body);color:var(--fg);text-align:left;cursor:pointer}
+.tdx-row[aria-pressed="true"]{border-color:var(--fg);background:var(--lime-dim)}
+.tdx-box{flex:none;width:26px;height:26px;border-radius:8px;border:2px solid var(--fg);display:grid;place-items:center;background:#fff}
+.tdx-box svg{width:16px;height:16px}
+.tdx-row[aria-pressed="true"] .tdx-box{background:var(--lime)}
+.tdx-row.done .tdx-t{text-decoration:line-through;color:var(--muted)}
+.tdx-t{flex:1;min-width:0}
+.tdx-g{display:block;font-size:12px;color:var(--muted);font-weight:500;text-decoration:none}
+.tdx-tag{display:inline-block;margin-right:6px;padding:1px 8px;border-radius:999px;background:var(--surface-2);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;vertical-align:2px}
+.tdx-tag.hard{background:var(--night);color:var(--lime)}
+.tdx-add{display:flex;gap:8px;margin-top:4px}.tdx-add .input{flex:1;min-width:0;font-size:16px}
+.tdx-timer{display:flex;flex-direction:column;align-items:center;gap:2px;padding:18px 16px 16px;border-radius:20px;background:var(--night);color:var(--on-night)}
+.tdx-clock{font:italic 800 68px/1 var(--display);color:var(--lime);font-variant-numeric:tabular-nums}
+.tdx-timer small{font-size:13px;opacity:.8}
+.tdx-track{width:100%;height:8px;border-radius:999px;background:var(--g-track);overflow:hidden;margin-top:10px}
+.tdx-track i{display:block;height:100%;background:var(--lime);border-radius:inherit;transition:width 1s linear}
+.tdx-live{align-self:flex-start;padding:6px 12px;border-radius:999px;background:var(--night);color:var(--lime);font-weight:700;font-size:13px}
 </style>
 </head>
 <body>
@@ -2465,9 +2483,11 @@ function nsScale(v,attr,opts){opts=opts||{};v=Number(v)||0;const L=v?nsOf(v):nul
 // Before a meal the aim is 5: Complete Control (Ellis, 23 Dec). Off 5, the Choices come up straight away:
 // below 5 suggests Turn It Up, above 5 Turn It Down. They can still pick another category, or eat anyway.
 const EAT_AIM=5;
-function eatStateHtml(v,attr,keep,notyet){if(v===EAT_AIM)return EAT_READY_Q+(notyet?preMealChoices(attr,keep):"");
+// mode "start" is the same check before a 90-minute to-do block.
+function eatStateHtml(v,attr,keep,notyet,mode){const w=mode==="start"?"start":"eat";if(v===EAT_AIM)return (w==="start"?TDX_READY_Q:EAT_READY_Q)+(notyet?preMealChoices(attr,keep):"");
   const up=v<EAT_AIM;
-  return `<div class="dc-sug eat-off"><b>${up?"You're below 5.":"You're above 5."}</b><span>${up?"Before you eat, bring yourself up to 5: in control. Start with Turn It Up.":"Before you eat, bring yourself down to 5: in control. Start with Turn It Down."}</span></div>`+preMealChoices(attr,keep,up?"up":"down")}
+  return `<div class="dc-sug eat-off"><b>${up?"You're below 5.":"You're above 5."}</b><span>${up?`Before you ${w}, bring yourself up to 5: in control. Start with Turn It Up.`:`Before you ${w}, bring yourself down to 5: in control. Start with Turn It Down.`}</span></div>`+preMealChoices(attr,keep,up?"up":"down")}
+const TDX_READY_Q=`<div class="eat-ready"><b>Ready to lock in for 90 minutes?</b><span>Focused, present & clear on what's next. Only you can tell.</span></div>`;
 const EAT_READY_Q=`<div class="eat-ready"><b>Are you ready to eat with your full attention?</b><span>Settled, present & not rushing. Only you can tell.</span></div>`;
 function preMealChoices(attr,keep,sug){const cur=S.pmCat||sug||"down",G=OXYGEN.find(g=>g.g===cur)||OXYGEN[0];
   return `<div class="pm-find"><span class="dox-lbl">Find a Conscious Choice</span><div class="pm-seg">${["up","centre","down"].map(k=>OXYGEN.find(g=>g.g===k)).filter(Boolean).map(g=>`<button class="chip" data-pmcat="${g.g}" aria-pressed="${g.g===cur}">${esc(g.name)}${g.g===sug?" ★":""}</button>`).join("")}</div>
@@ -3071,7 +3091,7 @@ function toast(msg){document.querySelectorAll(".toast").forEach(x=>x.remove());c
 const RM=()=>!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 const tapKey=e=>e.tagName+[...e.attributes].filter(a=>a.name.startsWith("data-")).map(a=>a.name+"="+a.value).sort().join("|");
 // Which way the next screen change goes: back buttons slide the other way
-const isBackBtn=b=>!!b&&(/^(back|tback)$/.test(b.dataset.dox||b.dataset.dcx||b.dataset.mlx||b.dataset.slx||b.dataset.sp||"")||/^‹/.test((b.textContent||"").trim()));
+const isBackBtn=b=>!!b&&(/^(back|tback)$/.test(b.dataset.dox||b.dataset.dcx||b.dataset.mlx||b.dataset.tdx||b.dataset.slx||b.dataset.sp||"")||/^‹/.test((b.textContent||"").trim()));
 document.addEventListener("pointerdown",e=>{const t=e.target.closest&&e.target.closest("button,a");if(t)S._dir=isBackBtn(t)?"back":"fwd"},{passive:true,capture:true});
 window.addEventListener("popstate",()=>{S._dir="back"},true);
 document.addEventListener("pointerdown",e=>{const b=e.target.closest&&e.target.closest(".dox button,#imm button");if(!b||RM())return;
@@ -3123,7 +3143,9 @@ function renderCore(){
   if(S.session.role==="client"&&DATA&&DOX()){if(!S.doxBooted){S.doxBooted=true;try{const k=localStorage.getItem(doxKey()),x=curCtx();if(k&&k===x.dk&&x.dn>0&&!x.log.m4)S.dox=true}catch(e){}}
     if(!S.dcxBooted){S.dcxBooted=true;try{const v=JSON.parse(localStorage.getItem(dcxKey())||"null"),x=curCtx();if(v&&v.dk===x.dk&&x.dn>0&&!x.log.e5&&!S.dox){S.dcx=true;S.dcxSub=v.sub||0}}catch(e){}}
     if(!S.mlxBooted){S.mlxBooted=true;try{const v=JSON.parse(localStorage.getItem(mlxKey())||"null");if(v&&v.dk===curCtx().dk){S.mlx=v;if(!S.dox&&!S.dcx)S.mlxOpen=true}else localStorage.removeItem(mlxKey())}catch(e){}}
+    if(!S.tdxBooted){S.tdxBooted=true;try{const v=JSON.parse(localStorage.getItem(tdxKey())||"null");if(v&&v.dk===curCtx().dk&&v.stage!=="done"){S.tdx=v;if(!S.dox&&!S.dcx&&!S.mlxOpen)S.tdxOpen=true}else localStorage.removeItem(tdxKey())}catch(e){}}
     if(S.mlxOpen&&S.mlx&&S.tab==="today"&&!S.viewDay)root.insertAdjacentHTML("beforeend",mlxView());
+    else if(S.tdxOpen&&S.tdx&&S.tab==="today"&&!S.viewDay){root.insertAdjacentHTML("beforeend",tdxView());if(S.tdx&&S.tdx.stage==="run")tdxTicker()}
     else if(S.dox&&S.tab==="today"&&!S.viewDay)root.insertAdjacentHTML("beforeend",doxView());
     else if(S.dcx&&S.tab==="today"&&!S.viewDay)root.insertAdjacentHTML("beforeend",dcxView());
     else if(S.slx&&S.tab==="today"&&!S.viewDay)root.insertAdjacentHTML("beforeend",slxView())}
@@ -5328,7 +5350,7 @@ function todayView(){
     ${DOX()&&dn>0&&dn===today&&slxDay()&&slxDay().last?slxCard(x):""}
     ${DOX()&&dn>0&&dn===today?doxOpenCard(x,st):pblock("morning",1,st.morning,stepsView("morning",x),log)}
     ${st.morning==="done"&&!S.open.morning&&dn>0&&!allDone&&!(DOX()&&dn===today)?`<div class="signoff"><b>Your day is open.</b><span>Now go and live it. Use the tabs when you need to and keep the Tracker updated. Open Day Close when your day is done.</span></div>`:""}
-    ${DOX()&&dn>0&&dn===today?mlxCard(x,st)+wkoCard(x):dn>0&&st.morning==="done"&&!allDone?quietDay(x):""}
+    ${DOX()&&dn>0&&dn===today?tdxCard(x,st)+mlxCard(x,st)+wkoCard(x):dn>0&&st.morning==="done"&&!allDone?quietDay(x):""}
     ${(()=>{const nx=AS_SLOTS.find(([sl,lb,d])=>d===dn+1&&d>0);return dn===today&&nx&&!assessOf(c.id)[nx[0]]&&st.evening!=="done"?`<div class="ck-heads"><span class="eyebrow">Heads up</span><b>Tomorrow is check-in day</b><span>It's your Week ${nx[2]/7} check-in: Your steps and screen time, 20 quick questions and three in your own words. About 5 minutes, any time tomorrow. Have your step count and screen time handy.</span></div>`:""})()}
     ${DOX()&&dn>0&&dn===today?dcxCard(x,st)+slxCard(x,true):""}
     ${DOX()&&dn>0&&dn===today?"":pblock("evening",dn===0?0:2,st.evening,stepsView("evening",x),log,dn===0?{name:"Setup day",goal:"Get ready for Day 1",intro:"Plan your food for tomorrow, plan your wake-up, then bring it down before sleep. Three steps."}:null)}
@@ -6616,7 +6638,7 @@ function doxClick(b){const a=b.dataset.dox,x=curCtx(),l=x.log;S.doxErr="";
     edit("food_entries",list);edit("protein",proteinOf(list)+snackProt(curCtx().log));return doxMealDone(F.name||"Meal 1",Number(F.protein)||0)}
   if(a==="finish"){edit("m4",nowHHMM());edit("m4_part","");S.dox=false;try{localStorage.removeItem(doxKey())}catch(e){}toast("Day Open done. Go & live it");window.scrollTo(0,0);return render()}}
 // Back from the full-screen timer: the action is logged, or it's time to rate again
-function doxImmDone(kind,e){stxAsk(e.item,e.secs);if(String(kind).startsWith("mlx"))return mlxImmDone(kind,e);const l=curCtx().log;S.tab="today";
+function doxImmDone(kind,e){stxAsk(e.item,e.secs);if(String(kind).startsWith("mlx"))return mlxImmDone(kind,e);if(String(kind).startsWith("tdx"))return tdxImmDone(kind,e);const l=curCtx().log;S.tab="today";
   if(kind==="dcxdown"){S.dcx=true;toast(e.item+" logged"+(e.secs?" · "+durTxt(e.secs):""));return render()}
   if(kind==="slx"){S.slx=true;S.slxStep=0;toast(e.item+" logged"+(e.secs?" · "+durTxt(e.secs):""));return render()}
   if(kind==="eve"){S.dcx=true;S.dox=false;toast(e.item+" logged"+(e.secs?" · "+durTxt(e.secs):""));return render()}
@@ -7041,6 +7063,93 @@ function mlxImmDone(kind,e){S.tab="today";
   if(kind.startsWith("mlxwalk:")){const eid=kind.slice(8);if(eid)mlxSetWalk(eid,{at:e.at,secs:e.secs||0,oid:e.id});const n=S.mlx&&S.mlx.eid===eid?S.mlx.n:0;
     if(n)return mlxClose(`Meal ${n} logged · walked ${e.secs?durTxt(e.secs):""}`.trim());toast("Walk logged"+(e.secs?" · "+durTxt(e.secs):""));return render()}
   render()}
+/* ---------- To-do block (Ellis, 23 Dec): on The Reset once the day is open, above the meals ----------
+   Like a meal, they open it when they want: check your state (off 5, the Choices come up first) → see the
+   whole to-do list & tick what you'll do in the next 90 minutes → 90 minutes locked in, ticking tasks off → done.
+   One clock for the whole block. It keeps running if they close the screen & never starts another by itself.
+   Each block is kept in the day's log as work_blocks: start, end, minutes, state before, tasks picked & done. */
+const TDX_MINS=90;
+const tdxKey=()=>"pr_tdx_"+(DATA&&DATA.me?DATA.me.id:"");
+function tdxSave(){try{S.tdx?localStorage.setItem(tdxKey(),JSON.stringify({...S.tdx,dk:S.tdx.dk||curCtx().dk})):localStorage.removeItem(tdxKey())}catch(e){}}
+const tdxLeft=T=>T&&T.start?Math.max(0,T.start+TDX_MINS*60000-Date.now()):TDX_MINS*60000;
+const mmss=ms=>{const s=Math.ceil(ms/1000);return Math.floor(s/60)+":"+pad(s%60)};
+const hhmmAt=ms=>{const d=new Date(ms);return pad(d.getHours())+":"+pad(d.getMinutes())};
+const blocksOf=l=>Array.isArray(l.work_blocks)?l.work_blocks:[];
+const tdxSort=L=>{const PR={hard:0,high:1};return [...L].sort((a,b)=>((b.next?1:0)-(a.next?1:0))||((PR[a.pri]??2)-(PR[b.pri]??2)))};
+function tdxOpen(){const x=curCtx();if(!S.tdx||S.tdx.dk!==x.dk)S.tdx={stage:"state",zone:0,pick:[],dk:x.dk};S.tdxOpen=true;S.tdxAnim=true;S.mlxOpen=false;S.dox=false;S.dcx=false;S.pmCat=null;tdxSave();render();setTimeout(()=>{S.tdxAnim=false},700)}
+let tdxTimer=null;
+function tdxTick(){const el=document.getElementById("tdx-clock"),T=S.tdx;if(!el||!T||T.stage!=="run"){clearInterval(tdxTimer);tdxTimer=null;return}
+  const left=tdxLeft(T);el.textContent=mmss(left);const bar=document.getElementById("tdx-bar");if(bar)bar.style.width=Math.round((1-left/(TDX_MINS*60000))*1000)/10+"%";
+  if(left<=0){clearInterval(tdxTimer);tdxTimer=null;tdxFinish(true)}}
+function tdxTicker(){if(!tdxTimer)tdxTimer=setInterval(tdxTick,1000)}
+function tdxEnd(timeUp){const T=S.tdx;if(!T||T.stage!=="run")return;const l=curCtx().log,L=todosOf(l,"todos"),endMs=Math.min(Date.now(),T.start+TDX_MINS*60000),mins=Math.max(1,Math.round((endMs-T.start)/60000));
+  const done=T.pick.filter(id=>(L.find(t=>t.id===id)||{}).done);
+  Object.assign(T,{stage:"done",timeUp:!!timeUp,mins,end:endMs});
+  edit("work_blocks",blocksOf(l).map(b=>b.id===T.bid?{...b,end:hhmmAt(endMs),mins,done,tasks:T.pick.map(id=>({id,t:(L.find(t=>t.id===id)||{}).t||((b.tasks||[]).find(q=>q.id===id)||{}).t||""}))}:b));
+  tdxSave();if(timeUp)try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}
+function tdxFinish(timeUp){tdxEnd(timeUp);window.scrollTo(0,0);render()}
+function tdxRow(t,act,on){return `<button class="tdx-row${t.done&&act==="tick"?" done":""}" data-tdx="${act}" data-id="${esc(t.id)}" aria-pressed="${!!on}"><span class="tdx-box" aria-hidden="true">${on?TICK:""}</span><span class="tdx-t">${t.next&&!t.done?`<span class="tdx-tag">★ Next</span>`:""}${t.pri==="hard"?`<span class="tdx-tag hard">Hard thing</span>`:t.pri==="high"?`<span class="tdx-tag">Important</span>`:""}${esc(t.t)}${t.g?`<small class="tdx-g">${esc(t.g)}</small>`:""}</span></button>`}
+const tdxAdd=ph=>`<div class="tdx-add"><input class="input" id="tdx-in" placeholder="${ph}" autocomplete="off" maxlength="200" aria-label="New task"><button class="btn" data-tdx="add">Add</button></div>`;
+function tdxView(){const x=curCtx(),l=x.log,T=S.tdx;if(!T){S.tdxOpen=false;return ""}
+  if(T.stage==="run"&&tdxLeft(T)<=0)setTimeout(()=>tdxFinish(true),0);
+  const L=todosOf(l,"todos"),steps=["state","pick","run"],i=T.stage==="done"?3:Math.max(0,steps.indexOf(T.stage)),v=Number(T.zone)||0,fresh=!T.rerate||T.rated,anim=S.tdxLast!==T.stage;S.tdxLast=T.stage;
+  let title="",sub="",body="",foot="",cue="📝",tint="centre",kick="To-do block · Step "+(Math.min(i,2)+1)+" of 3";
+  if(T.stage==="state"){cue="🧠";title="Check your state.";sub="Rate your state, 1 to 10. Before you lock in, you want to be at 5: in control, focused & present.";
+    body=`${T.rerate?`<div class="rerate-note">${TICK} ${esc(T.rerate)}. Now rate where you are again.</div>`:""}${doxZone(fresh?v:0,"tdxzone").replace(/data-dox=/g,"data-tdx=")}`;
+    if(fresh&&v){body+=eatStateHtml(v,(it,g)=>`data-tdx="downgo" data-v="${esc(it)}" data-g="${g}"`,"tdx-pm",T.notyet,"start");
+      foot=v!==EAT_AIM?`<button class="link" data-tdx="topick">I'm ready to start anyway</button>`:`<button class="dox-go" data-tdx="topick">Yes, I'm ready</button>${T.notyet?"":`<button class="link" data-tdx="notyet">Not yet: find a Conscious Choice</button>`}`}}
+  else if(T.stage==="pick"){const open=tdxSort(L.filter(t=>!t.done)),dn=L.filter(t=>t.done).length,n=T.pick.filter(id=>open.some(t=>t.id===id)).length;
+    title="Your to-do list.";sub="Tick what you'll do in the next 90 minutes.";
+    body=`${open.length?`<div class="tdx-list">${open.map(t=>tdxRow(t,"pick",T.pick.includes(t.id))).join("")}</div>`:`<p class="dox-note">Your list is empty. Add what you'll do in this block.</p>`}
+      ${tdxAdd("Add a task, e.g. Work block 1")}${dn?`<p class="dox-note">${dn} done today already.</p>`:""}`;
+    foot=`<button class="dox-go" data-tdx="go">${n?`Start 90 minutes · ${n} task${n>1?"s":""}`:"Start 90 minutes"}</button><button class="link mlx-back" data-tdx="back">‹ Back: rate again</button>`}
+  else if(T.stage==="run"){const left=tdxLeft(T),mine=T.pick.map(id=>L.find(t=>t.id===id)).filter(Boolean),nd=mine.filter(t=>t.done).length,all=mine.length&&nd===mine.length;
+    cue="";kick="To-do block · Locked in";title="Locked in.";sub="Just these tasks. Tick each one as you finish it.";
+    body=`<div class="tdx-timer"><b class="tdx-clock num" id="tdx-clock">${mmss(left)}</b><small>left of your 90 minutes</small><div class="tdx-track"><i id="tdx-bar" style="width:${Math.round((1-left/(TDX_MINS*60000))*1000)/10}%"></i></div></div>
+      <div class="tdx-list">${mine.map(t=>tdxRow(t,"tick",!!t.done)).join("")}</div>
+      ${all?`<div class="dox-ok">${TICK} All ${nd} done. Finish now, or add another task.</div>`:`<p class="dox-note">${nd} of ${mine.length} done.</p>`}${tdxAdd("Add a task to this block")}`;
+    foot=all?`<button class="dox-go" data-tdx="finish">Finish block</button>`:`<button class="link" data-tdx="finish">Finish early</button>`}
+  else{const mine=T.pick.map(id=>L.find(t=>t.id===id)).filter(Boolean),dn=mine.filter(t=>t.done);
+    cue="✅";kick="To-do block · Done";title=T.timeUp?"90 minutes done.":"Block finished.";sub="Take a break before the next one. Anything you didn't finish stays on your list.";
+    body=doxCard(`${dn.length} of ${mine.length} task${mine.length===1?"":"s"} done${T.mins?" · "+durTxt(T.mins*60):""}`,dn.length?esc(dn.map(t=>t.t).join(", ")):"Nothing ticked off this time.");
+    foot=`<button class="dox-go" data-tdx="close">Back to The Reset</button><button class="link" data-tdx="again">Start another block</button>`}
+  const inC=S.tdxAnim?" in":"";S.tdxAnim=false;
+  return `<div class="dox st-${tint}${inC}${anim?" stepin":""}" data-sk="tdx-${T.stage}" role="dialog" aria-modal="true" aria-label="To-do block">
+    ${DOX_BG}
+    <div class="dox-in"><div class="dox-top"><button class="imm-x" data-tdx="close" aria-label="${T.stage==="run"?"Close: the clock keeps running":"Close & save my place"}">×</button><span class="dox-kick">${kick}</span><span style="width:42px"></span></div>
+      <div class="dox-dash" aria-hidden="true">${steps.map((q,k)=>`<i class="${k<=i?"on":""}"></i>`).join("")}</div>
+      <div class="dox-body${anim?" anim":""}">${cue?`<span class="dox-cue" aria-hidden="true">${cue}</span>`:""}<h1 class="dox-title">${title}</h1>${sub?`<p class="dox-sub">${sub}</p>`:""}${body}${S.tdxErr?`<p class="dox-err" role="alert">${esc(S.tdxErr)}</p>`:""}</div>
+      <div class="dox-foot">${foot}</div></div></div>`}
+function tdxClick(b){const a=b.dataset.tdx,x=curCtx(),l=x.log;S.tdxErr="";
+  if(a==="open")return tdxOpen();
+  const T=S.tdx;if(!T)return render();
+  if(a==="close"){S.tdxOpen=false;if(T.stage==="done"){S.tdx=null;tdxSave()}else toast(T.stage==="run"?"Your 90 minutes keep running. Come back any time":"Your place is saved. Carry on any time");window.scrollTo(0,0);return render()}
+  if(a==="tdxzone"){T.zone=Number(b.dataset.v);T.rated=true;T.notyet=false;S.pmCat=null;tdxSave();render();showSel(T.zone===EAT_AIM?".dox .eat-ready":".dox .eat-off");return}
+  if(a==="notyet"){T.notyet=true;tdxSave();render();showSel(".dox .pm-find");return}
+  if(a==="downgo"){T.notyet=false;S.oxyFace=null;tdxSave();return immOpen(b.dataset.v,b.dataset.g||"down",{from:"todo",dox:"tdxdown",before:T.zone})}
+  if(a==="topick"){T.stage="pick";T.ready=nowHHMM();T.notyet=false;tdxSave();window.scrollTo(0,0);return render()}
+  if(a==="back"){T.stage="state";tdxSave();window.scrollTo(0,0);return render()}
+  if(a==="pick"){const id=b.dataset.id;T.pick=T.pick.includes(id)?T.pick.filter(z=>z!==id):[...T.pick,id];tdxSave();return render()}
+  if(a==="add"){const inp=root.querySelector("#tdx-in"),v=inp&&inp.value.trim();if(!v){toast("Type a task first");if(inp)inp.focus();return}
+    const id=uid(),t=v.slice(0,200);edit("todos",[...todosOf(l,"todos"),{id,t,done:""}]);T.pick=[...T.pick,id];
+    if(T.stage==="run")edit("work_blocks",blocksOf(curCtx().log).map(q=>q.id===T.bid?{...q,tasks:[...(q.tasks||[]),{id,t}]}:q));
+    tdxSave();render();const n=root.querySelector("#tdx-in");if(n)n.focus();return}
+  if(a==="go"){const L=todosOf(l,"todos"),pk=T.pick.filter(id=>L.some(t=>t.id===id&&!t.done));if(!pk.length){S.tdxErr="Tick at least one task you'll do in the next 90 minutes";return render()}
+    Object.assign(T,{pick:pk,stage:"run",start:Date.now(),bid:uid()});
+    edit("work_blocks",[...blocksOf(l),{id:T.bid,at:nowHHMM(),state:T.zone||null,tasks:pk.map(id=>({id,t:(L.find(t=>t.id===id)||{}).t||""})),done:[],end:"",mins:0}]);
+    tdxSave();window.scrollTo(0,0);return render()}
+  if(a==="tick"){const id=b.dataset.id;edit("todos",todosOf(l,"todos").map(t=>t.id===id?{...t,done:t.done?"":nowHHMM()}:t));tdxSave();return render()}
+  if(a==="finish")return tdxFinish(false);
+  if(a==="again"){S.tdx={stage:"state",zone:0,pick:[],dk:x.dk};S.pmCat=null;S.tdxAnim=true;tdxSave();window.scrollTo(0,0);render();setTimeout(()=>{S.tdxAnim=false},700);return}
+  return render()}
+function tdxImmDone(kind,e){S.tab="today";if(S.tdx){Object.assign(S.tdx,{rerate:e.item+" logged at "+e.at,rated:false,stage:"state"});S.tdxOpen=true;tdxSave()}return render()}
+// On The Reset, once the day is open: above the meals
+function tdxCard(x,st){if(st.morning!=="done")return "";const l=x.log,L=todosOf(l,"todos"),open=L.filter(t=>!t.done).length,dn=L.filter(t=>t.done).length,B=blocksOf(l).filter(b=>b.end),T=S.tdx&&S.tdx.dk===x.dk?S.tdx:null,run=T&&T.stage==="run";
+  return `<section class="dox-start hero tdx-card"><span class="eyebrow">Your day</span><h2 class="display dox-h">Your to-do list.</h2>
+    <p class="muted" style="margin:0;font-size:13px">${open?`<b>${open}</b> to do`:"Nothing on it yet"}${dn?` · ${dn} done today`:""}${B.length?` · ${B.length} block${B.length>1?"s":""} done`:""}</p>
+    ${run?`<span class="tdx-live">Locked in · ${tdxLeft(T)>0?Math.ceil(tdxLeft(T)/60000)+" min left":"time's up"}</span>`:""}
+    <p class="muted" style="margin:0;font-size:13px">Check your state, tick what you'll do, then 90 minutes locked in.</p>
+    <button class="dox-go" data-tdx="open">${run?"Back to my block":T&&T.stage!=="done"?"Carry on":"Review & open my to-do list"}</button></section>`}
 // Under the meals on The Reset, only on a training day (planned in Plan your days, or last night in Day Close)
 const todayTrain=x=>{const l=x.log,tp=l.train_plan;return tp&&tp.on?tp:(x.prev&&x.prev.tmr_workout&&x.prev.tmr_workout.on?x.prev.tmr_workout:{})};
 function wkoCard(x){const l=x.log,tp=todayTrain(x);if(tp.on!=="yes")return "";
@@ -7073,6 +7182,7 @@ function daySoFarHtml(x){const l=x.log,it=[],isT=x.dn===x.today;
   oxyOf(l).forEach(o=>{const walk=o.item===MLX_WALK,st=OX_STATES[o.g]||{};it.push({t:o.at,k:walk?"walk":"oxy",g:o.g,ic:walk?"🚶":"",l:walk?"Walk after a meal":o.item,d:[o.secs?durTxt(o.secs):"",walk?"":st.name,o.from==="am"?"Day Open":o.from==="pm"?"Before sleep":o.from==="dc"?"Day Close":""].filter(Boolean).join(" · ")})});
   (l.food_entries||[]).forEach(f=>it.push({t:f.at,k:"meal",ic:ICO.meals,l:f.name||"Meal",d:[(f.items||[]).slice(0,3).join(", "),(Number(f.protein)||0)+"g protein"].filter(Boolean).join(" · ")}));
   if(l.train_done)it.push({t:String(l.train_done),k:"train",ic:"🏋️",l:"Workout"+((l.train_plan||{}).what?": "+l.train_plan.what:""),d:""});
+  blocksOf(l).forEach(b=>it.push({t:b.at,k:"todo",ic:"📝",l:"To-do block",d:b.end?[b.mins?durTxt(b.mins*60):"",`${(b.done||[]).length} of ${(b.tasks||[]).length} tasks`].filter(Boolean).join(" · "):"In progress"}));
   if(l.e0)it.push({t:l.e0,k:"open",ic:"✅",l:"Main tasks done",d:l.stress_what||""});
   if(dcDone(l))it.push({t:l.e4||l.e3,k:"close",ic:"📅",l:"Day Close done",d:l.tmr_wake?"Alarm "+l.tmr_wake:""});
   if(l.e5)it.push({t:l.e5,k:"sleep",ic:"🌙",l:"Went to sleep",d:l.body_scan?"Full body scan":""});
@@ -7189,6 +7299,7 @@ root.addEventListener("click",e=>{
   if(b.dataset.dox)return doxClick(b);
   if(b.dataset.dcx)return dcxClick(b);
   if(b.dataset.mlx)return mlxClick(b);
+  if(b.dataset.tdx)return tdxClick(b);
   if(b.dataset.mb)return mbClick(b);
   if(b.dataset.slx)return slxClick(b);
   if(b.dataset.dsf!=null){S.dsfAll=b.dataset.dsf==="1";return render()}
