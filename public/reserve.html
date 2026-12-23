@@ -49,8 +49,18 @@ input:focus{outline:3px solid rgba(169,232,12,.6);outline-offset:1px;border-colo
 .small{font-size:13px;color:var(--soft);text-align:center;margin:18px 0 0}
 a{color:var(--green);font-weight:700}
 .closed{text-align:center}
+.ag{display:flex;flex-direction:column;gap:14px}.ag p{margin:0}.ag-lead{font-size:15px}.ag-lead b{display:block;margin-top:8px}
+.ag-sec{border:1px solid var(--line);border-radius:18px;padding:16px;background:var(--paper);display:flex;flex-direction:column;gap:10px}
+.ag-sec h3{margin:0;font-size:17px}.ag-sec>p{font-size:14px}
+.ag-sec ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:7px;font-size:14px;line-height:1.5}
+.ag-tick{flex-direction:row;gap:12px;align-items:flex-start;background:#fff;border:1.5px solid #cfd8c7;border-radius:12px;padding:12px;font-size:14px;line-height:1.5;cursor:pointer}
+.ag-tick input{width:22px;height:22px;flex:none;margin:0;accent-color:#000}.ag-final .ag-tick{font-weight:500}
+.ag-tick.miss{border-color:#b3261e;outline:2px solid #b3261e}
+h2{font-family:var(--display);font-style:italic;font-weight:900;text-transform:uppercase;font-size:34px;line-height:1;margin:12px 0 0}
+.charge{background:var(--paper);border-left:4px solid var(--lime);padding:10px 14px;margin:0;font-size:14px}
 .gift-tick{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
 fieldset[hidden]{display:none}
+.aslink{background:none;border:0;padding:0;font:inherit;font-weight:700;color:var(--green);text-decoration:underline;cursor:pointer}
 </style>
 </head>
 <body>
@@ -62,8 +72,7 @@ fieldset[hidden]{display:none}
   <div id="loading" class="lede">Loading…</div>
 
   <div id="closed" class="closed" hidden>
-    <p class="lede"><b>Reservations are closed.</b> You can still join at the normal checkout.</p>
-    <a class="btn go" href="https://buy.stripe.com/7sY6oJ2oreAh4qpet15c42f">Join Project Reset</a>
+    <p class="lede">Read the rules, tick every box, then pay on the next page. Payment is taken immediately.</p>
   </div>
 
   <div id="open" hidden>
@@ -94,20 +103,35 @@ fieldset[hidden]{display:none}
         <p class="ok" id="codeOk" role="status"></p><p class="err" id="codeErr" role="alert"></p>
       </fieldset>
 
-      <label class="consent"><input type="checkbox" name="consent" id="consent" required>
-        <span>I agree to the <a href="/terms" target="_blank">terms &amp; conditions</a> &amp; I authorise Project Reset to charge <b id="cAmt">£129</b> to the card I add next on <b data-day>8 January</b>.</span></label>
+      <div id="agreeHere"></div>
+      <p class="charge">You'll be charged <b id="cAmt">£129</b> on <b data-day>8 January</b>, to the card you add next.</p>
 
       <p class="err" id="err" role="alert"></p>
       <button class="btn go" type="submit" id="go">Continue to card details</button>
     </form>
-    <p class="small">Card details are taken securely by Stripe. Nothing is taken today.<br>Rather pay now, or pay later with Klarna? <a href="https://buy.stripe.com/7sY6oJ2oreAh4qpet15c42f">Use the normal checkout</a>.</p>
+    <p class="small">Card details are taken securely by Stripe. Nothing is taken today.<br>Rather pay now, or pay later with Klarna? Tick every box above, then <button type="button" class="aslink" id="payNow">use the normal checkout</button>.</p>
   </div>
+
+  <div id="agreeBox"><h2>The rules</h2><p class="hint" style="margin:6px 0 14px">If you don’t agree to them, please don’t sign up: this isn’t the right process for you. <a href="/terms" target="_blank">Read the full rules &amp; terms</a>.</p><div id="agree"></div></div>
+  <div id="joinNow" hidden><p class="err" id="err2" role="alert" style="margin:16px 0 0"></p><button class="btn go" type="button" id="join" style="margin-top:16px">Agree &amp; go to payment</button></div>
 </main>
+<script src="/agree.js"></script>
 <script>
 (function(){
   const $=s=>document.querySelector(s), money=p=>"£"+(p/100).toFixed(2).replace(/\.00$/,"");
   const q=new URLSearchParams(location.search), f=$("#f");
   let info=null, applied=null;
+  // The rules & tick boxes (agree.js). None are ticked to start with, & every one has to be ticked to go on.
+  const A=window.PR_AGREE;$("#agree").innerHTML=A.html("buy");
+  const ticks=()=>Object.fromEntries([...document.querySelectorAll("[data-agree]")].map(x=>[x.dataset.agree,x.checked]));
+  const agree=()=>({version:A.version,ticks:ticks()});
+  const agreed=er=>{const left=A.left("buy",ticks());document.querySelectorAll(".ag-tick").forEach(l=>l.classList.toggle("miss",left.includes(l.querySelector("input").dataset.agree)));
+    if(left.length){er.textContent=A.missing;document.querySelector(".ag-tick.miss").scrollIntoView({block:"center",behavior:"smooth"})}return !left.length};
+  $("#agree").addEventListener("change",e=>{e.target.closest(".ag-tick").classList.remove("miss")});
+  function payNow(b,er){er.textContent="";if(!agreed(er))return;b.disabled=true;
+    api("/agree",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({agree:agree()})}).then(d=>{location.href=d.url}).catch(x=>{er.textContent=x.message;b.disabled=false})}
+  $("#payNow").addEventListener("click",e=>payNow(e.target,$("#err")));
+  $("#join").addEventListener("click",e=>payNow(e.target,$("#err2")));
   const show=()=>{
     const amt=applied?applied.amount:info.price;
     $("#amt").innerHTML=money(amt)+(applied&&applied.off?`<s>${money(info.price)}</s>`:"");
@@ -117,8 +141,8 @@ fieldset[hidden]{display:none}
   const api=(path,opts)=>fetch("/api"+path,opts).then(r=>r.json().then(d=>{if(!r.ok)throw new Error(d.error||"Something went wrong. Try again.");return d}));
   api("/reserve/info").then(d=>{
     info=d;$("#loading").hidden=true;
-    if(!d.open){$("#closed").hidden=false;return}
-    $("#open").hidden=false;show();
+    if(!d.open){$("h1").textContent="Join Project Reset";document.title="Join Project Reset";$("body main>.lede").hidden=true;$("#closed").hidden=false;$("#joinNow").hidden=false;return}
+    $("#agreeHere").append($("#agreeBox"));$("#open").hidden=false;show();
     ["name","email"].forEach(k=>{if(q.get(k))f[k].value=q.get(k)});
     if(q.get("code")){f.code.value=q.get("code");applyCode()}
   }).catch(()=>{$("#loading").textContent="This page couldn't load. Refresh to try again."});
@@ -143,10 +167,10 @@ fieldset[hidden]{display:none}
     const gift=$("#gift").checked;
     if(gift&&(!v("line1")||!v("city")||!v("postcode")))miss.push("the address to post the gift card to");
     if(miss.length){er.textContent="Please add "+miss.join(", ").replace(/, ([^,]*)$/," & $1")+".";return}
-    if(!$("#consent").checked){er.textContent="Tick the box to agree to the payment on "+info.day+".";return}
+    if(!agreed(er))return;
     if(v("code")&&!applied&&!(await applyCode())){er.textContent="Check your discount code, or clear it to carry on without one.";return}
     const b=$("#go");b.disabled=true;b.textContent="Opening card details…";
-    api("/reserve",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({name:v("name"),email:v("email"),code:applied?applied.code:"",consent:true,gift,giftTo:gift?v("giftTo"):"",address:gift?{line1:v("line1"),line2:v("line2"),city:v("city"),postcode:v("postcode")}:null})})
+    api("/reserve",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({name:v("name"),email:v("email"),code:applied?applied.code:"",agree:agree(),gift,giftTo:gift?v("giftTo"):"",address:gift?{line1:v("line1"),line2:v("line2"),city:v("city"),postcode:v("postcode")}:null})})
       .then(d=>{location.href=d.url})
       .catch(x=>{er.textContent=x.message;b.disabled=false;b.textContent="Continue to card details"});
   });

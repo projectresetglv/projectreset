@@ -21,5 +21,7 @@
     "EMAIL_FROM": "Project Reset <hello@projectresetglv.co.uk>",
     "NOTIFY_EMAIL": "ellis@growlikevines.com"
   },
+  // Unlocks each person's numbers & Day Zero exactly 24 hours after their assessment
+  "triggers": { "crons": ["* * * * *"] },
   "observability": { "enabled": true }
 }

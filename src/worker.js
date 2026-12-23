@@ -1,5 +1,5 @@
 // Project Reset: one Worker serves the app (public/) and the API (/api/*).
-import { onRequest } from "./api.js";
+import { onRequest, everyMinute } from "./api.js";
 
 // Maintenance: while this is true, the landing page is closed & visitors to "/" see public/maintenance.html instead.
 // Signed-in clients, the app (/app, /login, /start), the API & the terms, privacy & thank you pages keep working.
@@ -7,6 +7,8 @@ import { onRequest } from "./api.js";
 const MAINTENANCE = false;
 
 export default {
+  // Every minute (wrangler.jsonc > triggers): unlock the numbers of anyone whose 24 hours are up
+  async scheduled(event, env, ctx) { ctx.waitUntil(everyMinute(env)); },
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (url.pathname.startsWith("/api/")) {

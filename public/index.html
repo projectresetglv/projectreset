@@ -697,6 +697,14 @@ body.has-bnav .col{max-width:560px}
 .trk-v small{font-weight:600;color:var(--muted);font-size:13px}
 .trk-bar{height:10px;border-radius:999px;background:var(--line);overflow:hidden}
 .trk-bar i{display:block;height:100%;background:var(--lime);border-radius:999px;transition:width .3s}
+/* the rules & terms people agree to at sign-up (wording: public/agree.js) */
+.ag{display:flex;flex-direction:column;gap:14px}.ag-lead{margin:0;line-height:1.55}
+.ag-sec{border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.ag-sec h3{margin:0;font-size:18px;font-weight:800}.ag-sec p{margin:0}
+.ag-sec ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:7px;font-size:14px;line-height:1.5}
+.ag-tick{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:12px;background:var(--surface-2);font-size:14px;line-height:1.5;font-weight:600;cursor:pointer}
+.ag-tick input{width:22px;height:22px;flex:none;margin:0;accent-color:var(--green-ink)}.ag-tick a,.ag-sec a{text-decoration:underline}
+.ag-tick.miss{outline:2px solid var(--bad)}
 /* leaderboard */
 .lb-sum{background:var(--bg);color:var(--fg);border:2px solid var(--ink);border-radius:20px;padding:16px}
 .lb-sum .lb-big,.cm-big{font-family:var(--display,"Barlow Condensed"),Impact,sans-serif;font-style:italic;font-weight:900;font-size:44px;line-height:.9;text-transform:uppercase;color:var(--ink);background:linear-gradient(180deg,transparent 58%,var(--lime) 58%,var(--lime) 92%,transparent 92%);padding:0 4px}
@@ -2376,6 +2384,7 @@ select.input{appearance:auto}
 <body>
 <div id="root"></div>
 
+<script src="/agree.js"></script>
 <script>
 (function(){
 "use strict";
@@ -2900,7 +2909,7 @@ const uid=()=>Math.random().toString(36).slice(2,9);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const parseYmd=s=>{const[y,m,d]=String(s).split("-").map(Number);return new Date(y,m-1,d)};
 // Day Zero is the day Ellis assigns targets (start_date); Day 1 is the next morning
-const toClient=u=>({id:u.id,name:u.name,email:u.email,test:!!u.test,intro:u.intro||{},fresh:true,status:u.status,startDate:u.start_date?addDays(parseYmd(u.start_date),1):null,targets:u.targets,form:u.form,created_at:u.created_at,assigned_at:u.assigned_at});
+const toClient=u=>({id:u.id,name:u.name,email:u.email,test:!!u.test,intro:u.intro||{},fresh:true,status:u.status,startDate:u.start_date?addDays(parseYmd(u.start_date),1):null,targets:u.targets,form:u.form,created_at:u.created_at,assigned_at:u.assigned_at,unlock_at:u.unlock_at||null});
 const allUsers=()=>!DATA?[]:(DATA.me.role==="coach"?(DATA.clients||[]):[DATA.me]).map(toClient);
 const allClients=()=>allUsers().filter(c=>c.status==="active");
 const pendingClients=()=>allUsers().filter(c=>c.status==="pending");
@@ -3465,7 +3474,7 @@ function spScreens(mode,a){
   const L=[],P=id=>SP_P.find(p=>p.id===id),card=id=>L.push({kind:"card",ch:P(id).ch,p:P(id)});
   const R=()=>{L.push({kind:"rintro",ch:3});SP_R.forEach((r,i)=>{if(r.id==="R12")L.push({kind:"chapter",ch:4});L.push({kind:"r",ch:r.ch,r,n:i+1})});
     L.push({kind:"a01",ch:4},{kind:"a02",ch:4});if(a.a02&&a.a02!==SP_A2[5])L.push({kind:"a03",ch:4});L.push({kind:"review",ch:4})};
-  if(mode==="onb"){L.push({kind:"intro",ch:-1});
+  if(mode==="onb"){L.push({kind:"intro",ch:-1});const am=S.inviteData?S.inviteData.agree:"gift";if(am)L.push({kind:"agree",ch:-1,mode:am});
     [0,1,2].forEach(c=>{L.push({kind:"chapter",ch:c});SP_P.filter(p=>p.ch===c).forEach(p=>card(p.id))});
     L.push({kind:"chapter",ch:3});R();
     [5,6].forEach(c=>{L.push({kind:"chapter",ch:c});SP_P.filter(p=>p.ch===c).forEach(p=>card(p.id))});
@@ -3481,6 +3490,7 @@ function spSave(){const P=S.sp;if(!P)return;try{localStorage.setItem(spKey(P.mod
 const spEmpty=v=>v==null||v===""||Array.isArray(v)&&!v.length;
 const spShown=(f,a)=>!f.show||f.show(a);
 function spMissing(sc,a){
+  if(sc.kind==="agree")return PR_AGREE.left(sc.mode,a._ag).length?"Tick every box to carry on. If the rules aren't for you, email support@projectresetglv.co.uk before you go any further.":"";
   if(sc.kind==="card"){const p=sc.p,miss=[];
     p.f.forEach(f=>{if(!spShown(f,a))return;const rq=typeof f.req==="function"?f.req(a):f.req;if(!rq)return;
       if(f.type==="photo"){if(!PHOTO_BUF[f.kind]&&!(a._ph||{})[f.kind])miss.push(f.label.toLowerCase());return}
@@ -3557,6 +3567,8 @@ function spView(){const P=S.sp,a=P.a,L=spScreens(P.mode,a);if(P.i>=L.length)P.i=
   let title="",sub="",body="",next="Next",back=P.i>0;
   const chTag=sc.ch>=0?`<span class="eyebrow">Chapter 0${sc.ch+1} · ${esc(SP_CH[sc.ch])}</span>`:"";
   if(sc.kind==="intro"){title="Your starting point.";sub="Awareness. Acceptance. Change.";body=`<p class="sp-big">You cannot change what you are not aware of.</p><p>Before we change how you live, we need to understand how you currently live, think, feel & respond.</p><p>This is your starting point. Be honest with yourself rather than answering as the person you think you should be. Throughout the next 21 days, you will revisit your responses and recognise changes you may not otherwise notice.</p><p class="muted">Seven short chapters, about 20 to 30 minutes. Your answers save on this device as you go, so you can stop & come back.</p>`;next="Start"}
+  else if(sc.kind==="agree"){title="The rules.";sub="Read these before you start. You need to tick every box to carry on.";
+    body=`${sc.mode==="earlier"?`<p class="sp-note">You joined before these rules were published. You're only agreeing to the rules here. The terms you bought on still apply to your payment & refunds.</p>`:""}${PR_AGREE.html(sc.mode,a._ag)}`;next="I agree"}
   else if(sc.kind==="chapter"){title=SP_CH[sc.ch]+".";body=sc.ch===1?`<p>For numerical lifestyle baselines, think about the previous seven days rather than your ideal day.</p>`:sc.ch===4?`<p>Keep going: the same 1 to 10 scale, now on how you think & feel.</p>`:sc.ch===3?`<p>The next 24 questions are about your previous seven days.</p>`:"";next="Continue"}
   else if(sc.kind==="card"){title=sc.p.t+".";sub=sc.p.d||"";body=sc.p.f.map(f=>spField(f,a)).join("")}
   else if(sc.kind==="rintro"){title="How your body responds.";body=`<p>Answer based on your previous seven days. Select a number from 1 to 10 for each question. There is no right or wrong response. A higher number represents a more favourable response to that specific question.</p><p class="muted">One question per screen. You can add a comment to any of them, go back, & check them all before you send.</p>`;next="Begin"}
@@ -3584,8 +3596,8 @@ function spView(){const P=S.sp,a=P.a,L=spScreens(P.mode,a);if(P.i>=L.length)P.i=
   else if(sc.kind==="final"){const f=sc.f,form=(me()||{}).form||{};title=f.t;sub=f.d;body=`${(f.orig||[]).map(k=>spOrig(k,form)).join("")}<label class="field"><span>Your answer <span class="req">*</span></span><small class="muted">Short & honest is fine, including no change or things getting harder.</small><textarea class="input" rows="6" data-spk="${f.k}" placeholder="${esc(f.ex)}">${esc(a[f.k]||"")}</textarea></label>`}
   else if(sc.kind==="send"){title="Ready to send.";body=`<p>Once you send it, you'll see how each answer compares with your starting point${P.mode==="d7"?"":" & your last check-in"}.</p>`;next="Send my check-in"}
   else if(sc.kind==="account"){title="Your starting point is complete.";sub="Your responses are saved. The next step is to put your intentions into action.";
-    body=`<section class="sp-acct"><span class="dox-lbl">Optional · Community & leaderboard</span><p class="muted">Once you start, there's a community score that adds up what everyone achieves together, like steps walked & meals logged. Your numbers count towards it without your name. There's also a leaderboard you can choose to join, showing how you're getting on with steps, protein & water. You can change your mind any time from your profile.</p>
-      <label class="consent" for="onb-lb"><input type="checkbox" id="onb-lb" data-spk="_lb" ${a._lb?"checked":""}><span><b>Join the leaderboard</b><br><span class="muted">Others see your username & picture (or your first name & initial), your steps, protein & water, & a profile of your day.</span></span></label>
+    body=`<section class="sp-acct"><span class="dox-lbl">The live community board</span><p class="muted"><b>You're automatically added to the live community board.</b> Other members see your daily steps, protein & water, & your activity in the app, such as wake time, meals logged, choices & workouts. They never see your full name, contact details, weight, progress photos, assessment answers or payment details.</p><p class="muted">Rather stay confidential? Set a username below. If you don't, members see your first name & the initial of your surname.</p>
+      <label class="consent" for="onb-lb"><input type="checkbox" id="onb-lb" data-spk="_lboff" ${a._lboff?"checked":""}><span><b>Don't add me to the board</b><br><span class="muted">You can join or leave at any time from your profile. It doesn't affect the rest of your programme.</span></span></label>
       <div class="prof-row"><span class="lb-av" id="onb-av" style="background:var(--surface-2);color:var(--muted)">${AVATAR_BUF?`<img src="${AVATAR_BUF}" alt="">`:CAMERA}</span><label class="chip upload" for="onb-avf"><span id="onb-avl">${AVATAR_BUF?"Change picture":"Add a picture"}</span><input type="file" id="onb-avf" data-avatarpick="1" accept="image/*"></label></div>
       <label class="field" for="onb-un"><span>Username <span class="muted">(optional)</span></span><input class="input" id="onb-un" data-spk="_un" value="${esc(a._un||"")}" maxlength="20" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="e.g. steps_queen"><small class="muted">3 to 20 letters, numbers, full stops or underscores.</small></label></section>
       <section class="sp-acct"><span class="dox-lbl">Your login</span>
@@ -3599,6 +3611,7 @@ function spView(){const P=S.sp,a=P.a,L=spScreens(P.mode,a);if(P.i>=L.length)P.i=
 /* ---- answering ---- */
 let spA2Timer=null;
 function spInput(e){const t=e.target,P=S.sp;if(!P)return false;
+  if(t.dataset.agree){P.a._ag={...(P.a._ag||{}),[t.dataset.agree]:t.checked};spSave();return true}
   if(t.dataset.spk){const k=t.dataset.spk;P.a[k]=t.type==="checkbox"?t.checked:t.value;if(t.type==="checkbox"&&(k.endsWith("_unsure")||k.endsWith("_est")||k==="prot_na")){P.err="";spSave();render();return true}spSave();return true}
   if(t.dataset.sphm){const k=t.dataset.sphm,box=t.closest(".sp-two"),h=Number(box.querySelector('[data-part="h"]').value)||0,m=Number(box.querySelector('[data-part="m"]').value)||0,blank=box.querySelector('[data-part="h"]').value===""&&box.querySelector('[data-part="m"]').value==="";P.a[k]=blank?"":h*60+m;spSave();return true}
   if(t.dataset.sppw){P["pw"+t.dataset.sppw]=t.value;return true}
@@ -3656,7 +3669,7 @@ function spSendOnb(){const P=S.sp,a=P.a,pw=P.pw1||(root.querySelector("#onb-pw")
   if(pw.length<8)miss.push("a password of 8+ characters");else if(pw!==pw2)miss.push("matching passwords");if(!a._cons)miss.push("the consent box");if(!UN_OK(un))miss.push("a username of 3 to 20 letters, numbers, full stops or underscores (or leave it empty)");
   if(miss.length){P.err="Please fill in: "+miss.join(", ")+".";return render()}
   P.busy=true;P.err="";render();const form=spForm(a);
-  api("/signup",{method:"POST",body:{name:form.name,email:form.email,password:pw,consent:true,invite:S.invite,username:un,leaderboard:!!a._lb,form,assessment:spAssess(a,"onb")}})
+  api("/signup",{method:"POST",body:{name:form.name,email:form.email,password:pw,consent:true,invite:S.invite,username:un,leaderboard:!a._lboff,agree:{version:PR_AGREE.version,ticks:a._ag||{}},form,assessment:spAssess(a,"onb")}})
     .then(()=>{const av=AVATAR_BUF;AVATAR_BUF=null;return (av?api("/profile",{method:"POST",body:{avatar:av}}).then(()=>[],()=>["Profile picture"]):Promise.resolve([])).then(f0=>uploadPhotos("start").then(f=>[...f0,...f]))})
     .then(failed=>{try{localStorage.removeItem(spKey("onb"))}catch(e){}S.sp=null;toast(failed.length?"Sent. "+failed.join(", ")+" didn't upload: Add it on the next screen":"Sent to Ellis");return afterLogin()})
     .catch(x=>{P.busy=false;P.err=x.message;render()})}
@@ -3787,7 +3800,7 @@ function missingOnb(a){
 }
 const ditlOf=a=>({steps_avg:a.steps_avg||"",water:a.water||"",wake:a.wake||"",bed:a.bed||""});
 const kgOf=f=>f.weight_lb?Number(f.weight_lb)*0.45359:(Number(f.goal_weight)||Number(f.weight)||70);
-// Starting point for Ellis, not a rule: he can change every number
+// Steps are 10,000 for everyone (the server sets them too). Protein & water are a starting point for Ellis: he can change them
 function suggestTargets(f){
   const kg=kgOf(f);
   return{steps:STEPS_TARGET,protein:Math.round(kg*2/5)*5,water:Math.max(2.5,Math.round(kg*0.035*2)/2)};
@@ -3808,7 +3821,7 @@ const INTRO_NOTES={
     ["The app",["<b>Today:</b> Your Day Open and Day Close.","<b>Meals:</b> Log your meals, save favourites and build meal plans.","<b>Tracker:</b> How your day is going: Steps, protein, water, fruit, veg, workout.","<b>Workout:</b> The steps before, during and after your session.","<b>Subconscious:</b> Your to-do list, and your library of sensory experiences to switch up, hold your centre or bring it down."]],
     ["Day Zero is your set-up day","Plan your food, plan your wake-up, set your alarm & wind down. Day 1 starts when you wake up."]],
   meals:[
-    ["No meal plan. No counting.","Eat anything from your approved food list, as much as you need. 3 to 7 meals a day, whatever suits your day."],
+    ["No meal plan. No counting.","Eat anything from your approved food list, as much as you need. At least 3 meals a day, the first within 90 minutes of waking."],
     ["The one thing to hit: Protein",["Get protein in every meal.","Log each meal in Meals with how much protein was in it. That's how your protein for the day adds up towards your target."]],
     ["How to build a meal",["<b>Carbs</b> only when you're about to use them: The meal before you train and the meal after. Your final meal too, if you want.","<b>Fats</b> fill the gaps in your other meals. We wouldn't normally put carbs and fats in the same meal.","<b>Fruit</b> at least 3 times a day, in a meal or as a snack. Need carbs outside of training? Have fruit.","<b>Veg</b> at least 3 times a day, in a meal or as a snack.","<b>Water</b> with every meal."]],
     ["Eat in rest and digest","Your body digests properly when you're calm. Before Meal 1 you'll rate where you are, 1 to 10. You can eat at any number below 7, as long as you're ready to give your meal your full attention. At 7 or above, do something from Turn It Down first. Then go for a short walk after every meal."],
@@ -3845,9 +3858,9 @@ function introView(c){
       <span class="pb-text"><b>${esc(v.title)}</b>${isDone?`<span class="pb-done">Done</span>`:""}<small>${isDone?(v.url?"Watched ":"Read ")+esc(fmtWhen(done[v.k])):"Opens when you've "+(INTRO_VIDEOS[i-1].url?"watched ":"read ")+esc(INTRO_VIDEOS[i-1].title)}</small></span>
       ${isDone?`<span class="pb-edit">${v.url?"Watch again":"Read again"}</span>`:""}</button></section>`;
   }).join("");
-  return `<section class="card intro-head"><span class="eyebrow">Your targets are in</span>
+  return `<section class="card intro-head"><span class="eyebrow">Your numbers are in${c.targets?`: ${Number(c.targets.steps).toLocaleString("en-GB")} steps · ${esc(c.targets.protein)}g protein · ${esc(c.targets.water)}L water`:""}</span>
       ${(()=>{const vids=INTRO_VIDEOS.some(v=>v.url);return `<h1 class="display" style="font-size:clamp(36px,8vw,54px)">${vids?"Watch these 3 videos":"Read these 3 quick guides"}</h1>
-      <p class="muted">Go through them in order. Each one unlocks the next, and once all 3 are done, today is your <b>Day Zero</b>: your setup day.</p>
+      <p class="muted">${clientDayNum(c)<1?`Go through them in order. Each one unlocks the next, and once all 3 are done, today is your <b>Day Zero</b>: your set-up day.`:`Go through them in order, then start your day.`}</p>
       <div class="intro-dots">${INTRO_VIDEOS.map(v=>`<span class="${done[v.k]?"on":""}"></span>`).join("")}<b class="num">${INTRO_VIDEOS.filter(v=>done[v.k]).length} of 3 ${vids?"watched":"done"}</b></div>`})()}
     </section>
     <div class="stack">${blocks}</div>`;
@@ -3865,10 +3878,14 @@ const day0Date=()=>{const d=launchDate();return d?addDays(d,-1):null};
 // Anyone already going through the programme (guides read) carries on as normal
 const preLaunch=c=>!!(c&&!c.test&&launchDate()&&ymd(TODAY)<ymd(day0Date())&&!introDone(c));
 const fmtDay=d=>d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"});
-function cdParts(){const t=launchDate();if(!t)return null;const ms=Math.max(0,t.getTime()-Date.now()),s=Math.floor(ms/1000);return{d:Math.floor(s/86400),h:Math.floor(s%86400/3600),m:Math.floor(s%3600/60),s:s%60}}
+// Counts down to someone's own numbers while they wait for them, otherwise to Day 1 of the launch
+const cdTo=()=>{const m=DATA&&DATA.me;return m&&m.role==="client"&&m.status==="pending"&&m.unlock_at?new Date(m.unlock_at):launchDate()};
+function cdParts(){const t=cdTo();if(!t)return null;const ms=Math.max(0,t.getTime()-Date.now()),s=Math.floor(ms/1000);return{d:Math.floor(s/86400),h:Math.floor(s%86400/3600),m:Math.floor(s%3600/60),s:s%60}}
 const pad2=n=>String(n).padStart(2,"0");
 function cdHtml(){const p=cdParts();if(!p)return "";return [["d",p.d,p.d===1?"Day":"Days"],["h",pad2(p.h),"Hours"],["m",pad2(p.m),"Minutes"],["s",pad2(p.s),"Seconds"]].map(([k,v,l])=>`<div class="cd-unit"><b class="cd-n" data-cd="${k}">${v}</b><span>${l}</span></div>`).join("")}
-setInterval(()=>{const els=document.querySelectorAll("[data-cd]");if(!els.length)return;const p=cdParts();if(!p)return;els.forEach(e=>{const k=e.dataset.cd,v=k==="d"?String(p.d):pad2(p[k]);if(e.textContent!==v)e.textContent=v})},1000);
+setInterval(()=>{const els=document.querySelectorAll("[data-cd]");if(!els.length)return;const p=cdParts();if(!p)return;els.forEach(e=>{const k=e.dataset.cd,v=k==="d"?String(p.d):pad2(p[k]);if(e.textContent!==v)e.textContent=v});
+  // Their countdown has just finished: get their numbers (then check every 20 seconds if they aren't set yet)
+  if(DATA&&DATA.me.status==="pending"&&DATA.me.unlock_at&&Date.now()>Date.parse(DATA.me.unlock_at)+300&&!S.unlockTry){S.unlockTry=true;boot().finally(()=>setTimeout(()=>{S.unlockTry=false},20000))}},1000);
 function icsHref(){const l=launchYmd(),d0=ymd(day0Date());const dt=x=>x.replace(/-/g,"");const ev=(start,sum,desc)=>`BEGIN:VEVENT\r\nUID:${dt(start)}-projectreset@growlikevines\r\nDTSTAMP:${dt(ymd(TODAY))}T000000Z\r\nDTSTART;VALUE=DATE:${dt(start)}\r\nSUMMARY:${sum}\r\nDESCRIPTION:${desc}\r\nEND:VEVENT\r\n`;
   const body=`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Project Reset//EN\r\n${ev(d0,"Project Reset: Day Zero set-up","Log in to the app, read the 3 short guides and plan your first day.")}${ev(l,"Project Reset: Day 1","Day 1 of your 21 day reset. Start with your Day Open.")}END:VCALENDAR\r\n`;
   return "data:text/calendar;charset=utf-8,"+encodeURIComponent(body)}
@@ -3914,13 +3931,18 @@ function countdownView(m){
   </div>`;
 }
 function waitingView(p){
+  const un=Date.parse(p.unlock_at||"")||0,late=un<=Date.now();
   const have=new Set(photosOf(p.id,"start").map(x=>x.kind)),missing=BODY_SHOTS.filter(k=>!have.has(k));
   return `<div class="stack">
-    <section class="card wait-card"><span class="eyebrow">Form received ${esc(fmtWhen(p.created_at))}</span>
-      <h1 class="display" style="font-size:clamp(40px,9vw,60px)">Thanks, ${esc((p.name||"").split(" ")[0])}.</h1>
-      <p>Ellis is going through your answers and setting your daily targets for steps, protein and water. <b>We'll be in touch as soon as they're set.</b></p>
-      <p class="muted">Then log back in here. You'll watch 3 short videos, and that day is your <b>Day Zero</b>: your setup day, where you plan your first day.</p>
-      <div class="wait-steps"><div class="done"><span class="pb-num">${TICK}</span>Onboarding sent</div><div class="now"><span class="pb-num">2</span>Ellis sets your protein & water</div><div><span class="pb-num">3</span>Watch 3 intro videos</div><div><span class="pb-num">4</span>Day Zero, your setup day</div></div>
+    <section class="cd-hero">
+      <span class="cd-eyebrow">Assessment received ${esc(fmtWhen(p.created_at))}</span>
+      <h1 class="cd-title">${late?"Your numbers<br>are nearly ready":"Your numbers<br>appear in"}</h1>
+      ${late?"":`<div class="cd-clock" role="timer" aria-live="off">${cdHtml()}</div>`}
+      <p class="cd-when">${late?"<b>Your countdown has finished.</b> Your numbers will show here as soon as they're set, & we'll email you.":`<b>${esc(fmtDay(new Date(un)))} at ${new Date(un).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})}.</b> That's when your 3 daily minimums show here & Day Zero opens. We'll email you too.`}</p>
+    </section>
+    <section class="card wait-card"><p><b>Thanks, ${esc((p.name||"").split(" ")[0])}.</b> Here's what happens next:</p>
+      <div class="wait-steps"><div class="done"><span class="pb-num">${TICK}</span>Assessment sent</div><div class="now"><span class="pb-num">2</span>Your numbers appear in the app</div><div><span class="pb-num">3</span>Day Zero, your set-up day: 3 short guides, then plan your food & your day</div><div><span class="pb-num">4</span>Day 1 is the next day</div></div>
+      <p class="muted">Once your numbers appear, your programme has started & your start can't be delayed.</p>
     </section>
     ${missing.length?`<section class="card onb-sec"><h2 class="sec-title" style="font-size:20px">${have.has("clothed")?"Add the rest of your photos":"Add your starting photos"}</h2>
       <p class="muted" style="font-size:13px">These are optional, but they make your Day 21 comparison much clearer.</p>
@@ -4019,18 +4041,17 @@ function reviewView(){
   const kg=kgOf(a);
   return `<div class="stack">
     <div><button class="chip" data-act="review-back">&lsaquo; ${active?"Back to client":"All clients"}</button></div>
-    <div class="detail-head"><div><span class="eyebrow">${active?"Targets":"New sign-up"} · form sent ${esc(fmtWhen(f.created_at))}</span><h1 class="display">${esc(f.name)}</h1><p class="muted" style="font-size:13px">${esc([a.email,a.phone].filter(Boolean).join(" · "))}</p></div>${active?`<span class="pill ok">Started</span>`:`<span class="pill warn">Waiting for targets</span>`}</div>
+    <div class="detail-head"><div><span class="eyebrow">${active?"Targets":"New sign-up"} · form sent ${esc(fmtWhen(f.created_at))}</span><h1 class="display">${esc(f.name)}</h1><p class="muted" style="font-size:13px">${esc([a.email,a.phone].filter(Boolean).join(" · "))}</p></div>${active?`<span class="pill ok">Started</span>`:`<span class="pill ${f.targets?"ok":"warn"}">${f.targets?"Numbers set":"Waiting for numbers"}</span>`}</div>
     <div class="two">
       <section class="card"><div class="sec-head"><h2 class="sec-title" style="font-size:22px">Onboarding answers</h2></div>${answersHtml(f)}</section>
       <div class="stack">
       <section class="card target-set"><div class="sec-head"><h2 class="sec-title" style="font-size:22px">Daily targets</h2></div>
-        <p class="muted" style="font-size:13px">Suggested from their answers: ${sug.protein}g protein (2g per kg of ${a.weight_lb?Math.round(kg)+"kg, "+a.weight_lb+" lbs":"bodyweight"}), ${sug.water}L water (about 35ml per kg). Change anything you like.</p>
+        <p class="muted" style="font-size:13px">Suggested from their answers: ${sug.protein}g protein (2g per kg of ${a.weight_lb?Math.round(kg)+"kg, "+a.weight_lb+" lbs":"bodyweight"}), ${sug.water}L water (about 35ml per kg). Change either if you need to.</p>
         <div class="field"><span>Steps a day</span><b class="num" style="font-size:18px">${STEPS_TARGET.toLocaleString("en-GB")} minimum</b><small class="muted">The standard daily minimum.</small></div>
         <label class="field" for="tg-protein">Protein a day (g)<input class="input" id="tg-protein" type="number" min="20" step="5" value="${t.protein}"></label>
         <label class="field" for="tg-water">Water a day (L)<input class="input" id="tg-water" type="number" min="1" step="0.5" value="${t.water}"></label>
-        ${active?"":`<label class="consent" for="tg-day1"><input type="checkbox" id="tg-day1"><span><b>Skip Day Zero</b><br><span class="muted">Start ${esc(f.name.split(" ")[0])} straight on Day 1 today, without the intro videos or the set-up night.</span></span></label>`}
-        <button class="btn primary" data-act="assign" data-c="${f.id}" style="min-height:52px">${active?"Save targets":preLaunch(f)?"Assign targets":"Assign targets & start Day Zero"}</button>
-        ${active?"":preLaunch(f)?`<small class="muted">They'll see their targets on their countdown page. Their app opens on ${esc(fmtDay(day0Date()))} for Day Zero, and Day 1 is ${esc(fmtDay(launchDate()))}.</small>`:`<small class="muted">They start on Day Zero once they've watched the intro videos, and Day 1 begins the next morning.</small>`}
+        <button class="btn primary" data-act="assign" data-c="${f.id}" style="min-height:52px">${active?"Save targets":f.targets?"Save changes":"Set their numbers"}</button>
+        ${active?"":`<small class="muted">${Date.parse(f.unlock_at)>Date.now()?`They won't see these until <b>${esc(fmtWhen(f.unlock_at))}</b>, exactly 24 hours after their assessment${launchYmd()&&Date.parse(f.unlock_at)-Date.parse(f.created_at)>864e5+6e4?" (or the launch's Day Zero, if that's later)":""}. The app emails them then & Day Zero opens.`:"Their 24 hours are up, so these appear as soon as you save them. Today becomes their Day Zero."}</small>`}
       </section>
       ${active?"":`<section class="card stack" style="gap:12px"><div class="sec-head"><h2 class="sec-title" style="font-size:22px">Before starting assessment</h2></div>${assessTable(f)}</section>`}
       <section class="card target-set"><div class="sec-head"><h2 class="sec-title" style="font-size:22px">Account</h2></div>
@@ -4059,7 +4080,7 @@ function loginView(){
     <div class="stack" style="gap:10px">
       <span class="eyebrow">New to Project Reset?</span>
       <a class="btn" href="/#checkout" style="text-align:center;text-decoration:none">See how it works and join</a>
-      <p class="note">Forgotten your password? Message Ellis and he'll set you a new one.</p>
+      <p class="note">Forgotten your password? Email support@projectresetglv.co.uk & we'll set you a new one.</p>
     </div>
   </div></div>`;
 }
@@ -4134,7 +4155,7 @@ const lbShownAs=m=>m.username||shortNameC(m.name);
 const lbJoined=()=>((DATA.me.prefs||{}).leaderboard===true);
 function lbShowBox(){
   const m=DATA.me,joined=lbJoined(),anon=!m.username&&!m.avatar;
-  return `<div class="lb-show"><label class="consent" for="lb-show"><input type="checkbox" id="lb-show"${joined?" checked":""}><span><b>Join the leaderboard</b> <span class="muted">(optional)</span><br><span class="muted">${joined?"You're on it. ":""}Other members see your ${m.username?"username":"first name &amp; initial"}${m.avatar?" &amp; picture":""}, your steps, protein &amp; water &amp; your profile: when you open &amp; close your day, your wake-up action, meals logged, choices &amp; workouts. They can give you respect too. Your numbers count towards the community score either way, without your name.</span></span></label>
+  return `<div class="lb-show"><label class="consent" for="lb-show"><input type="checkbox" id="lb-show"${joined?" checked":""}><span><b>Show me on the live community board</b><br><span class="muted">${joined?"You're on it. Untick to remove yourself. ":""}Other members see your ${m.username?"username":"first name &amp; initial"}${m.avatar?" &amp; picture":""}, your steps, protein &amp; water &amp; your profile: when you open &amp; close your day, your wake-up action, meals logged, choices &amp; workouts. They can give you respect too. Your numbers count towards the community score either way, without your name.</span></span></label>
     ${S.tab==="account"?"":`<button class="link" data-tab="account">${anon?"Rather stay anonymous? Set a username &amp; picture":"Change your username or picture"}</button>`}</div>`;
 }
 // Community milestones: 1, 2.5, 5, 10, 25, 50… times a starting amount for each number
@@ -4183,7 +4204,7 @@ function leaderboardBody(d0,team){
   const others=ppl.filter(p=>!p.you||!p.hidden).length;
   const list=ppl.length?`<div class="lb-list">${ppl.map(row).join("")}</div>`:"";
   const empty=!others&&!coach?`<p class="muted" style="margin:0;font-size:13px">${team?"Just you so far. Share your team code to bring people in.":"No one else has joined yet."}</p>`:"";
-  const join=coach||team||!mine||joined?"":`<div class="lb-join"><p><b>The leaderboard is optional.</b> Join it to see your name alongside everyone else who has, ranked against the 10,000 steps minimum &amp; your own protein &amp; water targets. Members who join also have a profile others can open &amp; give respect to.</p><div><button class="btn primary" data-act="lb-join">Join the leaderboard</button></div></div>`;
+  const join=coach||team||!mine||joined?"":`<div class="lb-join"><p><b>You're not on the leaderboard.</b> Join it to see your name alongside everyone else who has, ranked against the 10,000 steps minimum &amp; your own protein &amp; water targets. Members who join also have a profile others can open &amp; give respect to.</p><div><button class="btn primary" data-act="lb-join">Join the leaderboard</button></div></div>`;
   const show=coach||team||!mine||!joined?"":lbShowBox();
   if(!ppl.length&&coach)return `<p class="muted" style="margin:0">No one's on Day 1 to 21 yet. The leaderboard fills up from Day 1.</p>`;
   return `${joined&&others?sum:""}${join}${list}${empty}${show}`;
@@ -4192,7 +4213,7 @@ function leaderboardBody(d0,team){
 function accountView(){
   const m=DATA.me,c=me(),dn=c&&c.status==="active"?clientDayNum(c):null;
   return `<div class="stack"><div><button class="chip" data-tab="today">&lsaquo; Back</button></div>
-    <div class="tab-head"><div><h1 class="display">Your profile</h1><p class="muted">How you show up on the leaderboard, if you join it. Stay anonymous if you'd rather.</p></div></div>
+    <div class="tab-head"><div><h1 class="display">Your profile</h1><p class="muted">How you show up on the community board. Set a username to stay confidential, or remove yourself any time.</p></div></div>
     <section class="card stack"><h2 class="sec-title" style="font-size:20px">Leaderboard profile</h2>
       <div class="prof-row">${avatarHtml(lbShownAs(m),m.avatar)}
         <div class="prof-btns"><label class="chip upload" for="av-now"><span>${m.avatar?"Change picture":"Add a picture"}</span><input type="file" id="av-now" data-avatarnow="1" accept="image/*"></label>
@@ -4202,7 +4223,7 @@ function accountView(){
         <small class="muted">3 to 20 letters, numbers, full stops or underscores. Leave it empty to show your first name &amp; initial.</small>
         <div id="unErr" class="onb-err" role="alert"></div></form>
       <div><small class="muted" style="font-weight:700">How others see you</small>
-        <div class="lb-row you" style="margin-top:6px">${avatarHtml(lbShownAs(m),m.avatar)}<div class="lb-main"><div><b>${esc(lbShownAs(m))}</b><br><small>${!lbJoined()?"Only shown if you join the leaderboard":dn!==null&&dn>=1?"Day "+dn:"On the leaderboard from Day 1"}</small></div></div></div></div>
+        <div class="lb-row you" style="margin-top:6px">${avatarHtml(lbShownAs(m),m.avatar)}<div class="lb-main"><div><b>${esc(lbShownAs(m))}</b><br><small>${!lbJoined()?"You've removed yourself from the board":dn!==null&&dn>=1?"Day "+dn:"On the leaderboard from Day 1"}</small></div></div></div></div>
     </section>
     ${lbShowBox()}
     <section class="card stack"><h2 class="sec-title" style="font-size:20px">Your account</h2>
@@ -4282,7 +4303,7 @@ function communityView(){
     ${wins.length?`<div><small class="muted" style="font-weight:700">Milestones unlocked ${onToday?"today":"that day"}</small><div class="cm-wins" style="margin-top:6px">${wins.join("")}</div></div>`:""}
     <p class="cm-sofar">This week: <b>${wk.goals}</b> goals hit together, <b>${cmFmt("steps",wk.steps)}</b> steps &amp; <b>${wk.fullDays}</b> full days.<br>Together so far: <b>${cmFmt("steps",so.steps)}</b> steps, <b>${cmFmt("meals",so.meals)}</b> meals logged, <b>${cmFmt("water",so.water)}</b> of water &amp; <b>${cmFmt("fullDays",so.fullDays)}</b> full days.</p>
     ${teamsSection()}
-    <div class="lb-h"><h2 class="sec-title" style="font-size:22px">Leaderboard</h2>${lbJoined()?`<span class="pill ok">You're on it</span>`:`<span class="muted" style="font-size:13px">Optional</span>`}</div>
+    <div class="lb-h"><h2 class="sec-title" style="font-size:22px">Leaderboard</h2>${lbJoined()?`<span class="pill ok">You're on it</span>`:`<span class="muted" style="font-size:13px">You've left</span>`}</div>
     ${lbSeg()}${leaderboardBody()}
   </div>`;
 }
@@ -4489,7 +4510,7 @@ function oxygenView(){
       ${ox.length?`<div class="review">${ox.map(o=>`<div class="rv"><span>${oxyArrow(o.g)} ${esc(o.item)}</span><span style="display:flex;gap:8px;align-items:center"><span class="num muted">${esc(o.at)}</span><button class="x" data-oxydel="${o.id}" aria-label="Remove ${esc(o.item)}">×</button></span></div>`).join("")}</div>`:`<p class="muted" style="font-size:13px;margin:0">Nothing yet. Tap Log on anything you've done.</p>`}</section>
   </div>`;
 }
-const MEALS_GUIDE="3 to 7 meals a day";
+const MEALS_GUIDE="3+ meals a day";
 const FOOD_ROWS=[
   {k:"protein",name:"Protein",d:"In every meal. This is the one that matters most."},
   {k:"fruit",name:"Fruit",d:"Any time. Feel like you need carbs? Have fruit."},
@@ -4591,22 +4612,20 @@ function daysView(){
     <div class="dg-key"><span><i class="full"></i>Opened and closed</span><span><i class="half"></i>One of the two</span><span><i></i>Missed</span></div>
     <button class="btn" data-tab="progress" style="align-self:flex-start">See your progress</button></div>`;
 }
+// The rules everyone agreed to (public/agree.js), then the guides that help them follow them
 const RULES=[
-  ["Expectations",["No coffee straight after waking, unless you're lifting first thing.","No phone until you've started your day.","Do your Day Open as soon as you wake & your Day Close once your main tasks are done, for all 21 days."]],
-  ["The non-negotiables",["Hit your steps, protein and water every day, rain or shine."]],
-  ["Food",["Eat anything from your approved list, as much as you need. 3 to 7 meals a day.","Protein in every meal.","Carbs only around training: The meal before and after. Your final meal too, if you want.","Fats fill the gaps. We wouldn't normally put carbs and fats in the same meal.","Fruit at least 3 times a day, and veg at least 3 times a day: In a meal or as a snack, whenever you want.","Water with every meal.","Eat in rest and digest: Only eat when you're ready to give your meal your full attention. Walk after every meal."]],
+  ...PR_AGREE.rules.map(r=>[r.h,r.items.map(([b,x])=>(b?b+": ":"")+x.replace("{food}","approved food list"))]),
   ["Your states",["↑ Sympathetic (7 to 10): Fight or flight. Switched on.","→ Centred (4 to 6): Balanced. Where you want to be for your day.","↓ Parasympathetic (1 to 3): Rest and digest. For eating, recovering and sleep."]],
-  ["Your soundtracks",["Know the music that switches you on, the music that keeps you focused, and the music that drives your training.","Lift it when you wake, keep it steady while you work, drive it in the gym & slow it right down before sleep."]],
-  ["Every day",["Day Open first thing: Wake, switch on, Meal 1, set your Day Close.","Day Close when your main tasks are done: Look back, clear your head, plan tomorrow, check your state.","Phone away before sleep 📵"]]
+  ["Your soundtracks",["Know the music that switches you on, the music that keeps you focused, and the music that drives your training.","Lift it when you wake, keep it steady while you work, drive it in the gym & slow it right down before sleep."]]
 ];
 const FAQS=[
-  ["What if I miss a step?","Carry on. Nothing locks. Fill in what you can, and pick it back up tomorrow."],
+  ["What if I miss a step?","One missed step doesn't end your reset, but every rule you break takes away from your results. Log what you did & go again."],
   ["Can I eat something that isn't on the list?","Stick to the list for the 21 days. If you do have something else, log it with \"Something else\" so you can see it."],
   ["How do I know how much protein is in a meal?","Check the pack, or use a rough guide: A palm of meat or fish is about 30g, 2 eggs about 12g, a scoop of whey about 25g."],
   ["What counts as my wake-up action?","Anything physical that gets your heart rate up: A walk, cardio, cold therapy, breath work. Doing something else? Type it in."],
-  ["What if I'm not training today?","That's fine. Skip the Workout tab and keep hitting your steps."],
+  ["What if I'm not training today?","Skip the Workout tab & keep hitting your steps. Train at least 3 times a week."],
   ["What if I rate 7 or above before eating?","Do something from Turn It Down in Subconscious first, then rate again. You can eat once you're below 7."],
-  ["Who do I ask if I'm stuck?","Message Ellis."]
+  ["Who do I ask if I'm stuck?","For problems with the app, payment, cancelling, medication or health concerns, email support@projectresetglv.co.uk. Project Reset is self-mastery, so there's no coaching advice."]
 ];
 function exploreView(){const x=curCtx(),ox=x&&x.log?oxyOf(x.log).length:0,fv=favsOf().length,pl=mplansOf().length,td=x&&x.log&&x.dn>0?todosOf(x.log,"todos"):[];
   const pn=x&&x.c?planNext(x):[],pd=pn.filter(r=>r.on).length;
@@ -5308,7 +5327,7 @@ function numbersCard(){
 /* ---------- client: today ---------- */
 function clientView(){
   if(S.tab==="account")return accountView();
-  {const m=me();if(preLaunch(m))return countdownView(m);if(m.status!=="active")return waitingView(m);if(!introDone(m))return `<div class="stack">${introView(m)}</div>`}
+  {const m=me();if(m.status!=="active")return waitingView(m);if(preLaunch(m))return countdownView(m);if(!introDone(m))return `<div class="stack">${introView(m)}</div>`}
   if(S.checkin&&S.tab==="today")return weeklyView(S.checkin);
   if(S.spRes&&S.tab==="today")return spResView(S.spRes);
   if(S.tab==="community")return communityView();
@@ -6438,8 +6457,8 @@ function testClientCard(){
     ${t?`<div class="invite-made"><b>${TICK} Test account ready for ${esc(t.name||t.email)}</b><small style="white-space:pre-line">${esc(msg)}</small><div style="margin-top:10px"><button class="btn primary" type="button" data-copytext="${esc(msg)}">Copy login details</button></div></div>`:""}
   </section>`;
 }
-function pendingSignupsCard(){const ps=pendingClients();return ps.length?`<section class="card signups"><div class="sec-head"><h2 class="sec-title" style="font-size:22px">New sign-ups</h2><span class="pill warn">${ps.length} waiting for targets</span></div>
-      ${ps.map(p=>`<div class="signup-row"><div><b>${esc(p.name)}</b><small class="muted">${esc((f=>isLegacy(f)?[f.goal,f.weight&&f.weight+"kg",f.activity]:[f.occupation,f.weight_lb&&f.weight_lb+" lbs",f.height,f.intention&&"“"+f.intention+"”"])(p.form||{}).filter(Boolean).join(" · "))}</small><small class="muted">Form sent ${esc(fmtWhen(p.created_at))}</small></div><button class="btn primary" data-act="review" data-c="${p.id}">Review & set targets</button></div>`).join("")}</section>`:""}
+function pendingSignupsCard(){const ps=pendingClients();return ps.length?`<section class="card signups"><div class="sec-head"><h2 class="sec-title" style="font-size:22px">New sign-ups</h2><span class="pill warn">${ps.filter(p=>!p.targets).length} to set</span></div>
+      ${ps.map(p=>`<div class="signup-row"><div><b>${esc(p.name)}</b><small class="muted">${esc((f=>isLegacy(f)?[f.goal,f.weight&&f.weight+"kg",f.activity]:[f.occupation,f.weight_lb&&f.weight_lb+" lbs",f.height,f.intention&&"“"+f.intention+"”"])(p.form||{}).filter(Boolean).join(" · "))}</small><small class="muted">Assessment sent ${esc(fmtWhen(p.created_at))} · ${p.targets?`<b>${TICK} Set.</b> They see their numbers`:"<b>Set by</b>"} ${esc(fmtWhen(p.unlock_at))}</small></div><button class="btn${p.targets?"":" primary"}" data-act="review" data-c="${p.id}">${p.targets?"Change":"Review & set numbers"}</button></div>`).join("")}</section>`:""}
 /* ---------- coach: simple client overview (built on the current app, no points) ---------- */
 function coachDay(c,d,logs){
   const date=ymd(dateOf(c,d)),l=logs[date]||{},wk=tgtFor(c,d);
@@ -7469,8 +7488,8 @@ root.addEventListener("click",e=>{
   if(act==="ck-close"){S.checkin=null;PHOTO_BUF={};render();window.scrollTo(0,0);return}
   if(act==="review"){S.review=b.dataset.c;S.delArm=null;render();window.scrollTo(0,0);return}
   if(act==="review-back"){S.review=false;return render()}
-  if(act==="assign"){const id=b.dataset.c,c=allUsers().find(x=>x.id===id);if(!c)return;const g=q=>Number((root.querySelector(q)||{}).value)||0;const t={protein:g("#tg-protein"),water:g("#tg-water")};if(!t.protein||!t.water)return toast("Fill in protein & water");const first=c.status==="pending",day1=first&&!!(root.querySelector("#tg-day1")||{}).checked;if(day1)t.day1=true;b.disabled=true;
-    api("/clients/"+id+"/targets",{method:"POST",body:t}).then(()=>{toast(day1?"Targets assigned. "+c.name.split(" ")[0]+" starts on Day 1 today":first?"Targets assigned. "+c.name.split(" ")[0]+" can start once they've watched the intro videos":"Targets saved");if(first){S.review=null;S.detail=null}return boot()}).catch(x=>{toast(x.message);b.disabled=false});return}
+  if(act==="assign"){const id=b.dataset.c,c=allUsers().find(x=>x.id===id);if(!c)return;const g=q=>Number((root.querySelector(q)||{}).value)||0;const t={protein:g("#tg-protein"),water:g("#tg-water")};if(!t.protein||!t.water)return toast("Fill in their protein & water");const first=c.status==="pending",fn=c.name.split(" ")[0];b.disabled=true;
+    api("/clients/"+id+"/targets",{method:"POST",body:t}).then(r=>{toast(!first?"Targets saved":r.held?`Saved. ${fn} sees them ${fmtWhen(r.unlock_at)}`:`${fn}'s numbers are live. Today is their Day Zero`);if(first){S.review=null;S.detail=null}return boot()}).catch(x=>{toast(x.message);b.disabled=false});return}
   if(act==="client-pw"){const id=b.dataset.c,v=(root.querySelector("#cpw")||{}).value||"";if(v.length<8)return toast("Use 8+ characters");b.disabled=true;api("/clients/"+id+"/password",{method:"POST",body:{password:v}}).then(()=>{toast("Password set. Send it to them.");root.querySelector("#cpw").value="";b.disabled=false}).catch(x=>{toast(x.message);b.disabled=false});return}
   if(act==="skip-cancel"){S.skipArm=null;return render()}
   if(act==="skip-zero"){const id=b.dataset.c,c=allUsers().find(x=>x.id===id);if(S.skipArm!==id){S.skipArm=id;return render()}b.disabled=true;api("/clients/"+id+"/day1",{method:"POST"}).then(()=>{S.skipArm=null;S.detailDay=null;return boot()}).then(()=>toast((c?c.name.split(" ")[0]:"They")+" is on Day 1 today")).catch(x=>{toast(x.message);b.disabled=false});return}
@@ -7482,7 +7501,7 @@ root.addEventListener("click",e=>{
   if(b.dataset.vidopen){const k="vid_"+b.dataset.vidopen;S.open[k]=!S.open[k];return render()}
   if(b.dataset.vidwatched){const v=b.dataset.vidwatched;b.disabled=true;api("/intro",{method:"POST",body:{video:v}}).then(r=>{DATA.me.intro=r.intro;if(r.start_date)DATA.me.start_date=r.start_date;const i=INTRO_VIDEOS.findIndex(x=>x.k===v);render();const nx=INTRO_VIDEOS[i+1];
       if(nx){toast("Done. Next: "+nx.title);setTimeout(()=>{const el=document.getElementById("vid-"+nx.k);if(el)el.scrollIntoView({behavior:"smooth",block:"start"})},60)}else{toast("All 3 watched. Welcome to Day Zero");window.scrollTo({top:0,behavior:"smooth"})}}).catch(x=>{toast(x.message);b.disabled=false});return}
-  if(act==="refresh"){S.booting=false;b.disabled=true;return boot().then(()=>{if(me()&&me().status!=="active")toast("Not yet. Ellis will set your protein & water soon.")})}
+  if(act==="refresh"){S.booting=false;b.disabled=true;return boot().then(()=>{if(me()&&me().status!=="active")toast("Not yet. Your numbers will show here as soon as they're ready.")})}
   if(act==="logout"){flush(true);api("/logout",{method:"POST"}).catch(()=>{}).then(()=>{DATA=null;S.session=null;S.review=null;S.detail=null;render()});return}
   if(b.dataset.pillar){S.tab=b.dataset.pillar==="eat"?"nutrition":"workout";S.openPillar=b.dataset.pillar;render();return}
   if(b.dataset.foodpref){const fk=b.dataset.foodpref,pr=JSON.parse(JSON.stringify(PREFS())),ex=pr.exclude=pr.exclude||[];const ci=fk.indexOf(":"),ks=exKeys(fk.slice(0,ci),fk.slice(ci+1));pr.exclude=ks.some(k=>ex.includes(k))?ex.filter(x=>!ks.includes(x)):[...ex,fk];savePrefs(pr);return render()}

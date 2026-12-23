@@ -31,14 +31,24 @@ const text = html => html.replace(/<br\s*\/?>/g, "\n").replace(/<\/(p|tr|li)>/g,
 // ---------- the emails ----------
 // Sent the moment someone pays. Their app access is emailed to them in January, so this email has no link.
 // (Their invite is still made & saved when they pay.)
-export function welcomeEmail(origin, { name, reserve }) {
-  if (reserve) return reservedEmail(origin, { name, reserve });
+// What they agreed to, in writing, with the cancellation form UK rules say every online buyer must be given
+const bought = origin => {
+  const p = 'style="margin:0 0 10px;font-size:14px;line-height:1.55"', mail = `<a href="mailto:support@projectresetglv.co.uk" style="color:#4f7300">support@projectresetglv.co.uk</a>`;
+  return `<div style="border-top:1px solid #dfe6d8;margin-top:20px;padding-top:16px">
+<p ${p}><b>What you agreed to</b></p>
+<p ${p}>You agreed to the <a href="${esc(origin)}/terms" style="color:#4f7300">rules &amp; terms</a> before you bought. Project Reset is run by Ellis Vine, trading as GrowLikeVines, 186 Petts Wood Road, Petts Wood, Orpington, BR5 1LG.</p>
+<p ${p}>You asked for the programme to start 24 hours after the sign-up assessment is completed, even if that's within your 14 days. You can cancel within 14 days of buying for a full refund, until your numbers appear in the app. Once they appear, you lose your right to cancel &amp; can't get a refund, unless you qualify for the 5 day guarantee. Your other legal rights aren't affected.</p>
+<p ${p}><b>To cancel,</b> email ${mail}. Any clear message is enough, or copy this form:</p>
+<p ${p}>To: GrowLikeVines, 186 Petts Wood Road, Petts Wood, Orpington, BR5 1LG, ${mail}<br>I want to cancel my contract for Project Reset.<br>Bought on:<br>Name:<br>Address:<br>Signature (only if you post this form):<br>Date:</p></div>`;
+};
+export function welcomeEmail(origin, { name, reserve, agreed }) {
+  if (reserve) return reservedEmail(origin, { name, reserve, agreed });
   const html = layout(origin, {
     heading: "You're now part of the reset.",
     body: `<p style="margin:0 0 14px">Hi ${first(name)},</p>
 <p style="margin:0 0 14px">Thank you for your order. You're now part of Project Reset.</p>
 <p style="margin:0 0 14px"><b>Your access to the app will come to this email address in January, before we start.</b></p>
-<p style="margin:0 0 14px">Until then, there's nothing you need to do.</p>`,
+<p style="margin:0 0 14px">Until then, there's nothing you need to do.</p>${agreed ? bought(origin) : ""}`,
     foot: `Any questions? Email <a href="mailto:support@projectresetglv.co.uk" style="color:#4f7300">support@projectresetglv.co.uk</a>.`
   });
   return { subject: "You're in. Here's what happens next", html, text: text(html) };
@@ -47,7 +57,7 @@ export function welcomeEmail(origin, { name, reserve }) {
 // Reserve now, pay later: nothing's been taken yet, so this says when the card will be charged
 const longDay = ymd => new Date(ymd + "T12:00:00Z").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).replace(",", "");
 const oneLine = a => a ? [a.line1, a.line2, a.city, a.postcode].filter(Boolean).join(", ") : "";
-function reservedEmail(origin, { name, reserve }) {
+function reservedEmail(origin, { name, reserve, agreed }) {
   const g = reserve.gift, who = reserve.giftTo ? esc(reserve.giftTo) : "";
   const html = layout(origin, {
     heading: g ? "Your gift is reserved." : "Your spot is reserved.",
@@ -57,7 +67,7 @@ function reservedEmail(origin, { name, reserve }) {
 ${g ? `<p style="margin:0 0 14px"><b>We'll post a card in an envelope to ${esc(oneLine(reserve.address)) || "the address you gave us"} after 20 December.</b> Inside is ${who ? `${who}'s` : "their"} access to the app, ready for you to give.</p>
 <p style="margin:0 0 14px">Until then, there's nothing you need to do. Just keep an eye out for the envelope.</p>`
   : `<p style="margin:0 0 14px"><b>Your access to the app will come to this email address in January, before we start.</b></p>
-<p style="margin:0 0 14px">Until then, there's nothing you need to do.</p>`}`,
+<p style="margin:0 0 14px">Until then, there's nothing you need to do.</p>`}${agreed ? bought(origin) : ""}`,
     foot: `Any questions, or need to change your card${g ? " or the address" : ""}? Email <a href="mailto:support@projectresetglv.co.uk" style="color:#4f7300">support@projectresetglv.co.uk</a>.`
   });
   return { subject: g ? "Your gift is reserved. Here's what happens next" : "Your spot is reserved. Here's what happens next", html, text: text(html) };
@@ -85,17 +95,28 @@ export function coachReserveProblemEmail(origin, { name, email, amount, why, tol
   return { subject: `Reserved payment failed: ${name}`, html, text: text(html) };
 }
 
-export function targetsReadyEmail(origin, { name, targets, launch, day1 }) {
-  const t = targets || {};
+// Sent when someone's 24 hours are up. Their numbers are only ever shown in the app, never in an email.
+export function targetsReadyEmail(origin, { name }) {
   const html = layout(origin, {
-    heading: "Your protein & water are set.",
+    heading: "Your numbers are ready.",
     body: `<p style="margin:0 0 14px">Hi ${first(name)},</p>
-<p style="margin:0 0 14px">I've been through your answers and set your daily protein &amp; water. Here are your three non-negotiables:</p>
-<p style="margin:0 0 14px;font-size:18px;line-height:1.7"><b>10,000</b> steps minimum<br><b>${esc(t.protein)}g</b> protein<br><b>${esc(t.water)}L</b> water</p>
-${day1 ? `<p style="margin:0 0 14px">You're starting straight on <b>Day 1</b>, today. Log in & start with your Day Open.</p>` : launch ? `<p style="margin:0 0 14px">Project Reset starts on <b>${esc(niceDay(launch))}</b>. Your app opens the evening before, ${esc(niceDay(launch, -1))}, for your Day Zero set-up night. Until then, log in any time to see your countdown.</p>` : `<p style="margin:0 0 14px">Log in, watch the 3 short videos, and that evening is your Day Zero: Your set-up night, where you plan your first day. Day 1 starts the next morning.</p>`}`,
-    button: { href: origin + "/app", label: "Log in to Project Reset" }
+<p style="margin:0 0 14px"><b>Your 3 daily minimums are in the app & Day Zero is open.</b> Log in to see them.</p>
+<p style="margin:0 0 14px">Today is your set-up day. Go through the 3 short guides, then plan your food & your day.</p>
+<p style="margin:0 0 14px"><b>Day 1 is tomorrow.</b> Start your Day Open as soon as you wake.</p>`.replace(/ & /g, " &amp; "),
+    button: { href: origin + "/app", label: "See my numbers" }
   });
-  return { subject: launch && !day1 ? "Your protein & water are set" : "Your protein & water are set. Time to start", html, text: text(html) + `\n\nLog in: ${origin}/app` };
+  return { subject: "Your numbers are ready. Today is Day Zero", html, text: text(html) + `\n\nLog in: ${origin}/app` };
+}
+const niceTime = t => new Date(t).toLocaleString("en-GB", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Europe/London" });
+// To Ellis, 4 hours before someone's 24 hours are up, if their numbers still aren't set
+export function coachSetNumbersEmail(origin, { name, at }) {
+  const html = layout(origin, {
+    heading: "Numbers still to set",
+    body: `<p style="margin:0 0 14px"><b>${esc(name)}</b>'s numbers are due to appear in the app at <b>${esc(niceTime(at))}</b>, but they haven't been set yet.</p>
+<p style="margin:0 0 14px">Set their protein & water before then. If you're late, they'll appear as soon as you save them & that day becomes their Day Zero.</p>`.replace(/ & /g, " &amp; "),
+    button: { href: origin + "/app", label: "Set their numbers" }
+  });
+  return { subject: `Set ${name}'s numbers`, html, text: text(html) };
 }
 
 // Money from Stripe (in pence) as £119 or £99.50
@@ -130,12 +151,12 @@ ${welcomeSent ? `<p style="margin:0 0 14px">You'll get another email when they'v
   return { subject: `${reserve ? "New reservation" : "New sign-up"}: ${name || email}`, html, text: text(html) };
 }
 
-export function coachOnboardedEmail(origin, { name, email }) {
+export function coachOnboardedEmail(origin, { name, email, at }) {
   const html = layout(origin, {
     heading: "Onboarding form in",
     body: `<p style="margin:0 0 14px"><b>${esc(name)}</b> (${esc(email)}) has sent their onboarding form.</p>
-<p style="margin:0 0 14px">Set their protein &amp; water targets so they can start. Steps are the standard daily minimum of 10,000. They'll get an email as soon as you do.</p>`,
-    button: { href: origin + "/app", label: "Set their targets" }
+<p style="margin:0 0 14px">Set their protein &amp; water. Steps are the standard daily minimum of 10,000. They won't see their numbers until <b>${esc(niceTime(at))}</b>, however early you set them. The app emails them then.</p>`,
+    button: { href: origin + "/app", label: "Set their numbers" }
   });
   return { subject: `${name} has sent their onboarding form`, html, text: text(html) };
 }

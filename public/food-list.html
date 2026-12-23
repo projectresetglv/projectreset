@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Approved food list: Project Reset</title>
+<meta name="description" content="Every food you can eat on Project Reset, so you can check it works for you before you join.">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+@font-face{font-family:"Barlow Condensed";font-style:italic;font-weight:900;font-display:swap;src:url(/home/fonts/barlow-condensed-latin-900-italic.woff2) format("woff2")}
+@font-face{font-family:"Montserrat";font-weight:500;font-display:swap;src:url(/home/fonts/montserrat-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Montserrat";font-weight:700;font-display:swap;src:url(/home/fonts/montserrat-latin-700-normal.woff2) format("woff2")}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#f4f6ef;color:#1c1f1a;font:500 16px/1.65 Montserrat,system-ui,sans-serif}
+.top{background:#000;padding:18px 20px}
+.top a{display:inline-block}
+.top img{height:44px;width:auto;display:block}
+main{max-width:720px;margin:0 auto;padding:36px 20px 64px}
+h1{font-family:"Barlow Condensed",Impact,sans-serif;font-style:italic;font-weight:900;text-transform:uppercase;font-size:clamp(44px,10vw,68px);line-height:.9;margin:0 0 10px}
+h1 span{display:inline-block;background:#a9e80c;padding:0 .12em;transform:skewX(-6deg)}
+.updated{color:#6b7266;font-size:14px;margin:0 0 28px}
+.intro{font-size:17px}
+h2{font-family:"Barlow Condensed",Impact,sans-serif;font-style:italic;font-weight:900;text-transform:uppercase;font-size:28px;line-height:1;margin:38px 0 12px}
+p{margin:0 0 14px}
+ul{margin:0 0 14px;padding-left:22px}
+li{margin:0 0 6px}
+b,strong{font-weight:700}
+a{color:#3d5a00;font-weight:700}
+.box{background:#fff;border:2px solid #a9e80c;border-radius:16px;padding:18px 20px;margin:0 0 16px}
+.box p:last-child,.box ul:last-child{margin-bottom:0}
+.todo{background:#ffe866;padding:0 4px;border-radius:4px}
+footer{border-top:1px solid #dfe4d6;margin-top:44px;padding-top:20px;font-size:14px;color:#6b7266;display:flex;gap:18px;flex-wrap:wrap}
+h3{font-size:18px;margin:26px 0 8px}
+ol{margin:0 0 14px;padding-left:24px}
+</style>
+</head>
+<body>
+<div class="top"><a href="/" aria-label="Project Reset home"><img src="/logo.webp" alt="Project Reset" width="800" height="580"></a></div>
+<main>
+<h1>Approved <span>food list</span></h1>
+<p class="intro">Check this list before you sign up, so you know Project Reset can work with your allergies, intolerances &amp; diet. You don’t need to eat everything on it: pick the foods that suit you &amp; leave out the ones that don’t.</p>
+<div class="box"><p><b>If you have an allergy, never eat a food you react to, even though it’s on this list.</b></p>
+<p><b>You’re responsible for checking what’s safe for you.</b> This list shows which foods fit Project Reset, not which are safe for you. It hasn’t been checked for allergens &amp; doesn’t show which foods contain them, so always read the label.</p></div>
+<h2>The foods</h2>
+<p><b>Meat &amp; fish:</b> we only list the type, so you can use any variety or cut you like. Chicken, for example, covers breast, thigh, wings or mince, &amp; white fish covers cod, haddock or sea bass. Processed versions, such as sausages, bacon, nuggets &amp; fish fingers, aren’t included.</p>
+<!-- These match FOOD_CATS in index.html (the app's food list). Change both together. -->
+<h3>Protein</h3>
+<p data-group="protein">Chicken, Beef, Oily fish, White fish, Eggs, Turkey, Shellfish, Greek yogurt, Cottage cheese, Whey isolate, Vegan isolate, Beans, 100% milk, Lamb, Pork, Tofu, Kefir</p>
+<h3>Fats</h3>
+<p data-group="fat">Organic butter, Cheese, Hummus, Olives, Olive oil, Nut butter, Seeds, Nuts, Avocado, 80% or higher dark chocolate</p>
+<h3>Carbs</h3>
+<p data-group="ecarbs">White potato, Sweet potato, Gluten free oats, Rice, Gluten free sourdough bread, Couscous, Sourdough bread, Rice cakes</p>
+<h3>Carbs for before &amp; after training only</h3>
+<p data-group="pcarbs">Cream of rice, Marzipan, Natural fruit juice, 100% fruit jam, Condensed milk, 100% fruit juices, Isotonic</p>
+<h3>Fruit</h3>
+<p data-group="fruit">Dried fruit, Berries, Oranges, Kiwi, Banana, Grapes, Pineapple, Melon, Grapefruit, Pomegranate, Apples, Pears</p>
+<h3>Veg</h3>
+<p data-group="veg">Spinach, Mushrooms, Green beans, Carrots, Onions, Fermented veg, Asparagus, Broccoli, Kale, Tomatoes, Peppers, Beetroot, Pickles</p>
+<h3>Other (any time of day)</h3>
+<p data-group="other">100% pure honey, 100% pure maple syrup, Broth, Soup, Mustard, Vinegar, Cocoa powder, Pesto</p>
+<h2>If you have an allergy, an intolerance or a specific diet</h2>
+<ol>
+  <li>Check there are enough foods left in each group for you to eat well for 21 days, especially protein.</li>
+  <li>If you’re not sure what’s safe for you, speak to a pharmacist, dietitian or your allergy specialist <b>before you buy</b>.</li>
+  <li>Tell us about it in your onboarding form.</li>
+  <li>If the list won’t work for you, please don’t sign up.</li>
+</ol>
+<footer><a href="/">Project Reset</a><a href="/terms">Terms &amp; conditions</a><a href="/privacy">Privacy policy</a><a href="mailto:support@projectresetglv.co.uk">support@projectresetglv.co.uk</a></footer>
+</main>
+</body>
+</html>

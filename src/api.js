@@ -1,7 +1,7 @@
 // Project Reset API, running in the Worker (see worker.js) with a D1 database.
 // Bindings: DB = the D1 database (wrangler.jsonc), SETUP_KEY = secret used once to create Ellis's coach account.
 // Emails and Stripe: see email.js. STRIPE_WEBHOOK_SECRET turns on invite-only onboarding (the link in the welcome email).
-import { welcomeEmail, targetsReadyEmail, coachNewSignupEmail, coachOnboardedEmail, coachReportEmail, sendEmail, coachEmails, verifyStripe, reservePaymentFailedEmail, coachReserveProblemEmail } from "./email.js";
+import { welcomeEmail, targetsReadyEmail, coachSetNumbersEmail, coachNewSignupEmail, coachOnboardedEmail, coachReportEmail, sendEmail, coachEmails, verifyStripe, reservePaymentFailedEmail, coachReserveProblemEmail } from "./email.js";
 
 const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS users (
@@ -254,6 +254,9 @@ async function ensureSchema(db) {
   // Reservations bought as a gift: only gifts have a postal address (for the card with the app access)
   try { await db.prepare("ALTER TABLE reservations ADD COLUMN gift INTEGER").run(); } catch (e) { /* already there */ }
   try { await db.prepare("ALTER TABLE reservations ADD COLUMN gift_to TEXT").run(); } catch (e) { /* already there */ }
+  // The rules & terms: who agreed to what & when
+  await db.prepare("CREATE TABLE IF NOT EXISTS agreements (id TEXT PRIMARY KEY, mode TEXT NOT NULL, version TEXT NOT NULL, boxes TEXT NOT NULL, email TEXT, session_id TEXT, user_id TEXT, agreed_at TEXT NOT NULL)").run();
+  try { await db.prepare("ALTER TABLE users ADD COLUMN reminded_at TEXT").run(); } catch (e) { /* already there */ }
   schemaReady = true;
 }
 
@@ -358,11 +361,89 @@ async function setAvatar(db, userId, dataUrl) {
   return id;
 }
 
+// ---------- the rules & terms people agree to ----------
+// Same version as public/agree.js, which holds the wording. The boxes: 6 sets of rules, then the final ones.
+const TERMS_VERSION = "2026-12-23";
+const RULE_BOXES = ["minimums", "day", "food", "training", "part", "health", "rules"];
+const AGREE_BOXES = { buy: [...RULE_BOXES, "terms", "starting"], gift: [...RULE_BOXES, "termsGift", "starting"], earlier: RULE_BOXES };
+const MUST_AGREE = "You need to agree to the rules & terms to join Project Reset. Tick every box to carry on.";
+// b.agree = { version, ticks: { minimums: true, ... } }: every box has to be ticked, on the wording that's live now
+function agreeError(agree, mode) {
+  const a = agree || {}, t = a.ticks || {};
+  if (a.version !== TERMS_VERSION) return "The rules & terms have been updated. Refresh the page & read them again.";
+  return AGREE_BOXES[mode].every(k => t[k] === true) ? "" : MUST_AGREE;
+}
+const saveAgreement = (db, a) => db.prepare("INSERT INTO agreements (id, mode, version, boxes, email, session_id, user_id, agreed_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
+  .bind(a.id || randomId(), a.mode, TERMS_VERSION, JSON.stringify(AGREE_BOXES[a.mode]), a.email || null, a.session || null, a.user || null, new Date().toISOString()).run();
+// What someone using an invite still has to agree to before they start: "" (they agreed when they paid), "gift" (they're using
+// someone else's purchase, or never saw the boxes) or "earlier" (bought before these terms, so they only agree to the rules)
+async function agreeModeFor(db, inv) {
+  if (!inv) return "gift";
+  // These terms went live when the first person ticked them, so anyone who bought before that keeps the terms they bought on
+  const live = await db.prepare("SELECT MIN(agreed_at) AS at FROM agreements WHERE mode = 'buy'").first();
+  if (!live || !live.at || inv.created_at < live.at) return "earlier";
+  const a = await db.prepare("SELECT id FROM agreements WHERE session_id = ? AND mode = 'buy' LIMIT 1").bind(inv.session_id).first();
+  const r = await db.prepare("SELECT gift FROM reservations WHERE session_id = ?").bind(inv.session_id).first();
+  return a && !(r && r.gift) ? "" : "gift";
+}
+
+// ---------- the 24 hour countdown ----------
+const DAY_MS = 86400000;
+// Midnight in London at the start of a day, as a time
+function londonMidnight(ymd) {
+  const t = Date.parse(ymd + "T00:00:00Z"), h = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", hour: "2-digit", hourCycle: "h23" }).format(new Date(t)));
+  return t - h * 3600000;
+}
+const londonDate = t => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/London", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(t));
+// When someone's numbers & Day Zero unlock: exactly 24 hours after they send their assessment, & never before the launch's Day Zero
+function unlockAt(u, launch) {
+  const t = Date.parse(u.created_at) + DAY_MS;
+  return launch && !u.test ? Math.max(t, londonMidnight(dayBefore(launch))) : t;
+}
+// Start everyone whose countdown has finished & whose numbers are set. Runs every minute (worker.js) & whenever one of them opens the app.
+// Each person is only started once, so they only get one email.
+async function unlockDue(env, db, origin, onlyId) {
+  const launch = await getLaunch(db), now = Date.now();
+  const q = "SELECT * FROM users WHERE role = 'client' AND status = 'pending' AND targets IS NOT NULL";
+  const { results } = onlyId ? await db.prepare(q + " AND id = ?").bind(onlyId).all() : await db.prepare(q).all();
+  let started = 0;
+  for (const u of results || []) {
+    if (unlockAt(u, launch) > now) continue;
+    // Day Zero is the day their numbers appear. If they were set late, that's the day they were set.
+    const at = Math.max(unlockAt(u, launch), Date.parse(u.assigned_at || "") || 0);
+    const w = await db.prepare("UPDATE users SET status = 'active', start_date = ? WHERE id = ? AND status = 'pending'").bind(londonDate(at), u.id).run();
+    if (w && w.meta && w.meta.changes === 0) continue;
+    started++;
+    if (!u.test) await sendEmail(env, u.email, targetsReadyEmail(origin, { name: u.name }));
+  }
+  return started;
+}
+// Remind Ellis once, 4 hours before someone's countdown ends, if their numbers still aren't set
+async function remindDue(env, db, origin) {
+  const launch = await getLaunch(db), now = Date.now();
+  const { results } = await db.prepare("SELECT * FROM users WHERE role = 'client' AND status = 'pending' AND targets IS NULL AND reminded_at IS NULL AND test = 0").all();
+  for (const u of results || []) {
+    const at = unlockAt(u, launch);
+    if (at - now > 4 * 3600000) continue;
+    const w = await db.prepare("UPDATE users SET reminded_at = ? WHERE id = ? AND reminded_at IS NULL").bind(new Date().toISOString(), u.id).run();
+    if (w && w.meta && w.meta.changes === 0) continue;
+    await sendEmail(env, await coachEmails(env, db), coachSetNumbersEmail(origin, { name: u.name, at }));
+  }
+}
+export async function everyMinute(env) {
+  await ensureSchema(env.DB);
+  const origin = String(env.APP_URL || "https://projectresetglv.co.uk").replace(/\/$/, "");
+  await unlockDue(env, env.DB, origin);
+  await remindDue(env, env.DB, origin);
+}
+
 // The three intro videos, watched in order after the onboarding form
 const INTRO_VIDEOS = ["overview", "meals", "workout"];
 
 // Day 1 for everyone who joins before it (pre-purchases). "" means no start date: clients start straight away.
 const DEFAULT_LAUNCH = "";
+// Stripe's own checkout (pay now or Klarna). People are only sent here after they've agreed to the rules & terms.
+const CHECKOUT_LINK = "https://buy.stripe.com/7sY6oJ2oreAh4qpet15c42f";
 async function getLaunch(db) {
   const r = await db.prepare("SELECT value FROM settings WHERE key = 'launch'").first();
   return r ? String(JSON.parse(r.value).date || "") : DEFAULT_LAUNCH;
@@ -653,7 +734,8 @@ export async function onRequest(context) {
           let madeFor = "";
           if (r.promo_id) { try { const row = await db.prepare("SELECT email FROM promo_codes WHERE stripe_id = ?").bind(r.promo_id).first(); madeFor = row ? row.email : ""; } catch (e) { /* not important */ } }
           const reserve = { amount: r.amount, full: r.full_amount, date: r.charge_date, gift: !!r.gift, giftTo: r.gift_to || "", address: r.address ? JSON.parse(r.address) : null };
-          const welcome = await sendEmail(env, r.email, welcomeEmail(origin, { name: r.name, reserve }));
+          const agreed = !!(await db.prepare("SELECT id FROM agreements WHERE session_id = ? LIMIT 1").bind(r.session_id).first());
+          const welcome = await sendEmail(env, r.email, welcomeEmail(origin, { name: r.name, reserve, agreed }));
           await sendEmail(env, await coachEmails(env, db), coachNewSignupEmail(origin, { name: r.name, email: r.email, reserve, invoiceProblem: sch.ok ? "" : sch.error, promo: r.code ? { code: r.code, coupon: "", madeFor } : null, welcomeSent: !!(welcome && welcome.ok) }));
         }
         // If the invoice couldn't be made, a 500 makes Stripe send this again later, which tries again (without more emails)
@@ -699,9 +781,15 @@ export async function onRequest(context) {
         inv = await db.prepare("SELECT * FROM invites WHERE session_id = ?").bind(String(ses.id || token)).first();
         isNew = true;
       }
+      // Tie their purchase to the rules & terms they ticked just before paying
+      let agreed = false;
+      if (/^[a-f0-9]{32}$/.test(String(ses.client_reference_id || ""))) {
+        await db.prepare("UPDATE agreements SET session_id = ?, email = ? WHERE id = ? AND session_id IS NULL").bind(inv.session_id, email, String(ses.client_reference_id)).run();
+        agreed = !!(await db.prepare("SELECT id FROM agreements WHERE id = ? AND session_id = ?").bind(String(ses.client_reference_id), inv.session_id).first());
+      }
       if (inv.used_at) return json({ received: true, action: "already onboarded" });
       // A resent event (from Stripe's dashboard) sends the welcome email again, but only alerts Ellis once
-      const welcome = await sendEmail(env, email, welcomeEmail(origin, { name, link: `${origin}/start?invite=${inv.token}` }));
+      const welcome = await sendEmail(env, email, welcomeEmail(origin, { name, link: `${origin}/start?invite=${inv.token}`, agreed }));
       const coach = isNew ? await sendEmail(env, await coachEmails(env, db), coachNewSignupEmail(origin, { name, email, ...(await purchaseDetails(env, db, ses)), welcomeSent: !!(welcome && welcome.ok) })) : { skipped: "not new" };
       return json({ received: true, action: isNew ? "invite created" : "invite resent", welcome, coach });
     }
@@ -726,7 +814,8 @@ export async function onRequest(context) {
       if (!name) return err(400, "Enter your name.");
       if (!validEmail(email)) return err(400, "Enter a valid email.");
       if (gift && (!addr.line1 || !addr.city || !addr.postcode)) return err(400, "Enter the address to post the gift card to.");
-      if (!b.consent) return err(400, "Tick the box to agree to the payment on " + longDay(now.date) + ".");
+      const noAgree = agreeError(b.agree, "buy");
+      if (noAgree) return err(400, noAgree);
       const pr = await reserveCode(env, db, b.code, now.price);
       if (pr.error) return err(400, pr.error);
       const day = longDay(now.date);
@@ -746,18 +835,29 @@ export async function onRequest(context) {
       }
       await db.prepare("INSERT INTO reservations (session_id, name, email, address, amount, full_amount, code, promo_id, single_use, charge_date, status, consent_at, created_at, gift, gift_to) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'started', ?, ?, ?, ?)")
         .bind(ses.id, name, email, addr ? JSON.stringify(addr) : null, pr.amount, now.price, pr.code || null, pr.promoId || null, pr.singleUse ? 1 : 0, now.date, new Date().toISOString(), new Date().toISOString(), gift ? 1 : 0, giftTo || null).run();
+      await saveAgreement(db, { mode: "buy", email, session: ses.id });
       return json({ url: ses.url });
+    }
+    // Paying now (or with Klarna) at Stripe's own checkout: they agree first, then go on with a reference that ties the two together
+    if (path === "/agree" && method === "POST") {
+      const b = await readBody(request);
+      const noAgree = agreeError(b.agree, "buy");
+      if (noAgree) return err(400, noAgree);
+      const id = randomId();
+      await saveAgreement(db, { id, mode: "buy" });
+      return json({ url: `${CHECKOUT_LINK}?client_reference_id=${id}` });
     }
 
     // The onboarding form checks its invite link
     if (path === "/invite" && method === "GET") {
       const t = new URL(request.url).searchParams.get("token") || "";
-      const inv = /^[a-f0-9]{48}$/.test(t) ? await db.prepare("SELECT i.email, i.name, i.used_at, r.gift, r.gift_to FROM invites i LEFT JOIN reservations r ON r.session_id = i.session_id WHERE i.token = ?").bind(t).first() : null;
+      const inv = /^[a-f0-9]{48}$/.test(t) ? await db.prepare("SELECT i.session_id, i.created_at, i.email, i.name, i.used_at, r.gift, r.gift_to FROM invites i LEFT JOIN reservations r ON r.session_id = i.session_id WHERE i.token = ?").bind(t).first() : null;
       if (!inv) return err(404, "That link isn't right. Use the link in your welcome email.");
       if (inv.used_at) return err(409, "This link has already been used. Log in instead.");
       // A gift is used by someone else, so their own details go in, not the buyer's
-      if (inv.gift) return json({ email: "", name: inv.gift_to || "", gift: true });
-      return json({ email: inv.email, name: inv.name || "" });
+      const agree = await agreeModeFor(db, inv);
+      if (inv.gift) return json({ email: "", name: inv.gift_to || "", gift: true, agree });
+      return json({ email: inv.email, name: inv.name || "", agree });
     }
 
     if (path === "/signup" && method === "POST") {
@@ -776,6 +876,8 @@ export async function onRequest(context) {
       if (!validEmail(email)) return err(400, "Enter a valid email.");
       if (String(b.password || "").length < 8) return err(400, "Use a password of at least 8 characters.");
       if (!b.consent) return err(400, "Please tick the consent box.");
+      const agreeMode = await agreeModeFor(db, invite), noAgree = agreeMode && agreeError(b.agree, agreeMode);
+      if (noAgree) return err(400, noAgree);
       const taken = await db.prepare("SELECT id FROM users WHERE email = ?").bind(email).first();
       if (taken) return err(409, "There's already an account with that email. Log in instead.");
       const [username, unErr] = checkUsername(b.username);
@@ -785,10 +887,12 @@ export async function onRequest(context) {
       const { hash, salt } = await hashPassword(String(b.password));
       const id = randomId();
       await db.prepare("INSERT INTO users (id, email, name, role, pw_hash, pw_salt, status, form, created_at, username, prefs) VALUES (?, ?, ?, 'client', ?, ?, 'pending', ?, ?, ?, ?)")
-        .bind(id, email, name, hash, salt, JSON.stringify(form).slice(0, 100000), new Date().toISOString(), username, JSON.stringify({ leaderboard: b.leaderboard === true })).run();
+        .bind(id, email, name, hash, salt, JSON.stringify(form).slice(0, 100000), new Date().toISOString(), username, JSON.stringify({ leaderboard: b.leaderboard !== false })).run();
+      if (agreeMode) await saveAgreement(db, { mode: agreeMode, email, user: id, session: invite ? invite.session_id : null });
       if (b.assessment && typeof b.assessment === "object") await saveAssessment(db, id, "start", b.assessment);
       if (invite) await db.prepare("UPDATE invites SET used_at = ?, user_id = ? WHERE token = ?").bind(new Date().toISOString(), id, invite.token).run();
-      later(coachEmails(env, db).then(to => sendEmail(env, to, coachOnboardedEmail(origin, { name, email }))));
+      const unlock = unlockAt({ created_at: new Date().toISOString() }, await getLaunch(db));
+      later(coachEmails(env, db).then(to => sendEmail(env, to, coachOnboardedEmail(origin, { name, email, at: unlock }))));
       return json({ ok: true }, 200, { "set-cookie": await startSession(db, id, request) });
     }
 
@@ -807,15 +911,20 @@ export async function onRequest(context) {
     }
 
     // ---------- signed in ----------
-    const me = await currentUser(db, request);
+    let me = await currentUser(db, request);
     if (!me) return err(401, "Not logged in");
+    // Their countdown may have just finished: start them now rather than waiting for the next minute
+    if (me.role === "client" && me.status === "pending" && me.targets && await unlockDue(env, db, origin, me.id)) me = await currentUser(db, request);
 
     if (path === "/state" && method === "GET") {
       const settings = await getSettings(db);
       if (me.role === "client") {
         const n = await db.prepare("SELECT text, at FROM notes WHERE client_id = ?").bind(me.id).first();
         const x = await extrasFor(db, me.id);
-        return json({ me: publicUser(me), logs: await logsFor(db, me.id), notes: n ? { [me.id]: n } : {}, assess: x.assess, photos: x.photos, settings, today: londonToday(), ai: !!env.ANTHROPIC_API_KEY });
+        // Their numbers stay hidden until the countdown ends
+        const mine = publicUser(me);
+        if (me.status === "pending") { mine.targets = null; mine.assigned_at = null; mine.unlock_at = new Date(unlockAt(me, settings.launch)).toISOString(); }
+        return json({ me: mine, logs: await logsFor(db, me.id), notes: n ? { [me.id]: n } : {}, assess: x.assess, photos: x.photos, settings, today: londonToday(), ai: !!env.ANTHROPIC_API_KEY });
       }
       const { results: users } = await db.prepare("SELECT * FROM users WHERE role = 'client' ORDER BY created_at").all();
       const { results: logRows } = await db.prepare("SELECT user_id, date, data FROM logs").all();
@@ -824,7 +933,7 @@ export async function onRequest(context) {
       for (const r of logRows) (logs[r.user_id] = logs[r.user_id] || {})[r.date] = JSON.parse(r.data);
       for (const r of noteRows) notes[r.client_id] = { text: r.text, at: r.at };
       const x = await extrasFor(db);
-      return json({ me: publicUser(me), clients: users.map(publicUser), logs, notes, assess: x.assess, photos: x.photos, settings, today: londonToday() });
+      return json({ me: publicUser(me), clients: users.map(u => u.status === "pending" ? { ...publicUser(u), unlock_at: new Date(unlockAt(u, settings.launch)).toISOString() } : publicUser(u)), logs, notes, assess: x.assess, photos: x.photos, settings, today: londonToday() });
     }
 
     if (path === "/password" && method === "POST") {
@@ -1469,11 +1578,12 @@ export async function onRequest(context) {
       if (launch && londonToday() < dayBefore(launch)) return err(400, "Your guides open on your Day Zero.");
       if (!done[INTRO_VIDEOS[i]]) done[INTRO_VIDEOS[i]] = new Date().toISOString();
       await db.prepare("UPDATE users SET intro = ? WHERE id = ?").bind(JSON.stringify(done), me.id).run();
-      // Day Zero is the evening they finish the videos, so a client who logs in a few days after targets are set still gets their setup night
+      // Day Zero is the day their numbers appeared, so finishing the guides late doesn't delay Day 1.
+      // (Anyone set up before the launch still starts from the launch's Day Zero.)
       let start_date = me.start_date;
       if (me.status === "active" && INTRO_VIDEOS.every(k => done[k])) {
         const logged = await db.prepare("SELECT 1 FROM logs WHERE user_id = ? LIMIT 1").bind(me.id).first();
-        if (!logged) { start_date = londonToday(); await db.prepare("UPDATE users SET start_date = ? WHERE id = ?").bind(start_date, me.id).run(); }
+        if (!logged && launch && me.start_date < dayBefore(launch)) { start_date = dayBefore(launch); await db.prepare("UPDATE users SET start_date = ? WHERE id = ?").bind(start_date, me.id).run(); }
       }
       return json({ ok: true, intro: done, start_date });
     }
@@ -1496,12 +1606,11 @@ export async function onRequest(context) {
         const t = { steps: STEPS_TARGET, protein: Math.round(Number(b.protein)), water: Math.round(Number(b.water) * 10) / 10 };
         if (!(t.protein > 0 && t.water > 0)) return err(400, "Fill in protein & water.");
         if (client.status === "pending") {
-          await db.prepare("UPDATE users SET targets = ?, status = 'active', start_date = ?, assigned_at = ? WHERE id = ?")
-            .bind(JSON.stringify(t), londonToday(), new Date().toISOString(), client.id).run();
-          // Ellis can start them straight on Day 1, skipping the intro videos & Day Zero
-          const day1 = b.day1 === true;
-          if (day1) await startOnDay1(db, { ...client, start_date: londonToday() });
-          if (!client.test) { const launch = day1 ? "" : await getLaunch(db); later(sendEmail(env, client.email, targetsReadyEmail(origin, { name: client.name, targets: t, day1, launch: launch && londonToday() < dayBefore(launch) ? launch : "" }))); }
+          // Saved now, but held until exactly 24 hours after their assessment. Then the app shows them & emails the client.
+          await db.prepare("UPDATE users SET targets = ?, assigned_at = COALESCE(assigned_at, ?) WHERE id = ? AND status = 'pending'")
+            .bind(JSON.stringify(t), new Date().toISOString(), client.id).run();
+          const started = await unlockDue(env, db, origin, client.id);
+          return json({ ok: true, held: !started, unlock_at: new Date(unlockAt(client, await getLaunch(db))).toISOString() });
         } else {
           await db.prepare("UPDATE users SET targets = ? WHERE id = ?").bind(JSON.stringify(t), client.id).run();
         }
