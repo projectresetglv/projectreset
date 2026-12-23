@@ -88,6 +88,54 @@ SCHEMA.push(`CREATE TABLE IF NOT EXISTS avatars (
     data TEXT NOT NULL,
     created_at TEXT NOT NULL
   )`);
+// Meal photos (Ellis, 23 Dec): a picture of a saved meal (favourite) or a logged meal, resized in the browser first.
+// Seen by its owner & the coach, & by other members when it's on a favourite shared in Meals by others.
+// estimate: the last protein estimate made from it ({ key: the foods it was made with, out }), only ever a suggestion.
+SCHEMA.push(`CREATE TABLE IF NOT EXISTS meal_photos (
+    id TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL,
+    mime TEXT NOT NULL,
+    data TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    estimate TEXT,
+    estimated_at TEXT
+  )`);
+SCHEMA.push(`CREATE INDEX IF NOT EXISTS meal_photos_user ON meal_photos (user_id)`);
+// How many photo estimates each member has asked for each day (a cap keeps the AI costs in check)
+SCHEMA.push(`CREATE TABLE IF NOT EXISTS ai_uses (
+    user_id TEXT NOT NULL,
+    day TEXT NOT NULL,
+    n INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (user_id, day)
+  )`);
+const MEAL_PHOTO_MAX = 300, AI_PER_DAY = 25;
+// Protein from a meal photo, with Anthropic's API (the ANTHROPIC_API_KEY secret in Cloudflare; AI_MODEL can change the model).
+// The member sees the number, can change it & confirms it by saving. Throws if anything goes wrong.
+async function estimateProtein(env, mime, data, items) {
+  const r = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: { "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+    body: JSON.stringify({
+      model: env.AI_MODEL || "claude-sonnet-5-5", max_tokens: 400,
+      system: "You estimate the protein in a photo of one meal, for a nutrition coaching app. Judge portion sizes from the plate, cutlery, hands & packaging. Give a realistic best estimate, not a cautious one. Reply with JSON only, no other text.",
+      messages: [{ role: "user", content: [
+        { type: "image", source: { type: "base64", media_type: mime, data } },
+        { type: "text", text: (items.length ? "The person says this meal contains: " + items.join(", ") + ".\n" : "") +
+          'Estimate the total grams of protein in everything shown. Reply exactly as JSON: {"food": true or false (false if this is not a photo of food), "protein_g": number, "low_g": number, "high_g": number, "seen": "a short list of what you can see, with rough portions, under 25 words"}' }
+      ] }]
+    })
+  });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error("AI " + r.status + ": " + ((d.error && d.error.message) || ""));
+  const txt = ((d.content || []).find(c => c && c.type === "text") || {}).text || "";
+  const m = txt.match(/\{[\s\S]*\}/);
+  if (!m) throw new Error("No estimate in the reply");
+  const j = JSON.parse(m[0]), g = v => Math.max(0, Math.min(400, Math.round(Number(v) || 0)));
+  const seen = String(j.seen || "").slice(0, 200);
+  if (j.food === false) return { food: false, protein: null, low: null, high: null, seen };
+  const protein = g(j.protein_g);
+  return { food: true, protein, low: Math.min(protein, g(j.low_g)), high: Math.max(protein, g(j.high_g)), seen };
+}
 // Reserve now, pay later: the buyer saves a card on Stripe's page (nothing is taken), then a Stripe
 // invoice charges it automatically on the charge date. status: started (sent to Stripe), needs_invoice
 // (card saved but the invoice couldn't be made yet), scheduled, paid, failed or cancelled.
@@ -760,7 +808,7 @@ export async function onRequest(context) {
       if (me.role === "client") {
         const n = await db.prepare("SELECT text, at FROM notes WHERE client_id = ?").bind(me.id).first();
         const x = await extrasFor(db, me.id);
-        return json({ me: publicUser(me), logs: await logsFor(db, me.id), notes: n ? { [me.id]: n } : {}, assess: x.assess, photos: x.photos, settings, today: londonToday() });
+        return json({ me: publicUser(me), logs: await logsFor(db, me.id), notes: n ? { [me.id]: n } : {}, assess: x.assess, photos: x.photos, settings, today: londonToday(), ai: !!env.ANTHROPIC_API_KEY });
       }
       const { results: users } = await db.prepare("SELECT * FROM users WHERE role = 'client' ORDER BY created_at").all();
       const { results: logRows } = await db.prepare("SELECT user_id, date, data FROM logs").all();
@@ -1332,13 +1380,65 @@ export async function onRequest(context) {
           if (!name || !items.length) continue;
           const key = name.toLowerCase() + "|" + items.map(x => x.toLowerCase()).sort().join(",");
           const e = pool.get(key);
-          if (e) { e.who.add(u.id); if (e.name === e.name.toLowerCase() && name !== name.toLowerCase()) e.name = name; }
-          else pool.set(key, { key, name, items, who: new Set([u.id]) });
+          const photo = /^[a-f0-9]{32}$/.test(String(f.photo || "")) ? f.photo : null;
+          if (e) { e.who.add(u.id); if (e.name === e.name.toLowerCase() && name !== name.toLowerCase()) e.name = name; if (!e.photo && photo) e.photo = photo; }
+          else pool.set(key, { key, name, items, photo, who: new Set([u.id]) });
         }
       }
-      const meals = [...pool.values()].map(e => ({ key: e.key, name: e.name.charAt(0).toUpperCase() + e.name.slice(1), items: e.items, saves: e.who.size }))
+      const meals = [...pool.values()].map(e => ({ key: e.key, name: e.name.charAt(0).toUpperCase() + e.name.slice(1), items: e.items, photo: e.photo, saves: e.who.size }))
         .sort((a, b) => b.saves - a.saves || a.name.localeCompare(b.name)).slice(0, 300);
       return json({ ok: true, meals });
+    }
+
+    // ---------- meal photos ----------
+    if (path === "/meal-photos" && method === "POST") {
+      if (me.role !== "client") return err(403, "Only clients add meal photos.");
+      if (me.status !== "active") return err(403, "Your targets haven't been set yet.");
+      const b = await readBody(request, 400000);
+      const m = String(b.data || "").match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
+      if (!m) return err(400, "That photo couldn't be read. Try a JPG or PNG.");
+      if (m[2].length > 300000) return err(413, "That photo is too large. Try a smaller one.");
+      const c = await db.prepare("SELECT COUNT(*) AS n FROM meal_photos WHERE user_id = ?").bind(me.id).first();
+      if (c && c.n >= MEAL_PHOTO_MAX) return err(413, "You've reached the limit for meal photos. Remove some from your favourites first.");
+      const id = randomId();
+      await db.prepare("INSERT INTO meal_photos (id, user_id, mime, data, created_at) VALUES (?, ?, ?, ?, ?)").bind(id, me.id, m[1], m[2], new Date().toISOString()).run();
+      return json({ ok: true, id });
+    }
+    const mpM = path.match(/^\/meal-photos\/([a-f0-9]{32})(\/estimate)?$/);
+    if (mpM && !mpM[2] && method === "GET") {
+      const a = await db.prepare("SELECT p.mime, p.data, u.id AS uid, u.test, u.prefs FROM meal_photos p JOIN users u ON u.id = p.user_id WHERE p.id = ?").bind(mpM[1]).first();
+      let ok = !!a && (me.role === "coach" || a.uid === me.id);
+      // Someone else's: only while it's on a favourite they share in Meals by others (same group: test with test)
+      if (a && !ok && me.role === "client" && me.status === "active" && !!a.test === !!me.test) {
+        let p = {}; try { p = JSON.parse(a.prefs || "{}") || {}; } catch (e) {}
+        ok = p.shareFavs !== false && Array.isArray(p.favs) && p.favs.some(f => f && f.photo === mpM[1] && f.share !== false);
+      }
+      if (!ok) return err(404, "Not found");
+      const bytes = Uint8Array.from(atob(a.data), c => c.charCodeAt(0));
+      return new Response(bytes, { headers: { "content-type": a.mime, "cache-control": "private, max-age=604800, immutable" } });
+    }
+    if (mpM && !mpM[2] && method === "DELETE") {
+      await db.prepare("DELETE FROM meal_photos WHERE id = ? AND user_id = ?").bind(mpM[1], me.id).run();
+      return json({ ok: true });
+    }
+    if (mpM && mpM[2] && method === "POST") {
+      if (me.role !== "client") return err(403, "Only clients estimate their meals.");
+      if (!env.ANTHROPIC_API_KEY) return err(503, "Protein estimates from photos aren't switched on yet.");
+      const p = await db.prepare("SELECT mime, data, estimate FROM meal_photos WHERE id = ? AND user_id = ?").bind(mpM[1], me.id).first();
+      if (!p) return err(404, "Not found");
+      const b = await readBody(request);
+      const items = (Array.isArray(b.items) ? b.items : []).map(x => String(x || "").trim().slice(0, 40)).filter(Boolean).slice(0, 25);
+      const key = items.map(x => x.toLowerCase()).sort().join(",");
+      if (p.estimate) { try { const e = JSON.parse(p.estimate); if (e.key === key && e.out) return json({ ok: true, ...e.out }); } catch (e) {} }
+      const day = new Date().toISOString().slice(0, 10);
+      const u = await db.prepare("SELECT n FROM ai_uses WHERE user_id = ? AND day = ?").bind(me.id, day).first();
+      if (u && u.n >= AI_PER_DAY) return err(429, "That's today's limit for photo estimates. Put the protein in yourself for now.");
+      await db.prepare("INSERT INTO ai_uses (user_id, day, n) VALUES (?, ?, 1) ON CONFLICT(user_id, day) DO UPDATE SET n = n + 1").bind(me.id, day).run();
+      let out;
+      try { out = await estimateProtein(env, p.mime, p.data, items); }
+      catch (e) { console.error("meal photo estimate", e && e.message); return err(502, "Couldn't estimate that one just now. Put the protein in yourself, or try again in a minute."); }
+      await db.prepare("UPDATE meal_photos SET estimate = ?, estimated_at = ? WHERE id = ?").bind(JSON.stringify({ key, out }), new Date().toISOString(), mpM[1]).run();
+      return json({ ok: true, ...out });
     }
 
     if (path === "/prefs" && method === "POST") {
@@ -1431,6 +1531,8 @@ export async function onRequest(context) {
           db.prepare("DELETE FROM notes WHERE client_id = ?").bind(client.id),
           db.prepare("DELETE FROM photos WHERE user_id = ?").bind(client.id),
           db.prepare("DELETE FROM avatars WHERE user_id = ?").bind(client.id),
+          db.prepare("DELETE FROM meal_photos WHERE user_id = ?").bind(client.id),
+          db.prepare("DELETE FROM ai_uses WHERE user_id = ?").bind(client.id),
           db.prepare("DELETE FROM respects WHERE from_id = ? OR to_id = ?").bind(client.id, client.id),
           db.prepare("DELETE FROM post_comments WHERE user_id = ? OR post_id IN (SELECT id FROM posts WHERE user_id = ?)").bind(client.id, client.id),
           db.prepare("DELETE FROM posts WHERE user_id = ?").bind(client.id),
