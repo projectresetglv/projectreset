@@ -2353,6 +2353,21 @@ select.input{appearance:auto}
 .mlx-ph img{width:100%;max-height:240px;object-fit:cover;border-radius:16px;display:block}
 .mlx-ph small{color:var(--muted);font-size:13px}
 @keyframes mphSpin{to{transform:rotate(360deg)}}
+.mus{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:18px;background:#fff;border:1.5px solid var(--line);text-align:left;color:var(--fg)}
+.mus.on{border-color:var(--fg);background:color-mix(in srgb,var(--lime) 12%,#fff)}
+.mus.off{flex-direction:row;align-items:center;gap:10px;padding:10px 14px}
+.mus-h{display:flex;gap:12px;align-items:flex-start}
+.mus-ic{flex:none;width:36px;height:36px;border-radius:12px;background:var(--night);display:grid;place-items:center;font-size:18px}
+.mus-t{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}.mus-t b{font-size:15px}.mus-t small{font-size:13px;color:var(--muted);line-height:1.35}
+.mus-go{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:14px;background:var(--night);color:var(--lime);text-decoration:none}
+.mus-go b{font:italic 800 18px/1.1 var(--display);text-transform:uppercase;display:flex;gap:6px;align-items:center}.mus-go small{color:var(--on-night);opacity:.75;font-size:12px}
+.mus-go svg{width:16px;height:16px}
+.mus-apps{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.mus-apps span{font-size:13px;color:var(--muted);width:100%}
+.mus-apps .chip{text-decoration:none;color:var(--fg)}
+.mus-add{display:flex;gap:8px}.mus-add .input{flex:1;min-width:0;font-size:16px}
+.mus-foot{display:flex;gap:16px;flex-wrap:wrap}
+.mus-ok{margin:0;font-weight:700;font-size:14px;display:flex;gap:6px;align-items:center}
+#imm .mus{margin:4px 0 12px}
 </style>
 </head>
 <body>
@@ -4754,7 +4769,7 @@ var IMM=null,immTick=null,immLock=null,immAudio=null,immEl=null;
 const immKey=()=>"pr_imm_"+(DATA&&DATA.me?DATA.me.id:"");
 const hhmmOf=ms=>{const d=new Date(ms);return pad(d.getHours())+":"+pad(d.getMinutes())};
 const clockTxt=s=>{s=Math.max(0,Math.floor(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),r=s%60;return (h?h+":"+pad(m):pad(m))+":"+pad(r)};
-function immSave(){try{if(IMM&&IMM.phase==="run")localStorage.setItem(immKey(),JSON.stringify({item:IMM.item,g:IMM.g,start:IMM.start,target:IMM.target,from:IMM.from,dox:IMM.dox,before:IMM.before,hydAt:IMM.hydAt,prot:IMM.prot,voice:IMM.voice,music:IMM.music,pausedAt:IMM.pausedAt,pausedTotal:IMM.pausedTotal}));else localStorage.removeItem(immKey())}catch(e){}}
+function immSave(){try{if(IMM&&IMM.phase==="run")localStorage.setItem(immKey(),JSON.stringify({item:IMM.item,g:IMM.g,start:IMM.start,target:IMM.target,from:IMM.from,dox:IMM.dox,before:IMM.before,hydAt:IMM.hydAt,prot:IMM.prot,voice:IMM.voice,music:IMM.music,pausedAt:IMM.pausedAt,pausedTotal:IMM.pausedTotal,mus:IMM.mus}));else localStorage.removeItem(immKey())}catch(e){}}
 async function immWake(on){try{if(on&&"wakeLock" in navigator&&!immLock){immLock=await navigator.wakeLock.request("screen");immLock.addEventListener("release",()=>{immLock=null})}else if(!on&&immLock){const l=immLock;immLock=null;await l.release()}}catch(e){}}
 function immChime(){try{navigator.vibrate&&navigator.vibrate([220,120,220])}catch(e){}
   try{const a=immAudio;if(!a)return;[0,.32].forEach((d,i)=>{const o=a.createOscillator(),g=a.createGain();o.type="sine";o.frequency.value=i?880:660;g.gain.setValueAtTime(0,a.currentTime+d);g.gain.linearRampToValueAtTime(.18,a.currentTime+d+.03);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+d+.9);o.connect(g).connect(a.destination);o.start(a.currentTime+d);o.stop(a.currentTime+d+1)})}catch(e){}}
@@ -4789,9 +4804,9 @@ const fxVoiced=q=>(q.cues||[]).some(c=>c.src);
 // Time spent in the experience, leaving out pauses
 const immSecs=x=>Math.max(0,((x.pausedAt||Date.now())-x.start-(x.pausedTotal||0))/1000);
 var immMusic=null;
-function fxMusic(on){try{const q=IMM&&fxProt(IMM);if(on&&q&&q.music&&IMM.music!==false){if(!immMusic){immMusic=new Audio(q.music);immMusic.loop=true;immMusic.volume=.55}immMusic.play().catch(()=>{})}else if(immMusic){immMusic.pause();if(on===null){immMusic=null}}}catch(e){}}
+function fxMusic(on){try{const q=IMM&&fxProt(IMM);if(on&&q&&q.music&&IMM.music!==false&&!(IMM.mus&&IMM.mus.on)){if(!immMusic){immMusic=new Audio(q.music);immMusic.loop=true;immMusic.volume=.55}immMusic.play().catch(()=>{})}else if(immMusic){immMusic.pause();if(on===null){immMusic=null}}}catch(e){}}
 function fxCue(c){if(!IMM)return;IMM.cap=c.text||"";const el=immEl&&immEl.querySelector("#fx-cap");if(el)el.textContent=IMM.cap;
-  if(c.src&&IMM.voice!==false){try{const a=new Audio(c.src);a.volume=1;a.play().catch(()=>{})}catch(e){}}}
+  if(c.src&&IMM.voice!==false){if(IMM.mus&&IMM.mus.on&&waPlay(c.src))return;try{const a=new Audio(c.src);a.volume=1;a.play().catch(()=>{})}catch(e){}}}
 function immOpen(item,g,o){if(IMM)return;o=o||{};const F=PACE[item]||INTERACT[item],R=((PREFS().fx||{})[oxCode(item)||item])||{};IMM={item,g,phase:"ready",target:R.t!=null?Number(R.t):F?F.mins:0,prot:R.p||"",watch:R.w!==false,voice:true,music:true,pausedAt:0,pausedTotal:0,cuei:0,cap:"",start:0,arm:false,from:o.from||"tab",dox:o.dox||"",before:Number(o.before)||0,hydAt:"",err:""};immMount()}
 // V4.1: before Start on any of the catalogue Choices they confirm 250 to 500 mL of water. It logs the time only, never the water tracker.
 const immCat=x=>!!oxCode(x.item);
@@ -4800,7 +4815,7 @@ const IMM_READY=[["yes","Yes, I'm ready"],["notyet","Not yet"],["worse","I feel 
 const IMM_READY_NOTE={yes:"Good. Take that into whatever's next.",notyet:"That's fine. Try another Choice that suits you, or leave it there for now.",worse:"Thanks for being honest. Stop here & keep things gentle. Next time, try something different."};
 // A timer that was running when the app closed carries on when it opens again
 function immResume(){if(IMM||!DATA||DATA.me.role!=="client")return;let v=null;try{v=JSON.parse(localStorage.getItem(immKey())||"null")}catch(e){}
-  if(!v||!v.item||!v.start)return;S.tab=v.dox?"today":"subconscious";IMM={item:v.item,g:v.g,phase:"run",target:Number(v.target)||0,start:v.start,arm:false,hit:false,from:v.from||"tab",dox:v.dox||"",before:Number(v.before)||0,hydAt:v.hydAt||"",prot:v.prot||"",voice:v.voice!==false,music:v.music!==false,pausedAt:Number(v.pausedAt)||0,pausedTotal:Number(v.pausedTotal)||0,cap:""};
+  if(!v||!v.item||!v.start)return;S.tab=v.dox?"today":"subconscious";IMM={item:v.item,g:v.g,phase:"run",target:Number(v.target)||0,start:v.start,arm:false,hit:false,from:v.from||"tab",dox:v.dox||"",before:Number(v.before)||0,hydAt:v.hydAt||"",prot:v.prot||"",voice:v.voice!==false,music:v.music!==false,pausedAt:Number(v.pausedAt)||0,pausedTotal:Number(v.pausedTotal)||0,cap:"",...(v.mus&&typeof v.mus==="object"?{mus:{on:!!v.mus.on,none:!!v.mus.none}}:{})};
   const sec0=immSecs(IMM);IMM.cuei=(fxProt(IMM).cues||[]).filter(c=>fxCueAt(c,IMM)<=sec0).length;
   if(sec0>=IMM_MAX){immMount();immEnd(true);return}
   IMM.hit=IMM.target>0&&sec0>=IMM.target*60;immMount();immRun()}
@@ -4810,7 +4825,7 @@ function immMount(){
   immEl.className="imm st-"+(IMM.g||"down");immEl.setAttribute("aria-label",IMM.item);
   immEl.innerHTML=`<div class="imm-bg"><span class="dbg-wash"></span><span class="imm-blob b1"></span><span class="imm-blob b2"></span><span class="imm-blob b3"></span></div><div class="imm-in" id="imm-in"></div>`;
   document.body.classList.add("imm-on");immDraw();requestAnimationFrame(()=>requestAnimationFrame(()=>immEl&&immEl.classList.add("in")))}
-function immUnmount(){fxMusic(null);clearInterval(immTick);immTick=null;immWake(false);const el=immEl;immEl=null;IMM=null;document.body.classList.remove("imm-on");if(!el)return;el.classList.add("out");el.classList.remove("in");setTimeout(()=>el.remove(),320)}
+function immUnmount(){fxMusic(null);try{if(navigator.audioSession&&IMM&&IMM.mus&&IMM.mus.on)navigator.audioSession.type="auto"}catch(e){}clearInterval(immTick);immTick=null;immWake(false);const el=immEl;immEl=null;IMM=null;document.body.classList.remove("imm-on");if(!el)return;el.classList.add("out");el.classList.remove("in");setTimeout(()=>el.remove(),320)}
 function immDraw(){if(!IMM||!immEl)return;const st=OX_STATES[IMM.g]||OX_STATES.down,x=IMM,box=immEl.querySelector("#imm-in");immEl.classList.toggle("run",x.phase==="run");immEl.classList.toggle("fin",x.phase==="done");
   const top=`<div class="imm-top"><button class="imm-x" data-imm="${x.phase==="run"?"cancel":"close"}" aria-label="${x.phase==="run"?"Stop without logging":"Close"}">×</button><span class="imm-pill">${oxyArrow(x.g)} ${esc(st.name)}</span></div>`;
   const head=`<div class="imm-head"><span class="eyebrow">Be in this moment</span><h1 class="imm-title">${esc(x.item)}</h1><p class="imm-tag">${esc(st.tag)}</p></div>`;
@@ -4827,6 +4842,7 @@ function immDraw(){if(!IMM||!immEl)return;const st=OX_STATES[IMM.g]||OX_STATES.d
     <div class="fx-sec"><span class="fx-lbl">Select duration</span><div class="fx-durs">${[...mins,0].map(m=>`<button class="chip" data-immt="${m}" aria-pressed="${x.target===m}">${m?m+" min":"No limit"}</button>`).join("")}</div></div>
     ${full?`<div class="fx-sec"><div class="fx-row"><span class="fx-ic" aria-hidden="true">▶</span><span><b>Intro video</b><small>1 to 2 min: the purpose, method & how to prepare</small></span>${q.video?`<button class="fx-tg" data-imm="watch" aria-pressed="${x.watch!==false}">${x.watch!==false?"Watch first":"Skip it"}</button>`:soon}</div>
       <div class="fx-row"><span class="fx-ic" aria-hidden="true">🎧</span><span><b>Guided experience</b><small>Timed voice cues & music${hasVoice?"":", with the on-screen guide for now"}</small></span>${hasVoice?`<span class="fx-on">Ready</span>`:soon}</div></div>`:""}
+    ${x.g==="down"?musStepHtml("down","data-imm","imm-musin",x.mus):""}
     <button class="imm-go" data-imm="start">${full?"Start experience":"Start"}</button>
     <p class="imm-note"><b>One thing at a time,</b> with full focused attention. Up to 90 minutes.</p>
     <button class="link" data-imm="quick">Already done it? Log it without the timer</button>`;
@@ -4886,11 +4902,12 @@ function immEnd(auto){if(!IMM)return;fxMusic(null);const end=auto?IMM.start+IMM_
   clearInterval(immTick);immTick=null;immWake(false);
   edit("oxygen",[...oxyOf(curCtx().log),immRec({id:nid,item:IMM.item,g:IMM.g,from:IMM.from||"tab",at,end:en,secs})]);
   Object.assign(IMM,{phase:"done",nid,secs,at,end:en,auto:!!auto});immSave();immDraw()}
-function immRec(o){const x=IMM||{};if(x.dox)o.ret=String(x.dox).split(":")[0];if(x.hydAt)o.water_at=x.hydAt;if(x.before)o.before=x.before;return o}
+function immRec(o){const x=IMM||{};if(x.dox)o.ret=String(x.dox).split(":")[0];if(x.mus&&x.mus.on)o.music="own";if(x.hydAt)o.water_at=x.hydAt;if(x.before)o.before=x.before;return o}
 function immPatch(k,v){const x=IMM;if(!x||!x.nid)return;x[k]=v;if(immEl)immEl.classList.add("settled");edit("oxygen",oxyOf(curCtx().log).map(o=>o.id===x.nid?{...o,[k]:v}:o));immDraw()}
 function immClick(e){const b=e.target.closest("[data-imm],[data-immt]");if(!b||!IMM)return;
   if(b.dataset.immt!=null){IMM.target=Number(b.dataset.immt)||0;return immDraw()}
   if(/^td(add|tick|next|later|del)$/.test(b.dataset.imm))return immTodo(b.dataset.imm,b.dataset.id);
+  if(/^mus/.test(b.dataset.imm)){IMM.mus=IMM.mus||{};musAct(b.dataset.imm,"down",IMM.mus,immEl.querySelector("#imm-musin"));if(b.dataset.imm==="musopen")return setTimeout(immDraw,80);return immDraw()}
   const fa=b.dataset.imm;
   if(fa==="prot"){IMM.prot=b.dataset.v;const m=fxProt(IMM).mins||[];if(IMM.target&&m.length&&!m.includes(IMM.target))IMM.target=m[0];return immDraw()}
   if(fa==="watch"){IMM.watch=IMM.watch===false;return immDraw()}
@@ -7128,6 +7145,36 @@ function mlxImmDone(kind,e){S.tab="today";
   if(kind.startsWith("mlxwalk:")){const eid=kind.slice(8);if(eid)mlxSetWalk(eid,{at:e.at,secs:e.secs||0,oid:e.id});const n=S.mlx&&S.mlx.eid===eid?S.mlx.n:0;
     if(n)return mlxClose(`Meal ${n} logged · walked ${e.secs?durTxt(e.secs):""}`.trim());toast("Walk logged"+(e.secs?" · "+durTxt(e.secs):""));return render()}
   render()}
+/* ---------- Your own music (Ellis, 23 Dec) ----------
+   Before a Turn It Down Choice & a to-do block: put on your own music. It plays in their own music app; the app's
+   own sounds use Web Audio, which iPhone mixes over other apps' music instead of stopping it. A web app can't start,
+   stop or fade their music itself. One saved playlist link per context (prefs.music.down / .focus). */
+const MUS={down:{h:"Your wind-down music",s:"Slow & calm, or none at all. Start it, then come back & tap Start.",open:"Open my wind-down playlist"},
+  focus:{h:"Your focus music",s:"Something steady that keeps you locked in, or none at all. Start it, then come back & tap Start.",open:"Open my focus playlist"}};
+const MUS_APPS=[["Spotify","spotify:",""],["Apple Music","music://",""],["YouTube Music","https://music.youtube.com/","_blank"]];
+const musLink=k=>String((PREFS().music||{})[k]||"");
+const musOk=u=>/^https:\/\/[^\s"'<>]{4,500}$/.test(u);
+const musHost=u=>{try{return new URL(u).hostname.replace(/^(www|open)\./,"")}catch(e){return ""}};
+// at: the attribute the actions use ("data-imm" in the Choice player, "data-tdx" in the to-do block); st: this session's {on, none, edit}
+function musStepHtml(k,at,inId,st){const L=musLink(k),M=MUS[k];st=st||{};
+  if(st.none)return `<div class="mus off"><span class="mus-ic" aria-hidden="true">🎵</span><span class="mus-t"><b>No music this time</b></span><button class="link" ${at}="musback">Change</button></div>`;
+  const edit=st.edit||!L;
+  return `<div class="mus${st.on?" on":""}"><div class="mus-h"><span class="mus-ic" aria-hidden="true">🎵</span><span class="mus-t"><b>${M.h}</b><small>${M.s}</small></span></div>
+    ${L&&!st.edit?`<a class="mus-go" href="${esc(L)}" target="_blank" rel="noopener" ${at}="musopen"><b>${st.on?TICK+" Playing. Open it again":"▶ "+M.open}</b><small>${esc(musHost(L))}</small></a>`:""}
+    ${edit?`${st.on?`<p class="mus-ok">${TICK} Your music's on.</p>`:""}<div class="mus-apps"><span>Open your music app:</span>${MUS_APPS.map(([n,u,t])=>`<a class="chip" href="${u}"${t?` target="${t}" rel="noopener"`:""} ${at}="musopen">${n}</a>`).join("")}</div>
+      <div class="mus-add"><input class="input" id="${inId}" type="url" inputmode="url" maxlength="500" placeholder="Or paste a playlist link" value="${esc(st.edit&&L?L:"")}" autocomplete="off" aria-label="Playlist link"><button class="btn" ${at}="musset">Save</button></div>`:""}
+    <div class="mus-foot">${L&&!st.edit?`<button class="link" ${at}="musedit">Change playlist</button>`:L&&st.edit?`<button class="link" ${at}="musdone">Cancel</button>`:""}<button class="link" ${at}="musnone">No music today</button></div></div>`}
+// The music actions, shared: returns true when it handled a, after updating st (the session's music state)
+function musAct(a,k,st,inp){
+  if(a==="musopen"){st.on=true;st.none=false;try{if(navigator.audioSession)navigator.audioSession.type="ambient"}catch(e){}return true}
+  if(a==="musnone"){st.none=true;st.on=false;st.edit=false;return true}
+  if(a==="musback"){st.none=false;return true}
+  if(a==="musedit"){st.edit=true;return true}
+  if(a==="musdone"){st.edit=false;return true}
+  if(a==="musset"){const v=(inp&&inp.value||"").trim();if(!musOk(v)){toast("Paste a link that starts with https://");return true}setPrefs(pr=>{pr.music={...(pr.music||{}),[k]:v}});st.edit=false;toast("Playlist saved");return true}
+  return false}
+// Their own music is on: a voice cue plays through Web Audio, so it mixes over their music instead of stopping it
+function waPlay(src){const a=immAudio;if(!a)return false;try{fetch(src).then(r=>r.arrayBuffer()).then(b=>a.decodeAudioData(b)).then(buf=>{const s=a.createBufferSource();s.buffer=buf;s.connect(a.destination);s.start()}).catch(()=>{});return true}catch(e){return false}}
 /* ---------- To-do block (Ellis, 23 Dec): on The Reset once the day is open, above the meals ----------
    Like a meal, they open it when they want: check your state (off 5, the Choices come up first) → see the
    whole to-do list & tick what you'll do in the next 90 minutes → 90 minutes locked in, ticking tasks off → done.
@@ -7166,7 +7213,8 @@ function tdxView(){const x=curCtx(),l=x.log,T=S.tdx;if(!T){S.tdxOpen=false;retur
   else if(T.stage==="pick"){const open=tdxSort(L.filter(t=>!t.done)),dn=L.filter(t=>t.done).length,n=T.pick.filter(id=>open.some(t=>t.id===id)).length;
     title="Your to-do list.";sub="Tick what you'll do in the next 90 minutes.";
     body=`${open.length?`<div class="tdx-list">${open.map(t=>tdxRow(t,"pick",T.pick.includes(t.id))).join("")}</div>`:`<p class="dox-note">Your list is empty. Add what you'll do in this block.</p>`}
-      ${tdxAdd("Add a task, e.g. Work block 1")}${dn?`<p class="dox-note">${dn} done today already.</p>`:""}`;
+      ${tdxAdd("Add a task, e.g. Work block 1")}${dn?`<p class="dox-note">${dn} done today already.</p>`:""}
+      ${musStepHtml("focus","data-tdx","tdx-musin",T.mus)}`;
     foot=`<button class="dox-go" data-tdx="go">${n?`Start 90 minutes · ${n} task${n>1?"s":""}`:"Start 90 minutes"}</button><button class="link mlx-back" data-tdx="back">‹ Back: rate again</button>`}
   else if(T.stage==="run"){const left=tdxLeft(T),mine=T.pick.map(id=>L.find(t=>t.id===id)).filter(Boolean),nd=mine.filter(t=>t.done).length,all=mine.length&&nd===mine.length;
     cue="";kick="To-do block · Locked in";title="Locked in.";sub="Just these tasks. Tick each one as you finish it.";
@@ -7194,6 +7242,7 @@ function tdxClick(b){const a=b.dataset.tdx,x=curCtx(),l=x.log;S.tdxErr="";
   if(a==="downgo"){T.notyet=false;S.oxyFace=null;tdxSave();return immOpen(b.dataset.v,b.dataset.g||"down",{from:"todo",dox:"tdxdown",before:T.zone})}
   if(a==="topick"){T.stage="pick";T.ready=nowHHMM();T.notyet=false;tdxSave();window.scrollTo(0,0);return render()}
   if(a==="back"){T.stage="state";tdxSave();window.scrollTo(0,0);return render()}
+  if(/^mus/.test(a)){T.mus=T.mus||{};musAct(a,"focus",T.mus,root.querySelector("#tdx-musin"));tdxSave();if(a==="musopen")return setTimeout(render,80);return render()}
   if(a==="pick"){const id=b.dataset.id;T.pick=T.pick.includes(id)?T.pick.filter(z=>z!==id):[...T.pick,id];tdxSave();return render()}
   if(a==="add"){const inp=root.querySelector("#tdx-in"),v=inp&&inp.value.trim();if(!v){toast("Type a task first");if(inp)inp.focus();return}
     const id=uid(),t=v.slice(0,200);edit("todos",[...todosOf(l,"todos"),{id,t,done:""}]);T.pick=[...T.pick,id];
@@ -7201,7 +7250,7 @@ function tdxClick(b){const a=b.dataset.tdx,x=curCtx(),l=x.log;S.tdxErr="";
     tdxSave();render();const n=root.querySelector("#tdx-in");if(n)n.focus();return}
   if(a==="go"){const L=todosOf(l,"todos"),pk=T.pick.filter(id=>L.some(t=>t.id===id&&!t.done));if(!pk.length){S.tdxErr="Tick at least one task you'll do in the next 90 minutes";return render()}
     Object.assign(T,{pick:pk,stage:"run",start:Date.now(),bid:uid()});
-    edit("work_blocks",[...blocksOf(l),{id:T.bid,at:nowHHMM(),state:T.zone||null,tasks:pk.map(id=>({id,t:(L.find(t=>t.id===id)||{}).t||""})),done:[],end:"",mins:0}]);
+    edit("work_blocks",[...blocksOf(l),{id:T.bid,at:nowHHMM(),state:T.zone||null,tasks:pk.map(id=>({id,t:(L.find(t=>t.id===id)||{}).t||""})),done:[],end:"",mins:0,...(T.mus&&T.mus.on?{music:"own"}:T.mus&&T.mus.none?{music:"none"}:{})}]);
     tdxSave();window.scrollTo(0,0);return render()}
   if(a==="tick"){const id=b.dataset.id;edit("todos",todosOf(l,"todos").map(t=>t.id===id?{...t,done:t.done?"":nowHHMM()}:t));tdxSave();return render()}
   if(a==="finish")return tdxFinish(false);
@@ -7354,7 +7403,7 @@ root.addEventListener("toggle",e=>{const d=e.target;if(d.matches&&d.matches("[da
   if(!d.matches||!d.matches("[data-promo-box]"))return;S.promoOpen=d.open;
   const P=S.promo||(S.promo={});if(d.open&&!P.autoLoaded&&!P.coupons&&!P.loading){P.autoLoaded=true;promoLoad()}},true);
 root.addEventListener("click",e=>{
-  const b=e.target.closest("button,[data-client],[data-member]");if(!b)return;
+  const b=e.target.closest("button,[data-client],[data-member],a[data-tdx]");if(!b)return;
   for(const t in timers)clearTimeout(timers[t]); // a tap means typing is finished; its value was saved on change
   const act=b.dataset.act;
   if(b.dataset.sp){const a=b.dataset.sp;if(a==="resclose"){S.spRes=null;render();window.scrollTo(0,0);return}if(a==="res"){S.spRes=b.dataset.slot;S.tab="today";render();window.scrollTo(0,0);return}if(S.sp)return spClick(b)}
