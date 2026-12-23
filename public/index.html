@@ -2368,6 +2368,9 @@ select.input{appearance:auto}
 .mus-foot{display:flex;gap:16px;flex-wrap:wrap}
 .mus-ok{margin:0;font-weight:700;font-size:14px;display:flex;gap:6px;align-items:center}
 #imm .mus{margin:4px 0 12px}
+.mus-go.ellis{background:var(--lime);color:var(--ink);border:2px solid var(--ink)}.mus-go.ellis small{color:var(--ink);opacity:.7}
+.mus-ellis{display:inline-block;margin-top:6px;font-weight:700;font-size:13px;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.mus-ellis.sm{margin-top:0}
 </style>
 </head>
 <body>
@@ -2612,7 +2615,8 @@ const MUSIC={
   down:["Your wind-down soundtrack","Slow, calm music, or none at all."],
   train:["Your workout soundtrack","Switch your music as you start your set up: Whatever drives you. Then switch it again when you close the workout."]
 };
-const musicCue=k=>MUSIC[k]?`<div class="music-cue"><span aria-hidden="true">🎵</span><span><b>${esc(MUSIC[k][0])}</b>${esc(MUSIC[k][1])}</span></div>`:"";
+const MUSIC_ELLIS={up:"up",train:"up",down:"down",centre:"focus"};
+const musicCue=k=>{if(!MUSIC[k])return "";const e=MUSIC_ELLIS[k];return `<div class="music-cue"><span aria-hidden="true">🎵</span><span><b>${esc(MUSIC[k][0])}</b>${esc(MUSIC[k][1])}${e?`<a class="mus-ellis" href="${esc(ELLIS_MUSIC[e])}" target="_blank" rel="noopener">▶ ${MUS_ELLIS[e]}</a>`:""}</span></div>`};
 // Oxygen (Ellis, 23/11): a library of real-world sensory experiences, by the state they take you into
 // Conscious Choices V4.1: 41 stable codes, 6 Up / 9 Control / 26 Down. D22 & D23 are on hold, so not shown.
 // Interval training & Inspirational video content are hidden; Hyrox & CrossFit are one Choice (U04); Walking brainstorm is now Focused walking (C07).
@@ -4842,7 +4846,7 @@ function immDraw(){if(!IMM||!immEl)return;const st=OX_STATES[IMM.g]||OX_STATES.d
     <div class="fx-sec"><span class="fx-lbl">Select duration</span><div class="fx-durs">${[...mins,0].map(m=>`<button class="chip" data-immt="${m}" aria-pressed="${x.target===m}">${m?m+" min":"No limit"}</button>`).join("")}</div></div>
     ${full?`<div class="fx-sec"><div class="fx-row"><span class="fx-ic" aria-hidden="true">▶</span><span><b>Intro video</b><small>1 to 2 min: the purpose, method & how to prepare</small></span>${q.video?`<button class="fx-tg" data-imm="watch" aria-pressed="${x.watch!==false}">${x.watch!==false?"Watch first":"Skip it"}</button>`:soon}</div>
       <div class="fx-row"><span class="fx-ic" aria-hidden="true">🎧</span><span><b>Guided experience</b><small>Timed voice cues & music${hasVoice?"":", with the on-screen guide for now"}</small></span>${hasVoice?`<span class="fx-on">Ready</span>`:soon}</div></div>`:""}
-    ${x.g==="down"?musStepHtml("down","data-imm","imm-musin",x.mus):""}
+    ${x.g==="down"||x.g==="up"?musStepHtml(x.g,"data-imm","imm-musin",x.mus):""}
     <button class="imm-go" data-imm="start">${full?"Start experience":"Start"}</button>
     <p class="imm-note"><b>One thing at a time,</b> with full focused attention. Up to 90 minutes.</p>
     <button class="link" data-imm="quick">Already done it? Log it without the timer</button>`;
@@ -4907,7 +4911,7 @@ function immPatch(k,v){const x=IMM;if(!x||!x.nid)return;x[k]=v;if(immEl)immEl.cl
 function immClick(e){const b=e.target.closest("[data-imm],[data-immt]");if(!b||!IMM)return;
   if(b.dataset.immt!=null){IMM.target=Number(b.dataset.immt)||0;return immDraw()}
   if(/^td(add|tick|next|later|del)$/.test(b.dataset.imm))return immTodo(b.dataset.imm,b.dataset.id);
-  if(/^mus/.test(b.dataset.imm)){IMM.mus=IMM.mus||{};musAct(b.dataset.imm,"down",IMM.mus,immEl.querySelector("#imm-musin"));if(b.dataset.imm==="musopen")return setTimeout(immDraw,80);return immDraw()}
+  if(/^mus/.test(b.dataset.imm)){IMM.mus=IMM.mus||{};musAct(b.dataset.imm,IMM.g==="up"?"up":"down",IMM.mus,immEl.querySelector("#imm-musin"));if(b.dataset.imm==="musopen")return setTimeout(immDraw,80);return immDraw()}
   const fa=b.dataset.imm;
   if(fa==="prot"){IMM.prot=b.dataset.v;const m=fxProt(IMM).mins||[];if(IMM.target&&m.length&&!m.includes(IMM.target))IMM.target=m[0];return immDraw()}
   if(fa==="watch"){IMM.watch=IMM.watch===false;return immDraw()}
@@ -7149,7 +7153,14 @@ function mlxImmDone(kind,e){S.tab="today";
    Before a Turn It Down Choice & a to-do block: put on your own music. It plays in their own music app; the app's
    own sounds use Web Audio, which iPhone mixes over other apps' music instead of stopping it. A web app can't start,
    stop or fade their music itself. One saved playlist link per context (prefs.music.down / .focus). */
+// Ellis's recommended playlists (23 Dec), offered wherever that kind of music fits
+const ELLIS_MUSIC={
+  focus:"https://music.youtube.com/playlist?list=PLKiTm-Xj8rOA&si=sBtNmLXR6xoaEMje&drli=1",
+  up:"https://music.youtube.com/playlist?list=PLQo6LOsKO0fg&si=Qq70P-3gbHAFnTh5&drli=1",
+  down:"https://music.youtube.com/playlist?list=PLV4SZE4Wg5kQ&si=SOmixUgGrUXdTVD7&drli=1"};
+const MUS_ELLIS={focus:"Ellis's to-do playlist",up:"Ellis's Turn It Up playlist",down:"Ellis's Turn It Down playlist"};
 const MUS={down:{h:"Your wind-down music",s:"Slow & calm, or none at all. Start it, then come back & tap Start.",open:"Open my wind-down playlist"},
+  up:{h:"Your Turn It Up music",s:"Something that lifts you & gets your heart rate up. Start it, then come back & tap Start.",open:"Open my Turn It Up playlist"},
   focus:{h:"Your focus music",s:"Something steady that keeps you locked in, or none at all. Start it, then come back & tap Start.",open:"Open my focus playlist"}};
 const MUS_APPS=[["Spotify","spotify:",""],["Apple Music","music://",""],["YouTube Music","https://music.youtube.com/","_blank"]];
 const musLink=k=>String((PREFS().music||{})[k]||"");
@@ -7161,7 +7172,8 @@ function musStepHtml(k,at,inId,st){const L=musLink(k),M=MUS[k];st=st||{};
   const edit=st.edit||!L;
   return `<div class="mus${st.on?" on":""}"><div class="mus-h"><span class="mus-ic" aria-hidden="true">🎵</span><span class="mus-t"><b>${M.h}</b><small>${M.s}</small></span></div>
     ${L&&!st.edit?`<a class="mus-go" href="${esc(L)}" target="_blank" rel="noopener" ${at}="musopen"><b>${st.on?TICK+" Playing. Open it again":"▶ "+M.open}</b><small>${esc(musHost(L))}</small></a>`:""}
-    ${edit?`${st.on?`<p class="mus-ok">${TICK} Your music's on.</p>`:""}<div class="mus-apps"><span>Open your music app:</span>${MUS_APPS.map(([n,u,t])=>`<a class="chip" href="${u}"${t?` target="${t}" rel="noopener"`:""} ${at}="musopen">${n}</a>`).join("")}</div>
+    ${ELLIS_MUSIC[k]&&!st.edit&&ELLIS_MUSIC[k]!==L?(L?`<a class="mus-ellis sm" href="${esc(ELLIS_MUSIC[k])}" target="_blank" rel="noopener" ${at}="musopen">Or ▶ ${MUS_ELLIS[k]}</a>`:`<a class="mus-go ellis" href="${esc(ELLIS_MUSIC[k])}" target="_blank" rel="noopener" ${at}="musopen"><b>${st.on?TICK+" Playing. Open it again":"▶ "+MUS_ELLIS[k]}</b><small>Recommended by Ellis · YouTube Music</small></a>`):""}
+    ${edit?`${st.on?`<p class="mus-ok">${TICK} Your music's on.</p>`:""}<div class="mus-apps"><span>${ELLIS_MUSIC[k]&&!L?"Or open your own music app:":"Open your music app:"}</span>${MUS_APPS.map(([n,u,t])=>`<a class="chip" href="${u}"${t?` target="${t}" rel="noopener"`:""} ${at}="musopen">${n}</a>`).join("")}</div>
       <div class="mus-add"><input class="input" id="${inId}" type="url" inputmode="url" maxlength="500" placeholder="Or paste a playlist link" value="${esc(st.edit&&L?L:"")}" autocomplete="off" aria-label="Playlist link"><button class="btn" ${at}="musset">Save</button></div>`:""}
     <div class="mus-foot">${L&&!st.edit?`<button class="link" ${at}="musedit">Change playlist</button>`:L&&st.edit?`<button class="link" ${at}="musdone">Cancel</button>`:""}<button class="link" ${at}="musnone">No music today</button></div></div>`}
 // The music actions, shared: returns true when it handled a, after updating st (the session's music state)
