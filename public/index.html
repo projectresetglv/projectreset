@@ -2567,7 +2567,7 @@ const FOOD_CATS=[
   {k:"ecarbs",name:"Carbs",from:99,role:"evepost",items:["White potato","Sweet potato","Gluten free oats","Rice","Gluten free sourdough bread","Couscous","Sourdough bread","Rice cakes"]},
   {k:"pcarbs",name:"Pre and post workout only carbs",from:99,role:"pre",items:["Cream of rice","Marzipan","Natural fruit juice","100% fruit jam","Condensed milk","100% fruit juices","Isotonic"]},
   {k:"fruit",name:"Fruit",from:1,items:["Dried fruit","Berries","Oranges","Kiwi","Banana","Grapes","Pineapple","Melon","Grapefruit","Pomegranate","Apples","Pears"]},
-  {k:"veg",name:"Veg",from:1,items:["Spinach","Mushrooms","Green beans","Carrots","Onions","Fermented veg","Asparagus","Broccoli","Kale","Tomatoes","Peppers","Beetroot"]},
+  {k:"veg",name:"Veg",from:1,items:["Spinach","Mushrooms","Green beans","Carrots","Onions","Fermented veg","Asparagus","Broccoli","Kale","Tomatoes","Peppers","Beetroot","Pickles"]},
   // Other (Ellis's Food tab, 23 Dec): any time of day. Not a carb, a fat or a veg, so no meal rules apply & it doesn't count towards fruit & veg
   {k:"other",name:"Other",from:1,items:["100% pure honey","100% pure maple syrup","Broth","Soup","Mustard","Vinegar","Cocoa powder","Pesto"]},
   {k:"carbs",name:"Carbs",from:99,legacy:true,items:[]}
@@ -5159,7 +5159,7 @@ const FOOD_EMOJI={"Chicken":"🍗","Beef":"🥩","Oily fish":"🐟","White fish"
   "White potato":"🥔","Sweet potato":"🍠","Gluten free oats":"🌾","Rice":"🍚","Gluten free sourdough bread":"🍞","Couscous":"🍲","Sourdough bread":"🍞","Rice cakes":"🍘",
   "Cream of rice":"🥣","Marzipan":"🍬","100% pure maple syrup":"🍁","Natural fruit juice":"🧃","100% pure honey":"🍯","100% fruit jam":"🍓","Condensed milk":"🥛","100% fruit juices":"🧃","Isotonic":"🥤",
   "Dried fruit":"🍑","Berries":"🍓","Oranges":"🍊","Kiwi":"🥝","Banana":"🍌","Grapes":"🍇","Pineapple":"🍍","Melon":"🍈","Grapefruit":"🍊","Pomegranate":"🍒","Apples":"🍎","Pears":"🍐",
-  "Spinach":"🥬","Mushrooms":"🍄","Green beans":"🥒","Carrots":"🥕","Onions":"🧅","Fermented veg":"🥗","Asparagus":"🌱","Broccoli":"🥦","Kale":"🥬","Broth":"🍵","Soup":"🍲","Tomatoes":"🍅","Peppers":"🫑","Beetroot":"🥗","Mustard":"🟡","Vinegar":"🍶","Cocoa powder":"🍫","Pesto":"🌿"};
+  "Spinach":"🥬","Mushrooms":"🍄","Green beans":"🥒","Carrots":"🥕","Onions":"🧅","Fermented veg":"🥗","Asparagus":"🌱","Broccoli":"🥦","Kale":"🥬","Broth":"🍵","Soup":"🍲","Tomatoes":"🍅","Peppers":"🫑","Beetroot":"🥗","Pickles":"🥒","Mustard":"🟡","Vinegar":"🍶","Cocoa powder":"🍫","Pesto":"🌿"};
 const emOf=n=>FOOD_EMOJI[FOOD_ALIAS[n]||n]||"🍽️";
 const MB_G=[["protein","Protein","In every meal"],["ecarbs","Carbs","Before & after training, & your final meal"],["pcarbs","Pre & post workout carbs","Only the meal before & after you train"],["fat","Fats","In meals without carbs"],["fruit","Fruit","Any time"],["veg","Veg","As much as you like"],["other","Other","Any time of day, in any meal"]];
 // Meals by others: other clients' saved meals, no names (same group: test with test, real with real)
