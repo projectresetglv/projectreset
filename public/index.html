@@ -2520,17 +2520,17 @@ function nsScale(v,attr,opts){opts=opts||{};v=Number(v)||0;const L=v?nsOf(v):nul
 // Not yet → any suitable Choice from Turn It Up, Control or Turn It Down, then rate again.
 // Before a meal (Ellis, 23 Dec): any number below 7 is fine to eat at. At 7 or above, Turn It Down Choices come up & they rate again first.
 const EAT_MAX=6,canEat=v=>Number(v)>0&&Number(v)<=EAT_MAX;
-// Before a to-do block the aim is 5: Complete Control. Below 5 suggests Turn It Up, above 5 Turn It Down; they can start anyway.
-const EAT_AIM=5;
+// Before a to-do block (Ellis, 23 Dec): 4 to 6 is ready to start. Below 4, do a Control Choice; above 6, a Control or Turn It Down Choice; then rate again.
+const canStart=v=>Number(v)>=4&&Number(v)<=6;
 // mode "start" is the same check before a 90-minute to-do block.
 function eatStateHtml(v,attr,keep,notyet,mode){if(mode!=="start")return canEat(v)?EAT_READY_Q+(notyet?preMealChoices(attr,keep):""):`<div class="dc-sug eat-off"><b>You're at ${v}. Bring it down first.</b><span>You can eat once you're below 7. Do something from Turn It Down, then rate again.</span></div>`+preMealChoices(attr,keep,"down");
-  if(v===EAT_AIM)return TDX_READY_Q+(notyet?preMealChoices(attr,keep):"");
-  const up=v<EAT_AIM;
-  return `<div class="dc-sug eat-off"><b>${up?"You're below 5.":"You're above 5."}</b><span>${up?`Before you start, bring yourself up to 5: in control. Start with Turn It Up.`:`Before you start, bring yourself down to 5: in control. Start with Turn It Down.`}</span></div>`+preMealChoices(attr,keep,up?"up":"down")}
+  if(canStart(v))return TDX_READY_Q+(notyet?preMealChoices(attr,keep):"");
+  const low=v<4;
+  return `<div class="dc-sug eat-off"><b>You're at ${v}. ${low?"Bring yourself up to between 4 & 6.":"Bring it down to between 4 & 6."}</b><span>Before you start, do a ${low?"Control":"Control or Turn It Down"} Choice, then rate again.</span></div>`+preMealChoices(attr,keep,low?"centre":"down",low?["centre"]:["centre","down"])}
 const TDX_READY_Q=`<div class="eat-ready"><b>Ready to lock in for 90 minutes?</b><span>Focused, present & clear on what's next. Only you can tell.</span></div>`;
 const EAT_READY_Q=`<div class="eat-ready"><b>Are you ready to eat with your full attention?</b><span>Settled, present & not rushing. Only you can tell.</span></div>`;
-function preMealChoices(attr,keep,sug){const cur=S.pmCat||sug||"down",G=OXYGEN.find(g=>g.g===cur)||OXYGEN[0];
-  return `<div class="pm-find"><span class="dox-lbl">Find a Conscious Choice</span><div class="pm-seg">${["up","centre","down"].map(k=>OXYGEN.find(g=>g.g===k)).filter(Boolean).map(g=>`<button class="chip" data-pmcat="${g.g}" aria-pressed="${g.g===cur}">${esc(g.name)}${g.g===sug?" ★":""}</button>`).join("")}</div>
+function preMealChoices(attr,keep,sug,only){const ks=only||["up","centre","down"],cur=ks.includes(S.pmCat)?S.pmCat:sug||"down",G=OXYGEN.find(g=>g.g===cur)||OXYGEN[0];
+  return `<div class="pm-find"><span class="dox-lbl">Find a Conscious Choice</span><div class="pm-seg">${ks.map(k=>OXYGEN.find(g=>g.g===k)).filter(Boolean).map(g=>`<button class="chip" data-pmcat="${g.g}" aria-pressed="${g.g===cur}">${esc(g.name)}${!only&&g.g===sug?" ★":""}</button>`).join("")}</div>
     ${oxCardRow(G,oxyOf(curCtx().log),it=>attr(it,G.g),keep+"-"+G.g)}<p class="dox-note">Once you've done one, you'll rate your state again.</p></div>`}
 function showSel(sel){setTimeout(()=>{const e=root.querySelector(sel);if(e)e.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"})},60)}
 function nsShowDown(){setTimeout(()=>{const e=root.querySelector(".dox .eat-lvl, .dox .dn-lbl");if(e)e.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"})},60)}
@@ -7225,10 +7225,10 @@ function tdxView(){const x=curCtx(),l=x.log,T=S.tdx;if(!T){S.tdxOpen=false;retur
   if(T.stage==="run"&&tdxLeft(T)<=0)setTimeout(()=>tdxFinish(true),0);
   const L=todosOf(l,"todos"),steps=["state","pick","run"],i=T.stage==="done"?3:Math.max(0,steps.indexOf(T.stage)),v=Number(T.zone)||0,fresh=!T.rerate||T.rated,anim=S.tdxLast!==T.stage;S.tdxLast=T.stage;
   let title="",sub="",body="",foot="",cue="📝",tint="centre",kick="To-do block · Step "+(Math.min(i,2)+1)+" of 3";
-  if(T.stage==="state"){cue="🧠";title="Check your state.";sub="Rate your state, 1 to 10. Before you lock in, you want to be at 5: in control, focused & present.";
+  if(T.stage==="state"){cue="🧠";title="Check your state.";sub="Rate your state, 1 to 10. Before you lock in, you want to be between 4 & 6: in control, focused & present.";
     body=`${T.rerate?`<div class="rerate-note">${TICK} ${esc(T.rerate)}. Now rate where you are again.</div>`:""}${doxZone(fresh?v:0,"tdxzone").replace(/data-dox=/g,"data-tdx=")}`;
     if(fresh&&v){body+=eatStateHtml(v,(it,g)=>`data-tdx="downgo" data-v="${esc(it)}" data-g="${g}"`,"tdx-pm",T.notyet,"start");
-      foot=v!==EAT_AIM?`<button class="link" data-tdx="topick">I'm ready to start anyway</button>`:`<button class="dox-go" data-tdx="topick">Yes, I'm ready</button>${T.notyet?"":`<button class="link" data-tdx="notyet">Not yet: find a Conscious Choice</button>`}`}}
+      foot=!canStart(v)?"":`<button class="dox-go" data-tdx="topick">Yes, I'm ready</button>${T.notyet?"":`<button class="link" data-tdx="notyet">Not yet: find a Conscious Choice</button>`}`}}
   else if(T.stage==="pick"){const open=tdxSort(L.filter(t=>!t.done)),dn=L.filter(t=>t.done).length,n=T.pick.filter(id=>open.some(t=>t.id===id)).length;
     title="Your to-do list.";sub="Tick what you'll do in the next 90 minutes.";
     body=`${open.length?`<div class="tdx-list">${open.map(t=>tdxRow(t,"pick",T.pick.includes(t.id))).join("")}</div>`:`<p class="dox-note">Your list is empty. Add what you'll do in this block.</p>`}
@@ -7256,7 +7256,7 @@ function tdxClick(b){const a=b.dataset.tdx,x=curCtx(),l=x.log;S.tdxErr="";
   if(a==="open")return tdxOpen();
   const T=S.tdx;if(!T)return render();
   if(a==="close"){S.tdxOpen=false;if(T.stage==="done"){S.tdx=null;tdxSave()}else toast(T.stage==="run"?"Your 90 minutes keep running. Come back any time":"Your place is saved. Carry on any time");window.scrollTo(0,0);return render()}
-  if(a==="tdxzone"){T.zone=Number(b.dataset.v);T.rated=true;T.notyet=false;S.pmCat=null;tdxSave();render();showSel(T.zone===EAT_AIM?".dox .eat-ready":".dox .eat-off");return}
+  if(a==="tdxzone"){T.zone=Number(b.dataset.v);T.rated=true;T.notyet=false;S.pmCat=null;tdxSave();render();showSel(canStart(T.zone)?".dox .eat-ready":".dox .eat-off");return}
   if(a==="notyet"){T.notyet=true;tdxSave();render();showSel(".dox .pm-find");return}
   if(a==="downgo"){T.notyet=false;S.oxyFace=null;tdxSave();return immOpen(b.dataset.v,b.dataset.g||"down",{from:"todo",dox:"tdxdown",before:T.zone})}
   if(a==="topick"){T.stage="pick";T.ready=nowHHMM();T.notyet=false;tdxSave();window.scrollTo(0,0);return render()}
