@@ -560,6 +560,10 @@ const RESERVE_DEFAULTS = { open: true, date: "2027-01-08", price: 12900, priceAf
 const RESERVE_HOUR = 9; // cards are charged at 9am UK time on the charge date
 const INVOICE_VERSION = "2024-10-28.acacia"; // the Stripe API version with scheduled invoice charging
 const gbp = p => "£" + ((Number(p) || 0) / 100).toFixed(2).replace(/\.00$/, "");
+async function testEmails(db, me) {
+  const r = await db.prepare("SELECT value FROM settings WHERE key = 'test_emails'").first();
+  try { return JSON.parse(r.value).join(", ") || me.email; } catch (e) { return me.email; }
+}
 // The dates in the "new start date" email. They've until two days before their card is charged to agree.
 async function datesFor(db, charge) {
   const launch = await getLaunch(db) || LAUNCH_DAY;
@@ -1767,19 +1771,26 @@ export async function onRequest(context) {
       const done = Object.fromEntries(((await db.prepare("SELECT session_id, MIN(agreed_at) AS at FROM agreements WHERE mode = 'buy' AND session_id IS NOT NULL GROUP BY session_id").all()).results || []).map(x => [x.session_id, x.at]));
       for (const x of r.results || []) if (!x.agree_code) { x.agree_code = randomId(); await db.prepare("UPDATE reservations SET agree_code = ? WHERE session_id = ? AND agree_code IS NULL").bind(x.agree_code, x.session_id).run(); }
       const list = (r.results || []).map(({ agree_code, ...x }) => ({ ...x, address: x.address ? JSON.parse(x.address) : null, agreed_at: done[x.session_id] || null, agree_link: `${origin}/agree?r=${agree_code}` }));
-      return json({ settings: s, now: { ...now, day: longDay(now.date) }, link: origin + "/reserve", list, email: { from: String(env.EMAIL_FROM || ""), test: me.email, ...await datesFor(db, s.date) } });
+      return json({ settings: s, now: { ...now, day: longDay(now.date) }, link: origin + "/reserve", list, email: { from: String(env.EMAIL_FROM || ""), test: await testEmails(db, me), ...await datesFor(db, s.date) } });
     }
     // Emails people who reserved before the new dates & terms: a test to Ellis, or one separate email each, only ever once
     if (path === "/reservations/email" && method === "POST") {
       const b = await readBody(request), s = await getReserve(db);
       const why = w => w.error || w.skipped || "the email service didn't take it";
       if (b.test) {
+        // Several addresses can get the test. They're remembered in the database for next time (never in the code, which is public)
+        const to = [...new Set(String(b.to || me.email).toLowerCase().split(/[\s,;]+/).filter(Boolean))], wrong = to.find(x => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x));
+        if (wrong) return err(400, `"${wrong}" isn't a full email address.`);
+        if (!to.length || to.length > 5) return err(400, "Add between 1 & 5 email addresses for the test.");
+        await db.prepare("INSERT INTO settings (key, value) VALUES ('test_emails', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").bind(JSON.stringify(to)).run();
         const d = await datesFor(db, s.date), link = `${origin}/agree?r=test`;
         for (const m of [datesMovedEmail(origin, { name: me.name, link, ...d }), datesMovedEmail(origin, { name: me.name, gift: { to: "Sam" }, link, ...d })]) {
-          const w = await sendEmail(env, me.email, { ...m, subject: "[Test] " + m.subject });
-          if (!w.ok) return err(502, "The test didn't send: " + why(w));
+          for (const x of to) {
+            const w = await sendEmail(env, x, { ...m, subject: "[Test] " + m.subject });
+            if (!w.ok) return err(502, `The test to ${x} didn't send: ` + why(w));
+          }
         }
-        return json({ ok: true, to: me.email });
+        return json({ ok: true, to: to.join(" & ") });
       }
       const people = Array.isArray(b.people) ? b.people.slice(0, 200) : [];
       if (!people.length) return err(400, "Tick at least one person.");

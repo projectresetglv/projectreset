@@ -6303,7 +6303,8 @@ function rvEmailBox(d,list){
   return `<details class="rv-set" id="rvMail"${S.rvMailOpen?" open":""} data-rv-mail><summary>Email the new dates &amp; terms${due.length?` (${due.length} to send)`:""}</summary>
     <p class="muted" style="font-size:13px;margin:0 0 8px">Each person gets their own email with their name &amp; private link, from ${esc(e.from.replace(/^.*<|>.*$/g,""))}. It says:</p>
     <p style="font-size:14px;margin:0 0 10px">Payment: <b>${esc(e.pay)}</b><br>Assessments open: <b>${esc(e.onboard)}</b><br>Day 1: <b>${esc(e.day1)}</b><br>Agree by: <b>${esc(e.by)}</b></p>
-    <div style="margin:0 0 12px"><button class="btn" type="button" data-act="rvm-test">Send a test to ${esc(e.test)}</button></div>
+    <label class="field" for="rvm-test-to" style="margin:0 0 8px">Send a test to<input class="input" type="text" inputmode="email" autocapitalize="off" id="rvm-test-to" value="${esc(S.rvmTest??e.test)}"><small class="muted">For more than one address, put a comma between them. They're remembered for next time.</small></label>
+    <div style="margin:0 0 12px"><button class="btn" type="button" data-act="rvm-test">Send test</button></div>
     ${due.length?`<div class="inv-list">${due.map(x=>`<div class="rv"><span style="flex:1;min-width:0"><label class="confirm-line"><input type="checkbox" data-rvm="${esc(x.session_id)}"${(M(x).on??!x.gift)?" checked":""}> ${esc(x.name)}${x.gift?` <span class="pill warn">Gift${x.gift_to?" for "+esc(x.gift_to):""}</span>`:""}</label><input class="input" type="email" data-rvm-to="${esc(x.session_id)}" value="${esc(M(x).to??x.email)}" aria-label="Email address for ${esc(x.name)}" style="margin-top:6px">${x.gift?`<small style="display:block;color:var(--warn)">Check this is ${esc(x.name.split(" ")[0])}'s own address before you tick them, so the gift stays a surprise.</small>`:""}</span></div>`).join("")}</div>
     <button class="btn primary" type="button" data-act="rvm-send" style="margin-top:12px">Send to the people ticked</button>`:`<p class="ok" style="font-size:14px;margin:0">${TICK} Everyone's been emailed.</p>`}</details>`}
 function reservationsCard(){
@@ -7482,7 +7483,7 @@ root.addEventListener("click",e=>{
   if(b.dataset.cmview){S.cmView=b.dataset.cmview;if(S.cmView==="board"){bdSeen();S.bdErr="";bdLoad()}return render()}
   if(b.dataset.bd)return bdClick2(b);
   if(act==="rv-dl")return downloadText("project-reset-reservations.csv",rvCSV((S.rv&&S.rv.list)||[]));
-  if(act==="rvm-test"){b.disabled=true;api("/reservations/email",{method:"POST",body:{test:true}}).then(r=>toast("Test sent to "+r.to)).catch(x=>toast(x.message)).finally(()=>{b.disabled=false});return}
+  if(act==="rvm-test"){b.disabled=true;api("/reservations/email",{method:"POST",body:{test:true,to:(root.querySelector("#rvm-test-to")||{}).value||""}}).then(r=>toast("Test sent to "+r.to)).catch(x=>toast(x.message)).finally(()=>{b.disabled=false});return}
   if(act==="rvm-send"){const people=[...root.querySelectorAll("[data-rvm]:checked")].map(c=>({id:c.dataset.rvm,email:(root.querySelector(`[data-rvm-to="${CSS.escape(c.dataset.rvm)}"]`)||{}).value||""}));
     if(!people.length)return toast("Tick at least one person");
     if(!b.dataset.sure){b.dataset.sure="1";b.textContent=`Send ${people.length} email${people.length===1?"":"s"} now? Press again to confirm`;setTimeout(()=>{delete b.dataset.sure;b.textContent="Send to the people ticked"},6000);return}
@@ -7788,6 +7789,7 @@ root.addEventListener("click",e=>{
 root.addEventListener("keydown",e=>{if(e.target.id==="mpInput"&&e.key==="Enter"){e.preventDefault();const bt=root.querySelector("[data-mpadd]");if(bt)bt.click();return}if(e.target.id==="tmrInput"&&e.key==="Enter"){e.preventDefault();const bt=root.querySelector("[data-tadd]");if(bt)bt.click();return}const tr=e.target.closest("tr[data-client]");if(tr&&(e.key==="Enter"||e.key===" ")){e.preventDefault();tr.click()}});
 let timers={};
 root.addEventListener("input",e=>{
+  if(e.target.id==="rvm-test-to"){S.rvmTest=e.target.value;return}
   if(e.target.dataset&&(e.target.dataset.rvm||e.target.dataset.rvmTo)){const t=e.target,id=t.dataset.rvm||t.dataset.rvmTo;S.rvm={...(S.rvm||{}),[id]:{...((S.rvm||{})[id]||{}),...(t.dataset.rvm?{on:t.checked}:{to:t.value})}};return}
   if(S.sp&&spInput(e))return;
   if(e.target.dataset&&e.target.dataset.bdtxt){(S.bdTxt=S.bdTxt||{})[e.target.dataset.bdtxt]=e.target.value;return}
