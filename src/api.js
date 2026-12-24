@@ -234,10 +234,15 @@ const teamName = v => String(v || "").replace(/\s+/g, " ").trim().slice(0, 40);
 const SLOTS = ["start", "d7", "d14", "d21"];
 const PHOTO_KINDS = ["clothed", "front", "side", "back", "face", "steps", "screentime"];
 
+// Steps: 10,000 a day for everyone (Ellis, 24 Dec). The coach sets protein & water only; any stored steps figure reads as this.
+const STEPS_TARGET = 10000;
+const targetsOf = u => { let t = null; try { t = u && u.targets ? JSON.parse(u.targets) : null; } catch (e) { t = null; } return t && typeof t === "object" ? { ...t, steps: STEPS_TARGET } : null; };
 let schemaReady = false;
 async function ensureSchema(db) {
   if (schemaReady) return;
   await db.batch(SCHEMA.map(q => db.prepare(q)));
+  // Everyone's stored steps target becomes 10,000 (24 Dec): current clients, test accounts & the saved weekly defaults
+  try { await db.prepare("UPDATE users SET targets = json_set(targets, '$.steps', ?) WHERE targets IS NOT NULL AND json_valid(targets) AND IFNULL(json_extract(targets, '$.steps'), 0) != ?").bind(STEPS_TARGET, STEPS_TARGET).run(); } catch (e) { /* older SQLite without JSON: targetsOf still reads 10,000 */ }
   // Added after launch: test accounts
   try { await db.prepare("ALTER TABLE users ADD COLUMN test INTEGER NOT NULL DEFAULT 0").run(); } catch (e) { /* already there */ }
   try { await db.prepare("ALTER TABLE users ADD COLUMN intro TEXT").run(); } catch (e) { /* already there */ }
@@ -315,7 +320,7 @@ async function currentUser(db, request) {
 const publicUser = u => ({
   id: u.id, email: u.email, name: u.name, role: u.role, status: u.status,
   form: u.form ? JSON.parse(u.form) : null,
-  targets: u.targets ? JSON.parse(u.targets) : null,
+  targets: targetsOf(u),
   start_date: u.start_date, created_at: u.created_at, assigned_at: u.assigned_at, test: !!u.test,
   intro: u.intro ? JSON.parse(u.intro) : {},
   prefs: u.prefs ? JSON.parse(u.prefs) : {},
@@ -408,7 +413,9 @@ async function getSettings(db) {
   // dox: who gets the full-screen Reset layout. Everyone by default (since 15 Dec 2026);
   // "test" only if the coach has switched it back to test accounts ("testonly" in the settings table)
   let dox = "all"; try { dox = dx && JSON.parse(dx.value).mode === "testonly" ? "test" : "all"; } catch (e) {}
-  return { weeks: row ? JSON.parse(row.value) : null, quote: q ? JSON.parse(q.value) : null, launch: await getLaunch(db), dox };
+  let weeks = null; try { weeks = row ? JSON.parse(row.value) : null; } catch (e) {}
+  if (Array.isArray(weeks)) weeks = weeks.map(w => ({ ...(w || {}), steps: STEPS_TARGET }));
+  return { weeks, quote: q ? JSON.parse(q.value) : null, launch: await getLaunch(db), dox };
 }
 async function extrasFor(db, userId) {
   const q = userId ? " WHERE user_id = ?" : "";
@@ -964,7 +971,7 @@ export async function onRequest(context) {
       const members = [];
       for (const u of users) {
         if (!coach && !!u.test !== viewerTest) continue;
-        const t = u.targets ? JSON.parse(u.targets) : null, dn = ymdDiff(u.start_date, today); // Day 1 is the day after start_date (Day Zero)
+        const t = targetsOf(u), dn = ymdDiff(u.start_date, today); // Day 1 is the day after start_date (Day Zero)
         if (!t || dn < 1 || dn > 21) continue;
         const p = u.prefs ? JSON.parse(u.prefs) : {};
         members.push({ ...u, t, dn, joined: p.leaderboard === true });
@@ -1063,7 +1070,7 @@ export async function onRequest(context) {
       const date = /^\d{4}-\d{2}-\d{2}$/.test(ask) && ask >= first && ask <= today ? ask : today;
       const row = await db.prepare("SELECT data FROM logs WHERE user_id = ? AND date = ?").bind(u.id, date).first();
       let l = {}; try { l = row ? JSON.parse(row.data) : {}; } catch (e) { /* a bad row */ }
-      const t = u.targets ? JSON.parse(u.targets) : {}, n = v => Number(v) || 0;
+      const t = targetsOf(u) || {}, n = v => Number(v) || 0;
       const rc = await db.prepare("SELECT COUNT(*) AS c FROM respects WHERE to_id = ?").bind(u.id).first();
       const given = await db.prepare("SELECT 1 AS x FROM respects WHERE from_id = ? AND to_id = ? AND date = ?").bind(me.id, u.id, today).first();
       const days = Math.max(0, Math.min(ymdDiff(first, today), 20)) + 1;
@@ -1135,7 +1142,7 @@ export async function onRequest(context) {
           for (const r of rows) { try { (logs[r.user_id] = logs[r.user_id] || {})[r.date] = JSON.parse(r.data); } catch (e) { /* skip */ } }
         }
         const people = users.map(u => {
-          const tg = u.targets ? JSON.parse(u.targets) : {}, p = u.prefs ? JSON.parse(u.prefs) : {}, dn = u.start_date ? ymdDiff(u.start_date, today) : null;
+          const tg = targetsOf(u) || {}, p = u.prefs ? JSON.parse(u.prefs) : {}, dn = u.start_date ? ymdDiff(u.start_date, today) : null;
           const inProg = d => { const x = u.start_date ? ymdDiff(u.start_date, d) : 0; return d <= today && x >= 1 && x <= 21; };
           const hits = l => ["steps", "protein", "water"].filter(k => n(tg[k]) > 0 && n(l[k]) >= n(tg[k]));
           const now = (logs[u.id] || {})[today] || {}, days = week.map(d => inProg(d) ? hits((logs[u.id] || {})[d] || {}).length : null);
@@ -1486,8 +1493,8 @@ export async function onRequest(context) {
       const b = method === "GET" ? {} : await readBody(request);
 
       if (cM[2] === "targets" && method === "POST") {
-        const t = { steps: Math.round(Number(b.steps)), protein: Math.round(Number(b.protein)), water: Math.round(Number(b.water) * 10) / 10 };
-        if (!(t.steps > 0 && t.protein > 0 && t.water > 0)) return err(400, "Fill in all three targets.");
+        const t = { steps: STEPS_TARGET, protein: Math.round(Number(b.protein)), water: Math.round(Number(b.water) * 10) / 10 };
+        if (!(t.protein > 0 && t.water > 0)) return err(400, "Fill in protein & water.");
         if (client.status === "pending") {
           await db.prepare("UPDATE users SET targets = ?, status = 'active', start_date = ?, assigned_at = ? WHERE id = ?")
             .bind(JSON.stringify(t), londonToday(), new Date().toISOString(), client.id).run();
@@ -1693,7 +1700,7 @@ export async function onRequest(context) {
       if (taken) return err(409, "There's already an account with that email.");
       const { hash, salt } = await hashPassword(String(b.password));
       const id = randomId();
-      const targets = { steps: 10000, protein: 150, water: 3 };
+      const targets = { steps: STEPS_TARGET, protein: 150, water: 3 };
       // Test accounts skip onboarding & the intro guides: they log straight into the app, on Day Zero or Day 1
       const now = new Date().toISOString();
       const intro = Object.fromEntries(INTRO_VIDEOS.map(k => [k, now]));
@@ -1727,7 +1734,7 @@ export async function onRequest(context) {
       else {
         if (!Array.isArray(b.weeks) || b.weeks.length < 3 || b.weeks.length > 4) return err(400, "Bad settings");
         await db.prepare("INSERT INTO settings (key, value) VALUES ('weeks', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value")
-          .bind(JSON.stringify(b.weeks).slice(0, 20000)).run();
+          .bind(JSON.stringify(b.weeks.map(w => ({ ...(w || {}), steps: STEPS_TARGET }))).slice(0, 20000)).run();
       }
       return json({ ok: true });
     }

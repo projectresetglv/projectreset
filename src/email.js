@@ -134,7 +134,7 @@ export function coachOnboardedEmail(origin, { name, email }) {
   const html = layout(origin, {
     heading: "Onboarding form in",
     body: `<p style="margin:0 0 14px"><b>${esc(name)}</b> (${esc(email)}) has sent their onboarding form.</p>
-<p style="margin:0 0 14px">Set their steps, protein and water targets so they can start. They'll get an email as soon as you do.</p>`,
+<p style="margin:0 0 14px">Set their protein &amp; water targets so they can start (steps are 10,000 a day for everyone). They'll get an email as soon as you do.</p>`,
     button: { href: origin + "/app", label: "Set their targets" }
   });
   return { subject: `${name} has sent their onboarding form`, html, text: text(html) };

@@ -2906,9 +2906,11 @@ const allClients=()=>allUsers().filter(c=>c.status==="active");
 const pendingClients=()=>allUsers().filter(c=>c.status==="pending");
 const clientStart=c=>c.startDate||TODAY;
 const clientDayNum=c=>clamp(diffDays(clientStart(c),TODAY)+1,0,PROGRAMME_DAYS);
-const weekOf=dayNum=>WEEKS[clamp(Math.floor((dayNum-1)/7),0,2)];
+// Steps: 10,000 a day for everyone (Ellis, 24 Dec). Ellis sets protein & water; no steps figure anywhere can change it.
+const STEPS_TARGET=10000;
+const weekOf=dayNum=>({...WEEKS[clamp(Math.floor((dayNum-1)/7),0,2)],steps:STEPS_TARGET});
 // A client with targets assigned by Ellis uses them; otherwise the Number setter
-const tgtFor=(c,dayNum)=>c&&c.targets?{...weekOf(dayNum),...c.targets}:weekOf(dayNum);
+const tgtFor=(c,dayNum)=>c&&c.targets?{...weekOf(dayNum),...c.targets,steps:STEPS_TARGET}:weekOf(dayNum);
 const dateOf=(c,dayNum)=>addDays(clientStart(c),dayNum-1);
 const fmtWhen=iso=>{if(!iso)return"";const d=new Date(iso);return fmtShort(d)+" "+pad(d.getHours())+":"+pad(d.getMinutes())};
 function logsFor(c){return (DATA&&DATA.logs&&DATA.logs[c.id])||{}}
@@ -3787,9 +3789,8 @@ const ditlOf=a=>({steps_avg:a.steps_avg||"",water:a.water||"",wake:a.wake||"",be
 const kgOf=f=>f.weight_lb?Number(f.weight_lb)*0.45359:(Number(f.goal_weight)||Number(f.weight)||70);
 // Starting point for Ellis, not a rule: he can change every number
 function suggestTargets(f){
-  const kg=kgOf(f),avg=Number(f.steps_avg)||0;
-  const steps=avg?clamp(Math.ceil((avg+2000)/500)*500,6000,12000):({"Mostly sitting":8000,"On my feet some of the day":10000,"On my feet most of the day":12000,"Physical job":12000}[f.activity]||10000);
-  return{steps,protein:Math.round(kg*2/5)*5,water:Math.max(2.5,Math.round(kg*0.035*2)/2)};
+  const kg=kgOf(f);
+  return{steps:STEPS_TARGET,protein:Math.round(kg*2/5)*5,water:Math.max(2.5,Math.round(kg*0.035*2)/2)};
 }
 /* ---------- intro videos (straight after the onboarding form) ---------- */
 // Paste each video's link into url when it's ready: YouTube, Vimeo, Loom or a direct .mp4 link all work.
@@ -3802,7 +3803,7 @@ const INTRO_VIDEOS=[
 const INTRO_NOTES={
   overview:[
     ["What Project Reset is","21 days to reset your nervous system. You'll learn to switch on when you need to and switch off when you need to, through how you wake, eat, move and sleep. Simple things, done every day, without having to think about them."],
-    ["Your three non-negotiables",["<b>Steps, protein and water.</b> Ellis sets your targets. Hit them every day, rain or shine. They come before everything else."]],
+    ["Your three non-negotiables",["<b>Steps, protein & water.</b> Steps are 10,000 a day for everyone, & Ellis sets your protein & water. Hit them every day, rain or shine. They come before everything else."]],
     ["How each day works",["<b>Day Open:</b> First thing. Log when you got up, do your action to get your heart rate up, eat Meal 1 in a calm state, then review your to-do list. Four quick steps.","<b>Your day:</b> Live it. Log your steps, water, meals and workout as you go, and keep an eye on the Tracker.","<b>Day Close:</b> Once your active day is done. A quick look back at your day, clear your head, plan tomorrow (your intention, wake-up action, meals, to-do list & alarm), then check your state."]],
     ["The app",["<b>Today:</b> Your Day Open and Day Close.","<b>Meals:</b> Log your meals, save favourites and build meal plans.","<b>Tracker:</b> How your day is going: Steps, protein, water, fruit, veg, workout.","<b>Workout:</b> The steps before, during and after your session.","<b>Subconscious:</b> Your to-do list, and your library of sensory experiences to switch up, hold your centre or bring it down."]],
     ["Day Zero is your set-up day","Plan your food, plan your wake-up, set your alarm & wind down. Day 1 starts when you wake up."]],
@@ -3902,7 +3903,7 @@ function countdownView(m){
     <section class="card"><h2 class="sec-title pre-h" style="margin-top:0">Before you start</h2>
       <div class="pre-list">
         <div class="done"><span class="pb-num">${TICK}</span><span><b>You're signed up</b><small>Your place on Project Reset is booked.</small></span></div>
-        <div class="${active?"done":"now"}"><span class="pb-num">${active?TICK:"2"}</span><span><b>${active?"Your daily targets are set":"Ellis sets your daily targets"}</b><small>${active?`${Number(t.steps).toLocaleString("en-GB")} steps · ${esc(t.protein)}g protein · ${esc(t.water)}L water`:"He's going through your answers. We'll email you when they're ready."}</small></span></div>
+        <div class="${active?"done":"now"}"><span class="pb-num">${active?TICK:"2"}</span><span><b>${active?"Your daily targets are set":"Ellis sets your daily targets"}</b><small>${active?`${STEPS_TARGET.toLocaleString("en-GB")} steps · ${esc(t.protein)}g protein · ${esc(t.water)}L water`:`Steps are ${STEPS_TARGET.toLocaleString("en-GB")} a day for everyone. Ellis is going through your answers to set your protein & water, & we'll email you when they're ready.`}</small></span></div>
         <div><span class="pb-num">3</span><span><b>Day Zero: ${esc(fmtDay(D0))}</b><small>Log in, read 3 short guides and plan your first day.</small></span></div>
         <div><span class="pb-num">4</span><span><b>Day 1: ${esc(fmtDay(L))}</b><small>Your 21 days begin.</small></span></div>
       </div>
@@ -4023,8 +4024,8 @@ function reviewView(){
       <section class="card"><div class="sec-head"><h2 class="sec-title" style="font-size:22px">Onboarding answers</h2></div>${answersHtml(f)}</section>
       <div class="stack">
       <section class="card target-set"><div class="sec-head"><h2 class="sec-title" style="font-size:22px">Daily targets</h2></div>
-        <p class="muted" style="font-size:13px">Suggested from their answers: ${sug.steps.toLocaleString("en-GB")} steps (${a.steps_avg?"their average plus 2,000":"default"}), ${sug.protein}g protein (2g per kg of ${a.weight_lb?Math.round(kg)+"kg, "+a.weight_lb+" lbs":"bodyweight"}), ${sug.water}L water (about 35ml per kg). Change anything you like.</p>
-        <label class="field" for="tg-steps">Steps a day<input class="input" id="tg-steps" type="number" min="1000" step="500" value="${t.steps}"></label>
+        <p class="muted" style="font-size:13px">Suggested from their answers: ${sug.protein}g protein (2g per kg of ${a.weight_lb?Math.round(kg)+"kg, "+a.weight_lb+" lbs":"bodyweight"}), ${sug.water}L water (about 35ml per kg). Change anything you like.</p>
+        <div class="field"><span>Steps a day</span><b class="num" style="font-size:18px">${STEPS_TARGET.toLocaleString("en-GB")}</b><small class="muted">The same for everyone. Nothing to set.</small></div>
         <label class="field" for="tg-protein">Protein a day (g)<input class="input" id="tg-protein" type="number" min="20" step="5" value="${t.protein}"></label>
         <label class="field" for="tg-water">Water a day (L)<input class="input" id="tg-water" type="number" min="1" step="0.5" value="${t.water}"></label>
         ${active?"":`<label class="consent" for="tg-day1"><input type="checkbox" id="tg-day1"><span><b>Skip Day Zero</b><br><span class="muted">Start ${esc(f.name.split(" ")[0])} straight on Day 1 today, without the intro videos or the set-up night.</span></span></label>`}
@@ -6578,12 +6579,12 @@ function phaseLog(title,steps,log,wk){
 function settingsView(){
   return `<div class="stack">
     <div><span class="eyebrow">Coach only</span><h1 class="display" style="font-size:clamp(44px,9vw,68px)">Number setter</h1>
-    <p class="muted" style="max-width:62ch;margin-top:6px">Set each week's targets, theme and sticky note. Clients log against these in their Day Close. Wake times aren't set here because clients log them anyway.</p></div>
+    <p class="muted" style="max-width:62ch;margin-top:6px">Set each week's targets, theme and sticky note. Clients log against these in their Day Close. Steps are 10,000 a day for everyone, so they aren't set here, and nor are wake times because clients log them anyway.</p></div>
     <div class="tbl-wrap weeks-tbl"><table>
       <thead><tr><th>Week</th><th>Days</th><th>Steps</th><th>Water (L)</th><th>Protein (g)</th><th>Theme</th><th>Sticky note</th></tr></thead>
       <tbody>${WEEKS.slice(0,3).map((w,i)=>`<tr style="cursor:default">
         <td><strong>Week ${i+1}</strong></td><td class="num">${i*7+1} to ${i*7+7}</td>
-        <td><input class="input" type="number" step="500" min="0" id="w${i}-steps" data-w="${i}" data-f="steps" value="${w.steps}" style="width:100px"></td>
+        <td class="num" title="10,000 for everyone">${STEPS_TARGET.toLocaleString("en-GB")}</td>
         <td><input class="input" type="number" step="0.5" min="0" id="w${i}-water" data-w="${i}" data-f="water" value="${w.water}" style="width:80px"></td>
         <td><input class="input" type="number" step="5" min="0" id="w${i}-protein" data-w="${i}" data-f="protein" value="${w.protein}" style="width:90px"></td>
         <td><input class="input" id="w${i}-theme" data-w="${i}" data-f="theme" value="${esc(w.theme)}" style="width:190px"></td>
@@ -7468,7 +7469,7 @@ root.addEventListener("click",e=>{
   if(act==="ck-close"){S.checkin=null;PHOTO_BUF={};render();window.scrollTo(0,0);return}
   if(act==="review"){S.review=b.dataset.c;S.delArm=null;render();window.scrollTo(0,0);return}
   if(act==="review-back"){S.review=false;return render()}
-  if(act==="assign"){const id=b.dataset.c,c=allUsers().find(x=>x.id===id);if(!c)return;const g=q=>Number((root.querySelector(q)||{}).value)||0;const t={steps:g("#tg-steps"),protein:g("#tg-protein"),water:g("#tg-water")};if(!t.steps||!t.protein||!t.water)return toast("Fill in all three targets");const first=c.status==="pending",day1=first&&!!(root.querySelector("#tg-day1")||{}).checked;if(day1)t.day1=true;b.disabled=true;
+  if(act==="assign"){const id=b.dataset.c,c=allUsers().find(x=>x.id===id);if(!c)return;const g=q=>Number((root.querySelector(q)||{}).value)||0;const t={protein:g("#tg-protein"),water:g("#tg-water")};if(!t.protein||!t.water)return toast("Fill in protein & water");const first=c.status==="pending",day1=first&&!!(root.querySelector("#tg-day1")||{}).checked;if(day1)t.day1=true;b.disabled=true;
     api("/clients/"+id+"/targets",{method:"POST",body:t}).then(()=>{toast(day1?"Targets assigned. "+c.name.split(" ")[0]+" starts on Day 1 today":first?"Targets assigned. "+c.name.split(" ")[0]+" can start once they've watched the intro videos":"Targets saved");if(first){S.review=null;S.detail=null}return boot()}).catch(x=>{toast(x.message);b.disabled=false});return}
   if(act==="client-pw"){const id=b.dataset.c,v=(root.querySelector("#cpw")||{}).value||"";if(v.length<8)return toast("Use 8+ characters");b.disabled=true;api("/clients/"+id+"/password",{method:"POST",body:{password:v}}).then(()=>{toast("Password set. Send it to them.");root.querySelector("#cpw").value="";b.disabled=false}).catch(x=>{toast(x.message);b.disabled=false});return}
   if(act==="skip-cancel"){S.skipArm=null;return render()}
@@ -7522,7 +7523,7 @@ root.addEventListener("click",e=>{
   if(act==="save-launch"||act==="clear-launch"){const v=act==="clear-launch"?"":(root.querySelector("#launch-date").value||"");api("/settings",{method:"PUT",body:{launch:v}}).then(()=>{DATA.settings=DATA.settings||{};DATA.settings.launch=v;toast(v?"Start date saved":"No start date: New clients start straight away");render()}).catch(x=>toast(x.message||"Couldn't save"));return}
   if(act==="save-quote"){const q={text:root.querySelector("#q-text").value.trim(),by:root.querySelector("#q-by").value.trim()};api("/settings",{method:"PUT",body:{quote:q}}).then(()=>{DATA.settings=DATA.settings||{};DATA.settings.quote=q;toast(q.text?"Quote saved":"Quote removed")}).catch(x=>toast(x.message));return}
   if(act==="save-weeks"){
-    root.querySelectorAll("[data-w]").forEach(el=>{const w=WEEKS[el.dataset.w],f=el.dataset.f;w[f]=(f==="water"||f==="steps"||f==="protein")?Number(el.value)||0:el.value});
+    root.querySelectorAll("[data-w]").forEach(el=>{const w=WEEKS[el.dataset.w],f=el.dataset.f;w[f]=(f==="water"||f==="steps"||f==="protein")?Number(el.value)||0:el.value;w.steps=STEPS_TARGET});
     api("/settings",{method:"PUT",body:{weeks:WEEKS}}).then(()=>toast("Saved")).catch(x=>toast(x.message));return render();
   }
   if(act==="reset-weeks"){WEEKS=DEFAULT_WEEKS.map(w=>({...w}));api("/settings",{method:"PUT",body:{weeks:null}}).then(()=>toast("Defaults restored")).catch(x=>toast(x.message));return render()}
