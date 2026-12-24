@@ -1,7 +1,7 @@
 // Project Reset API, running in the Worker (see worker.js) with a D1 database.
 // Bindings: DB = the D1 database (wrangler.jsonc), SETUP_KEY = secret used once to create Ellis's coach account.
 // Emails and Stripe: see email.js. STRIPE_WEBHOOK_SECRET turns on invite-only onboarding (the link in the welcome email).
-import { welcomeEmail, targetsReadyEmail, coachSetNumbersEmail, coachNewSignupEmail, coachOnboardedEmail, coachReportEmail, sendEmail, coachEmails, verifyStripe, reservePaymentFailedEmail, coachReserveProblemEmail } from "./email.js";
+import { welcomeEmail, agreedEmail, targetsReadyEmail, coachSetNumbersEmail, coachNewSignupEmail, coachOnboardedEmail, coachReportEmail, sendEmail, coachEmails, verifyStripe, reservePaymentFailedEmail, coachReserveProblemEmail } from "./email.js";
 
 const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS users (
@@ -256,6 +256,7 @@ async function ensureSchema(db) {
   try { await db.prepare("ALTER TABLE reservations ADD COLUMN gift_to TEXT").run(); } catch (e) { /* already there */ }
   // The rules & terms: who agreed to what & when
   await db.prepare("CREATE TABLE IF NOT EXISTS agreements (id TEXT PRIMARY KEY, mode TEXT NOT NULL, version TEXT NOT NULL, boxes TEXT NOT NULL, email TEXT, session_id TEXT, user_id TEXT, agreed_at TEXT NOT NULL)").run();
+  try { await db.prepare("ALTER TABLE reservations ADD COLUMN agree_code TEXT").run(); } catch (e) { /* already there */ }
   try { await db.prepare("ALTER TABLE users ADD COLUMN reminded_at TEXT").run(); } catch (e) { /* already there */ }
   schemaReady = true;
 }
@@ -379,12 +380,13 @@ const saveAgreement = (db, a) => db.prepare("INSERT INTO agreements (id, mode, v
 // someone else's purchase, or never saw the boxes) or "earlier" (bought before these terms, so they only agree to the rules)
 async function agreeModeFor(db, inv) {
   if (!inv) return "gift";
+  const a = await db.prepare("SELECT id FROM agreements WHERE session_id = ? AND mode = 'buy' LIMIT 1").bind(inv.session_id).first();
+  const r = await db.prepare("SELECT gift FROM reservations WHERE session_id = ?").bind(inv.session_id).first();
+  if (a) return r && r.gift ? "gift" : "";
   // These terms went live when the first person ticked them, so anyone who bought before that keeps the terms they bought on
   const live = await db.prepare("SELECT MIN(agreed_at) AS at FROM agreements WHERE mode = 'buy'").first();
   if (!live || !live.at || inv.created_at < live.at) return "earlier";
-  const a = await db.prepare("SELECT id FROM agreements WHERE session_id = ? AND mode = 'buy' LIMIT 1").bind(inv.session_id).first();
-  const r = await db.prepare("SELECT gift FROM reservations WHERE session_id = ?").bind(inv.session_id).first();
-  return a && !(r && r.gift) ? "" : "gift";
+  return "gift";
 }
 
 // ---------- the 24 hour countdown ----------
@@ -442,6 +444,7 @@ const INTRO_VIDEOS = ["overview", "meals", "workout"];
 
 // Day 1 for everyone who joins before it (pre-purchases). "" means no start date: clients start straight away.
 const DEFAULT_LAUNCH = "";
+const LAUNCH_DAY = "2027-01-11"; // the first Day 1, shown on the agree page if the coach area has no Day 1 set
 // Stripe's own checkout (pay now or Klarna). People are only sent here after they've agreed to the rules & terms.
 const CHECKOUT_LINK = "https://buy.stripe.com/7sY6oJ2oreAh4qpet15c42f";
 async function getLaunch(db) {
@@ -837,6 +840,23 @@ export async function onRequest(context) {
         .bind(ses.id, name, email, addr ? JSON.stringify(addr) : null, pr.amount, now.price, pr.code || null, pr.promoId || null, pr.singleUse ? 1 : 0, now.date, new Date().toISOString(), new Date().toISOString(), gift ? 1 : 0, giftTo || null).run();
       await saveAgreement(db, { mode: "buy", email, session: ses.id });
       return json({ url: ses.url });
+    }
+    // People who reserved before these terms were published agree on their own private page (/agree?r=code), before their card is charged
+    if (path === "/reserve/agree" && (method === "GET" || method === "POST")) {
+      const b = method === "POST" ? await readBody(request) : { code: new URL(request.url).searchParams.get("r") };
+      const code = String(b.code || ""), noLink = "This link doesn't work. Check you've opened the whole link from your email, or email support@projectresetglv.co.uk.";
+      const r = /^[a-f0-9]{32}$/.test(code) ? await db.prepare("SELECT * FROM reservations WHERE agree_code = ? AND status != 'started'").bind(code).first() : null;
+      if (!r) return err(404, noLink);
+      if (r.status === "cancelled") return err(410, "This reservation has been cancelled, so there's nothing to agree to. You won't be charged.");
+      const had = await db.prepare("SELECT agreed_at FROM agreements WHERE session_id = ? AND mode = 'buy' ORDER BY agreed_at LIMIT 1").bind(r.session_id).first();
+      const launch = await getLaunch(db) || LAUNCH_DAY, first = String(r.name || "").trim().split(/\s+/)[0] || "there";
+      const out = { first, amount: r.amount, day: longDay(r.charge_date), onboard: longDay(dayBefore(dayBefore(launch))), day1: longDay(launch), agreed_at: had ? had.agreed_at : null };
+      if (method === "GET" || had) return json(out);
+      const noAgree = agreeError(b.agree, "buy");
+      if (noAgree) return err(400, noAgree);
+      await saveAgreement(db, { mode: "buy", email: r.email, session: r.session_id });
+      later(sendEmail(env, r.email, agreedEmail(origin, { name: r.name, amount: r.amount, day: out.day, onboard: out.onboard, day1: out.day1 })));
+      return json({ ...out, agreed_at: new Date().toISOString() });
     }
     // Paying now (or with Klarna) at Stripe's own checkout: they agree first, then go on with a reference that ties the two together
     if (path === "/agree" && method === "POST") {
@@ -1736,8 +1756,11 @@ export async function onRequest(context) {
     // ---------- reservations (coach) ----------
     if (path === "/reservations" && method === "GET") {
       const s = await getReserve(db), now = reserveNow(s);
-      const r = await db.prepare("SELECT session_id, name, email, address, amount, full_amount, code, charge_date, status, invoice_id, invoice_url, error, created_at, gift, gift_to FROM reservations WHERE status != 'started' ORDER BY created_at DESC LIMIT 2000").all();
-      const list = (r.results || []).map(x => ({ ...x, address: x.address ? JSON.parse(x.address) : null }));
+      const r = await db.prepare("SELECT session_id, name, email, address, amount, full_amount, code, charge_date, status, invoice_id, invoice_url, error, created_at, gift, gift_to, agree_code FROM reservations WHERE status != 'started' ORDER BY created_at DESC LIMIT 2000").all();
+      // Each person's private link to agree to the rules & terms, & when they did
+      const done = Object.fromEntries(((await db.prepare("SELECT session_id, MIN(agreed_at) AS at FROM agreements WHERE mode = 'buy' AND session_id IS NOT NULL GROUP BY session_id").all()).results || []).map(x => [x.session_id, x.at]));
+      for (const x of r.results || []) if (!x.agree_code) { x.agree_code = randomId(); await db.prepare("UPDATE reservations SET agree_code = ? WHERE session_id = ? AND agree_code IS NULL").bind(x.agree_code, x.session_id).run(); }
+      const list = (r.results || []).map(({ agree_code, ...x }) => ({ ...x, address: x.address ? JSON.parse(x.address) : null, agreed_at: done[x.session_id] || null, agree_link: `${origin}/agree?r=${agree_code}` }));
       return json({ settings: s, now: { ...now, day: longDay(now.date) }, link: origin + "/reserve", list });
     }
     if (path === "/reserve/settings" && method === "PUT") {

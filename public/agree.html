@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agree to the rules &amp; terms · Project Reset</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;display=swap">
+<!-- For people who reserved before the rules & terms were published. Each has a private link: /agree?r=their code (coach area > Reservations). -->
+<style>
+/* Same look as the landing & thank you pages: white paper, black ink, lime */
+@font-face{font-family:"Barlow Condensed";font-style:italic;font-weight:900;font-display:swap;src:url(/home/fonts/barlow-condensed-latin-900-italic.woff2) format("woff2")}
+@font-face{font-family:"Montserrat";font-weight:500;font-display:swap;src:url(/home/fonts/montserrat-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Montserrat";font-weight:700;font-display:swap;src:url(/home/fonts/montserrat-latin-700-normal.woff2) format("woff2")}
+:root{--ink:#000;--soft:#5d6559;--green:#4f7300;--lime:#a9e80c;--line:#dfe6d8;--paper:#f6f9f1;--display:"Bebas Neue","Barlow Condensed","Arial Narrow",Impact,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:500 16px/1.55 Montserrat,system-ui,sans-serif;padding:28px 20px 48px;-webkit-font-smoothing:antialiased}
+main{max-width:560px;margin:0 auto}
+.logo{width:110px;height:auto;display:block;margin:0 auto 26px}
+h1{font-family:var(--display);font-style:italic;font-weight:900;text-transform:uppercase;font-size:clamp(48px,12vw,76px);line-height:.88;margin:0 0 14px;text-align:center}
+.lede{text-align:center;color:#2b2f29;margin:0 0 24px}
+.price{background:var(--paper);color:var(--ink);border:2px solid var(--ink);border-radius:22px;padding:20px 22px;display:flex;gap:16px;align-items:center;margin-bottom:22px}
+.price .amt{font-family:var(--display);font-style:italic;font-weight:900;font-size:58px;line-height:.9;color:var(--ink);flex:none;background:linear-gradient(180deg,transparent 58%,var(--lime) 58%,var(--lime) 90%,transparent 90%);padding:0 4px}
+.price .amt s{font-size:.5em;color:var(--soft);margin-left:6px;text-decoration-thickness:2px}
+.price p{margin:0;font-size:15px;line-height:1.45;flex:1;min-width:0}
+@media (max-width:480px){.price{flex-direction:column;align-items:flex-start;gap:8px}}
+.price b{color:var(--green)}
+form{display:flex;flex-direction:column;gap:16px}
+fieldset{border:1px solid var(--line);border-radius:18px;padding:16px 16px 18px;margin:0;display:flex;flex-direction:column;gap:12px;background:var(--paper)}
+legend{font-weight:700;padding:0 6px;font-size:15px}
+label{display:flex;flex-direction:column;gap:5px;font-weight:700;font-size:14px}
+label small,.hint{font-weight:500;color:var(--soft);font-size:13px}
+input[type=text],input[type=email]{font:500 16px Montserrat,system-ui,sans-serif;padding:12px 14px;border:1.5px solid #cfd8c7;border-radius:12px;background:#fff;color:var(--ink);width:100%}
+input:focus{outline:3px solid rgba(169,232,12,.6);outline-offset:1px;border-color:var(--ink)}
+.row{display:flex;gap:10px}.row>*{flex:1;min-width:0}
+.code{display:flex;gap:8px}.code input{text-transform:uppercase}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 24px;border-radius:999px;font:700 16px/1 Montserrat,system-ui,sans-serif;border:2px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer;text-decoration:none}
+.btn.go{background:var(--lime);border-color:var(--lime);width:100%;font-size:17px}
+.btn.small{min-height:46px;padding:0 18px;flex:none}
+.btn[disabled]{opacity:.6;cursor:wait}
+.consent{flex-direction:row;align-items:flex-start;gap:12px;font-weight:500;font-size:14px;line-height:1.5}
+.consent input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:#000}
+.ok{color:var(--green);font-weight:700;font-size:14px;margin:0}
+.err{color:#b3261e;font-weight:700;font-size:14px;margin:0}
+.err:empty,.ok:empty{display:none}
+.small{font-size:13px;color:var(--soft);text-align:center;margin:18px 0 0}
+a{color:var(--green);font-weight:700}
+.closed{text-align:center}
+.ag{display:flex;flex-direction:column;gap:14px}.ag p{margin:0}.ag-lead{font-size:15px}.ag-lead b{display:block;margin-top:8px}
+.ag-sec{border:1px solid var(--line);border-radius:18px;padding:16px;background:var(--paper);display:flex;flex-direction:column;gap:10px}
+.ag-sec h3{margin:0;font-size:17px}.ag-sec>p{font-size:14px}
+.ag-sec ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:7px;font-size:14px;line-height:1.5}
+.ag-tick{flex-direction:row;gap:12px;align-items:flex-start;background:#fff;border:1.5px solid #cfd8c7;border-radius:12px;padding:12px;font-size:14px;line-height:1.5;cursor:pointer}
+.ag-tick input{width:22px;height:22px;flex:none;margin:0;accent-color:#000}.ag-final .ag-tick{font-weight:500}
+.ag-tick.miss{border-color:#b3261e;outline:2px solid #b3261e}
+h2{font-family:var(--display);font-style:italic;font-weight:900;text-transform:uppercase;font-size:34px;line-height:1;margin:12px 0 0}
+.charge{background:var(--paper);border-left:4px solid var(--lime);padding:10px 14px;margin:0;font-size:14px}
+.gift-tick{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+fieldset[hidden]{display:none}
+.aslink{background:none;border:0;padding:0;font:inherit;font-weight:700;color:var(--green);text-decoration:underline;cursor:pointer}
+.dates{list-style:none;margin:0 0 22px;padding:16px 18px;border:2px solid var(--ink);border-radius:22px;background:var(--paper);display:flex;flex-direction:column;gap:8px}
+.dates li{display:flex;justify-content:space-between;gap:14px;font-size:15px}.dates b{text-align:right}
+.note{background:var(--paper);border-left:4px solid var(--lime);padding:12px 16px;margin:0 0 22px;font-size:15px}
+.done{text-align:center}
+</style>
+</head>
+<body>
+<main>
+  <a href="/"><img class="logo" src="/logo.webp" alt="Project Reset" width="800" height="580"></a>
+  <h1 id="title">Agree to the rules &amp; terms</h1>
+  <p id="loading" class="lede" role="status">Loading…</p>
+
+  <div id="open" hidden>
+    <p class="lede">Hi <span data-first></span>. Read the rules, then tick every box to keep your spot on Project Reset.</p>
+    <ul class="dates"><li><span>Your payment</span><b><span data-amt></span> on <span data-day></span></b></li><li><span>Sign-up assessments open</span><b data-onboard></b></li><li><span>Day 1</span><b data-day1></b></li></ul>
+    <p class="note"><b>The refund terms have changed since you reserved.</b> Once your numbers appear in the app, there are no refunds unless you qualify for the 5 day guarantee. <a href="/terms#cancel" target="_blank">Read the refund terms</a>.</p>
+    <div id="agree"></div>
+    <p class="err" id="err" role="alert" style="margin:16px 0 0"></p>
+    <button class="btn go" type="button" id="go" style="margin-top:16px">I agree</button>
+    <p class="small"><b>Don’t agree, or the dates don’t work for you?</b> Email <a href="mailto:support@projectresetglv.co.uk?subject=Cancel%20my%20reservation">support@projectresetglv.co.uk</a> before your payment is collected. We’ll cancel your reservation &amp; you won’t be charged.</p>
+  </div>
+
+  <div id="done" class="done" hidden>
+    <p class="lede"><b>Thanks, <span data-first></span>. You’ve agreed to the rules &amp; terms<span id="when"></span>.</b> We’ve emailed you a copy of what you agreed to.</p>
+    <ul class="dates"><li><span>Your payment</span><b><span data-amt></span> on <span data-day></span></b></li><li><span>Sign-up assessments open</span><b data-onboard></b></li><li><span>Day 1</span><b data-day1></b></li></ul>
+    <p class="lede">There’s nothing else to do for now. You’ll get your sign-up link when assessments open.</p>
+    <p class="small"><a href="/terms">Rules &amp; terms</a> · <a href="/food-list">Approved food list</a></p>
+  </div>
+</main>
+<script src="/agree.js"></script>
+<script>
+(function(){
+  const $=s=>document.querySelector(s),all=(s,v)=>document.querySelectorAll(s).forEach(e=>{e.textContent=v});
+  const A=window.PR_AGREE,code=new URLSearchParams(location.search).get("r")||"";
+  const api=(path,opts)=>fetch("/api"+path,opts).then(r=>r.json().then(d=>{if(!r.ok)throw new Error(d.error||"Something went wrong. Try again.");return d}));
+  function show(d){
+    all("[data-first]",d.first);all("[data-amt]","£"+(d.amount/100).toFixed(2).replace(/\.00$/,""));all("[data-day]",d.day);all("[data-onboard]",d.onboard);all("[data-day1]",d.day1);
+    $("#loading").hidden=true;$("#open").hidden=!!d.agreed_at;$("#done").hidden=!d.agreed_at;
+    if(d.agreed_at){$("#title").textContent="You’re all set";$("#when").textContent=" on "+new Date(d.agreed_at).toLocaleDateString("en-GB",{day:"numeric",month:"long",timeZone:"Europe/London"})}
+  }
+  $("#agree").innerHTML=A.html("buy");
+  const ticks=()=>Object.fromEntries([...document.querySelectorAll("[data-agree]")].map(x=>[x.dataset.agree,x.checked]));
+  $("#agree").addEventListener("change",e=>e.target.closest(".ag-tick").classList.remove("miss"));
+  $("#go").addEventListener("click",()=>{
+    const er=$("#err"),b=$("#go"),t=ticks(),left=A.left("buy",t);er.textContent="";
+    document.querySelectorAll(".ag-tick").forEach(l=>l.classList.toggle("miss",left.includes(l.querySelector("input").dataset.agree)));
+    if(left.length){er.textContent="Tick every box to agree. If the rules aren’t for you, email support@projectresetglv.co.uk & we’ll cancel your reservation. Nothing has been charged.";$(".ag-tick.miss").scrollIntoView({block:"center",behavior:"smooth"});return}
+    b.disabled=true;b.textContent="Saving…";
+    api("/reserve/agree",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({code,agree:{version:A.version,ticks:t}})}).then(d=>{show(d);window.scrollTo(0,0)}).catch(x=>{er.textContent=x.message}).finally(()=>{b.disabled=false;b.textContent="I agree"});
+  });
+  api("/reserve/agree?r="+encodeURIComponent(code)).then(show).catch(x=>{$("#loading").textContent=x.message});
+})();
+</script>
+</body>
+</html>

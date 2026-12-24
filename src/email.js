@@ -32,15 +32,27 @@ const text = html => html.replace(/<br\s*\/?>/g, "\n").replace(/<\/(p|tr|li)>/g,
 // Sent the moment someone pays. Their app access is emailed to them in January, so this email has no link.
 // (Their invite is still made & saved when they pay.)
 // What they agreed to, in writing, with the cancellation form UK rules say every online buyer must be given
-const bought = origin => {
+const bought = (origin, when = "before you bought") => {
   const p = 'style="margin:0 0 10px;font-size:14px;line-height:1.55"', mail = `<a href="mailto:support@projectresetglv.co.uk" style="color:#4f7300">support@projectresetglv.co.uk</a>`;
   return `<div style="border-top:1px solid #dfe6d8;margin-top:20px;padding-top:16px">
 <p ${p}><b>What you agreed to</b></p>
-<p ${p}>You agreed to the <a href="${esc(origin)}/terms" style="color:#4f7300">rules &amp; terms</a> before you bought. Project Reset is run by Ellis Vine, trading as GrowLikeVines, 186 Petts Wood Road, Petts Wood, Orpington, BR5 1LG.</p>
+<p ${p}>You agreed to the <a href="${esc(origin)}/terms" style="color:#4f7300">rules &amp; terms</a> ${when}. Project Reset is run by Ellis Vine, trading as GrowLikeVines, 186 Petts Wood Road, Petts Wood, Orpington, BR5 1LG.</p>
 <p ${p}>You asked for the programme to start 24 hours after the sign-up assessment is completed, even if that's within your 14 days. You can cancel within 14 days of buying for a full refund, until your numbers appear in the app. Once they appear, you lose your right to cancel &amp; can't get a refund, unless you qualify for the 5 day guarantee. Your other legal rights aren't affected.</p>
 <p ${p}><b>To cancel,</b> email ${mail}. Any clear message is enough, or copy this form:</p>
 <p ${p}>To: GrowLikeVines, 186 Petts Wood Road, Petts Wood, Orpington, BR5 1LG, ${mail}<br>I want to cancel my contract for Project Reset.<br>Bought on:<br>Name:<br>Address:<br>Signature (only if you post this form):<br>Date:</p></div>`;
 };
+// Sent when someone who'd already reserved agrees on their private page
+export function agreedEmail(origin, { name, amount, day, onboard, day1 }) {
+  const html = layout(origin, {
+    heading: "You're all set.",
+    body: `<p style="margin:0 0 14px">Hi ${first(name)},</p>
+<p style="margin:0 0 14px"><b>Thanks for agreeing to the Project Reset rules &amp; terms.</b> Your spot is confirmed.</p>
+<p style="margin:0 0 14px">Your payment: <b>£${(amount / 100).toFixed(2).replace(/\.00$/, "")} on ${esc(day)}</b><br>Sign-up assessments open: <b>${esc(onboard)}</b><br>Day 1: <b>${esc(day1)}</b></p>
+<p style="margin:0 0 14px">There's nothing else to do for now.</p>${bought(origin, "today")}`,
+    button: { href: origin + "/terms", label: "Read the rules & terms" }
+  });
+  return { subject: "You've agreed to the Project Reset rules & terms", html, text: text(html) };
+}
 export function welcomeEmail(origin, { name, reserve, agreed }) {
   if (reserve) return reservedEmail(origin, { name, reserve, agreed });
   const html = layout(origin, {
