@@ -234,14 +234,14 @@ const teamName = v => String(v || "").replace(/\s+/g, " ").trim().slice(0, 40);
 const SLOTS = ["start", "d7", "d14", "d21"];
 const PHOTO_KINDS = ["clothed", "front", "side", "back", "face", "steps", "screentime"];
 
-// Steps: 10,000 a day for everyone (Ellis, 24 Dec). The coach sets protein & water only; any stored steps figure reads as this.
+// Steps: a standard daily minimum of 10,000 (Ellis, 24 Dec). The coach assigns protein & water only; any stored steps figure reads as this.
 const STEPS_TARGET = 10000;
 const targetsOf = u => { let t = null; try { t = u && u.targets ? JSON.parse(u.targets) : null; } catch (e) { t = null; } return t && typeof t === "object" ? { ...t, steps: STEPS_TARGET } : null; };
 let schemaReady = false;
 async function ensureSchema(db) {
   if (schemaReady) return;
   await db.batch(SCHEMA.map(q => db.prepare(q)));
-  // Everyone's stored steps target becomes 10,000 (24 Dec): current clients, test accounts & the saved weekly defaults
+  // Stored steps figures become the standard 10,000 minimum (24 Dec): current clients, test accounts & the saved weekly defaults
   try { await db.prepare("UPDATE users SET targets = json_set(targets, '$.steps', ?) WHERE targets IS NOT NULL AND json_valid(targets) AND IFNULL(json_extract(targets, '$.steps'), 0) != ?").bind(STEPS_TARGET, STEPS_TARGET).run(); } catch (e) { /* older SQLite without JSON: targetsOf still reads 10,000 */ }
   // Added after launch: test accounts
   try { await db.prepare("ALTER TABLE users ADD COLUMN test INTEGER NOT NULL DEFAULT 0").run(); } catch (e) { /* already there */ }

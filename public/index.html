@@ -2906,7 +2906,7 @@ const allClients=()=>allUsers().filter(c=>c.status==="active");
 const pendingClients=()=>allUsers().filter(c=>c.status==="pending");
 const clientStart=c=>c.startDate||TODAY;
 const clientDayNum=c=>clamp(diffDays(clientStart(c),TODAY)+1,0,PROGRAMME_DAYS);
-// Steps: 10,000 a day for everyone (Ellis, 24 Dec). Ellis sets protein & water; no steps figure anywhere can change it.
+// Steps: a standard daily minimum of 10,000 (Ellis, 24 Dec). The only numbers Ellis assigns are protein & water.
 const STEPS_TARGET=10000;
 const weekOf=dayNum=>({...WEEKS[clamp(Math.floor((dayNum-1)/7),0,2)],steps:STEPS_TARGET});
 // A client with targets assigned by Ellis uses them; otherwise the Number setter
@@ -3074,7 +3074,7 @@ const NN=[
   {id:"walk_first",p:"steps",name:"Walk first",desc:"Walk before Meal 1, ideally around sunrise. It sets your circadian rhythm, puts a dent in your number & helps trigger your nervous system into using fat as energy for the day ahead."},
   {id:"keep_easy",p:"steps",name:"Keep it easy",desc:"Steps aren't a reason to add hard cardio on top. Steps work best for healthy functioning of the body & mind when done in a low stress state, so don't turn a recovery & fat loss tool into a taxing nervous system demand on your system."},
   {id:"screenshot",p:"steps",name:"Screenshot it",desc:"At the end of the day, add a screenshot of your full step count to your tracker. No screenshot means the steps aren't counted for that day."},
-  {id:"brain_walk",p:"steps",name:"Give your brain a walk",desc:"Don't distract yourself with podcasts or music. Your brain will become more quiet when you finally let it run out of steam on its own. Use your step target as a reason to balance your stress. Nobody ever came back from a walk more angry than before they left."},
+  {id:"brain_walk",p:"steps",name:"Give your brain a walk",desc:"Don't distract yourself with podcasts or music. Your brain will become more quiet when you finally let it run out of steam on its own. Use your 10,000 steps as a reason to balance your stress. Nobody ever came back from a walk more angry than before they left."},
   {id:"breathe_walk",p:"steps",name:"Breathe & walk",desc:"Oxygen is our life supply. Controlling your breath whilst you hit your steps turns 2 of the most vital aspects of the project into a mega dose of 'Human rocket fuel' into your cells. For the upgrade, do all your breathing with your mouth closed: Nasal breathing."},
   {id:"weights",p:"evolve",name:"Train with weights 3 to 5 times",desc:"3 to 5 sessions a week."},
   {id:"drills",p:"evolve",name:"Breath focused body movement drills",desc:"x7 days weekly to train your breath to work in sync with your movement."},
@@ -3803,7 +3803,7 @@ const INTRO_VIDEOS=[
 const INTRO_NOTES={
   overview:[
     ["What Project Reset is","21 days to reset your nervous system. You'll learn to switch on when you need to and switch off when you need to, through how you wake, eat, move and sleep. Simple things, done every day, without having to think about them."],
-    ["Your three non-negotiables",["<b>Steps, protein & water.</b> Steps are 10,000 a day for everyone, & Ellis sets your protein & water. Hit them every day, rain or shine. They come before everything else."]],
+    ["Your three non-negotiables",["<b>Steps, protein & water.</b> A minimum of 10,000 steps a day, plus the protein & water Ellis sets for you. Hit them every day, rain or shine. They come before everything else."]],
     ["How each day works",["<b>Day Open:</b> First thing. Log when you got up, do your action to get your heart rate up, eat Meal 1 in a calm state, then review your to-do list. Four quick steps.","<b>Your day:</b> Live it. Log your steps, water, meals and workout as you go, and keep an eye on the Tracker.","<b>Day Close:</b> Once your active day is done. A quick look back at your day, clear your head, plan tomorrow (your intention, wake-up action, meals, to-do list & alarm), then check your state."]],
     ["The app",["<b>Today:</b> Your Day Open and Day Close.","<b>Meals:</b> Log your meals, save favourites and build meal plans.","<b>Tracker:</b> How your day is going: Steps, protein, water, fruit, veg, workout.","<b>Workout:</b> The steps before, during and after your session.","<b>Subconscious:</b> Your to-do list, and your library of sensory experiences to switch up, hold your centre or bring it down."]],
     ["Day Zero is your set-up day","Plan your food, plan your wake-up, set your alarm & wind down. Day 1 starts when you wake up."]],
@@ -3903,7 +3903,7 @@ function countdownView(m){
     <section class="card"><h2 class="sec-title pre-h" style="margin-top:0">Before you start</h2>
       <div class="pre-list">
         <div class="done"><span class="pb-num">${TICK}</span><span><b>You're signed up</b><small>Your place on Project Reset is booked.</small></span></div>
-        <div class="${active?"done":"now"}"><span class="pb-num">${active?TICK:"2"}</span><span><b>${active?"Your daily targets are set":"Ellis sets your daily targets"}</b><small>${active?`${STEPS_TARGET.toLocaleString("en-GB")} steps · ${esc(t.protein)}g protein · ${esc(t.water)}L water`:`Steps are ${STEPS_TARGET.toLocaleString("en-GB")} a day for everyone. Ellis is going through your answers to set your protein & water, & we'll email you when they're ready.`}</small></span></div>
+        <div class="${active?"done":"now"}"><span class="pb-num">${active?TICK:"2"}</span><span><b>${active?"Your protein & water are set":"Ellis sets your protein & water"}</b><small>${active?`${STEPS_TARGET.toLocaleString("en-GB")} steps minimum · ${esc(t.protein)}g protein · ${esc(t.water)}L water`:"He's going through your answers. We'll email you when they're ready."}</small></span></div>
         <div><span class="pb-num">3</span><span><b>Day Zero: ${esc(fmtDay(D0))}</b><small>Log in, read 3 short guides and plan your first day.</small></span></div>
         <div><span class="pb-num">4</span><span><b>Day 1: ${esc(fmtDay(L))}</b><small>Your 21 days begin.</small></span></div>
       </div>
@@ -3920,7 +3920,7 @@ function waitingView(p){
       <h1 class="display" style="font-size:clamp(40px,9vw,60px)">Thanks, ${esc((p.name||"").split(" ")[0])}.</h1>
       <p>Ellis is going through your answers and setting your daily targets for steps, protein and water. <b>We'll be in touch as soon as they're set.</b></p>
       <p class="muted">Then log back in here. You'll watch 3 short videos, and that day is your <b>Day Zero</b>: your setup day, where you plan your first day.</p>
-      <div class="wait-steps"><div class="done"><span class="pb-num">${TICK}</span>Onboarding sent</div><div class="now"><span class="pb-num">2</span>Ellis sets your targets</div><div><span class="pb-num">3</span>Watch 3 intro videos</div><div><span class="pb-num">4</span>Day Zero, your setup day</div></div>
+      <div class="wait-steps"><div class="done"><span class="pb-num">${TICK}</span>Onboarding sent</div><div class="now"><span class="pb-num">2</span>Ellis sets your protein & water</div><div><span class="pb-num">3</span>Watch 3 intro videos</div><div><span class="pb-num">4</span>Day Zero, your setup day</div></div>
     </section>
     ${missing.length?`<section class="card onb-sec"><h2 class="sec-title" style="font-size:20px">${have.has("clothed")?"Add the rest of your photos":"Add your starting photos"}</h2>
       <p class="muted" style="font-size:13px">These are optional, but they make your Day 21 comparison much clearer.</p>
@@ -4025,7 +4025,7 @@ function reviewView(){
       <div class="stack">
       <section class="card target-set"><div class="sec-head"><h2 class="sec-title" style="font-size:22px">Daily targets</h2></div>
         <p class="muted" style="font-size:13px">Suggested from their answers: ${sug.protein}g protein (2g per kg of ${a.weight_lb?Math.round(kg)+"kg, "+a.weight_lb+" lbs":"bodyweight"}), ${sug.water}L water (about 35ml per kg). Change anything you like.</p>
-        <div class="field"><span>Steps a day</span><b class="num" style="font-size:18px">${STEPS_TARGET.toLocaleString("en-GB")}</b><small class="muted">The same for everyone. Nothing to set.</small></div>
+        <div class="field"><span>Steps a day</span><b class="num" style="font-size:18px">${STEPS_TARGET.toLocaleString("en-GB")} minimum</b><small class="muted">The standard daily minimum.</small></div>
         <label class="field" for="tg-protein">Protein a day (g)<input class="input" id="tg-protein" type="number" min="20" step="5" value="${t.protein}"></label>
         <label class="field" for="tg-water">Water a day (L)<input class="input" id="tg-water" type="number" min="1" step="0.5" value="${t.water}"></label>
         ${active?"":`<label class="consent" for="tg-day1"><input type="checkbox" id="tg-day1"><span><b>Skip Day Zero</b><br><span class="muted">Start ${esc(f.name.split(" ")[0])} straight on Day 1 today, without the intro videos or the set-up night.</span></span></label>`}
@@ -4121,7 +4121,7 @@ function tabHead(title,lead,x){
 }
 /* ---------- leaderboard ---------- */
 // Community score: what everyone on Day 1 to 21 has done together, with no names. Everyone counts.
-// Leaderboard: optional. Members who join are ranked against their OWN steps, protein & water targets, today or this week
+// Leaderboard: optional. Members who join are ranked against the 10,000 steps minimum & their OWN protein & water targets, today or this week
 // (Mon to Sun), by username & picture or first name & initial. The coach sees full names & everyone.
 function lbLoad(){S.lbBusy=true;api("/leaderboard"+(S.cmDate?"?date="+S.cmDate:"")).then(d=>{S.lb=d;S.lbErr=""}).catch(x=>{S.lbErr=x.message}).finally(()=>{S.lbBusy=false;render()})}
 const LB_KEYS=[["steps","Steps"],["protein","Protein"],["water","Water"]];
@@ -4183,7 +4183,7 @@ function leaderboardBody(d0,team){
   const others=ppl.filter(p=>!p.you||!p.hidden).length;
   const list=ppl.length?`<div class="lb-list">${ppl.map(row).join("")}</div>`:"";
   const empty=!others&&!coach?`<p class="muted" style="margin:0;font-size:13px">${team?"Just you so far. Share your team code to bring people in.":"No one else has joined yet."}</p>`:"";
-  const join=coach||team||!mine||joined?"":`<div class="lb-join"><p><b>The leaderboard is optional.</b> Join it to see your name alongside everyone else who has, ranked against your own targets. Members who join also have a profile others can open &amp; give respect to.</p><div><button class="btn primary" data-act="lb-join">Join the leaderboard</button></div></div>`;
+  const join=coach||team||!mine||joined?"":`<div class="lb-join"><p><b>The leaderboard is optional.</b> Join it to see your name alongside everyone else who has, ranked against the 10,000 steps minimum &amp; your own protein &amp; water targets. Members who join also have a profile others can open &amp; give respect to.</p><div><button class="btn primary" data-act="lb-join">Join the leaderboard</button></div></div>`;
   const show=coach||team||!mine||!joined?"":lbShowBox();
   if(!ppl.length&&coach)return `<p class="muted" style="margin:0">No one's on Day 1 to 21 yet. The leaderboard fills up from Day 1.</p>`;
   return `${joined&&others?sum:""}${join}${list}${empty}${show}`;
@@ -4365,7 +4365,7 @@ function bdClick2(b){const a=b.dataset.bd;
   return bdClick(b)}
 function memLoad(){const m=S.member;if(!m)return;S.memBusy=true;S.memErr="";api("/member/"+m.id+(m.date?"?date="+m.date:"")).then(d=>{S.mem=d}).catch(x=>{S.memErr=x.message}).finally(()=>{S.memBusy=false;render()})}
 /* ---------- teams: make one, share its code, & a leaderboard just for the team ---------- */
-const TEAM_NOTE="Your teammates see your name (or username), picture & your steps, protein & water against your own targets, even if you haven't joined the main leaderboard.";
+const TEAM_NOTE="Your teammates see your name (or username), picture & your steps against the 10,000 minimum, & your protein & water against your own targets, even if you haven't joined the main leaderboard.";
 function teamsLoad(){S.teamsBusy=true;api("/teams").then(d=>{S.teams=d.teams;S.teamsErr=""}).catch(x=>{S.teamsErr=x.message}).finally(()=>{S.teamsBusy=false;render()})}
 function teamLoad(){const id=S.teamId;S.teamBusy=true;S.teamErr="";api("/teams/"+id).then(d=>{if(S.teamId===id)S.teamD=d}).catch(x=>{S.teamErr=x.message}).finally(()=>{S.teamBusy=false;render()})}
 const teamInit=n=>{const w=String(n||"").trim().split(/\s+/).filter(Boolean);const e=w[0]&&w[0].match(/^\p{Extended_Pictographic}/u);return e?e[0]:(w.slice(0,2).map(x=>x[0]).join("")||"T").toUpperCase()};
@@ -6579,12 +6579,12 @@ function phaseLog(title,steps,log,wk){
 function settingsView(){
   return `<div class="stack">
     <div><span class="eyebrow">Coach only</span><h1 class="display" style="font-size:clamp(44px,9vw,68px)">Number setter</h1>
-    <p class="muted" style="max-width:62ch;margin-top:6px">Set each week's targets, theme and sticky note. Clients log against these in their Day Close. Steps are 10,000 a day for everyone, so they aren't set here, and nor are wake times because clients log them anyway.</p></div>
+    <p class="muted" style="max-width:62ch;margin-top:6px">Set each week's targets, theme and sticky note. Clients log against these in their Day Close. Steps are the standard daily minimum of 10,000, so they don't change week to week. Wake times aren't here either, because clients log them anyway.</p></div>
     <div class="tbl-wrap weeks-tbl"><table>
       <thead><tr><th>Week</th><th>Days</th><th>Steps</th><th>Water (L)</th><th>Protein (g)</th><th>Theme</th><th>Sticky note</th></tr></thead>
       <tbody>${WEEKS.slice(0,3).map((w,i)=>`<tr style="cursor:default">
         <td><strong>Week ${i+1}</strong></td><td class="num">${i*7+1} to ${i*7+7}</td>
-        <td class="num" title="10,000 for everyone">${STEPS_TARGET.toLocaleString("en-GB")}</td>
+        <td class="num" title="The standard daily minimum">${STEPS_TARGET.toLocaleString("en-GB")}</td>
         <td><input class="input" type="number" step="0.5" min="0" id="w${i}-water" data-w="${i}" data-f="water" value="${w.water}" style="width:80px"></td>
         <td><input class="input" type="number" step="5" min="0" id="w${i}-protein" data-w="${i}" data-f="protein" value="${w.protein}" style="width:90px"></td>
         <td><input class="input" id="w${i}-theme" data-w="${i}" data-f="theme" value="${esc(w.theme)}" style="width:190px"></td>
@@ -7482,7 +7482,7 @@ root.addEventListener("click",e=>{
   if(b.dataset.vidopen){const k="vid_"+b.dataset.vidopen;S.open[k]=!S.open[k];return render()}
   if(b.dataset.vidwatched){const v=b.dataset.vidwatched;b.disabled=true;api("/intro",{method:"POST",body:{video:v}}).then(r=>{DATA.me.intro=r.intro;if(r.start_date)DATA.me.start_date=r.start_date;const i=INTRO_VIDEOS.findIndex(x=>x.k===v);render();const nx=INTRO_VIDEOS[i+1];
       if(nx){toast("Done. Next: "+nx.title);setTimeout(()=>{const el=document.getElementById("vid-"+nx.k);if(el)el.scrollIntoView({behavior:"smooth",block:"start"})},60)}else{toast("All 3 watched. Welcome to Day Zero");window.scrollTo({top:0,behavior:"smooth"})}}).catch(x=>{toast(x.message);b.disabled=false});return}
-  if(act==="refresh"){S.booting=false;b.disabled=true;return boot().then(()=>{if(me()&&me().status!=="active")toast("Not yet. Ellis will set your targets soon.")})}
+  if(act==="refresh"){S.booting=false;b.disabled=true;return boot().then(()=>{if(me()&&me().status!=="active")toast("Not yet. Ellis will set your protein & water soon.")})}
   if(act==="logout"){flush(true);api("/logout",{method:"POST"}).catch(()=>{}).then(()=>{DATA=null;S.session=null;S.review=null;S.detail=null;render()});return}
   if(b.dataset.pillar){S.tab=b.dataset.pillar==="eat"?"nutrition":"workout";S.openPillar=b.dataset.pillar;render();return}
   if(b.dataset.foodpref){const fk=b.dataset.foodpref,pr=JSON.parse(JSON.stringify(PREFS())),ex=pr.exclude=pr.exclude||[];const ci=fk.indexOf(":"),ks=exKeys(fk.slice(0,ci),fk.slice(ci+1));pr.exclude=ks.some(k=>ex.includes(k))?ex.filter(x=>!ks.includes(x)):[...ex,fk];savePrefs(pr);return render()}
