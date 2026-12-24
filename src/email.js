@@ -12,7 +12,7 @@ const first = name => esc(String(name || "").trim().split(/\s+/)[0] || "there");
 export const BILLING_URL = "https://billing.stripe.com/p/login/14keXXarc4nV49i6oo";
 
 // One branded layout for every email: logo, a heading, the body, an optional button, a sign-off
-function layout(origin, { heading, body, button, foot }) {
+function layout(origin, { heading, body, button, foot, sign }) {
   const btn = button ? `<tr><td style="padding:8px 0 4px"><a href="${esc(button.href)}" style="display:inline-block;background:#a9e80c;color:#000;font-weight:800;font-size:16px;text-decoration:none;padding:15px 28px;border-radius:999px">${esc(button.label)}</a></td></tr>` : "";
   return `<!doctype html><html><body style="margin:0;background:#f3f7ec;font-family:Montserrat,Helvetica,Arial,sans-serif;color:#000">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3f7ec;padding:28px 12px"><tr><td align="center">
@@ -21,7 +21,7 @@ function layout(origin, { heading, body, button, foot }) {
 <tr><td style="font-size:30px;line-height:1.05;font-weight:900;font-style:italic;text-transform:uppercase;padding-bottom:16px">${heading}</td></tr>
 <tr><td style="font-size:16px;line-height:1.6;color:#2b2f29">${body}</td></tr>
 ${btn}
-<tr><td style="font-size:16px;line-height:1.6;padding-top:20px">Change what's below the surface.<br><b>Ellis</b></td></tr>
+<tr><td style="font-size:16px;line-height:1.6;padding-top:20px">${sign || "Change what's below the surface.<br><b>Ellis</b>"}</td></tr>
 </table>
 ${foot ? `<table role="presentation" width="100%" style="max-width:560px"><tr><td style="font-size:12px;line-height:1.5;color:#6b7266;padding:16px 8px;text-align:center">${foot}</td></tr></table>` : ""}
 </td></tr></table></body></html>`;
@@ -41,6 +41,40 @@ const bought = (origin, when = "before you bought") => {
 <p ${p}><b>To cancel,</b> email ${mail}. Any clear message is enough, or copy this form:</p>
 <p ${p}>To: GrowLikeVines, 186 Petts Wood Road, Petts Wood, Orpington, BR5 1LG, ${mail}<br>I want to cancel my contract for Project Reset.<br>Bought on:<br>Name:<br>Address:<br>Signature (only if you post this form):<br>Date:</p></div>`;
 };
+// Ellis's email to people who reserved before the start date moved & the new terms were published (sent from the coach area).
+// gift: { to } when they reserved it for someone else, so the wording is about that person
+export function datesMovedEmail(origin, { name, gift, link, pay, onboard, day1, by }) {
+  const who = gift ? (gift.to ? first(gift.to) : "the person it's for") : "", p = x => `<p style="margin:0 0 14px">${x}</p>`, h = x => `<p style="margin:22px 0 10px;font-size:18px"><b>${x}</b></p>`;
+  const dates = p(`<b>${gift ? "The new dates" : "Your new dates"}:</b><br>${gift ? "Your payment" : "Payment"} is collected: <b>${esc(pay)}</b><br>Sign-up assessments open: <b>${esc(onboard)}</b><br>Day 1: <b>${esc(day1)}</b>`);
+  const terms = h("What you need to do") + p("Please read the full Project Reset rules and terms, then tick each box to agree to them. This is your own private link:")
+    + `<p style="margin:0 0 18px"><a href="${esc(link)}" style="display:inline-block;background:#a9e80c;color:#000;font-weight:800;text-decoration:none;padding:15px 28px;border-radius:999px">Read &amp; agree</a><br><span style="font-size:13px;word-break:break-all">${esc(link)}</span></p>`
+    + p(`Please do this by <b>${esc(by)}</b>, before your payment is collected. Read the refund terms carefully, as they have changed since you reserved: once ${gift ? (gift.to ? who + "'s" : "their") : "your"} numbers appear in the app, there are no refunds unless ${gift ? "they" : "you"} qualify for the 5 day guarantee.`)
+    + (gift ? p(`Please also check that the rules and the <a href="${esc(origin)}/food-list" style="color:#4f7300">approved food list</a> would suit ${gift.to ? who : "them"}. They'll need to agree to them themselves when they sign up.`) : "")
+    + p(`If the new dates or the terms don't work for you, email <a href="mailto:support@projectresetglv.co.uk" style="color:#4f7300">support@projectresetglv.co.uk</a> before your payment is collected. We'll cancel your reservation and you won't be charged.`)
+    + p("Thank you again for your patience, understanding and most importantly, your trust.");
+  const body = gift ? [
+    `Dear ${first(name)}`,
+    `After a great deal of thought, I've made the decision to move the opening date of Project Reset. This affects the gift you reserved${gift.to ? " for " + who : ""}.`,
+    "Firstly, I want to personally apologise. I'm very aware that the original start date may already have been firmly in your plans.",
+    "Over recent weeks, we've continued refining the technology and systems that Project Reset is built around. Despite our best efforts to keep everything on schedule, it's become clear that some additional time is needed to complete the final refinements and testing. The Christmas period also makes it difficult to guarantee consistent working availability across everyone involved, so I've decided that moving the start date is the most responsible decision."
+  ].map(p).join("") + dates + p("I know a change of plans isn't ideal, particularly when you've placed your trust in something that is completely new to the industry. I don't take that trust lightly. I'd rather deliver Project Reset with its full intended capability than offer a version that has been rushed simply to meet an original date.") + terms
+  : [
+    `Dear ${first(name)}`,
+    "After a great deal of thought, I've made the decision to move the opening date of Project Reset.",
+    "Firstly, I want to personally apologise. I'm very aware that the original start date may already have been firmly in your plans and that you were looking forward to beginning January with a clear structure and a fresh sense of direction.",
+    "Over recent weeks, we've continued refining the technology and systems that Project Reset is built around. Despite our best efforts to keep everything on schedule, it's become clear that some additional time is needed to complete the final refinements and testing.",
+    "For me, the most important thing is that when you begin, you can immerse yourself fully in the process without unnecessary interruptions or technical issues getting in the way.",
+    "The entire concept behind Project Reset is to give you a structured step by step guide that removes the daily negotiation within your own mind. By following the process, you can focus your energy on taking action, building consistency, supporting your nervous system and working towards your physical goals.",
+    "I don't want to compromise that experience by opening the doors before every element is ready.",
+    "With some final refinements still to complete and the Christmas period making it difficult to guarantee consistent working availability across everyone involved, I've decided that moving the start date is the most responsible decision."
+  ].map(p).join("") + dates + [
+    "This additional time will allow us to complete the final checks and ensure everything is ready before you begin your 21 day journey.",
+    "I appreciate your patience and understanding.",
+    "I know a change of plans isn't ideal, particularly when you've placed your trust in something that is completely new to the industry. I don't take that trust lightly. In fact, I feel a responsibility to repay it by delivering Project Reset with its full intended capability rather than offering a version that has been rushed or had corners cut simply to meet an original date."
+  ].map(p).join("") + terms + p("Further info will follow in the new year with the start up assessments.");
+  const html = layout(origin, { heading: "New start date", body, sign: "<b>Ellis Vine</b>" });
+  return { subject: "Project Reset: new start date & terms to agree to", html, text: text(html) };
+}
 // Sent when someone who'd already reserved agrees on their private page
 export function agreedEmail(origin, { name, amount, day, onboard, day1 }) {
   const html = layout(origin, {

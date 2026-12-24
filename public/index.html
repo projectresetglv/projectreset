@@ -6296,6 +6296,16 @@ function rvCSV(list){
   const lines=[["Name","Email","Gift","Gift for","Address line 1","Address line 2","Town or city","Postcode","Pays","Full price","Discount code","Charge date","Status","Reserved on","First name","Agreed to terms","Agree link"],
     ...list.map(x=>{const a=x.address||{};return [x.name,x.email,x.gift?"Yes":"No",x.gift_to||"",a.line1,a.line2,a.city,a.postcode,gbpC(x.amount),gbpC(x.full_amount),x.code||"",x.charge_date,rvStatus(x)[0],new Date(x.created_at).toLocaleDateString("en-GB"),String(x.name||"").trim().split(/\s+/)[0]||"",x.agreed_at?new Date(x.agreed_at).toLocaleDateString("en-GB"):"No",x.agree_link||""]})];
   return "\uFEFF"+lines.map(l=>l.map(cell).join(",")).join("\r\n")}
+// Email people who reserved before the new dates & terms. Gifts start unticked, as the address might be the person it's for
+function rvEmailBox(d,list){
+  const M=x=>(S.rvm||{})[x.session_id]||{},e=d.email,due=list.filter(x=>!x.agreed_at&&!x.dates_email_at&&["scheduled","needs_invoice"].includes(x.status)),done=list.filter(x=>x.dates_email_at).length;
+  if(!e||(!due.length&&!done))return "";
+  return `<details class="rv-set" id="rvMail"${S.rvMailOpen?" open":""} data-rv-mail><summary>Email the new dates &amp; terms${due.length?` (${due.length} to send)`:""}</summary>
+    <p class="muted" style="font-size:13px;margin:0 0 8px">Each person gets their own email with their name &amp; private link, from ${esc(e.from.replace(/^.*<|>.*$/g,""))}. It says:</p>
+    <p style="font-size:14px;margin:0 0 10px">Payment: <b>${esc(e.pay)}</b><br>Assessments open: <b>${esc(e.onboard)}</b><br>Day 1: <b>${esc(e.day1)}</b><br>Agree by: <b>${esc(e.by)}</b></p>
+    <div style="margin:0 0 12px"><button class="btn" type="button" data-act="rvm-test">Send a test to ${esc(e.test)}</button></div>
+    ${due.length?`<div class="inv-list">${due.map(x=>`<div class="rv"><span style="flex:1;min-width:0"><label class="confirm-line"><input type="checkbox" data-rvm="${esc(x.session_id)}"${(M(x).on??!x.gift)?" checked":""}> ${esc(x.name)}${x.gift?` <span class="pill warn">Gift${x.gift_to?" for "+esc(x.gift_to):""}</span>`:""}</label><input class="input" type="email" data-rvm-to="${esc(x.session_id)}" value="${esc(M(x).to??x.email)}" aria-label="Email address for ${esc(x.name)}" style="margin-top:6px">${x.gift?`<small style="display:block;color:var(--warn)">Check this is ${esc(x.name.split(" ")[0])}'s own address before you tick them, so the gift stays a surprise.</small>`:""}</span></div>`).join("")}</div>
+    <button class="btn primary" type="button" data-act="rvm-send" style="margin-top:12px">Send to the people ticked</button>`:`<p class="ok" style="font-size:14px;margin:0">${TICK} Everyone's been emailed.</p>`}</details>`}
 function reservationsCard(){
   const d=S.rv;
   if(S.rvErr)return `<section class="card"><p class="onb-err" role="alert">${esc(S.rvErr)}</p></section>`;
@@ -6306,7 +6316,7 @@ function reservationsCard(){
   const row=x=>{const [lab,cls]=rvStatus(x),can=["scheduled","needs_invoice","failed"].includes(x.status);
     const a=x.address;
     return `<div class="rv"><span>${esc(x.name)}${x.gift?` <span class="pill ok">Gift${x.gift_to?" for "+esc(x.gift_to):""}</span>`:""}${x.gift&&a?`<small style="display:block">Post to: ${esc([a.line1,a.line2,a.city,a.postcode].filter(Boolean).join(", "))}</small>`:""}<small class="muted" style="display:block">${esc(x.email)} · ${gbpC(x.amount)}${x.code?` with ${esc(x.code)}`:""} · reserved ${rvDay(new Date(x.created_at).toISOString().slice(0,10))}</small>${x.error&&x.status!=="paid"&&x.status!=="cancelled"?`<small style="display:block;color:var(--bad)">${esc(x.error)}</small>`:""}</span>
-      <span class="rv-act">${x.status==="cancelled"?"":x.agreed_at?`<span class="pill ok">Agreed ${rvDay(x.agreed_at.slice(0,10))}</span>`:`<span class="pill warn">Not agreed yet</span><button class="link" data-copytext="${esc(x.agree_link)}">Copy agree link</button>`}<span class="pill ${cls}">${lab}</span>${x.status==="needs_invoice"?`<button class="link" data-rvretry="${esc(x.session_id)}">Try again</button>`:""}${x.status==="failed"&&x.invoice_url?`<button class="link" data-copytext="${esc(x.invoice_url)}">Copy pay link</button>`:""}${can?`<button class="link" data-rvcancel="${esc(x.session_id)}">Cancel</button>`:""}</span></div>`};
+      <span class="rv-act">${x.status==="cancelled"?"":x.agreed_at?`<span class="pill ok">Agreed ${rvDay(x.agreed_at.slice(0,10))}</span>`:`${x.dates_email_at?`<small class="muted">Emailed ${rvDay(x.dates_email_at.slice(0,10))}</small>`:""}<span class="pill warn">Not agreed yet</span><button class="link" data-copytext="${esc(x.agree_link)}">Copy agree link</button>`}<span class="pill ${cls}">${lab}</span>${x.status==="needs_invoice"?`<button class="link" data-rvretry="${esc(x.session_id)}">Try again</button>`:""}${x.status==="failed"&&x.invoice_url?`<button class="link" data-copytext="${esc(x.invoice_url)}">Copy pay link</button>`:""}${can?`<button class="link" data-rvcancel="${esc(x.session_id)}">Cancel</button>`:""}</span></div>`};
   return `<section class="card stack">
     <p class="muted" style="font-size:13px;margin:0">People reserve their spot with a card &amp; pay nothing until the charge date, when Stripe charges the card automatically. Share this page:</p>
     <div class="inv-link"><input class="input" readonly value="${esc(d.link)}" aria-label="Reserve page link"><button class="btn" data-copytext="${esc(d.link)}">Copy</button></div>
@@ -6314,6 +6324,7 @@ function reservationsCard(){
     <p style="margin:0;font-size:14px">${d.now.open?`<span class="pill ok">Open</span> Reserving at <b>${gbpC(d.now.price)}</b>, charged on <b>${esc(d.now.day)}</b>`:`<span class="pill">Closed</span> The reserve page sends people to the normal checkout.`}</p>
     ${list.length?`<div class="cl-sum"><span><b class="num">${live.length}</b> reserved</span><span><b class="num">${live.filter(x=>x.agreed_at).length}</b> agreed to the terms</span><span><b class="num">${live.filter(x=>x.gift).length}</b> gifts to post</span><span><b class="num">${gbpC(sum(due))}</b> to collect</span><span><b class="num" style="color:var(--ok)">${paid.length}</b> paid</span><span><b class="num" style="color:var(--bad)">${failed.length}</b> failed</span></div>`:""}
     ${toMove?`<div class="cl-bulk"><span class="cl-warn">${toMove} reservation${toMove===1?" is":"s are"} still set to be charged on an earlier date. Move ${toMove===1?"it":"them"} to ${rvDay(s.date)}? Tell ${toMove===1?"them":"those people"} too: Their confirmation email has the old date.</span><button class="btn primary" data-act="rv-move">Move to ${rvDay(s.date)}</button></div>`:""}
+    ${rvEmailBox(d,list)}
     <details class="rv-set"${S.rvSetOpen?" open":""} data-rv-set><summary>Price &amp; charge date</summary>
     <form id="rvForm" class="test-form" novalidate>
       <label class="confirm-line"><input type="checkbox" name="open"${s.open?" checked":""}> Taking reservations</label>
@@ -7439,6 +7450,7 @@ root.addEventListener("toggle",e=>{const d=e.target;if(d.matches&&d.matches("[da
   if(d.matches&&d.matches("[data-bd-box]")){S.bdBox=d.open;if(d.open&&!S.bdBusy&&(!S.bd||Date.now()-(S.bdAt||0)>30000))bdLoad();return} // a re-render fires toggle too, so only reload when stale
   if(d.matches&&d.matches("[data-rv-box]")){S.rvOpen=d.open;if(d.open&&!S.rv&&!S.rvBusy)rvLoad();return}
   if(d.matches&&d.matches("[data-rv-set]")){S.rvSetOpen=d.open;return}
+  if(d.matches&&d.matches("[data-rv-mail]")){S.rvMailOpen=d.open;return}
   if(!d.matches||!d.matches("[data-promo-box]"))return;S.promoOpen=d.open;
   const P=S.promo||(S.promo={});if(d.open&&!P.autoLoaded&&!P.coupons&&!P.loading){P.autoLoaded=true;promoLoad()}},true);
 root.addEventListener("click",e=>{
@@ -7470,6 +7482,11 @@ root.addEventListener("click",e=>{
   if(b.dataset.cmview){S.cmView=b.dataset.cmview;if(S.cmView==="board"){bdSeen();S.bdErr="";bdLoad()}return render()}
   if(b.dataset.bd)return bdClick2(b);
   if(act==="rv-dl")return downloadText("project-reset-reservations.csv",rvCSV((S.rv&&S.rv.list)||[]));
+  if(act==="rvm-test"){b.disabled=true;api("/reservations/email",{method:"POST",body:{test:true}}).then(r=>toast("Test sent to "+r.to)).catch(x=>toast(x.message)).finally(()=>{b.disabled=false});return}
+  if(act==="rvm-send"){const people=[...root.querySelectorAll("[data-rvm]:checked")].map(c=>({id:c.dataset.rvm,email:(root.querySelector(`[data-rvm-to="${CSS.escape(c.dataset.rvm)}"]`)||{}).value||""}));
+    if(!people.length)return toast("Tick at least one person");
+    if(!b.dataset.sure){b.dataset.sure="1";b.textContent=`Send ${people.length} email${people.length===1?"":"s"} now? Press again to confirm`;setTimeout(()=>{delete b.dataset.sure;b.textContent="Send to the people ticked"},6000);return}
+    b.disabled=true;b.textContent="Sending…";api("/reservations/email",{method:"POST",body:{people}}).then(r=>{toast(r.failed.length?`Sent ${r.sent.length}. Not sent: ${r.failed.join("; ")}`:`Sent to ${r.sent.length} ${r.sent.length===1?"person":"people"}`);rvLoad()}).catch(x=>{b.disabled=false;b.textContent="Send to the people ticked";toast(x.message)});return}
   if(act==="rv-move"){b.disabled=true;api("/reserve/move",{method:"POST",body:{}}).then(r=>{toast(r.failed&&r.failed.length?`Moved ${r.moved}. ${r.failed.length} couldn't be moved: ${r.failed[0]}`:`Moved ${r.moved} to the new date`);rvLoad()}).catch(x=>{b.disabled=false;toast(x.message)});return}
   if(b.dataset.rvretry){b.disabled=true;api("/reservations/"+b.dataset.rvretry+"/retry",{method:"POST",body:{}}).then(()=>{toast("Payment scheduled");rvLoad()}).catch(x=>{b.disabled=false;toast(x.message)});return}
   if(b.dataset.rvcancel){if(!confirm("Cancel this reservation? Their card won't be charged. Let them know yourself."))return;b.disabled=true;
@@ -7771,6 +7788,7 @@ root.addEventListener("click",e=>{
 root.addEventListener("keydown",e=>{if(e.target.id==="mpInput"&&e.key==="Enter"){e.preventDefault();const bt=root.querySelector("[data-mpadd]");if(bt)bt.click();return}if(e.target.id==="tmrInput"&&e.key==="Enter"){e.preventDefault();const bt=root.querySelector("[data-tadd]");if(bt)bt.click();return}const tr=e.target.closest("tr[data-client]");if(tr&&(e.key==="Enter"||e.key===" ")){e.preventDefault();tr.click()}});
 let timers={};
 root.addEventListener("input",e=>{
+  if(e.target.dataset&&(e.target.dataset.rvm||e.target.dataset.rvmTo)){const t=e.target,id=t.dataset.rvm||t.dataset.rvmTo;S.rvm={...(S.rvm||{}),[id]:{...((S.rvm||{})[id]||{}),...(t.dataset.rvm?{on:t.checked}:{to:t.value})}};return}
   if(S.sp&&spInput(e))return;
   if(e.target.dataset&&e.target.dataset.bdtxt){(S.bdTxt=S.bdTxt||{})[e.target.dataset.bdtxt]=e.target.value;return}
   if(e.target.dataset&&e.target.dataset.promo){promoInput(e.target);return}

@@ -1,7 +1,7 @@
 // Project Reset API, running in the Worker (see worker.js) with a D1 database.
 // Bindings: DB = the D1 database (wrangler.jsonc), SETUP_KEY = secret used once to create Ellis's coach account.
 // Emails and Stripe: see email.js. STRIPE_WEBHOOK_SECRET turns on invite-only onboarding (the link in the welcome email).
-import { welcomeEmail, agreedEmail, targetsReadyEmail, coachSetNumbersEmail, coachNewSignupEmail, coachOnboardedEmail, coachReportEmail, sendEmail, coachEmails, verifyStripe, reservePaymentFailedEmail, coachReserveProblemEmail } from "./email.js";
+import { welcomeEmail, agreedEmail, datesMovedEmail, targetsReadyEmail, coachSetNumbersEmail, coachNewSignupEmail, coachOnboardedEmail, coachReportEmail, sendEmail, coachEmails, verifyStripe, reservePaymentFailedEmail, coachReserveProblemEmail } from "./email.js";
 
 const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS users (
@@ -256,6 +256,7 @@ async function ensureSchema(db) {
   try { await db.prepare("ALTER TABLE reservations ADD COLUMN gift_to TEXT").run(); } catch (e) { /* already there */ }
   // The rules & terms: who agreed to what & when
   await db.prepare("CREATE TABLE IF NOT EXISTS agreements (id TEXT PRIMARY KEY, mode TEXT NOT NULL, version TEXT NOT NULL, boxes TEXT NOT NULL, email TEXT, session_id TEXT, user_id TEXT, agreed_at TEXT NOT NULL)").run();
+  try { await db.prepare("ALTER TABLE reservations ADD COLUMN dates_email_at TEXT").run(); } catch (e) { /* already there */ }
   try { await db.prepare("ALTER TABLE reservations ADD COLUMN agree_code TEXT").run(); } catch (e) { /* already there */ }
   try { await db.prepare("ALTER TABLE users ADD COLUMN reminded_at TEXT").run(); } catch (e) { /* already there */ }
   schemaReady = true;
@@ -559,6 +560,11 @@ const RESERVE_DEFAULTS = { open: true, date: "2027-01-08", price: 12900, priceAf
 const RESERVE_HOUR = 9; // cards are charged at 9am UK time on the charge date
 const INVOICE_VERSION = "2024-10-28.acacia"; // the Stripe API version with scheduled invoice charging
 const gbp = p => "£" + ((Number(p) || 0) / 100).toFixed(2).replace(/\.00$/, "");
+// The dates in the "new start date" email. They've until two days before their card is charged to agree.
+async function datesFor(db, charge) {
+  const launch = await getLaunch(db) || LAUNCH_DAY;
+  return { pay: longDay(charge), onboard: longDay(dayBefore(dayBefore(launch))), day1: longDay(launch), by: longDay(dayBefore(dayBefore(charge))).replace(/ \d{4}$/, "") };
+}
 const longDay = ymd => new Date(ymd + "T12:00:00Z").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).replace(",", "");
 async function getReserve(db) {
   const r = await db.prepare("SELECT value FROM settings WHERE key = 'reserve'").first();
@@ -1756,12 +1762,45 @@ export async function onRequest(context) {
     // ---------- reservations (coach) ----------
     if (path === "/reservations" && method === "GET") {
       const s = await getReserve(db), now = reserveNow(s);
-      const r = await db.prepare("SELECT session_id, name, email, address, amount, full_amount, code, charge_date, status, invoice_id, invoice_url, error, created_at, gift, gift_to, agree_code FROM reservations WHERE status != 'started' ORDER BY created_at DESC LIMIT 2000").all();
+      const r = await db.prepare("SELECT session_id, name, email, address, amount, full_amount, code, charge_date, status, invoice_id, invoice_url, error, created_at, gift, gift_to, agree_code, dates_email_at FROM reservations WHERE status != 'started' ORDER BY created_at DESC LIMIT 2000").all();
       // Each person's private link to agree to the rules & terms, & when they did
       const done = Object.fromEntries(((await db.prepare("SELECT session_id, MIN(agreed_at) AS at FROM agreements WHERE mode = 'buy' AND session_id IS NOT NULL GROUP BY session_id").all()).results || []).map(x => [x.session_id, x.at]));
       for (const x of r.results || []) if (!x.agree_code) { x.agree_code = randomId(); await db.prepare("UPDATE reservations SET agree_code = ? WHERE session_id = ? AND agree_code IS NULL").bind(x.agree_code, x.session_id).run(); }
       const list = (r.results || []).map(({ agree_code, ...x }) => ({ ...x, address: x.address ? JSON.parse(x.address) : null, agreed_at: done[x.session_id] || null, agree_link: `${origin}/agree?r=${agree_code}` }));
-      return json({ settings: s, now: { ...now, day: longDay(now.date) }, link: origin + "/reserve", list });
+      return json({ settings: s, now: { ...now, day: longDay(now.date) }, link: origin + "/reserve", list, email: { from: String(env.EMAIL_FROM || ""), test: me.email, ...await datesFor(db, s.date) } });
+    }
+    // Emails people who reserved before the new dates & terms: a test to Ellis, or one separate email each, only ever once
+    if (path === "/reservations/email" && method === "POST") {
+      const b = await readBody(request), s = await getReserve(db);
+      const why = w => w.error || w.skipped || "the email service didn't take it";
+      if (b.test) {
+        const d = await datesFor(db, s.date), link = `${origin}/agree?r=test`;
+        for (const m of [datesMovedEmail(origin, { name: me.name, link, ...d }), datesMovedEmail(origin, { name: me.name, gift: { to: "Sam" }, link, ...d })]) {
+          const w = await sendEmail(env, me.email, { ...m, subject: "[Test] " + m.subject });
+          if (!w.ok) return err(502, "The test didn't send: " + why(w));
+        }
+        return json({ ok: true, to: me.email });
+      }
+      const people = Array.isArray(b.people) ? b.people.slice(0, 200) : [];
+      if (!people.length) return err(400, "Tick at least one person.");
+      const sent = [], skipped = [], failed = [];
+      for (const x of people) {
+        const r = await db.prepare("SELECT * FROM reservations WHERE session_id = ?").bind(String(x.id || "")).first();
+        if (!r) continue;
+        const agreed = await db.prepare("SELECT id FROM agreements WHERE session_id = ? AND mode = 'buy' LIMIT 1").bind(r.session_id).first();
+        if (agreed || r.dates_email_at || !["scheduled", "needs_invoice"].includes(r.status)) { skipped.push(r.name); continue; }
+        // A corrected address is saved, so their copy of what they agree to goes there too
+        const to = String(x.email || r.email).trim().toLowerCase();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) { failed.push(`${r.name}: check the email address`); continue; }
+        // Marked as sent first, so pressing twice can't email anyone twice
+        const now = new Date().toISOString(), code = r.agree_code || randomId();
+        const w0 = await db.prepare("UPDATE reservations SET dates_email_at = ?, agree_code = ?, email = ?, updated_at = ? WHERE session_id = ? AND dates_email_at IS NULL").bind(now, code, to, now, r.session_id).run();
+        if (w0 && w0.meta && w0.meta.changes === 0) { skipped.push(r.name); continue; }
+        const w = await sendEmail(env, to, datesMovedEmail(origin, { name: r.name, gift: r.gift ? { to: r.gift_to || "" } : null, link: `${origin}/agree?r=${code}`, ...await datesFor(db, r.charge_date) }));
+        if (w.ok) sent.push(r.name);
+        else { await db.prepare("UPDATE reservations SET dates_email_at = NULL WHERE session_id = ?").bind(r.session_id).run(); failed.push(`${r.name}: ${why(w)}`); }
+      }
+      return json({ ok: true, sent, skipped, failed });
     }
     if (path === "/reserve/settings" && method === "PUT") {
       const b = await readBody(request), s = await getReserve(db);
