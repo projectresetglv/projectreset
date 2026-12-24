@@ -42,23 +42,16 @@ const bought = (origin, when = "before you bought") => {
 <p ${p}>To: GrowLikeVines, 186 Petts Wood Road, Petts Wood, Orpington, BR5 1LG, ${mail}<br>I want to cancel my contract for Project Reset.<br>Bought on:<br>Name:<br>Address:<br>Signature (only if you post this form):<br>Date:</p></div>`;
 };
 // Ellis's email to people who reserved before the start date moved & the new terms were published (sent from the coach area).
-// gift: { to } when they reserved it for someone else, so the wording is about that person
-export function datesMovedEmail(origin, { name, gift, link, pay, onboard, day1, by }) {
-  const who = gift ? (gift.to ? first(gift.to) : "the person it's for") : "", p = x => `<p style="margin:0 0 14px">${x}</p>`, h = x => `<p style="margin:22px 0 10px;font-size:18px"><b>${x}</b></p>`;
-  const dates = p(`<b>${gift ? "The new dates" : "Your new dates"}:</b><br>${gift ? "Your payment" : "Payment"} is collected: <b>${esc(pay)}</b><br>Sign-up assessments open: <b>${esc(onboard)}</b><br>Day 1: <b>${esc(day1)}</b>`);
+// Everyone gets the same wording, including people who reserved it as a gift.
+export function datesMovedEmail(origin, { name, link, pay, onboard, day1, by }) {
+  const p = x => `<p style="margin:0 0 14px">${x}</p>`, h = x => `<p style="margin:22px 0 10px;font-size:18px"><b>${x}</b></p>`;
+  const dates = p(`<b>Your new dates:</b><br>Payment is collected: <b>${esc(pay)}</b><br>Sign-up assessments open: <b>${esc(onboard)}</b><br>Day 1: <b>${esc(day1)}</b>`);
   const terms = h("What you need to do") + p("Please read the full Project Reset rules and terms, then tick each box to agree to them. This is your own private link:")
     + `<p style="margin:0 0 18px"><a href="${esc(link)}" style="display:inline-block;background:#a9e80c;color:#000;font-weight:800;text-decoration:none;padding:15px 28px;border-radius:999px">Read &amp; agree</a><br><span style="font-size:13px;word-break:break-all">${esc(link)}</span></p>`
-    + p(`Please do this by <b>${esc(by)}</b>, before your payment is collected. Read the refund terms carefully, as they have changed since you reserved: once ${gift ? (gift.to ? who + "'s" : "their") : "your"} numbers appear in the app, there are no refunds unless ${gift ? "they" : "you"} qualify for the 5 day guarantee.`)
-    + (gift ? p(`Please also check that the rules and the <a href="${esc(origin)}/food-list" style="color:#4f7300">approved food list</a> would suit ${gift.to ? who : "them"}. They'll need to agree to them themselves when they sign up.`) : "")
+    + p(`Please do this by <b>${esc(by)}</b>, before your payment is collected. Read the refund terms carefully, as they have changed since you reserved: once your numbers appear in the app, there are no refunds unless you qualify for the 5 day guarantee.`)
     + p(`If the new dates or the terms don't work for you, email <a href="mailto:support@projectresetglv.co.uk" style="color:#4f7300">support@projectresetglv.co.uk</a> before your payment is collected. We'll cancel your reservation and you won't be charged.`)
     + p("Thank you again for your patience, understanding and most importantly, your trust.");
-  const body = gift ? [
-    `Dear ${first(name)}`,
-    `After a great deal of thought, I've made the decision to move the opening date of Project Reset. This affects the gift you reserved${gift.to ? " for " + who : ""}.`,
-    "Firstly, I want to personally apologise. I'm very aware that the original start date may already have been firmly in your plans.",
-    "Over recent weeks, we've continued refining the technology and systems that Project Reset is built around. Despite our best efforts to keep everything on schedule, it's become clear that some additional time is needed to complete the final refinements and testing. The Christmas period also makes it difficult to guarantee consistent working availability across everyone involved, so I've decided that moving the start date is the most responsible decision."
-  ].map(p).join("") + dates + p("I know a change of plans isn't ideal, particularly when you've placed your trust in something that is completely new to the industry. I don't take that trust lightly. I'd rather deliver Project Reset with its full intended capability than offer a version that has been rushed simply to meet an original date.") + terms
-  : [
+  const body = [
     `Dear ${first(name)}`,
     "After a great deal of thought, I've made the decision to move the opening date of Project Reset.",
     "Firstly, I want to personally apologise. I'm very aware that the original start date may already have been firmly in your plans and that you were looking forward to beginning January with a clear structure and a fresh sense of direction.",

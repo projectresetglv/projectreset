@@ -1784,11 +1784,10 @@ export async function onRequest(context) {
         if (!to.length || to.length > 5) return err(400, "Add between 1 & 5 email addresses for the test.");
         await db.prepare("INSERT INTO settings (key, value) VALUES ('test_emails', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").bind(JSON.stringify(to)).run();
         const d = await datesFor(db, s.date), link = `${origin}/agree?r=test`;
-        for (const m of [datesMovedEmail(origin, { name: me.name, link, ...d }), datesMovedEmail(origin, { name: me.name, gift: { to: "Sam" }, link, ...d })]) {
-          for (const x of to) {
-            const w = await sendEmail(env, x, { ...m, subject: "[Test] " + m.subject });
-            if (!w.ok) return err(502, `The test to ${x} didn't send: ` + why(w));
-          }
+        const m = datesMovedEmail(origin, { name: me.name, link, ...d });
+        for (const x of to) {
+          const w = await sendEmail(env, x, { ...m, subject: "[Test] " + m.subject });
+          if (!w.ok) return err(502, `The test to ${x} didn't send: ` + why(w));
         }
         return json({ ok: true, to: to.join(" & ") });
       }
@@ -1807,7 +1806,7 @@ export async function onRequest(context) {
         const now = new Date().toISOString(), code = r.agree_code || randomId();
         const w0 = await db.prepare("UPDATE reservations SET dates_email_at = ?, agree_code = ?, email = ?, updated_at = ? WHERE session_id = ? AND dates_email_at IS NULL").bind(now, code, to, now, r.session_id).run();
         if (w0 && w0.meta && w0.meta.changes === 0) { skipped.push(r.name); continue; }
-        const w = await sendEmail(env, to, datesMovedEmail(origin, { name: r.name, gift: r.gift ? { to: r.gift_to || "" } : null, link: `${origin}/agree?r=${code}`, ...await datesFor(db, r.charge_date) }));
+        const w = await sendEmail(env, to, datesMovedEmail(origin, { name: r.name, link: `${origin}/agree?r=${code}`, ...await datesFor(db, r.charge_date) }));
         if (w.ok) sent.push(r.name);
         else { await db.prepare("UPDATE reservations SET dates_email_at = NULL WHERE session_id = ?").bind(r.session_id).run(); failed.push(`${r.name}: ${why(w)}`); }
       }
