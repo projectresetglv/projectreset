@@ -855,6 +855,13 @@ export async function onRequest(context) {
     if (path === "/reserve/agree" && (method === "GET" || method === "POST")) {
       const b = method === "POST" ? await readBody(request) : { code: new URL(request.url).searchParams.get("r") };
       const code = String(b.code || ""), noLink = "This link doesn't work. Check you've opened the whole link from your email, or email support@projectresetglv.co.uk.";
+      // The link in a test email: the real page with example details. Nothing is saved or emailed.
+      if (code === "test") {
+        const s = await getReserve(db), noAgree = method === "POST" && agreeError(b.agree, "buy");
+        if (noAgree) return err(400, noAgree);
+        const d = await datesFor(db, s.date);
+        return json({ test: true, first: "there", amount: s.price, day: d.pay, onboard: d.onboard, day1: d.day1, agreed_at: method === "POST" ? new Date().toISOString() : null });
+      }
       const r = /^[a-f0-9]{32}$/.test(code) ? await db.prepare("SELECT * FROM reservations WHERE agree_code = ? AND status != 'started'").bind(code).first() : null;
       if (!r) return err(404, noLink);
       if (r.status === "cancelled") return err(410, "This reservation has been cancelled, so there's nothing to agree to. You won't be charged.");
